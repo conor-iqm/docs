@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "MCP Audience API Specification",
-    "version": "5.0.0",
+    "version": "5.1.0",
     "description": "MCP Audience API Specification",
     "contact": {
       "name": "IQM Support",
@@ -746,6 +746,140 @@
                       "errorObjects": [
                         {
                           "error": "No active audience found with the given Id."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/audience/ict/{groupId}/rematch": {
+      "put": {
+        "tags": [
+          "MCP"
+        ],
+        "summary": "Rematch/Refresh of an ICT audience group",
+        "description": "Rematches every audience (input and extension) of the ICT audience group identified by the given group ID. Healthcare workspaces only.\n\nThe group is eligible only when every primary (input) audience of the group, except Patient audiences, is Ready or Failed; otherwise the request is rejected with 422. A Failed audience goes back to Processing; a Ready audience stays Ready while it is rematched. The rematch runs in the background.",
+        "operationId": "rematchICTAudienceGroup",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "description": "ID of the ICT audience group (the parentId in getICTAudienceGroupList)",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1180230
+          },
+          {
+            "name": "X-IAA-OW-ID",
+            "in": "header",
+            "description": "Organization Workspace Id Header",
+            "schema": {
+              "type": "string",
+              "example": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "ICT audience group rematched": {
+                    "description": "ICT audience group rematched",
+                    "value": {
+                      "success": true,
+                      "data": {
+                        "groupId": 1180230,
+                        "audienceIds": [
+                          1180231,
+                          1180232,
+                          1180233
+                        ],
+                        "message": "My ICT Group rematched successfully via Re-Match"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Non Advertiser user accessing the API": {
+                    "description": "Non Advertiser user accessing the API",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access this API. Only Advertiser users can access this API."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity - Validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Group not found or not accessible": {
+                    "description": "Group not found or not accessible",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "No active audience found with the given Id.",
+                          "field": "groupId"
+                        }
+                      ]
+                    }
+                  },
+                  "Group not eligible for rematch": {
+                    "description": "Group not eligible for rematch",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Audience is not eligible for rematch"
                         }
                       ]
                     }
@@ -7387,6 +7521,7 @@
                               15
                             ],
                             "leaf": false,
+                            "segId": 31312001,
                             "providerId": 2,
                             "providerLogoUrl": "https://www.providericon.com"
                           },
@@ -7402,6 +7537,7 @@
                               15
                             ],
                             "leaf": false,
+                            "segId": 31312002,
                             "providerId": 2,
                             "providerLogoUrl": "https://d2v0lj9tfbnmhu.cloudfront.net/assets/dist/audience/prebid-providers/DV-logo.svg"
                           }
@@ -7427,6 +7563,7 @@
                             "description": "ABS profile description",
                             "parentPathKey": "DV > Authentic Brand Suitability",
                             "prebidRootId": 51000001,
+                            "segId": 51312001,
                             "creativeTypeIds": [
                               11,
                               13,
@@ -8824,6 +8961,17 @@
             "example": "1,2"
           },
           {
+            "name": "audienceSubtypeId",
+            "in": "query",
+            "description": "Optional single subtype ID, used only when audienceSubtypeIds is not passed.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
+          },
+          {
             "name": "dataPartnerId",
             "in": "query",
             "description": "Optional data partner ID to further filter columns based on data partner specific configurations (e.g., Healthlink, RevOptimal, etc.)",
@@ -8994,6 +9142,17 @@
               }
             },
             "example": "1,2"
+          },
+          {
+            "name": "audienceSubtypeId",
+            "in": "query",
+            "description": "Optional single subtype ID, used only when audienceSubtypeIds is not passed.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
@@ -10234,6 +10393,7 @@
                       "data": [
                         {
                           "prebidSegmentId": 51000123,
+                          "segId": 51312001,
                           "prebidSegmentName": "Acme ABS Profile",
                           "description": "Avoid inventory that is unsuitable for the Acme brand",
                           "parentPathKey": "DV > Authentic Brand Suitability",
@@ -14281,6 +14441,12 @@
             "format": "int32",
             "example": 101
           },
+          "segId": {
+            "type": "integer",
+            "description": "External segment ID provided by the prebid provider (seg_id), currently returned only for ABS segments",
+            "format": "int32",
+            "example": 51312001
+          },
           "prebidSegmentName": {
             "type": "string",
             "description": "Name of the prebid segment",
@@ -15392,7 +15558,7 @@
         "properties": {
           "parentId": {
             "type": "integer",
-            "description": "ID of the parent (input) audience of the group",
+            "description": "ID of the ICT audience group, generated from the group ID sequence. It is not the ID of any audience of the group",
             "format": "int32",
             "example": 1179597
           },
@@ -18447,6 +18613,15 @@
             "format": "int32",
             "example": 3
           },
+          "hierarchyType": {
+            "type": "string",
+            "description": "Whether the audience is a primary (input) audience of the group, or an extension audience created from the input audiences",
+            "example": "input",
+            "enum": [
+              "input",
+              "extension"
+            ]
+          },
           "reach": {
             "type": "integer",
             "description": "Reach of the audience",
@@ -18489,7 +18664,7 @@
         "properties": {
           "parentId": {
             "type": "integer",
-            "description": "ID of the parent (input) audience of the group",
+            "description": "ID of the ICT audience group, generated from the group ID sequence. It is not the ID of any audience of the group",
             "format": "int32",
             "example": 1183458
           },
