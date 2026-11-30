@@ -7345,6 +7345,12 @@ const sidebars = {
             },
             {
               type: 'link',
+              label: 'Rematch ICT audience group',
+              href: '/healthcare-vertical/audience-healthcare#rematch-ict-audience-group',
+              customProps: { method: 'PUT' },
+            },
+            {
+              type: 'link',
               label: 'ICT audience subtypes and extensions',
               href: '/healthcare-vertical/audience-healthcare#ict-audience-subtypes-and-extensions',
               customProps: { method: 'GET' },

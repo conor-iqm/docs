@@ -7,7 +7,7 @@ import { audienceTypes } from '@site/src/data/enums/audienceTypes';
 import { audienceStatuses } from '@site/src/data/enums/audienceStatuses';
 import { audienceSubtypes } from '@site/src/data/enums/audienceSubtypes';
 
-An ICT audience is created as a group: the audience built from the uploaded file (the parent audience) and one extension audience per requested [extension subtype](#ict-audience-subtypes-and-extensions). The group is identified by the parent audience ID (<var>parentId</var>) and named after the audience name given at creation.
+An ICT audience is created as a group from one uploaded file. The group holds an input (primary) audience for every input [audience subtype](#ict-audience-subtypes-and-extensions) and data partner you choose, and an extension audience for every extension subtype and data partner you choose. The group has its own ID (<var>groupId</var> when it's created, <var>parentId</var> in the [ICT audience group list](#ict-audience-group-list)), which isn't the ID of any audience in the group. The group is named after the audience name given at creation.
 
 ### ICT audience group list
 
@@ -28,10 +28,10 @@ Get a list of ICT audience groups, with the audiences of each group nested under
 | `audienceStatusIds` <br /><span class="type-text">array of integers</span> | [Audience status IDs](/guidelines/audience-api/#audience-status-list) to filter by. <br /><EnumWidget values={audienceStatuses} /> |
 | `dataPartnerIds` <br /><span class="type-text">array of integers</span> | [Data partner IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience) to filter by. <br /><EnumWidget values={dataPartners} /> |
 | `owIds` <br /><span class="type-text">array of integers</span> | Organization Workspace IDs to filter by. |
-| `searchFields` <br /><span class="type-text">array of strings</span> | Search terms, matched against the audience ID and name and the parent ID and name. |
+| `searchFields` <br /><span class="type-text">array of strings</span> | Search terms, matched against the audience ID and name and the group ID and name. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved groups. <br />Default: <var>1</var> |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of groups returned per page. <br />Default: <var>20</var> |
-| `sortBy` <br /><span class="type-text">string</span> | Comma-separated sort fields, prefixed with <var>+</var> for ascending or <var>-</var> for descending order (descending if not prefixed). <var>parentId</var>, <var>parentName</var>, and <var>createdAt</var> order the groups; <var>audienceId</var> orders the audiences within a group. <br />Default: <var>-parentId,+audienceId</var> (newest group first, parent audience first within a group) |
+| `sortBy` <br /><span class="type-text">string</span> | Comma-separated sort fields, prefixed with <var>+</var> for ascending or <var>-</var> for descending order (descending if not prefixed). <var>parentId</var>, <var>parentName</var>, and <var>createdAt</var> order the groups; <var>audienceId</var> orders the audiences within a group. <br />Default: <var>-parentId,+audienceId</var> (newest group first) |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -60,7 +60,7 @@ Get a list of ICT audience groups, with the audiences of each group nested under
   <table className="objectProperties">
   <tr>
   <td>`parentId` <br /><span class="type-text">integer</span></td>
-  <td>Parent audience ID of the group.</td>
+  <td>Group ID, the <var>groupId</var> returned when the group was created. It isn't the ID of any audience in the group.</td>
   </tr>
   <tr>
   <td>`parentName` <br /><span class="type-text">string</span></td>
@@ -76,11 +76,11 @@ Get a list of ICT audience groups, with the audiences of each group nested under
   </tr>
   <tr>
   <td>`audienceRematchEligible` <br /><span class="type-text">boolean</span></td>
-  <td>Whether the parent audience is eligible for rematch.</td>
+  <td>Whether the group's input audiences are eligible for [rematch](#rematch-ict-audience-group).</td>
   </tr>
   <tr>
   <td>`lastRematchStatusId` <br /><span class="type-text">integer</span></td>
-  <td>Status ID of the last rematch of the parent audience. Absent if never rematched.</td>
+  <td>Status ID of the group's last rematch. Absent if never rematched.</td>
   </tr>
   <tr>
   <td>`audienceList` <br /><span class="type-text">array of objects</span></td>
@@ -98,6 +98,10 @@ Get a list of ICT audience groups, with the audiences of each group nested under
     <tr>
     <td>`audienceName` <br /><span class="type-text">string</span></td>
     <td>Audience name.</td>
+    </tr>
+    <tr>
+    <td>`hierarchyType` <br /><span class="type-text">string</span></td>
+    <td>Whether the audience is an input audience created from the uploaded file (<var>input</var>) or an extension audience (<var>extension</var>).</td>
     </tr>
     <tr>
     <td>`audienceSubtypeId` <br /><span class="type-text">integer</span></td>
@@ -177,7 +181,7 @@ Get a list of ICT audience groups, with the audiences of each group nested under
     "filteredAudienceGroups": 1,
     "audienceGroupList": [
       {
-        "parentId": 1179597,
+        "parentId": 10452,
         "parentName": "Test audience",
         "audienceTypeId": 11,
         "createdAt": 1787736839840,
@@ -186,7 +190,8 @@ Get a list of ICT audience groups, with the audiences of each group nested under
         "audienceList": [
           {
             "audienceId": 1179597,
-            "audienceName": "Test audience_HCP",
+            "audienceName": "Test audience_HCP_Healthlink",
+            "hierarchyType": "input",
             "audienceSubtypeId": 3,
             "audienceStatusId": 3,
             "cpm": 10.0,
@@ -201,7 +206,8 @@ Get a list of ICT audience groups, with the audiences of each group nested under
           },
           {
             "audienceId": 1179598,
-            "audienceName": "Test audience_Ext_Nurse",
+            "audienceName": "Test audience_Ext_NP/PA_Healthlink",
+            "hierarchyType": "extension",
             "audienceSubtypeId": 4,
             "audienceStatusId": 3,
             "cpm": 10.0,
@@ -209,9 +215,6 @@ Get a list of ICT audience groups, with the audiences of each group nested under
             "reach": 215,
             "includedCampaignList": [],
             "excludedCampaignList": [],
-            "matchRate": 98.4,
-            "fileTotalCount": 637,
-            "s3FileName": "1787736856229_Sample_File_NY_HL_1.csv",
             "dataPartnerId": 7
           }
         ]
@@ -227,16 +230,16 @@ Get a list of ICT audience groups, with the audiences of each group nested under
 
 ### Get ICT audience group details
 
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/audience/ict/{parentId}" operationId="getIctAudienceDetailsByAudienceId" />
+<CopyUrl method="GET" url="https://api.iqm.com/api/v3/audience/ict/{groupId}" operationId="getIctAudienceDetailsByAudienceId" />
 
 <div class="endpoint-container">
   <div class="child1">
 
-Get the details of an ICT audience group: the uploaded file, its column mappings, and all audiences of the group, including the parent audience.
+Get the details of an ICT audience group: its column mappings and all audiences of the group, input and extension.
 
 | Path parameter | |
 | --- | --- |
-| `parentId` <br /><span class="type-text">integer</span> | Parent audience ID of the group, from the [ICT audience group list](#ict-audience-group-list).|
+| `groupId` <br /><span class="type-text">integer</span> | Group ID, from [Create ICT audience](#create-ict-audience) (<var>groupId</var>) or the [ICT audience group list](#ict-audience-group-list) (<var>parentId</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -244,7 +247,7 @@ Get the details of an ICT audience group: the uploaded file, its column mappings
 <table className="objectProperties">
 <tr>
   <td>`parentId` <br /><span class="type-text">integer</span></td>
-  <td>Parent audience ID of the group.</td>
+  <td>Group ID.</td>
 </tr>
 <tr>
   <td>`parentName` <br /><span class="type-text">string</span></td>
@@ -253,14 +256,6 @@ Get the details of an ICT audience group: the uploaded file, its column mappings
 <tr>
   <td>`createdAt` <br /><span class="type-text">integer</span></td>
   <td>Unix epoch timestamp of group creation, in milliseconds.</td>
-</tr>
-<tr>
-  <td>`s3FileName` <br /><span class="type-text">string</span></td>
-  <td>S3 file name.</td>
-</tr>
-<tr>
-  <td>`s3Url` <br /><span class="type-text">string</span></td>
-  <td>S3 file URL.</td>
 </tr>
 <tr>
   <td>`columnMappings` <br /><span class="type-text">array of objects</span></td>
@@ -289,7 +284,7 @@ Get the details of an ICT audience group: the uploaded file, its column mappings
 </tr>
 <tr>
   <td>`audienceList` <br /><span class="type-text">array of objects</span></td>
-  <td>All audiences of the group, including the parent audience.</td>
+  <td>All audiences of the group, input and extension.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -303,6 +298,10 @@ Get the details of an ICT audience group: the uploaded file, its column mappings
   <tr>
   <td>`audienceName` <br /><span class="type-text">string</span></td>
   <td>Audience name.</td>
+  </tr>
+  <tr>
+  <td>`hierarchyType` <br /><span class="type-text">string</span></td>
+  <td>Whether the audience is an input audience created from the uploaded file (<var>input</var>) or an extension audience (<var>extension</var>).</td>
   </tr>
   <tr>
   <td>`audienceStatusId` <br /><span class="type-text">integer</span></td>
@@ -328,6 +327,14 @@ Get the details of an ICT audience group: the uploaded file, its column mappings
   <td>`cpm` <br /><span class="type-text">number</span></td>
   <td>Cost per thousand impressions.</td>
   </tr>
+  <tr>
+  <td>`s3FileName` <br /><span class="type-text">string</span></td>
+  <td>S3 file name. Input audiences only.</td>
+  </tr>
+  <tr>
+  <td>`s3Url` <br /><span class="type-text">string</span></td>
+  <td>S3 file URL. Input audiences only, once the file upload is complete.</td>
+  </tr>
   </table></details>
   </td>
   <td></td>
@@ -342,11 +349,9 @@ Get the details of an ICT audience group: the uploaded file, its column mappings
 {
   "success": true,
   "data": {
-    "parentId": 1183458,
+    "parentId": 10452,
     "parentName": "testnewAUD",
     "createdAt": 1792739042490,
-    "s3FileName": "1792739042580_ict_audience_example.csv",
-    "s3Url": "s3://ictm-aud-bucket/1792739042580_ict_audience_example.csv",
     "columnMappings": [
       {
         "columnId": 3,
@@ -357,17 +362,21 @@ Get the details of an ICT audience group: the uploaded file, its column mappings
     "audienceList": [
       {
         "audienceId": 1183458,
-        "audienceName": "testnewAUD_HCP",
+        "audienceName": "testnewAUD_HCP_Healthlink",
+        "hierarchyType": "input",
         "audienceStatusId": 3,
         "audienceSubtypeId": 3,
         "reach": 412,
         "dataPartnerId": 7,
         "fileRowCount": 5,
-        "cpm": 10.0
+        "cpm": 10.0,
+        "s3FileName": "1792739042580_ict_audience_example.csv",
+        "s3Url": "s3://iqm-healthcare-assets/AUDIENCE/UPLOAD/HCP/Client=205022/Audience=1183458/1792739042580_ict_audience_example.csv"
       },
       {
         "audienceId": 1183459,
-        "audienceName": "testnewAUD_Ext_Nurse",
+        "audienceName": "testnewAUD_Ext_NP/PA_Healthlink",
+        "hierarchyType": "extension",
         "audienceStatusId": 3,
         "audienceSubtypeId": 4,
         "reach": 128,
@@ -397,7 +406,7 @@ Only the group name changes; the names of the audiences in the group stay the sa
 
 | Path parameter | |
 | --- | --- |
-| `parentId` <br /><span class="type-text">integer</span> | Parent audience ID of the group, from the [ICT audience group list](#ict-audience-group-list). |
+| `parentId` <br /><span class="type-text">integer</span> | Group ID, from the [ICT audience group list](#ict-audience-group-list). |
 
 | Request schema | |
 | --- | --- |
@@ -425,6 +434,60 @@ Only the group name changes; the names of the audiences in the group stay the sa
 
 ---
 
+### Rematch ICT audience group
+
+<CopyUrl method="PUT" url="https://api.iqm.com/api/v3/audience/ict/{groupId}/rematch" operationId="rematchICTAudienceGroup" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Rematch every audience of an ICT audience group, input and extension. Healthcare workspaces only.
+
+* A group is eligible only when every input audience, except Patient audiences, is Ready or Failed. Otherwise the request is rejected.
+* A Failed audience goes back to Processing; a Ready audience stays Ready while it's rematched.
+* The rematch runs in the background.
+
+| Path parameter | |
+| --- | --- |
+| `groupId` <br /><span class="type-text">integer</span> | Group ID, from [Create ICT audience](#create-ict-audience) (<var>groupId</var>) or the [ICT audience group list](#ict-audience-group-list) (<var>parentId</var>). |
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+ <summary style={{ fontSize: "16px" }}>Response properties</summary>
+
+<table className="objectProperties">
+<tr>
+  <td>`groupId` <br /><span class="type-text">integer</span></td>
+  <td>Group ID.</td>
+</tr>
+<tr>
+  <td>`audienceIds` <br /><span class="type-text">array of integers</span></td>
+  <td>IDs of the rematched audiences.</td>
+</tr>
+<tr>
+  <td>`message` <br /><span class="type-text">string</span></td>
+  <td>Status message.</td>
+</tr>
+</table>
+</details>
+
+</div>
+<div class="child2">
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "groupId": 10452,
+    "audienceIds": [1179597, 1179598],
+    "message": "Test audience rematched successfully via Re-Match"
+  }
+}
+```
+
+</div></div>
+
+---
+
 ### ICT audience subtypes and extensions
 
 <CopyUrl method="GET" url="https://api.iqm.com/api/v3/audience/ict/audience-subtypes/extension-audience" operationId="getAudienceSubTypesWithExtensionSubTypes" />
@@ -434,12 +497,12 @@ Only the group name changes; the names of the audiences in the group stay the sa
 
 Get list of ICT audience subtypes and their supported extension subtypes. 
 
-Use an <var>id</var> from <var>audienceSubtypes</var> as the <var>audienceSubtypeId</var> and the IDs from its <var>extensionAudiencesSubtypes</var> as the <var>extensionAudienceSubtypeIds</var> when you [create an ICT audience](#create-ict-audience).
+When you [create an ICT audience](#create-ict-audience), use <var>id</var> values from <var>audienceSubtypes</var> as the input audience subtypes, and IDs from their <var>extensionAudiencesSubtypes</var> as the extension audience subtypes.
 
 | Audience subtype | Supported extension subtypes |
 | --- | --- |
-| HCP (<var>3</var>) | Nurse (<var>4</var>), Non-NPI Nurse (<var>5</var>), Patient (<var>6</var>) |
-| Nurse (<var>4</var>) | Non-NPI Nurse (<var>5</var>), Patient (<var>6</var>) |
+| HCP (<var>3</var>) | NP/PA (<var>4</var>), RN (<var>5</var>), Patient (<var>6</var>) |
+| NP/PA (<var>4</var>) | RN (<var>5</var>), Patient (<var>6</var>) |
 
 | Query parameters | |
 | --- | --- |
@@ -527,13 +590,13 @@ Use an <var>id</var> from <var>audienceSubtypes</var> as the <var>audienceSubtyp
             "id": 4,
             "name": "npi_nurse",
             "order": 1,
-            "displayName": "Nurse"
+            "displayName": "NP/PA"
           },
           {
             "id": 5,
             "name": "non_npi_nurse",
             "order": 2,
-            "displayName": "Non-NPI Nurse"
+            "displayName": "RN"
           },
           {
             "id": 6,
@@ -547,13 +610,13 @@ Use an <var>id</var> from <var>audienceSubtypes</var> as the <var>audienceSubtyp
         "id": 4,
         "name": "npi_nurse",
         "order": 2,
-        "displayName": "Nurse",
+        "displayName": "NP/PA",
         "extensionAudiencesSubtypes": [
           {
             "id": 5,
             "name": "non_npi_nurse",
             "order": 1,
-            "displayName": "Non-NPI Nurse"
+            "displayName": "RN"
           },
           {
             "id": 6,
@@ -579,14 +642,17 @@ Use an <var>id</var> from <var>audienceSubtypes</var> as the <var>audienceSubtyp
 <div class="endpoint-container">
   <div class="child1">
 
-Create an ICT audience group from an uploaded file: a parent audience with the given audience subtype, and one extension audience for each extension subtype. Send the request as <var>multipart/form-data</var>, with the <var>audienceRequest</var> JSON and the <var>file</var>.
+Create an ICT audience group from an uploaded CSV or XLSX file. Send the request as <var>multipart/form-data</var>, with the <var>audienceRequest</var> JSON and the <var>file</var>.
 
-Nurse extension audiences use the parent audience's data partner. Non-NPI Nurse and Patient extension audiences each use a dedicated data partner. Patient extension audiences are fulfilled by the IQM team and stay in Processing until they're ready.
+* An input audience is created for every input audience subtype and data partner combination, and an extension audience for every extension audience subtype and data partner combination. One request can create up to 20 audiences.
+* Audiences are named <var>{'{audienceName}_{subtype}_{data partner}'}</var> (input) and <var>{'{audienceName}_Ext_{subtype}_{data partner}'}</var> (extension), for example <var>{'Sample xyz_Ext_RN_Audience Synergy'}</var>.
+* Each data partner must be active and supported for its subtype. Get the supported data partners from [Data partners list](/guidelines/audience-api/#data-partners-list-for-matched-audience) with <var>audienceTypeId</var> <var>11</var> and the subtype's ID.
+* Patient extension audiences are fulfilled by the IQM team and stay in Processing until they're ready.
 
 <table>
 <th colSpan={3}>Request schema</th>
 <tr>
-  <td>`audienceRequest` <br /><span class="type-text">object</span></td>
+  <td>`audienceRequest` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
   <td>Audience request object.</td>
 </tr>
 <tr>
@@ -595,20 +661,54 @@ Nurse extension audiences use the parent audience's data partner. Non-NPI Nurse 
   <summary>`audienceRequest` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`audienceName` <br /><span class="type-text">string</span></td>
-  <td>Audience name.</td>
+  <td>`audienceName` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+  <td>Audience name, up to 255 characters. Also the group name, and the start of each audience's name.</td>
   </tr>
   <tr>
-  <td>`fileRowCount` <br /><span class="type-text">integer</span></td>
-  <td>Number of rows in uploaded file.</td>
+  <td>`inputAudience` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+  <td>Input audiences, created from the uploaded file.</td>
   </tr>
   <tr>
-  <td>`fileColumnCount` <br /><span class="type-text">integer</span></td>
-  <td>Number of columns in uploaded file.</td>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`inputAudience` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`audienceSubtypeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+    <td>[Audience subtype IDs](#ict-audience-subtypes-and-extensions) of the input audiences. <br /><EnumWidget values={audienceSubtypes.filter((v) => [3, 4].includes(v.id))} /></td>
+    </tr>
+    <tr>
+    <td>`dataPartnerIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+    <td>Data partner IDs of the input audiences, each supported for every input subtype.</td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
   </tr>
   <tr>
-  <td>`columnMappings` <br /><span class="type-text">array of objects</span></td>
-  <td>List of column mappings.</td>
+  <td>`extensionAudiences` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
+  <td>Extension audiences, at least one.</td>
+  </tr>
+  <tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`extensionAudiences` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`audienceSubtypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+    <td>[Extension audience subtype ID](#ict-audience-subtypes-and-extensions), supported for the input subtypes. Each subtype can be given only once. <br /><EnumWidget values={audienceSubtypes.filter((v) => [4, 5, 6].includes(v.id))} /></td>
+    </tr>
+    <tr>
+    <td>`dataPartnerIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+    <td>Data partner IDs of this extension subtype's audiences.</td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
+  </tr>
+  <tr>
+  <td>`columnMappings` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
+  <td>Mappings of file columns, at least one. Each column must be part of the column combination and mapped once; not every column of the combination has to be mapped.</td>
   </tr>
   <tr>
   <td colSpan="2">
@@ -625,35 +725,31 @@ Nurse extension audiences use the parent audience's data partner. Non-NPI Nurse 
     </tr>
     <tr>
     <td>`dataFormatId` <br /><span class="type-text">integer</span></td>
-    <td>[Data format ID](/guidelines/audience-api/#data-formats-list-for-matched-audience). <br /><EnumWidget values={dataFormats} /></td>
+    <td>[Data format ID](/guidelines/audience-api/#data-formats-list-for-matched-audience). Optional. <br /><EnumWidget values={dataFormats} /></td>
     </tr>
     </table></details>
   </td>
   <td></td>
   </tr>
   <tr>
-  <td>`dataPartnerId` <br /><span class="type-text">integer</span></td>
-  <td>[Data partner ID](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /></td>
+  <td>`fileRowCount` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Number of rows in uploaded file.</td>
   </tr>
   <tr>
-  <td>`columnCombinationId` <br /><span class="type-text">integer</span></td>
-  <td>[Column combination ID](/guidelines/audience-api/#matched-column-combinations).</td>
+  <td>`fileColumnCount` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Number of columns in uploaded file.</td>
   </tr>
   <tr>
-  <td>`audienceSubtypeId` <br /><span class="type-text">integer</span></td>
-  <td>[Audience subtype ID](#ict-audience-subtypes-and-extensions) of the parent audience. <br /><EnumWidget values={audienceSubtypes.filter((v) => [3, 4].includes(v.id))} /></td>
-  </tr>
-  <tr>
-  <td>`extensionAudienceSubtypeIds` <br /><span class="type-text">array of integers</span></td>
-  <td>[Extension audience subtype IDs](#ict-audience-subtypes-and-extensions) supported for the <var>audienceSubtypeId</var>. One extension audience is created per ID. <br /><EnumWidget values={audienceSubtypes.filter((v) => [4, 5, 6].includes(v.id))} /></td>
+  <td>`columnCombinationId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>[Column combination ID](/guidelines/audience-api/#matched-column-combinations), allowed for the input subtypes.</td>
   </tr>
   </table></details>
   </td>
   <td></td>
 </tr>
 <tr>
-  <td>`file` <br /><span class="type-text">binary</span></td>
-  <td>Uploaded audience file.</td>
+  <td>`file` <br /><span class="type-text">binary</span> <span class="required-text">required</span></td>
+  <td>Uploaded audience file, CSV or XLSX.</td>
 </tr>
 </table>
 
@@ -662,12 +758,16 @@ Nurse extension audiences use the parent audience's data partner. Non-NPI Nurse 
 
 <table className="objectProperties">
 <tr>
-  <td>`audienceId` <br /><span class="type-text">integer</span></td>
-  <td>Parent audience ID, which is also the group's <var>parentId</var>.</td>
+  <td>`groupId` <br /><span class="type-text">integer</span></td>
+  <td>ID of the new group, also its <var>parentId</var> in the [ICT audience group list](#ict-audience-group-list).</td>
+</tr>
+<tr>
+  <td>`audienceIds` <br /><span class="type-text">array of integers</span></td>
+  <td>IDs of the input audiences.</td>
 </tr>
 <tr>
   <td>`extensionAudienceIds` <br /><span class="type-text">array of integers</span></td>
-  <td>List of extension audience IDs.</td>
+  <td>IDs of the extension audiences.</td>
 </tr>
 <tr>
   <td>`message` <br /><span class="type-text">string</span></td>
@@ -682,8 +782,20 @@ Nurse extension audiences use the parent audience's data partner. Non-NPI Nurse 
 {
   "audienceRequest": {
     "audienceName": "Sample xyz",
-    "fileRowCount": 5,
-    "fileColumnCount": 10,
+    "inputAudience": {
+      "audienceSubtypeIds": [3],
+      "dataPartnerIds": [7, 8]
+    },
+    "extensionAudiences": [
+      {
+        "audienceSubtypeId": 4,
+        "dataPartnerIds": [7]
+      },
+      {
+        "audienceSubtypeId": 5,
+        "dataPartnerIds": [8, 13]
+      }
+    ],
     "columnMappings": [
       {
         "columnId": 18,
@@ -694,20 +806,11 @@ Nurse extension audiences use the parent audience's data partner. Non-NPI Nurse 
         "columnId": 2,
         "fileColumnName": "email",
         "dataFormatId": 1
-      },
-      {
-        "columnId": 3,
-        "fileColumnName": "phone-sha256",
-        "dataFormatId": 4
       }
     ],
-    "dataPartnerId": 7,
-    "columnCombinationId": 32,
-    "audienceSubtypeId": 3,
-    "extensionAudienceSubtypeIds": [
-      4,
-      5
-    ]
+    "fileRowCount": 5,
+    "fileColumnCount": 10,
+    "columnCombinationId": 32
   },
   "file": "BINARY FILE"
 }
@@ -717,12 +820,10 @@ Nurse extension audiences use the parent audience's data partner. Non-NPI Nurse 
 {
   "success": true,
   "data": {
-    "audienceId": 12345,
-    "extensionAudienceIds": [
-      12346,
-      12347
-    ],
-    "message": "Sample xyz and 2 extended audiences created successfully"
+    "groupId": 10453,
+    "audienceIds": [1183460, 1183461],
+    "extensionAudienceIds": [1183462, 1183463, 1183464],
+    "message": "Sample xyz: 2 input audiences and 3 extended audiences created successfully"
   }
 }
 ```

@@ -11,18 +11,21 @@ import { audienceTypes } from '@site/src/data/enums/audienceTypes';
 <div class="endpoint-container">
   <div class="child1">
 
-Returns a list of Matched audience columns along with its supported data format IDs based on vertical and optional audience subtype.
+Returns a list of Matched audience columns along with its supported data format IDs based on vertical, and optional audience subtypes and data partner.
 
 * For Advertiser users, vertical is inferred from the logged-in user's owId.
 * For Workspace/super users, vertical ID should be passed explicitly.
 * If both passed and inferred vertical IDs conflict, the request is rejected.
-* If a subtype is provided, it must belong to the specified vertical. Note: if there is no column combination found, it returns an empty list.
+* Subtypes must belong to the specified vertical. When several subtypes are provided, columns applicable to any of them are returned.
+* If there is no column combination found, it returns an empty list.
 
 | Query parameter | |
 | --- | --- |
 | `verticalId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | [Vertical ID](/guidelines/workspace-api/#verticals). <br /><EnumWidget values={verticals} /> |
 | `audienceTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Audience type ID](/guidelines/audience-api/#audience-type-list). <br /><EnumWidget values={audienceTypes} /> |
-| `audienceSubtypeId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | [Audience subtype ID](/guidelines/audience-api/#audience-subtype-list). <br /><EnumWidget values={audienceSubtypes} /> |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">optional</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list), comma-separated. <br /><EnumWidget values={audienceSubtypes} /> |
+| `audienceSubtypeId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Single [audience subtype ID](/guidelines/audience-api/#audience-subtype-list), used only when <var>audienceSubtypeIds</var> isn't provided. <br /><EnumWidget values={audienceSubtypes} /> |
+| `dataPartnerId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | [Data partner ID](/guidelines/audience-api/#data-partners-list-for-matched-audience), to filter columns by data partner-specific configuration. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -106,18 +109,19 @@ Returns a list of Matched audience columns along with its supported data format 
 <div class="endpoint-container">
   <div class="child1">
 
-Returns a list of Matched audience column combinations based on vertical and optional audience subtype.
+Returns a list of Matched audience column combinations based on vertical and optional audience subtypes.
 
 * For Advertiser users, vertical is inferred from the logged-in user's owId.
 * For Workspace/super users, vertical ID should be passed explicitly.
 * If both passed and inferred vertical IDs conflict, the request is rejected.
-* If a subtype is provided, it must belong to the specified vertical.
+* Subtypes must belong to the specified vertical. When several subtypes are provided, combinations applicable to any of them are returned.
 
 | Query parameter | |
 | --- | --- |
 | `verticalId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | [Vertical ID](/guidelines/workspace-api/#verticals). <br /><EnumWidget values={verticals} /> |
 | `audienceTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Audience type ID](/guidelines/audience-api/#audience-type-list). <br /><EnumWidget values={audienceTypes} /> |
-| `audienceSubtypeId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | [Audience subtype ID](/guidelines/audience-api/#audience-subtype-list). <br /><EnumWidget values={audienceSubtypes} /> |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">optional</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list), comma-separated. <br /><EnumWidget values={audienceSubtypes} /> |
+| `audienceSubtypeId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Single [audience subtype ID](/guidelines/audience-api/#audience-subtype-list), used only when <var>audienceSubtypeIds</var> isn't provided. <br /><EnumWidget values={audienceSubtypes} /> |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
