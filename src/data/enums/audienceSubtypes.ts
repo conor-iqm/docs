@@ -5,7 +5,7 @@ export const audienceSubtypes: EnumValue[] = [
   { id: 1, label: 'Practitioner' },
   { id: 2, label: 'D2C' },
   { id: 3, label: 'HCP' },
-  { id: 4, label: 'NPI nurse' },
-  { id: 5, label: 'Non-NPI nurse' },
+  { id: 4, label: 'NP/PA' },
+  { id: 5, label: 'RN' },
   { id: 6, label: 'Patient' },
 ];
