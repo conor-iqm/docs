@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "OpenAPI definition",
-    "version": "5.3.1",
+    "version": "5.4.0",
     "description": "MCP Campaign API Specification",
     "contact": {
       "name": "IQM Support",
@@ -29,7 +29,7 @@
           "MCP"
         ],
         "summary": "Update Campaign Status",
-        "description": "This API updates status of multiple campaign to running/rejected/paused/deleted. `draft` is NOT a valid target status -- passing it throws a 400 (Invalid status). \n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| campaignIds | String | Comma separated campaign ids whose status need to be updated. |\n| status | String | New status to be set for the campaigns. Allowed values are 'running', 'rejected', 'paused', 'deleted'. |\n| adCategoryIds `[optional]` | String | Comma separated ad category ids to be set for all the campaigns. |\n| campaignAdCategories `[optional]` | Map<Integer, Map<String, String>> | Map of campaignId and ad category ids to be set for each campaign. Key is campaignId and value is map with key as 'adCategoryIds' and value as comma separated ad category ids. If this field is provided, 'adCategoryIds' field will be ignored. |\n",
+        "description": "Use this to pause, resume, run, delete, or reject a campaign, or several at once, by changing its status.\n\n`draft` is NOT a valid target status -- passing it throws a 400 (Invalid status).\n",
         "operationId": "updateCampaignStatus",
         "parameters": [
           {
@@ -83,13 +83,208 @@
         }
       }
     },
+    "/api/v2/cmp/campaigns/update-end-date": {
+      "put": {
+        "tags": [
+          "MCP"
+        ],
+        "summary": "Update end date of multiple campaigns",
+        "description": "Use this to change or extend the end date of a campaign, or of several at once. Nothing else about the campaign changes.\n\nUpdates the end date of multiple campaigns. The user must have access to the workspaces owning all the given campaigns. The end date must be in the future, after the start date of each campaign and at least 15 minutes ahead of it, and deleted campaigns cannot be updated. The HTTP status is 200 even if some campaigns could not be updated; check `status` and the `reason` list in the response body, where each entry carries the campaign `id` and `errorMessage`.\n",
+        "operationId": "updateCampaignEndDate",
+        "parameters": [
+          {
+            "name": "X-IAA-OW-ID",
+            "in": "header",
+            "description": "Organization Workspace Id",
+            "schema": {
+              "type": "string",
+              "example": "1",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization Bearer Token",
+            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "example": "{{bearer_token}}"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "campaignIds": "192476,192477",
+                "endDate": 1632132540
+              },
+              "schema": {
+                "type": "object",
+                "required": [
+                  "campaignIds",
+                  "endDate"
+                ],
+                "properties": {
+                  "campaignIds": {
+                    "type": "string",
+                    "description": "Comma-separated IDs of the campaigns to update.",
+                    "example": "192476,192477"
+                  },
+                  "endDate": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "New end date as a Unix epoch timestamp in seconds, not milliseconds. Must be in the future and at least 15 minutes after each campaign's start date.",
+                    "example": 1632132540
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "All campaigns updated": {
+                    "description": "All campaigns updated",
+                    "value": {
+                      "statusCode": 200,
+                      "responseObject": {
+                        "modified_data": [
+                          {
+                            "campaignId": 192476,
+                            "endTime": 1632132540
+                          }
+                        ],
+                        "status": true
+                      }
+                    }
+                  },
+                  "Some campaigns not updated": {
+                    "description": "Some campaigns not updated",
+                    "value": {
+                      "statusCode": 200,
+                      "responseObject": {
+                        "reason": [
+                          {
+                            "id": 192477,
+                            "errorMessage": "End date can not be before start date of campaign"
+                          }
+                        ],
+                        "status": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Missing campaignIds": {
+                    "description": "Missing campaignIds",
+                    "value": {
+                      "statusCode": 400,
+                      "responseObject": {
+                        "errorMsg": "Required field CampaignIds is missing",
+                        "errorCode": 400
+                      }
+                    }
+                  },
+                  "Missing end date": {
+                    "description": "Missing end date",
+                    "value": {
+                      "statusCode": 400,
+                      "responseObject": {
+                        "errorMsg": "Required field end date is missing",
+                        "errorCode": 400
+                      }
+                    }
+                  },
+                  "End date in the past": {
+                    "description": "End date in the past",
+                    "value": {
+                      "statusCode": 400,
+                      "responseObject": {
+                        "errorMsg": "End date can not be less than current time",
+                        "errorCode": 400
+                      }
+                    }
+                  },
+                  "Invalid campaign ids": {
+                    "description": "Invalid campaign ids",
+                    "value": {
+                      "statusCode": 400,
+                      "responseObject": {
+                        "errorMsg": "Invalid campaign.",
+                        "errorCode": 400
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Campaign not accessible to the user": {
+                    "description": "Campaign not accessible to the user",
+                    "value": {
+                      "statusCode": 403,
+                      "responseObject": {
+                        "errorMsg": "Unauthorized",
+                        "errorCode": 403
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden!"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 500,
+                  "responseObject": {
+                    "errorMsg": "Internal server error",
+                    "errorCode": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/cmp/campaigns/update-budget": {
       "put": {
         "tags": [
           "MCP"
         ],
         "summary": "Update Campaign Budget",
-        "description": "This api updates total budget, daily budget, max bid of multiple campaigns.\n\n#### CampaignIds\n\nComma separated campaign ids which need to be updated.\n\n#### TotalBudgetUpdateType\n\nThis field is optional. If this field is not sent in request then by default it will be considered as 'change'.\n\nPossible values:\n\n1. change - This will change the budget to the new value sent in request.\n\n2. increase - This will increase the budget by the value sent in request.\n\n3. decrease - This will decrease the budget by the value sent in request.\n\n",
+        "description": "Use this to change the total budget, daily budget, or max bid of a campaign, or of several at once.\n\n#### CampaignIds\n\nComma separated campaign ids which need to be updated.\n\n#### TotalBudgetUpdateType\n\nThis field is optional. If this field is not sent in request then by default it will be considered as 'change'.\n\nPossible values:\n\n1. change - This will change the budget to the new value sent in request.\n\n2. increase - This will increase the budget by the value sent in request.\n\n3. decrease - This will decrease the budget by the value sent in request.\n\n",
         "operationId": "updateCampaignBudget",
         "parameters": [
           {
@@ -177,7 +372,7 @@
           "MCP"
         ],
         "summary": "Update draft campaign",
-        "description": "This API updates the draft campaign with given targeting.\n\n**`totalImpressions` / `budgetTotal` requirement:** Always send both fields explicitly. For an impression-based campaign, provide the applicable `totalImpressions` value and pass `budgetTotal` as `0`. For a dollar-based campaign, provide the applicable `budgetTotal` value and pass `totalImpressions` as `0`. Omitting either field can trigger an uncaught server error (500) rather than a validation message, particularly for a campaign that originated as a `draft` and never had the field set.",
+        "description": "Use this to update or edit an existing draft advanced campaign. It stays a draft.\n\n**`totalImpressions` / `budgetTotal` requirement:** Always send both fields explicitly. For an impression-based campaign, provide the applicable `totalImpressions` value and pass `budgetTotal` as `0`. For a dollar-based campaign, provide the applicable `budgetTotal` value and pass `totalImpressions` as `0`. Omitting either field can trigger an uncaught server error (500) rather than a validation message, particularly for a campaign that originated as a `draft` and never had the field set.",
         "operationId": "editDraftCampaign",
         "parameters": [
           {
@@ -598,7 +793,7 @@
           "MCP"
         ],
         "summary": "It will Create the new draft PG Campaign for advertiser.",
-        "description": "Campaign creation routing: Use this to create, save, or duplicate an advanced or Programmatic-Guaranteed (PG) campaign, as a draft or for immediate submission.\n\nThis operation is PG, draft -- creates a draft Programmatic-Guaranteed campaign with a smaller required set (`advertiserDomain`/`maxBid` are not required at this stage, unlike a full non-draft add).\n\nGiven API will Create the new draft PG Campaign for advertiser User.\n\n---\n\n#### Request Body Detail\n\n|  **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| pgCampaignInfoVO |Object| Object contains of campaign information| |\n| campaignName | String | Name of the given campaign|\n| ioId | int | Id of insertion order associated with campaign|\n| timeZoneId | int | Represent timezone of campaign|\n| totalImpressions | int | Targeted impressions for impression based campaign as budget |\n| maxBid | double | Maximum allowed bid price for campaign|\n| startTime | long | Start time of the campaign in epoch seconds|\n| endTime | long | End time of the campaign in epoch seconds |\n| budgetTypeId | int | Id of Budget type of given campaign (impression based / dollar based)|\n| campaignTypeId | int | Id of Campaign Type (advanced Campaign(not supported in this API)/ PG deal campaign) |\n| advertiserDomain | String | Domain of the advertiser user|\n| budgetTotal | double | Total budget of the campaign in dollar for dollar based campaign|\n| creativeTargeting | Object | consist of campaign creative targeting details|\n| creativeTypeId | int | Type Id of creatives attached with campaign  |\n| creativeIds | String | Ids of creatives attached with campaign |\n| inventoryTargeting | Object | Consist of campaign PG deal targeting details|\n| pgDealIds | String | Ids of PG Deal attached with campaign |\n| conversionTargeting | Object | Consist of campaign conversion targeting details |\n| conversionTypeId | int | Type Id of conversion attached with campaign|\n| conversionIds | String | Ids of conversion attached with campaign |\n| politicalAdvertiserClientId | int | Advertiser client Id if User is political advertiser |\n| countryId | int | Id of the targeted country |\n\n\n**If this 500s with every documented field populated:** verify `inventoryTargeting.pgDealIds` references real, existing PG deals for this workspace first -- an invalid or dangling deal ID is a more likely cause of a generic `500 \"Server encountered an error !\"` than a genuinely-missing schema field (re-verified live 2026-08-13 against a workspace with a valid PG deal: every field combination tried, including the bare-minimum required set, succeeded cleanly).",
+        "description": "Use this to create a new Programmatic-Guaranteed (PG) campaign as a draft.\n\n`advertiserDomain` and `maxBid` aren't required for a draft.\n\n**If this 500s with every documented field populated:** verify `inventoryTargeting.pgDealIds` references real, existing PG deals for this workspace first -- an invalid or dangling deal ID is a more likely cause of a generic `500 \"Server encountered an error !\"` than a genuinely-missing schema field (re-verified live 2026-08-13 against a workspace with a valid PG deal: every field combination tried, including the bare-minimum required set, succeeded cleanly).",
         "operationId": "addDraftPGCampaign",
         "parameters": [
           {
@@ -740,7 +935,7 @@
           "MCP"
         ],
         "summary": "It will Create the new PG Campaign for advertiser.",
-        "description": "Campaign creation routing: Use this to create, save, or duplicate an advanced or Programmatic-Guaranteed (PG) campaign, as a draft or for immediate submission.\n\nThis operation is PG, non-draft -- creates a Programmatic-Guaranteed campaign for immediate submission, enforcing budget-type-specific required fields such as `spendingBudget` for dollar-based budgets (see `addDraftPGCampaign` for the draft equivalent).\n\nGiven API will Create the new PG Campaign for advertiser User.\n\n---\n\n#### Request Body Detail\n\n|  **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| pgCampaignInfoVO |Object| Object contains of campaign information| |\n| campaignName | String | Name of the given campaign|\n| ioId | int | Id of insertion order associated with campaign|\n| timeZoneId | int | Represent timezone of campaign|\n| totalImpressions | int | Targeted impressions for impression based campaign as budget |\n| maxBid | double | Maximum allowed bid price for campaign|\n| startTime | long | Start time of the campaign in epoch seconds|\n| endTime | long | End time of the campaign in epoch seconds |\n| budgetTypeId | int | Id of Budget type of given campaign (impression based / dollar based)|\n| campaignTypeId | int | Id of Campaign Type (advanced Campaign(not supported in this API)/ PG deal campaign) |\n| advertiserDomain | String | Domain of the advertiser user|\n| budgetTotal | double | Total budget of the campaign in dollar for dollar based campaign|\n| creativeTargeting | Object | consist of campaign creative targeting details|\n| creativeTypeId | int | Type Id of creatives attached with campaign  |\n| creativeIds | String | Ids of creatives attached with campaign |\n| inventoryTargeting | Object | Consist of campaign PG deal targeting details|\n| pgDealIds | String | Ids of PG Deal attached with campaign |\n| conversionTargeting | Object | Consist of campaign conversion targeting details |\n| conversionTypeId | int | Type Id of conversion attached with campaign|\n| conversionIds | String | Ids of conversion attached with campaign |\n| politicalAdvertiserClientId | int | Advertiser client Id if User is political advertiser |\n| countryId | int | Id of the targeted country |\n",
+        "description": "Use this to create a new Programmatic-Guaranteed (PG) campaign and submit it for review.\n\nBudget-type-specific fields are required, such as `spendingBudget` for dollar-based budgets.\n",
         "operationId": "addPGCampaign",
         "parameters": [
           {
@@ -1291,7 +1486,7 @@
           "MCP"
         ],
         "summary": "API for List of Campaign Details grouped by Insertion Order Details",
-        "description": "This api provides list of Insertion Order basic details with List of Campaign details which are attached to that Insertion Order.\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| pageNo `[optional]` | Number | Page number for the required data, starting at 1. Must be 1 or greater; 0 is invalid. Default value is 1. |\n| noOfEntries `[optional]` | Number | The maximum number of returned results per page. Default value is 20.|\n| sortBy `[optional]` | String | Sort the result set by specific field. For ascending use plus(+) sign(ascii value '%2B') and for descending use minus(-) sign. Supported values are as follows : `ioId`,`ioName`,`ioStartTime`,`ioEndTime`,`ioTotalBudget`,`campaignId`,`isRecordTargeted` |\n| searchField `[optional]` | String | Search the result by provided keyword in the searchField.  |\n| ioIdsList `[optional]`  | Array of Integer | The list includes selected campaign IO IDs. Records matching the provided IDs will be returned first, before other records. |\n| campaignTypeIds `[optional]`  | Array of Integer | The list includes selected campaign type ids i.e Advanced campaign or PG campaign, Records matching the provided IDs will be returned. |\n| ids `[optional]`  | Array of Integer | This represent campaign ids filter. |\n| ioIds `[optional]`  | Array of Integer | This represent IO ids filter. |\n| status `[optional]`  | Array of String | The list includes types of campaign status to be fetched. |\n| creativeTypeIds `[optional]`  |  Array of Integer  | This represent creative type ids filter. |\n| ioBudgetTypeIds `[optional]`  |  Array of Integer  | This represent io budget type ids filter. |\n| owIds `[optional]` | Array of Integer  | This represent customer owIds filter.\n| audienceSubtypeId `[optional]` | Integer  | This represent audience subtype id filter. |\n",
+        "description": "This api provides list of Insertion Order basic details with List of Campaign details which are attached to that Insertion Order.\n",
         "operationId": "getIoMappedWithCampaignsDetails",
         "parameters": [
           {
@@ -1710,7 +1905,7 @@
           "MCP"
         ],
         "summary": "API to get basic details of insertion-order (IO)",
-        "description": "This API provides the list of basic insertion order details\n\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| owIdList | List of Integers | List of **owIds** for which IO details required.|\n| ioIdList | List of integers | List of **ioIds** for which IO details required .|\n| ioBudgetTypeIdsList | List of integers | List of **ioBudgetTypeIds** for which IO details are required .|\n| ioStatusIdsList | List of integers | List of **ioStatusIds** for which IO details are required .|\n| ids | List of integers | List of **ioIds** for which IO details required at the top .|\n| isAllOWIds | Boolean | Flag for consider all the owId for IO details (true = consider all the owId for which user has access, false = consider only provided owIds).|\n| pageNo | int | page number for required data.|\n| noOfEntries | int | Number of records per page.|\n| searchField | String | Name of search field (Support is available for name and id).|\n| sortBy | String | Comma separated names of the sorting field. it support multiple column sorting. for descending order user -(minus) and +(plus)(ascii value '%2B') for ascending order. i.g. ioId, ioName, ioStartTime, ioEndTime, ioTotalBudget.|\n| offset | int | Offset is alternative of page number. Offset is number of records to be skipped.|\n",
+        "description": "This API provides the list of basic insertion order details\n",
         "operationId": "getIOBasicDetailsList",
         "parameters": [
           {
@@ -2070,7 +2265,7 @@
           "MCP"
         ],
         "summary": "Include or exclude campaigns from one or more inventory groups",
-        "description": "This API allows you to include or exclude specific campaigns from one or more inventory groups in a single call.\n\n**WARNING -- this is a full-replace operation, not additive.** Supplying `includedCampaignIds`/`excludedCampaignIds` REPLACES each targeted group's entire included/excluded campaign lists with exactly what you send -- any campaign not in your list is silently dropped from the group, even if it was included/excluded before this call and you didn't intend to touch it. Fetch and merge the current state yourself before calling this if you want to add to (rather than replace) the existing lists; there is no separate add/remove-delta endpoint.\n\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| groupIds `[required]` | Array of Integer | IDs of the inventory groups to update. All listed groups receive the same include/exclude lists. |\n| includedCampaignIds `[required]` | String | Comma-separated list of campaign IDs to include in the inventory group(s) (e.g. \"123,456,789\"). Use an empty string to skip. **Replaces the existing included list entirely.** |\n| excludedCampaignIds `[required]` | String | Comma-separated list of campaign IDs to exclude from the inventory group(s) (e.g. \"321,654\"). Use an empty string to skip. **Replaces the existing excluded list entirely.** |\n",
+        "description": "This API allows you to include or exclude specific campaigns from one or more inventory groups in a single call.\n\n**WARNING -- this is a full-replace operation, not additive.** Supplying `includedCampaignIds`/`excludedCampaignIds` REPLACES each targeted group's entire included/excluded campaign lists with exactly what you send -- any campaign not in your list is silently dropped from the group, even if it was included/excluded before this call and you didn't intend to touch it. Fetch and merge the current state yourself before calling this if you want to add to (rather than replace) the existing lists; there is no separate add/remove-delta endpoint.\n",
         "operationId": "includeExcludeInventoryGroup",
         "parameters": [
           {
@@ -2358,7 +2553,7 @@
           "MCP"
         ],
         "summary": "Get Cost Details for provided input",
-        "description": "Retrieves the cost details for a specific campaign, or for a proposed combination of audience/creative/pre-bid targeting before a campaign is created. The request body must include either `campaignId`, or a combination of `audienceIds`, `creativeIds`, `preBidSegmentIds`, and `creativeTypeId`.\n\nThe response includes `thirdPartyCost` -- the resolved 3rd-party cost after applying any campaign-level override set via `saveCampaign`/`saveDraftCampaign`/`editCampaignPatch`/`editDraftCampaign` (see their `thirdPartyCost` request field), falling back to the account-level 3rd-party cost when no override is set.\n\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| campaignId `[optional]` | Integer | Existing campaign ID to look up cost details for. Either this or the fields below must be provided. |\n| owId `[optional]` | Integer | Organization workspace ID. |\n| audienceIds `[optional]` | Array of Integer | Audience segment IDs to estimate data cost for. |\n| creativeIds `[optional]` | Array of Integer | Creative IDs to estimate ad-serving cost for. |\n| preBidSegmentIds `[optional]` | Array of Integer | Pre-bid audience segment IDs to estimate data cost for. |\n| creativeTypeId `[optional]` | Integer | Creative type ID. |\n\n---\n\n#### Response Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| maxBidPrice | Number | Maximum bid price used in the cost calculation. |\n| adServingCost | Number | Ad-serving cost component. |\n| dataCost | Number | Data cost component. |\n| preBidCost | Number | Pre-bid segment cost component. Nullable. |\n| msaExistsWith | String | Name of the partner an MSA exists with, if any. |\n| logoURL | String | Logo URL associated with the MSA partner, if any. |\n| thirdPartyCost | Number | Resolved 3rd-party cost after applying any campaign-level override. |",
+        "description": "Retrieves the cost details for a specific campaign, or for a proposed combination of audience/creative/pre-bid targeting before a campaign is created. The request body must include either `campaignId`, or a combination of `audienceIds`, `creativeIds`, `preBidSegmentIds`, and `creativeTypeId`.\n\nThe response includes `thirdPartyCost` -- the resolved 3rd-party cost after applying any campaign-level override set via `saveCampaign`/`saveDraftCampaign`/`editCampaignPatch`/`editDraftCampaign` (see their `thirdPartyCost` request field), falling back to the account-level 3rd-party cost when no override is set.",
         "operationId": "getCostDetails",
         "parameters": [
           {
@@ -2448,6 +2643,48 @@
                       }
                     }
                   }
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "maxBidPrice": {
+                          "type": "number",
+                          "description": "Maximum bid price used in the cost calculation."
+                        },
+                        "adServingCost": {
+                          "type": "number",
+                          "description": "Ad-serving cost component."
+                        },
+                        "dataCost": {
+                          "type": "number",
+                          "description": "Data cost component."
+                        },
+                        "preBidCost": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "Pre-bid segment cost component."
+                        },
+                        "msaExistsWith": {
+                          "type": "string",
+                          "description": "Name of the partner an MSA exists with, if any."
+                        },
+                        "logoURL": {
+                          "type": "string",
+                          "description": "Logo URL of the MSA partner, if any."
+                        },
+                        "thirdPartyCost": {
+                          "type": "number",
+                          "description": "Resolved 3rd-party cost after any campaign-level override."
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2521,7 +2758,7 @@
           }
         ],
         "requestBody": {
-          "description": "API to get basic details of the campaign. \n\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| pageNo `[optional]` | Number | Page number for the required data. The default value is 1.   |\n| noOfEntries `[optional]` | Number | The maximum number of returned results per page. The default value is 20 and the maximum value is 500. |\n| sortBy `[optional]` | String | Sort the result set by specific field. |\n| order `[optional]` | String | Sorting order Supported values: `asc` or `desc`. The default value is `asc`. |\n| searchField `[optional]` | String | Search the result by provided keyword in the searchField. It filters records by campaign id, campaign name. |\n| campaignIds `[optional]` | Array of Integer | Filter Campaign list by provided campaignIds. |\n| owIds `[optional]` | Array of Integer | Filter Campaign List for provided Customer owIds. |\n| status `[optional]` | Array of String | Filter Campaign List for provided campaign statuses. |\n| responseFields `[optional]` | Array of String | API allows you to request only the fields that you need in the response, which can help reduce unnecessary data transfer and improve performance. <br/> By default, API includes all allowed fields in the response, <br/> allowed values are `id`, `campaignId`, `name`, `creativeTypeId`, `status`, `startTime`, `endTime`, `createdAt`, `modifiedAt`, `owId`, `organizationName`, `organizationLogo` |\n| creativeTypeIds `[optional]` | Array of Integer | Filter Campaign List for provided creative type ids. |\n| campaignTypeIds `[optional]` | Array of Integer | Filter Campaign List for provided campaign type ids. |\n| isAllOwIds `[optional]` | Boolean | `True` when data needs to be provided for all Customer owIds. <br><br> `False` when data needs to be provided for specific customer owIds. |\n| ids `[optional]` | Array of Integer | Selected campaign id List, campaigns with provided ids will be returned first compared to other records. |\n| ioIdsList `[optional]` | Array of Integer | Filter campaign List for provided IO (insertion-order) ids. |\n",
+          "description": "API to get basic details of the campaign.\n",
           "content": {
             "application/json": {
               "schema": {
@@ -2824,7 +3061,7 @@
           "MCP"
         ],
         "summary": "This method will duplicate campaigns within an Insertion Order",
-        "description": "Campaign creation routing: Use this to create, save, or duplicate an advanced or Programmatic-Guaranteed (PG) campaign, as a draft or for immediate submission.\n\nThis operation duplicates one or more existing campaigns into new campaigns with a given start date (and, depending on the source campaign's budget pacing, a required end date).\n\nThis API will duplicate campaigns in the Insertion Order with start date and end date.\n\n**Note:** `ioId` is required (see schema) -- omitting it previously caused a raw, unhandled Java exception (including internal class/method names) to leak through the response instead of a clean validation error. Always supply it.",
+        "description": "Use this to copy or duplicate an existing campaign into a new campaign in an insertion order, or several at once. The source campaign isn't changed.\n\nEach copy gets the flight set by `startDate` and `endDate`; `endDate` is required when the source campaign uses budget pacing.\n\n**Note:** `ioId` is required (see schema) -- omitting it previously caused a raw, unhandled Java exception (including internal class/method names) to leak through the response instead of a clean validation error. Always supply it.",
         "operationId": "duplicateCampaign",
         "parameters": [
           {
@@ -3006,7 +3243,7 @@
           "MCP"
         ],
         "summary": "Save Campaign as a draft",
-        "description": "Campaign creation routing: Use this to create, save, or duplicate an advanced or Programmatic-Guaranteed (PG) campaign, as a draft or for immediate submission.\n\nThis operation is draft -- status `draft`, only `startTime` is required beyond the base 10 fields, and budget/schedule fields are otherwise unchecked (see `saveCampaign` for the non-draft equivalent).\n\nThis API saves the campaign as a draft with given targeting and with `draft` status.\n\n**Budget requirement:** A campaign must be created with a nonzero total budget (`budgetTotal`) and a nonzero daily budget (`budgetDay`) -- even though this draft endpoint does not itself enforce or require them. If the user hasn't specified both, prompt for them before calling this operation. `budgetDay` must not exceed `budgetTotal`.\n\n**Important Notes:**\n- `advertiserDomain` must include the protocol (e.g. `https://www.example.com`)\n- `exchanges` and `publisherAdCategory` accept empty strings even though the schema lists them as required\n- `countryId` uses IQM internal master IDs (e.g. 30100001 for US), not ISO country codes\n- Unlike `exchanges`/`publisherAdCategory`, `creativeIds` does NOT tolerate an empty string -- it fails with a generic, undiagnostic `500 \"Error in saving campaign.\"` rather than a clear validation error. Always supply at least one real creative ID.\n- `startTime` is required even though `budgetDay`/`budgetTotal`/`timezone` are not -- omitting it produces the same generic `500 \"Error in saving campaign.\"`, not a field-named error.",
+        "description": "Use this to create a new advanced campaign as a draft, saved in `draft` status without submitting it for review.\n\nOnly `startTime` is required beyond the base 10 fields; budget and schedule fields are otherwise unchecked.\n\n**Budget requirement:** A campaign must be created with a nonzero total budget (`budgetTotal`) and a nonzero daily budget (`budgetDay`) -- even though this draft endpoint does not itself enforce or require them. If the user hasn't specified both, prompt for them before calling this operation. `budgetDay` must not exceed `budgetTotal`.\n\n**Important Notes:**\n- `advertiserDomain` must include the protocol (e.g. `https://www.example.com`)\n- `exchanges` and `publisherAdCategory` accept empty strings even though the schema lists them as required\n- `countryId` uses IQM internal master IDs (e.g. 30100001 for US), not ISO country codes\n- Unlike `exchanges`/`publisherAdCategory`, `creativeIds` does NOT tolerate an empty string -- it fails with a generic, undiagnostic `500 \"Error in saving campaign.\"` rather than a clear validation error. Always supply at least one real creative ID.\n- `startTime` is required even though `budgetDay`/`budgetTotal`/`timezone` are not -- omitting it produces the same generic `500 \"Error in saving campaign.\"`, not a field-named error.",
         "operationId": "saveDraftCampaign",
         "parameters": [
           {
@@ -3143,7 +3380,7 @@
           "MCP"
         ],
         "summary": "Save Campaign",
-        "description": "Campaign creation routing: Use this to create, save, or duplicate an advanced or Programmatic-Guaranteed (PG) campaign, as a draft or for immediate submission.\n\nThis operation is non-draft -- it creates the campaign in `pending` status and enforces full budget/schedule validation (see `saveDraftCampaign` for the draft equivalent).\n\nThis API saves the campaign with given targeting and with `pending` status.\n\n**Budget requirement:** A campaign must be created with a nonzero total budget (`budgetTotal`) and a nonzero daily budget (`budgetDay`). If the user hasn't specified both, prompt for them before calling this operation. `budgetDay` must not exceed `budgetTotal`.\n\n**Important Notes:**\n- The following fields are required: `campaignName`, `creativeType`, `exchanges`, `publisherAdCategory`, `ioId`, `isAgreementChecked`, `advertiserDomain`, `creativeIds`, `countryId`\n- Do NOT combine `totalBudgetPacing: true` with `budgetDay` — they are incompatible and will cause a 400 error\n- `startTime` uses epoch seconds (Unix timestamp)\n- `advertiserDomain` must include the protocol (e.g. `https://www.example.com`)\n- `exchanges` and `publisherAdCategory` accept empty strings even though they are listed as required\n- `countryId` uses IQM internal master IDs (e.g. 30100001 for US), not ISO country codes\n\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| advertiserDomain | String | add domain |\n| budgetDay | Number | Daily budget |\n| budgetTotal | Number | Total budget |\n| campaignName | String | name of campaign |\n| campaignType | Number | Campaign type id |\n| creativeIds | String | Comma separated creative Ids |\n| creativeType | Number | Creative type id |\n| isAgreementChecked | Boolean | agreement check |\n| maxBid | Number | max bid |\n| startTime | Number | campaign start time |\n| timezone | Number | timezone id. |\n| bidOptimization `[optional]` | Boolean | Optimize bid price based on analysis. |\n| bidPacing `[optional]` | Boolean | Budget is spent equally every hour. |\n| impressionCapping `[optional]` | Number | Maximum impressions in one inventory. |\n| maxDayClicks `[optional]` | Number | Maximum daily clicks |\n| totalClicks `[optional]` | Number | Total clicks |\n| maxDayImpressions `[optional]` | Number | Maximum daily impressions |\n| totalImpressions `[optional]` | Number | Total impressions |\n| maxDayConversions `[optional]` | Number | Maximum daily conversions |\n| totalConversions `[optional]` | Number | Total conversions |\n| conversionType `[optional]` | String | User conversion type. Allowed values: 'install', 'non-install'. |\n| appURL `[optional]` | String | If conversion type is install, specify URL of inventory. |\n| targetCPI `[optional]` | Number | Cost per install if conversion type is install. |\n| carriers `[optional]` | String | Carrier targeting. Value in form of String of comma separated IDs of targeted carrier(s). |\n| networkType `[optional]` | String | Network targeting. Value in form of String of comma separated IDs of targeted network(s). |\n| deviceType `[optional]` | String | Device targeting. Value in form of String of comma separated IDs of targeted device type(s). |\n| trafficType `[optional]` | String | Traffic type targeting. Value in form of String of comma separated IDs of targeted traffic type(s). |\n| manufacturer `[optional]` | String | Manufacturer targeting. Value in form of String of comma separated IDs of targeted manufacturer type(s). |\n| os `[optional]` | String | OS targeting. Value in form of String of comma separated IDs of targeted OS. |\n| osVersion `[optional]` | String | OS version targeting. Value in form of String of comma separated IDs of targeted OS version based on targeted OS. |\n| exchanges `[optional]` | String | Targeted exchanges. Value in form of String of comma separated IDs of exchanges. |\n| prebidAudienceSegmentIdList `[optional]` | Array | Prebid Audience Segment Ids to attach campaign to segment Ids. |\n| whiteListedDeviceId `[optional]` | String | Target Device Ids. Value in form of String of comma separated device IDs. |\n| whiteListedIp `[optional]` | String | IPV4 address. Value in form of String of comma separated IP Address. |\n| whiteListedAppId `[optional]` | String | iOS app ID |\n| whiteListedPackageName `[optional]` | String | Android package names. Value in form of String of comma separated package names. |\n| whiteListedSiteDomain `[optional]` | String | Target sites. Value in form of String of comma separated domain urls. |\n| blackListedDeviceId `[optional]` | String | Target Device Ids. Value in form of String of comma separated device IDs. |\n| blackListedIp `[optional]` | String | IPV4 address. Value in form of String of comma separated IP Address. |\n| blackListedAppId `[optional]` | String | iOS app ID |\n| blackListedPackageName `[optional]` | String | Android package names. Value in form of String of comma separated package names. |\n| blackListedSiteDomain `[optional]` | String | Target sites. Value in form of String of comma separated domain urls. |\n| publisherAdCategory `[optional]` | String | Target Publisher ad category. Value in form of String of comma separated IDs. |\n| ioId | Number | Target Insertion OrderId in which this campaign belongs. |\n| blackListedInventoryGroupIds `[optional]` | String | Target already created Inventory groups. Value in form of String of comma separated IDs. |\n| whiteListedInventoryGroupIds `[optional]` | String | Target already created Inventory groups. Value in form of String of comma separated IDs. |\n| blackListedCustomAudienceIds `[optional]` | String | Target already created custom audience Groups. Value in form of String of comma separated IDs. |\n| whiteListedCustomAudienceIds `[optional]` | String | Target already created custom audience Groups. Value in form of String of comma separated IDs. |\n| blackListedAudienceSegmentGroupIds `[optional]` | String | Target already created audience segment Groups. Value in form of String of comma separated IDs. |\n| whiteListedAudienceSegmentGroupIds `[optional]` | String | Target already created audience segment Groups. Value in form of String of comma separated IDs. |\n| blackListedConversionTagIds `[optional]` | String | Target already created conversion tags. Value in form of String of comma separated IDs. |\n| whiteListedConversionTagIds `[optional]` | String | Target already created conversion tags. Value in form of String of comma separated IDs. |\n| userDealId `[optional]` | String | User specific deal IDs. Value in form of String of comma separated deal IDs. |\n| groupDealId `[optional]` | String | Group of selected deals. Value in form of String of comma separated deal IDs. |\n| politicalAdvertiserClientId `[optional]` | Number | Id of political advertiser in case of campaign is political campaign. |\n| stateIds `[optional]` | String | State Target (It will be considered as White list State Target). Value in form of String of comma separated IDs. |\n| whiteListedStateIds `[optional]` | String | White list State Target . Value in form of String of comma separated IDs. |\n| blackListedStateIds `[optional]` | String | Black list State Target . Value in form of String of comma separated IDs. |\n| countryId | String | Country Target |\n| dmaIds `[optional]` `deprecated` | String | DMA Target. Value in form of String of comma separated IDs. |\n| whiteListedDmaIds `[optional]` | String | white list DMA Target. Value in form of String of comma separated IDs. |\n| blackListedDmaIds `[optional]` | String | black list DMA Target. Value in form of String of comma separated IDs. |\n| senateDistrictIds `[optional]` `deprecated` | String | Senate districts Target. Value in form of String of comma separated IDs. |\n| whiteListedSenateDistrictIds `[optional]` | String | white list senate districts Target. Value in form of String of comma separated IDs. |\n| blackListedSenateDistrictIds `[optional]` | String | black list senate districts Target. Value in form of String of comma separated IDs. |\n| congressionalDistrictIds `[optional]` `deprecated` | String | Congressional districts Target. Value in form of String of comma separated IDs. |\n| whiteListedCongressionalDistrictIds `[optional]` | String | white list congressional districts Target. Value in form of String of comma separated IDs. |\n| blackListedCongressionalDistrictIds `[optional]` | String | black list congressional districts Target. Value in form of String of comma separated IDs. |\n| houseDistrictIds `[optional]` `deprecated` | String | House districts Target. Value in form of String of comma separated IDs. |\n| whiteListedHouseDistrictIds `[optional]` | String | white list house districts Target. Value in form of String of comma separated IDs. |\n| blackListedHouseDistrictIds `[optional]` | String | black list house districts Target. Value in form of String of comma separated IDs. |\n| geoRadiusDetails `[optional]` `deprecated` | String | To target custom ares in circle or polygon. Value in form of JSON. |\n| whiteListedGeoRadiusDetails `[optional]` | String | To white list custom ares in circle or polygon. Value in form of JSON. |\n| blackListedGeoRadiusDetails `[optional]` | String | To black list custom ares in circle or polygon. Value in form of JSON. |\n| zipcodes `[optional]` `deprecated` | String | ZipCode Target. Value in form of String of comma separated IDs. |\n| whiteListedZipcodes `[optional]` | String | white list zipCode Target. Value in form of String of comma separated IDs. |\n| blackListedZipcodes `[optional]` | String | black list zipCode Target. Value in form of String of comma separated IDs. |\n| locationFileIds `[optional]` | String | Target location by uploading file. Value in form of String of comma separated csv file ids.(pre uploaded) |\n| whiteListedLocationIds `[optional]` | String | white list location ids from uploaded files. Value in form of String of comma separated location ids. |\n| blackListedLocationIds `[optional]` | String | black list location ids from uploaded files. Value in form of String of comma separated location ids. |\n| whiteListedCityIds `[optional]` | String | white list city Target. Value in form of String of comma separated IDs. |\n| blackListedCityIds `[optional]` | String | black list city Target. Value in form of String of comma separated IDs. |\n| whiteListedCountyIds `[optional]` | String | white list county Target. Value in form of String of comma separated IDs. |\n| blackListedCountyIds `[optional]` | String | black list county Target. Value in form of String of comma separated IDs. |\n| ageRangeIds `[optional]` | String | Target age range. Value in form of string of comma separated IDs. |\n| genderIds `[optional]` | String | Target gender. Value in form of String of comma-separated IDs. |\n| interestIds `[optional]` | String | Target user interest. Value in form of a string of comma-separated IDs. |\n| incomeRangeIds `[optional]` | String | Target user income range. Value in form of a string of comma-separated IDs. |\n| languageIds `[optional]` | String | Target user language. Value in form of a string of comma-separated IDs. |\n| ethnicityIds `[optional]` | String | Target user ethnicity. Value in form of a string of comma-separated ID. |\n| schedule `[optional]` | String\\[\\]\\[\\] | key as \\[0 to 6\\] maps to \\[Monday to Sunday\\] & values \\[\\['hh:mm:ss','hh:mm:ss'\\], ...\\] |\n| conversionIds `[optional]` | String | Target pixel conversions. Value in form of a string of comma-separated ID. |\n| isAdvanceAudioVideoTargeted | Boolean | To indicate if the advance targeting is enabled if this is true, 'creativeAdvanceTargeting' is optional and it is assumed that every video creative segment is targeted. |\n| isBidPacing | Boolean | To indicate whether the bid shading is enabled. |\n| creativeAdvanceTargeting | JSON Map: String to Integer | Map of Creative advanced targeting group to list of creative advance targeting segment ids. |\n| campaignEstimatorMetaData | JSON | Campaign  Estimator data with `reachMeta`, `landScapeMeta` and `sliderMeta`  |\n\n---\n\n#### Scheduling example\n\n```\n\"scheduling\": {\n    \"0\": [\n      [\n        \"03:00:00\",\n        \"05:00:00\"\n      ],\n      [\n        \"06:00:00\",\n        \"11:00:00\"\n      ]\n    ]\n}\n\n```\n\n---\n\n#### GeoRadiusDetails example (below is the common format for whitelist and blacklist both)\n\n```\n\"whiteListedGeoRadiusDetails\" : [\n        {\n            \"unit\": \"mile\",\n            \"address\": \"Denver, CO 80202, USA\",\n            \"latitude\": 39.739235,\n            \"radius\": 2,\n            \"type\": \"circle\",\n            \"longitude\": -104.99025,\n            \"sid\": \"4666\",\n            \"cid\": \"246\"\n        },\n        {\n            \"unit\": \"mile\",\n            \"address\": \"Grand Lake, CO 80447, USA\",\n            \"latitude\": 40.19427,\n            \"radius\": 1,\n            \"type\": \"circle\",\n            \"longitude\": -105.84889,\n            \"sid\": \"4666\",\n            \"cid\": \"246\"\n        },\n        {\n            \"unit\": \"mile\",\n            \"address\": \"Yonkers, NY 10710, USA\",\n            \"latitude\": 40.95017,\n            \"radius\": 3,\n            \"type\": \"circle\",\n            \"longitude\": -73.84669,\n            \"sid\": \"4694\",\n            \"cid\": \"246\"\n        },\n        {\n            \"polypath\": [\n                {\n                    \"lng\": -112.05635319323119,\n                    \"lat\": 40.80285757668772\n                },\n                {\n                    \"lng\": -111.44111881823119,\n                    \"lat\": 38.15773779255543\n                },\n                {\n                    \"lng\": -108.45283756823119,\n                    \"lat\": 39.25508137287102\n                },\n                {\n                    \"lng\": -109.15596256823119,\n                    \"lat\": 41.266931755469045\n                }\n            ],\n            \"unit\": \"mile\",\n            \"address\": \"Dry Creek Rd, Utah, USA\",\n            \"latitude\": 39.712334774012234,\n            \"type\": \"custom\",\n            \"radius\": 164.41,\n            \"longitude\": -110.25459538073119,\n            \"sid\": \"4709\",\n            \"cid\": \"246\"\n        },\n        {\n            \"polypath\": [\n                {\n                    \"lng\": -98.60998217413051,\n                    \"lat\": 39.527470270360105\n                },\n                {\n                    \"lng\": -93.16076342413051,\n                    \"lat\": 41.662771525199084\n                }\n            ],\n            \"unit\": \"mile\",\n            \"address\": \"Nebraska City, NE 68410, USA\",\n            \"latitude\": 40.595120897779594,\n            \"type\": \"square\",\n            \"radius\": 259.09,\n            \"longitude\": -95.88537279913051,\n            \"sid\": \"4689\",\n            \"cid\": \"246\"\n        }\n    ]\n\n```",
+        "description": "Use this to create a new advanced campaign and submit it for review, in `pending` status.\n\nFull budget and schedule validation applies.\n\n**Budget requirement:** A campaign must be created with a nonzero total budget (`budgetTotal`) and a nonzero daily budget (`budgetDay`). If the user hasn't specified both, prompt for them before calling this operation. `budgetDay` must not exceed `budgetTotal`.\n\n**Important Notes:**\n- The following fields are required: `campaignName`, `creativeType`, `exchanges`, `publisherAdCategory`, `ioId`, `isAgreementChecked`, `advertiserDomain`, `creativeIds`, `countryId`\n- Do NOT combine `totalBudgetPacing: true` with `budgetDay` — they are incompatible and will cause a 400 error\n- `startTime` uses epoch seconds (Unix timestamp)\n- `advertiserDomain` must include the protocol (e.g. `https://www.example.com`)\n- `exchanges` and `publisherAdCategory` accept empty strings even though they are listed as required\n- `countryId` uses IQM internal master IDs (e.g. 30100001 for US), not ISO country codes",
         "operationId": "saveCampaign",
         "parameters": [
           {
@@ -3325,7 +3562,7 @@
           "MCP"
         ],
         "summary": "Get campaign budget info and graph details",
-        "description": "Calculates and returns campaign budget and impression information. Derives any missing budget or daily-impression value from the supplied combination of total budget, timezone, daily budget, start/end time, and budget type. When a `scheduling` map is provided, daily amounts are proportionally distributed across scheduled hours only. Pass `isGraphInfoRequired: true` to include per-day graph data in the response.\n\n**Method change note:** this operation was `GET` with query-string parameters prior to 2026-09-01; it is now `POST` with a JSON request body so that the `scheduling` map (not expressible as query params) can be supplied. Existing callers must switch from query params to a JSON body.\n\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| campaignId `[optional]` | Integer | Existing campaign ID to calculate budget info for. |\n| budgetTotal `[optional]` | Number | Total budget amount in dollars. |\n| budgetDay `[optional]` | Number | Daily budget amount in dollars. |\n| fixedDailyBudget `[optional]` | Boolean | Whether the daily budget is a fixed amount every day. Defaults to false. |\n| startTime | Number | Campaign start time as an epoch timestamp in seconds. |\n| endTime `[optional]` | Number | Campaign end time as an epoch timestamp in seconds. Required to derive total/daily budget for impression-based or PG campaigns. |\n| timezone | Number | Timezone ID for the campaign. |\n| isGraphInfoRequired `[optional]` | Boolean | Set to true to include per-day graph data (`graphInfo`) in the response. |\n| totalImpressions `[optional]` | Number | Total impressions for an impression-based (budgetTypeId: 2) campaign. |\n| budgetTypeId `[optional]` | Number | Budget type ID -- 1 for dollar-based, 2 for impression-based. |\n| maxBid `[optional]` | Number | Maximum bid price for the campaign. |\n| dailyImpressions `[optional]` | Number | Daily impressions target for an impression-based campaign. |\n| campaignTypeId `[optional]` | Number | Campaign type ID. Defaults to 1 (standard). |\n| spendingBudget `[optional]` | Number | PG campaign spending budget amount, distinct from budgetTotal. |\n| scheduling `[optional]` | JSON Map: String to Array | Keys `\"0\"`-`\"6\"` map to Monday-Sunday; values are arrays of `[\"HH:mm:ss\", \"HH:mm:ss\"]` time ranges restricting which hours budget is distributed across. |\n\n---\n\n#### Scheduling example\n\n```\n\"scheduling\": {\n    \"0\": [[\"09:00:00\", \"17:00:00\"]],\n    \"1\": [[\"09:00:00\", \"17:00:00\"]]\n}\n```",
+        "description": "Calculates and returns campaign budget and impression information. Derives any missing budget or daily-impression value from the supplied combination of total budget, timezone, daily budget, start/end time, and budget type. When a `scheduling` map is provided, daily amounts are proportionally distributed across scheduled hours only. Pass `isGraphInfoRequired: true` to include per-day graph data in the response.\n\n**Method change note:** this operation was `GET` with query-string parameters prior to 2026-09-01; it is now `POST` with a JSON request body so that the `scheduling` map (not expressible as query params) can be supplied. Existing callers must switch from query params to a JSON body.\n\n---\n\n#### Scheduling example\n\n```\n\"scheduling\": {\n    \"0\": [[\"09:00:00\", \"17:00:00\"]],\n    \"1\": [[\"09:00:00\", \"17:00:00\"]]\n}\n```",
         "operationId": "getCampaignBudgetInfo",
         "parameters": [
           {
@@ -3471,7 +3708,7 @@
           "MCP"
         ],
         "summary": "Assign/Un-assign creatives targeting from campaigns",
-        "description": "This API assigns/un-assigns creatives from campaigns.\n\n\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| assignedCampaignIds `[optional]` | Array of Integer | List of campaign IDs for assigning creative targeting. |\n| removedCampaignIds `[optional]` | Array of Integer | List of campaign IDs for un-assigning/removing creative targeting. |\n| creativeIds | Array of Integer | List of creatives for assign/un-assign. |\n",
+        "description": "This API assigns/un-assigns creatives from campaigns.\n",
         "operationId": "createCampaignCreativeTargeting",
         "parameters": [
           {
@@ -3602,7 +3839,7 @@
           "MCP"
         ],
         "summary": "Bulk Assign/De-assign PMP Deals to/from Campaigns",
-        "description": "Performs bulk assignment or de-assignment of PMP deals to/from campaigns based on the provided operations.\n\n**Request Body Details**:\n| Field       | Type   | Description                                                            |\n|-------------|--------|------------------------------------------------------------------------|\n| operations  | Array  | List of operations specifying the action, campaign IDs and PMP deal IDs |\n| action      | String | Action to perform: `ASSIGN` or `DEASSIGN` (case-sensitive, uppercase)                              |\n| campaignIds | Array  | List of campaign IDs to be assigned/de-assigned PMP deals               |\n| pmpDealIds  | Array  | List of PMP deal IDs to assign/de-assign to/from campaigns              |\n",
+        "description": "Performs bulk assignment or de-assignment of PMP deals to/from campaigns based on the provided operations.\n",
         "operationId": "managePMPDealCampaignMappings",
         "parameters": [
           {
@@ -3726,7 +3963,7 @@
           "MCP"
         ],
         "summary": "It will edit the already created PG Campaign for advertiser.",
-        "description": "Given API edit already created PG Campaign for advertiser User. User can edit any information from mentioned below fields\n\n---\n\n#### Request Body Detail\n\n|  **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| pgCampaignInfoVO |Object| Object contains of campaign information| |\n| campaignName | String | Name of the given campaign|\n| timeZoneId | int | Represent timezone of campaign|\n| totalImpressions | int | Targeted impressions for impression based campaign as budget |\n| maxBid | double | Maximum allowed bid price for campaign|\n| startTime | long | Start time of the campaign in epoch seconds|\n| endTime | long | End time of the campaign in epoch seconds |\n| advertiserDomain | String | Domain of the advertiser user|\n| budgetTotal | double | Total budget of the campaign in dollar for dollar based campaign|\n| creativeTargeting | Object | consist of campaign creative targeting details|\n| creativeTypeId | int | Type Id of creatives attached with campaign  |\n| creativeIds | String | Ids of creatives attached with campaign |\n| inventoryTargeting | Object | Consist of campaign PG deal targeting details|\n| pgDealIds | String | Ids of PG Deal attached with campaign |\n| conversionTargeting | Object | Consist of campaign conversion targeting details |\n| conversionTypeId | int | Type Id of conversion attached with campaign|\n| conversionIds | String | Ids of conversion attached with campaign |\n| politicalAdvertiserClientId | int | Advertiser client Id if User is political advertiser |\n| countryId | int | Id of the targeted country |\n",
+        "description": "Use this to update or edit an existing Programmatic-Guaranteed (PG) campaign.\n",
         "operationId": "editPGCampaign",
         "parameters": [
           {
@@ -3883,7 +4120,7 @@
           "MCP"
         ],
         "summary": "Bulk Assign/Deassign PG Deals to/from Campaigns",
-        "description": "Performs bulk assignment or deassignment of PG deals to/from campaigns based on the provided operations.\n\n**Request Body Details**:\n| Field       | Type   | Description                                                            |\n|-------------|--------|------------------------------------------------------------------------|\n| operations  | Array  | List of operations specifying the action, campaign IDs and PG deal IDs |\n| action      | String | Action to perform: `ASSIGN` or `DEASSIGN` (case-sensitive, uppercase)                              |\n| campaignIds | Array  | List of campaign IDs to be assigned/deassigned PG deals                |\n| pgDealIds   | Array  | List of PG deal IDs to assign/deassign to/from campaigns               |\n\n**Note:** `ASSIGN` against a campaign that isn't Programmatic Guaranteed type (`campaignTypeId` must be `2`) returns a generic `500 \"Server encountered an error!\"` rather than a clear validation error. Confirm the target campaign's type before assigning a PG deal.",
+        "description": "Performs bulk assignment or deassignment of PG deals to/from campaigns based on the provided operations.\n\n**Note:** `ASSIGN` against a campaign that isn't Programmatic Guaranteed type (`campaignTypeId` must be `2`) returns a generic `500 \"Server encountered an error!\"` rather than a clear validation error. Confirm the target campaign's type before assigning a PG deal.",
         "operationId": "managePgDealCampaignMappings",
         "parameters": [
           {
@@ -4039,7 +4276,7 @@
           "MCP"
         ],
         "summary": "It will edit the already created Draft PG Campaign for advertiser.",
-        "description": "Given API edit already created Draft PG Campaign for advertiser User. User can edit any information from mentioned below fields\n\n---\n\n#### Request Body Detail\n\n|  **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| pgCampaignInfoVO |Object| Object contains of campaign information| |\n| campaignName | String | Name of the given campaign|\n| timeZoneId | int | Represent timezone of campaign|\n| totalImpressions | int | Targeted impressions for impression based campaign as budget |\n| maxBid | double | Maximum allowed bid price for campaign|\n| startTime | long | Start time of the campaign in epoch seconds|\n| endTime | long | End time of the campaign in epoch seconds |\n| advertiserDomain | String | Domain of the advertiser user|\n| budgetTotal | double | Total budget of the campaign in dollar for dollar based campaign|\n| creativeTargeting | Object | consist of campaign creative targeting details|\n| creativeTypeId | int | Type Id of creatives attached with campaign  |\n| creativeIds | String | Ids of creatives attached with campaign |\n| inventoryTargeting | Object | Consist of campaign PG deal targeting details|\n| pgDealIds | String | Ids of PG Deal attached with campaign |\n| conversionTargeting | Object | Consist of campaign conversion targeting details |\n| conversionTypeId | int | Type Id of conversion attached with campaign|\n| conversionIds | String | Ids of conversion attached with campaign |\n| politicalAdvertiserClientId | int | Advertiser client Id if User is political advertiser |\n| countryId | int | Id of the targeted country |\n\n**⚠️ Non-editable fields:** `budgetTypeId` and `ioId` cannot be changed on an existing PG campaign. Attempting to modify these will result in an error.\n",
+        "description": "Use this to update or edit an existing draft Programmatic-Guaranteed (PG) campaign.\n\n**⚠️ Non-editable fields:** `budgetTypeId` and `ioId` cannot be changed on an existing PG campaign. Attempting to modify these will result in an error.\n",
         "operationId": "editDraftPGCampaign",
         "parameters": [
           {
@@ -4338,7 +4575,7 @@
           "MCP"
         ],
         "summary": "It will edit the insertion order details for campaign on IO creation.",
-        "description": "This API will edit IO and inserts its details with the added details.\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| ioName `[optional]`  | String | Name to be updated for the IO |\n| ioEndTime `[optional]`  | Long | IO end time that is to be updated in epochs (milliseconds) |\n| ioTotalBudget `[optional]`  | Double | IO total budget to be updated. |\n| ioTimeZoneId `[optional]`  | Integer | IO time zone id to be updated |\n| ioTotalImpressions `[optional]`  | Long | IO total impressions to be updated. |\n| isAutoSumIoTotalBudget `[optional]`  | Boolean | Whether the IO total budget is auto-summed from campaign budgets. When true, do NOT include ioTotalBudget. |\n",
+        "description": "This API will edit IO and inserts its details with the added details.\n",
         "operationId": "editIODetails",
         "parameters": [
           {
@@ -4431,6 +4668,162 @@
                 },
                 "schema": {
                   "$ref": "#/components/schemas/CommonResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/cmp/campaign/update-name/{campaignId}": {
+      "patch": {
+        "tags": [
+          "MCP"
+        ],
+        "summary": "Update campaign name",
+        "description": "Use this to rename a campaign. Only its name changes.\n\nUpdates only the name of the specified campaign. The campaign must belong to a workspace accessible to the logged-in user.\n",
+        "operationId": "updateCampaignName",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "X-IAA-OW-ID",
+            "in": "header",
+            "description": "Organization Workspace Id",
+            "schema": {
+              "type": "string",
+              "example": "1",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization Bearer Token",
+            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
+            "style": "simple",
+            "schema": {
+              "type": "string",
+              "example": "{{bearer_token}}"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "campaignName": "Name Edit Test"
+              },
+              "schema": {
+                "type": "object",
+                "required": [
+                  "campaignName"
+                ],
+                "properties": {
+                  "campaignName": {
+                    "type": "string",
+                    "description": "New name of the campaign.",
+                    "example": "Name Edit Test"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Campaign not accessible to the user": {
+                    "description": "Campaign not accessible to the user",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Organization is not allowed to access requested campaign."
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden!"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Missing campaign name": {
+                    "description": "Missing campaign name",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "CampaignName can not be null or empty",
+                          "field": "campaignName"
+                        }
+                      ]
+                    }
+                  },
+                  "Campaign not found": {
+                    "description": "Campaign not found",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "No campaign found with given campaign Id",
+                          "field": "campaignId"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -4665,7 +5058,7 @@
           "MCP"
         ],
         "summary": "Update campaign",
-        "description": "This API updates campaign. Whichever fields needs to updated only those needs to be sent in request body.\n\nIf campaign is in `DRAFT` mode that this api will automatically update status from `DRAFT` to `PENDING`. In all other cases it will not update status.\n\n**`totalImpressions` / `budgetTotal` requirement:** Always send both fields explicitly. For an impression-based campaign, provide the applicable `totalImpressions` value and pass `budgetTotal` as `0`. For a dollar-based campaign, provide the applicable `budgetTotal` value and pass `totalImpressions` as `0`. Omitting either field can trigger an uncaught server error (500) rather than a validation message, particularly for a campaign that originated as a `draft` and never had the field set.\n\n---\n\n#### Request Body Detail\n\n| **Field** | **Type** | **Description** |\n| --- | --- | --- |\n| id | Integer | campaign id |\n| campaignName | String | campaign name |\n| advertiserDomain | String | add domain |\n| creativeType | Number | Creative type id |\n| campaignType | Number | Campaign type id |\n| totalBudgetPacing `[optional]` | Boolean | Budget is spent equally every hour. |\n| budgetDay | Number | Daily budget for campaign serving daily |\n| budgetTotal | Number | Total budget for campaign serving period. See the `totalImpressions` / `budgetTotal` requirement note above. |\n| maxBid | Number | max bid for each bid request |\n| timezone | Number | timezone id for campaign |\n| startTime | Number | campaign start time |\n| endTime | Number | campaign end time |\n| status | String | status of campaign |\n| creativeIds | Number | camapign creation time update |\n| excludeFromPlatformServing | Boolean | exclude campaign from platform serving |\n| forTest | Boolean | indicates campaign for test |\n| modifiedDate | Timestamp | campign modified date |\n| dspMarginJson | String | campaign dsp marging json |\n| platformMarginJson | String | campaign platform marging json |\n| dspMargin | Integer | camapign dsp margin number |\n| platformMargin | Integer | camapign platform margin number |\n| userDealMargin | Integer | camapign user deal margin number |\n| bidStrategyFlag | Boolean | bid statergy allowed or not for user |\n| bidOptimization `[optional]` | Boolean | Optimize bid price based on analysis. |\n| bidPacing `[optional]` | Boolean | Budget is spent equally every hour. |\n| impressionCapping `[optional]` | Number | Maximum impressions in one inventory. |\n| maxDayClicks `[optional]` | Number | Maximum daily clicks |\n| totalClicks `[optional]` | Number | Total clicks |\n| maxDayImpressions `[optional]` | Number | Maximum daily impressions |\n| totalImpressions `[optional]` | Number | Total impressions. See the `totalImpressions` / `budgetTotal` requirement note above. |\n| maxDayConversions `[optional]` | Number | Maximum daily conversions |\n| totalConversions `[optional]` | Number | Total conversions |\n| spentScale | Boolean | spent scale on/off |\n| creativeIds | String | Targeted creative ids |\n| targetCPI | Long | Target CPI for Campaign Serving |\n| conversionType `[optional]` | String | User conversion type. Allowed values: 'install', 'non-install'. |\n| conversionTypeId `[optional]` | int | Conversion type Id which represents the type of conversion attached to it. This parameter is mandatory with conversionIds. [Here](?path=/Conversion%20API/getListOfConversionTypes) is the list of supported conversion types. |\n| appURL `[optional]` | String | If conversion type is install, specify URL of inventory. |\n| targetCPI `[optional]` | Number | Cost per install if conversion type is install. |\n| technologyFlag | Boolean | technology enabled or disblebed based on policy of user |\n| carriers `[optional]` | String | Carrier targeting. Value in form of String of comma separated IDs of targeted carrier(s). |\n| networkType `[optional]` | String | Network targeting. Value in form of String of comma separated IDs of targeted network(s). |\n| deviceType `[optional]` | String | Device targeting. Value in form of String of comma separated IDs of targeted device type(s). |\n| trafficType `[optional]` | String | Traffic type targeting. Value in form of String of comma separated IDs of targeted traffic type(s). |\n| manufacturer `[optional]` | String | Manufacturer targeting. Value in form of String of comma separated IDs of targeted manufacturer type(s). |\n| os `[optional]` | String | OS targeting. Value in form of String of comma separated IDs of targeted OS. |\n| osVersion `[optional]` | String | OS version targeting. Value in form of String of comma separated IDs of targeted OS version based on targeted OS. |\n| exchanges `[optional]` | String | Targeted exchanges. Value in form of String of comma separated IDs of exchanges. |\n| prebidAudienceSegmentIdList `[optional]` | Array | Prebid Audience Segment Ids to attach campaign to segment Ids. |\n| device `[optional]` | String | Targeted devices as string |\n| whiteListedDeviceId `[optional]` | String | Target Device Ids. Value in form of String of comma separated device IDs. |\n| whiteListedIp `[optional]` | String | IPV4 address. Value in form of String of comma separated IP Address. |\n| whiteListedAppId `[optional]` | String | iOS app ID |\n| whiteListedPackageName `[optional]` | String | Android package names. Value in form of String of comma separated package names. |\n| whiteListedSiteDomain `[optional]` | String | Target sites. Value in form of String of comma separated domain urls. |\n| blackListedDeviceId `[optional]` | String | Target Device Ids. Value in form of String of comma separated device IDs. |\n| blackListedIp `[optional]` | String | IPV4 address. Value in form of String of comma separated IP Address. |\n| blackListedAppId `[optional]` | String | iOS app ID |\n| blackListedPackageName `[optional]` | String | Android package names. Value in form of String of comma separated package names. |\n| blackListedSiteDomain `[optional]` | String | Target sites. Value in form of String of comma separated domain urls. |\n| publisherAdCategory `[optional]` | String | Target Publisher ad category. Value in form of String of comma separated IDs. |\n| blackListedInventoryGroupIds `[optional]` | String | Target already created Inventory groups. Value in form of String of comma separated IDs. |\n| whiteListedInventoryGroupIds `[optional]` | String | Target already created Inventory groups. Value in form of String of comma separated IDs. |\n| blackListedCustomAudienceIds `[optional]` | String | Target already created custom audience Groups. Value in form of String of comma separated IDs. |\n| whiteListedCustomAudienceIds `[optional]` | String | Target already created custom audience Groups. Value in form of String of comma separated IDs. |\n| blackListedAudienceSegmentGroupIds `[optional]` | String | Target already created audience segment Groups. Value in form of String of comma separated IDs. |\n| whiteListedAudienceSegmentGroupIds `[optional]` | String | Target already created audience segment Groups. Value in form of String of comma separated IDs. |\n| blackListedConversionTagIds `[optional]` | String | Target already created conversion tags. Value in form of String of comma separated IDs. |\n| whiteListedConversionTagIds `[optional]` | String | Target already created conversion tags. Value in form of String of comma separated IDs. |\n| userDealId `[optional]` | String | User specific deal IDs. Value in form of String of comma separated deal IDs. |\n| groupDealId `[optional]` | String | Group of selected deals. Value in form of String of comma separated deal IDs. |\n| politicalAdvertiserClientId `[optional]` | Number | Id of political advertiser in case of campaign is political campaign. |\n| stateIds `[optional]` | String | State Target (It will be considered as White list State Target). Value in form of String of comma separated IDs. |\n| whiteListedStateIds `[optional]` | String | White list State Target . Value in form of String of comma separated IDs. |\n| blackListedStateIds `[optional]` | String | Black list State Target . Value in form of String of comma separated IDs. |\n| countryId | String | Country Target |\n| dmaIds `[optional]` `deprecated` | String | DMA Target. Value in form of String of comma separated IDs. |\n| whiteListedDmaIds `[optional]` | String | white list DMA Target. Value in form of String of comma separated IDs. |\n| blackListedDmaIds `[optional]` | String | black list DMA Target. Value in form of String of comma separated IDs. |\n| senateDistrictIds `[optional]` `deprecated` | String | Senate districts Target. Value in form of String of comma separated IDs. |\n| whiteListedSenateDistrictIds `[optional]` | String | white list senate districts Target. Value in form of String of comma separated IDs. |\n| blackListedSenateDistrictIds `[optional]` | String | black list senate districts Target. Value in form of String of comma separated IDs. |\n| congressionalDistrictIds `[optional]` `deprecated` | String | Congressional districts Target. Value in form of String of comma separated IDs. |\n| whiteListedCongressionalDistrictIds `[optional]` | String | white list congressional districts Target. Value in form of String of comma separated IDs. |\n| blackListedCongressionalDistrictIds `[optional]` | String | black list congressional districts Target. Value in form of String of comma separated IDs. |\n| houseDistrictIds `[optional]` `deprecated` | String | House districts Target. Value in form of String of comma separated IDs. |\n| whiteListedHouseDistrictIds `[optional]` | String | white list house districts Target. Value in form of String of comma separated IDs. |\n| blackListedHouseDistrictIds `[optional]` | String | black list house districts Target. Value in form of String of comma separated IDs. |\n| geoRadiusDetails `[optional]` `deprecated` | String | To target custom ares in circle or polygon. Value in form of JSON. |\n| whiteListedGeoRadiusDetails `[optional]` | String | To white list custom ares in circle or polygon. Value in form of JSON. |\n| blackListedGeoRadiusDetails `[optional]` | String | To black list custom ares in circle or polygon. Value in form of JSON. |\n| zipcodes `[optional]` `deprecated` | String | ZipCode Target. Value in form of String of comma separated IDs. |\n| whiteListedZipcodes `[optional]` | String | white list zipCode Target. Value in form of String of comma separated IDs. |\n| blackListedZipcodes `[optional]` | String | black list zipCode Target. Value in form of String of comma separated IDs. |\n| locationFileIds `[optional]` | String | Target location by uploading file. Value in form of String of comma separated csv file ids.(pre uploaded) |\n| whiteListedLocationIds `[optional]` | String | white list location ids from uploaded files. Value in form of String of comma separated location ids. |\n| blackListedLocationIds `[optional]` | String | black list location ids from uploaded files. Value in form of String of comma separated location ids. |\n| whiteListedCityIds `[optional]` | String | white list city Target. Value in form of String of comma separated IDs. |\n| blackListedCityIds `[optional]` | String | black list city Target. Value in form of String of comma separated IDs. |\n| whiteListedCountyIds `[optional]` | String | white list county Target. Value in form of String of comma separated IDs. |\n| blackListedCountyIds `[optional]` | String | black list county Target. Value in form of String of comma separated IDs. |\n| ageRangeIds `[optional]` | String | Target age range. Value in form of string of comma separated IDs. |\n| genderIds `[optional]` | String | Target gender. Value in form of String of comma-separated IDs. |\n| interestIds `[optional]` | String | Target user interest. Value in form of a string of comma-separated IDs. |\n| incomeRangeIds `[optional]` | String | Target user income range. Value in form of a string of comma-separated IDs. |\n| languageIds `[optional]` | String | Target user language. Value in form of a string of comma-separated IDs. |\n| ethnicityIds `[optional]` | String | Target user ethnicity. Value in form of a string of comma-separated ID. |\n| schedule \\[optional\\] | String\\[\\]\\[\\] | key as \\[0 to 6\\] maps to \\[Monday to Sunday\\] & values \\[\\['hh:mm:ss','hh:mm:ss'\\], ...\\] |\n| campaignIabCategoryIds `[optional]` | String | Target iab categories. Value in form of a string of comma-separated ID. Only super user can update iab categories |\n| isAdvanceAudioVideoTargeted | Boolean | To indicate if the advance targeting is enabled if this is true, 'creativeAdvanceTargeting' is optional and it is assumed that every video creative segment is targeted. |\n| isBidShading | Boolean | To indicate if the bid shading is enabled |\n| creativeAdvanceTargeting | JSON Map: String to Integer | Map of Creative advanced targeting group to list of creative advance targeting segment ids. |\n| campaignEstimatorMetaData | JSON | Campaign  Estimator data with `reachMeta`, `landScapeMeta` and `sliderMeta`  |\n\n---\n\n#### Scheduling example\n\n```\n\"scheduling\": {\n    \"0\": [\n      [\n        \"03:00:00\",\n        \"05:00:00\"\n      ],\n      [\n        \"06:00:00\",\n        \"11:00:00\"\n      ]\n    ]\n}\n\n```\n\n---\n\n#### GeoRadiusDetails example (below is the common format for whitelist and blacklist both)\n\n```\n\"whiteListedGeoRadiusDetails\" : [\n        {\n            \"unit\": \"mile\",\n            \"address\": \"Denver, CO 80202, USA\",\n            \"latitude\": 39.739235,\n            \"radius\": 2,\n            \"type\": \"circle\",\n            \"longitude\": -104.99025,\n            \"sid\": \"4666\",\n            \"cid\": \"246\"\n        },\n        {\n            \"unit\": \"mile\",\n            \"address\": \"Grand Lake, CO 80447, USA\",\n            \"latitude\": 40.19427,\n            \"radius\": 1,\n            \"type\": \"circle\",\n            \"longitude\": -105.84889,\n            \"sid\": \"4666\",\n            \"cid\": \"246\"\n        },\n        {\n            \"unit\": \"mile\",\n            \"address\": \"Yonkers, NY 10710, USA\",\n            \"latitude\": 40.95017,\n            \"radius\": 3,\n            \"type\": \"circle\",\n            \"longitude\": -73.84669,\n            \"sid\": \"4694\",\n            \"cid\": \"246\"\n        },\n        {\n            \"polypath\": [\n                {\n                    \"lng\": -112.05635319323119,\n                    \"lat\": 40.80285757668772\n                },\n                {\n                    \"lng\": -111.44111881823119,\n                    \"lat\": 38.15773779255543\n                },\n                {\n                    \"lng\": -108.45283756823119,\n                    \"lat\": 39.25508137287102\n                },\n                {\n                    \"lng\": -109.15596256823119,\n                    \"lat\": 41.266931755469045\n                }\n            ],\n            \"unit\": \"mile\",\n            \"address\": \"Dry Creek Rd, Utah, USA\",\n            \"latitude\": 39.712334774012234,\n            \"type\": \"custom\",\n            \"radius\": 164.41,\n            \"longitude\": -110.25459538073119,\n            \"sid\": \"4709\",\n            \"cid\": \"246\"\n        },\n        {\n            \"polypath\": [\n                {\n                    \"lng\": -98.60998217413051,\n                    \"lat\": 39.527470270360105\n                },\n                {\n                    \"lng\": -93.16076342413051,\n                    \"lat\": 41.662771525199084\n                }\n            ],\n            \"unit\": \"mile\",\n            \"address\": \"Nebraska City, NE 68410, USA\",\n            \"latitude\": 40.595120897779594,\n            \"type\": \"square\",\n            \"radius\": 259.09,\n            \"longitude\": -95.88537279913051,\n            \"sid\": \"4689\",\n            \"cid\": \"246\"\n        }\n    ]\n\n```",
+        "description": "Use this to update or change an existing advanced campaign in place, such as its name, flight dates, creatives, or targeting. Send only the fields to change; the campaign keeps its ID. To change only the end date or name, updateCampaignEndDate or updateCampaignName is simpler.\n\nTargeting fields such as `whiteListedStateIds`, `exchanges` and `creativeIds` take a string of comma-separated IDs.\n\nIf campaign is in `DRAFT` mode that this api will automatically update status from `DRAFT` to `PENDING`. In all other cases it will not update status.\n\n**`totalImpressions` / `budgetTotal` requirement:** Always send both fields explicitly. For an impression-based campaign, provide the applicable `totalImpressions` value and pass `budgetTotal` as `0`. For a dollar-based campaign, provide the applicable `budgetTotal` value and pass `totalImpressions` as `0`. Omitting either field can trigger an uncaught server error (500) rather than a validation message, particularly for a campaign that originated as a `draft` and never had the field set.",
         "operationId": "editCampaignPatch",
         "parameters": [
           {
@@ -5807,7 +6200,8 @@
                   "creativeIds"
                 ]
               }
-            ]
+            ],
+            "description": "Creative targeting of the campaign."
           },
           "inventoryTargeting": {
             "$ref": "#/components/schemas/InventoryTargetingVO"
@@ -6099,13 +6493,16 @@
           },
           "noOfEntries": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Maximum number of results per page. Defaults to 20."
           },
           "sortBy": {
-            "type": "string"
+            "type": "string",
+            "description": "Field to sort by, prefixed with + (ascending) or - (descending): ioId, ioName, ioStartTime, ioEndTime, ioTotalBudget, campaignId or isRecordTargeted."
           },
           "searchField": {
-            "type": "string"
+            "type": "string",
+            "description": "Keyword to search the results by."
           },
           "order": {
             "type": "string",
@@ -6146,7 +6543,8 @@
             "items": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "description": "Organization Workspace IDs to get IO details for."
           },
           "ids": {
             "type": "array",
@@ -6154,42 +6552,50 @@
               "type": "integer",
               "format": "int32"
             },
-            "uniqueItems": true
+            "uniqueItems": true,
+            "description": "IO IDs to list first, before the other results."
           },
           "ioIdList": {
             "type": "array",
             "items": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "description": "IO IDs to get details for."
           },
           "ioBudgetTypeIdsList": {
             "type": "array",
             "items": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "description": "IO budget type IDs to filter by."
           },
           "ioStatusIdsList": {
             "type": "array",
             "items": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "description": "IO status IDs to filter by."
           },
           "pageNo": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Page number."
           },
           "noOfEntries": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Number of records per page."
           },
           "sortBy": {
-            "type": "string"
+            "type": "string",
+            "description": "Comma-separated fields to sort by, each prefixed with + (ascending) or - (descending): ioId, ioName, ioStartTime, ioEndTime, ioTotalBudget."
           },
           "searchField": {
-            "type": "string"
+            "type": "string",
+            "description": "Keyword to search by IO name or ID."
           },
           "order": {
             "type": "string",
@@ -6560,7 +6966,8 @@
                   "conversionIds"
                 ]
               }
-            ]
+            ],
+            "description": "Conversion targeting of the campaign."
           },
           "creativeTargeting": {
             "description": "creativeIds is required when editing a (non-draft) PG campaign; creativeTypeId is not (it's only required on create).",
@@ -7170,7 +7577,43 @@
             "description": "Whitelisted geo-radius targeting details",
             "items": {
               "$ref": "#/components/schemas/GeoRadiusDetailsDTO"
-            }
+            },
+            "example": [
+              {
+                "type": "circle",
+                "unit": "mile",
+                "radius": 2,
+                "address": "Denver, CO 80202, USA",
+                "latitude": 39.739235,
+                "longitude": -104.99025,
+                "sid": "4666",
+                "cid": "246"
+              },
+              {
+                "type": "custom",
+                "unit": "mile",
+                "radius": 164.41,
+                "address": "Dry Creek Rd, Utah, USA",
+                "latitude": 39.712334774012234,
+                "longitude": -110.25459538073119,
+                "polypath": [
+                  {
+                    "lng": -112.05635319323119,
+                    "lat": 40.80285757668772
+                  },
+                  {
+                    "lng": -111.44111881823119,
+                    "lat": 38.15773779255543
+                  },
+                  {
+                    "lng": -108.45283756823119,
+                    "lat": 39.25508137287102
+                  }
+                ],
+                "sid": "4709",
+                "cid": "246"
+              }
+            ]
           },
           "blackListedGeoRadiusDetails": {
             "type": "array",
@@ -7589,7 +8032,8 @@
             "type": "string"
           },
           "advertiserDomain": {
-            "type": "string"
+            "type": "string",
+            "description": "Advertiser domain URL, including the protocol, such as https://www.example.com."
           },
           "creativeType": {
             "type": "integer",
@@ -7600,21 +8044,25 @@
             "format": "int32"
           },
           "totalBudgetPacing": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Spend the total budget evenly over the flight. When true, send endTime and no budgetDay."
           },
           "budgetDay": {
             "minimum": 0,
             "type": "number",
-            "format": "double"
+            "format": "double",
+            "description": "Daily budget in dollars. Don't send it when totalBudgetPacing is true."
           },
           "budgetTotal": {
             "minimum": 0,
             "type": "number",
-            "format": "double"
+            "format": "double",
+            "description": "Total budget in dollars. Send 0 for an impression-based campaign."
           },
           "maxBid": {
             "type": "number",
-            "format": "double"
+            "format": "double",
+            "description": "Maximum bid price in dollars."
           },
           "minBid": {
             "type": "number",
@@ -7626,11 +8074,13 @@
           },
           "startTime": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "Campaign start time as a Unix timestamp in seconds."
           },
           "endTime": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "Campaign end time as a Unix timestamp in seconds."
           },
           "status": {
             "type": "string"
@@ -7674,7 +8124,8 @@
             "type": "boolean"
           },
           "creativeIds": {
-            "type": "string"
+            "type": "string",
+            "description": "Comma-separated creative IDs. Must not be an empty string."
           },
           "targetCPI": {
             "type": "integer",
@@ -7728,7 +8179,8 @@
           "totalImpressions": {
             "minimum": 0,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Total impressions cap. Send 0 for a dollar-based campaign."
           },
           "totalClicks": {
             "minimum": 0,
@@ -7770,10 +8222,12 @@
             "type": "string"
           },
           "deviceType": {
-            "type": "string"
+            "type": "string",
+            "description": "Comma-separated device type IDs: 11 = Mobile, 12 = Tablet, 13 = Connected TV, 15 = Desktop."
           },
           "trafficType": {
-            "type": "string"
+            "type": "string",
+            "description": "Comma-separated traffic type IDs: 11 = App, 12 = Web, 13 = OTT, 14 = CTV."
           },
           "manufacturer": {
             "type": "string"
@@ -7849,7 +8303,8 @@
           },
           "countryId": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Country ID from IQM master data (30100001 for the US), not an ISO country code."
           },
           "dmaIds": {
             "type": "string"
@@ -7879,7 +8334,43 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GeoRadiusDetailsVO"
-            }
+            },
+            "example": [
+              {
+                "type": "circle",
+                "unit": "mile",
+                "radius": 2,
+                "address": "Denver, CO 80202, USA",
+                "latitude": 39.739235,
+                "longitude": -104.99025,
+                "sid": "4666",
+                "cid": "246"
+              },
+              {
+                "type": "custom",
+                "unit": "mile",
+                "radius": 164.41,
+                "address": "Dry Creek Rd, Utah, USA",
+                "latitude": 39.712334774012234,
+                "longitude": -110.25459538073119,
+                "polypath": [
+                  {
+                    "lng": -112.05635319323119,
+                    "lat": 40.80285757668772
+                  },
+                  {
+                    "lng": -111.44111881823119,
+                    "lat": 38.15773779255543
+                  },
+                  {
+                    "lng": -108.45283756823119,
+                    "lat": 39.25508137287102
+                  }
+                ],
+                "sid": "4709",
+                "cid": "246"
+              }
+            ]
           },
           "blackListedGeoRadiusDetails": {
             "type": "array",
@@ -7997,6 +8488,25 @@
             "type": "object",
             "additionalProperties": {
               "type": "object"
+            },
+            "description": "Day-parting schedule. Keys are day-of-week IDs as strings: '0'=Monday to '6'=Sunday. Values are arrays of time-range pairs ['HH:mm:ss','HH:mm:ss'] (start, end).",
+            "example": {
+              "0": [
+                [
+                  "05:00:00",
+                  "15:00:00"
+                ]
+              ],
+              "4": [
+                [
+                  "08:00:00",
+                  "12:00:00"
+                ],
+                [
+                  "14:00:00",
+                  "18:00:00"
+                ]
+              ]
             }
           },
           "ageRangeIds": {
@@ -8620,7 +9130,8 @@
                   "conversionIds"
                 ]
               }
-            ]
+            ],
+            "description": "Conversion targeting of the campaign."
           },
           "creativeTargeting": {
             "$ref": "#/components/schemas/CreativeTargetingVO"
@@ -9633,7 +10144,43 @@
             "description": "Whitelisted geo-radius targeting details",
             "items": {
               "$ref": "#/components/schemas/GeoRadiusDetailsDTO"
-            }
+            },
+            "example": [
+              {
+                "type": "circle",
+                "unit": "mile",
+                "radius": 2,
+                "address": "Denver, CO 80202, USA",
+                "latitude": 39.739235,
+                "longitude": -104.99025,
+                "sid": "4666",
+                "cid": "246"
+              },
+              {
+                "type": "custom",
+                "unit": "mile",
+                "radius": 164.41,
+                "address": "Dry Creek Rd, Utah, USA",
+                "latitude": 39.712334774012234,
+                "longitude": -110.25459538073119,
+                "polypath": [
+                  {
+                    "lng": -112.05635319323119,
+                    "lat": 40.80285757668772
+                  },
+                  {
+                    "lng": -111.44111881823119,
+                    "lat": 38.15773779255543
+                  },
+                  {
+                    "lng": -108.45283756823119,
+                    "lat": 39.25508137287102
+                  }
+                ],
+                "sid": "4709",
+                "cid": "246"
+              }
+            ]
           },
           "blackListedGeoRadiusDetails": {
             "type": "array",
