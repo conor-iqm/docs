@@ -7,6 +7,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import ExternalLink from '@site/static/img/external-link2.svg';
 import CopyUrl from '@site/src/components/CopyUrl';
+import Caret from '@site/static/img/caret.svg';
 import { npiTypes } from '@site/src/data/enums/npiTypes';
 import { budgetTypes } from '@site/src/data/enums/budgetTypes';
 import { frequencyCapTypes } from '@site/src/data/enums/frequencyCapTypes';
@@ -67,7 +68,7 @@ The following endpoints are used to generate campaigns, save a plan, and publish
 
 ## About HCP plans
 
-An HCP plan targets healthcare professionals by their National Provider Identifier (NPI) type, specialty, location, and data partner. Unlike Political plans, which go through separate strategy and proposal stages, an HCP plan is created directly with its targeting and proposed campaigns. Endpoints and fields that refer to a proposal, such as `/hcp/proposal/add`, work with the same HCP plan, and the plan's ID is used wherever a <var>planId</var> is required.
+An HCP plan targets healthcare professionals by their National Provider Identifier (NPI) type, specialty, location, and data partner. Unlike Political plans, which go through separate strategy and proposal stages, an HCP plan is created directly with its targeting and proposed campaigns. Endpoints and fields that refer to a proposal, such as <var>/hcp/proposal/add</var>, work with the same HCP plan, and the plan's ID is used wherever a <var>planId</var> is required.
 
 An HCP plan goes through these steps:
 
@@ -651,6 +652,7 @@ The response contains every request field, plus:
   "budgetTypeId": 1,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
+  //highlight-next-line
   "objectiveId": 4,
   "npiTypeIds": [3, 4],
   "audienceBlocks": [
@@ -819,9 +821,9 @@ The response contains every request field, plus:
 <div class="endpoint-container">
   <div class="child1">
 
-Save the plan in <var>Ready</var> (<var>6</var>) status using the `/add` endpoint. Send the full response <var>data</var> from Step 2 as the request body, unchanged apart from any budgets and impressions you adjust within their ranges. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. Save the <var>id</var> from the response; it's the <var>planId</var> used in the following steps.
+Save the plan in <var>Ready</var> (<var>6</var>) status using the <var>/proposal/add</var> endpoint. Send the full response <var>data</var> from Step 2 as the request body, unchanged apart from any budgets and impressions you adjust within their ranges. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. Save the <var>id</var> from the response; it's the <var>planId</var> used in the following steps.
 
-To save an incomplete plan instead, use the `/draft` endpoint, which saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign checks. See [Create HCP Planner](/healthcare-vertical/planner#create-hcp-planner).
+To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint, which saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign checks.
 
 <table>
 <tr>
@@ -1413,6 +1415,7 @@ To save an incomplete plan instead, use the `/draft` endpoint, which saves it in
   "success": true,
   "data": {
     "message": "Q4 Cardiology Awareness generated successfully",
+    //highlight-next-line
     "id": 4512
   }
 }
@@ -1427,6 +1430,18 @@ To save an incomplete plan instead, use the `/draft` endpoint, which saves it in
   "errorObjects": [
     {
       "error": "Selected creative type IDs and split IDs do not match."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (objectiveId missing)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "objectiveId is required",
+      "field": "objectiveId"
     }
   ]
 }
@@ -1999,6 +2014,8 @@ Use this endpoint to:
 
 </details>
 
+<a href="/healthcare-vertical/planner#hcp-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
+
 </div><div class="child2">
 
 <Tabs>
@@ -2027,6 +2044,7 @@ Use this endpoint to:
     "maxImpressions": 151012170,
     "frequencyCap": 3,
     "frequencyCapTypeId": 1,
+    //highlight-next-line
     "statusId": 6,
     "objectiveId": 4,
     "npiTypeIds": [3, 4],
@@ -2105,11 +2123,13 @@ Use this endpoint to:
           "deviceTypeIds": [20300001, 20300004],
           "npiTypeId": 3
         },
+        //highlight-next-line
         "campaignId": 0,
         "abm": false
       },
       ...
     ],
+    //highlight-next-line
     "ioId": 0
   }
 }
@@ -2254,8 +2274,10 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
 
 ```json title="Request sample (abbreviated)"
 {
+  //highlight-start
   "id": 4512,
   "statusId": 6,
+  //highlight-end
   "name": "Q4 Cardiology Awareness",
   "startTime": 1798779600000,
   "endTime": 1801371599000,
@@ -2374,8 +2396,10 @@ Publishing is a one-way step. A published plan can't be returned to <var>Ready</
 
 ```json title="Request sample (abbreviated)"
 {
+  //highlight-start
   "id": 4512,
   "statusId": 6,
+  //highlight-end
   "name": "Q4 Cardiology Awareness",
   "startTime": 1798779600000,
   "endTime": 1801371599000,
