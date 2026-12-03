@@ -5,6 +5,7 @@ import { frequencyCapTypes } from '@site/src/data/enums/frequencyCapTypes';
 import { deviceType } from '@site/src/data/enums/deviceType';
 import { hcpDataPartners } from '@site/src/data/enums/hcpDataPartners';
 import { npiTypes } from '@site/src/data/enums/npiTypes';
+import { hcpPlanObjectives } from '@site/src/data/enums/hcpPlanObjectives';
 import { audienceSelectionMethods } from '@site/src/data/enums/audienceSelectionMethods';
 import { splitStrategies } from '@site/src/data/enums/splitStrategies';
 import { proposalStatus } from '@site/src/data/enums/proposalStatus';
@@ -14,6 +15,15 @@ import { audienceTypes } from '@site/src/data/enums/audienceTypes';
 import { budgetTypes } from '@site/src/data/enums/budgetTypes';
 
 ## HCP Planner details
+
+### HCP and ICT plans
+
+The HCP Planner creates two types of plan:
+
+* **HCP planner**: targets HCPs and NP/PAs with filter based, upload NPI list, account based, and existing audience blocks.
+* **ICT Planner**: starts from an uploaded NPI list of HCPs and adds extension audiences, such as the NP/PAs and RNs who work with them.
+
+Both types use the same endpoints and are determined by the <var>objectiveId</var>. 
 
 ### HCP Planner resource properties
 
@@ -30,8 +40,12 @@ import { budgetTypes } from '@site/src/data/enums/budgetTypes';
   <td>Plan name; must be unique in the Workspace.</td>
 </tr>
 <tr>
+  <td>`objectiveId` <br /><span class="type-text">integer</span></td>
+  <td>[Plan objective ID](#get-plan-objectives): the plan type. Required when creating a plan. Optional on edit, where it must match the plan's objective. <br /><EnumWidget values={hcpPlanObjectives} /></td>
+</tr>
+<tr>
   <td>`statusId` <br /><span class="type-text">integer</span></td>
-  <td>[Status ID](/guidelines/planner-api#proposal-status-list), with <var>plannerTypeId</var> set to <var>2</var>. Set by IQM when the plan is created. On edit and publish, must equal the plan's current status. <br /><EnumWidget values={proposalStatus.filter((v) => v.id !== 1)} /></td>
+  <td>[Status ID](/guidelines/planner-api#proposal-status-list), with <var>plannerTypeId</var> set to <var>2</var>. On edit and publish, must equal the plan's current status. <br /><EnumWidget values={proposalStatus.filter((v) => v.id !== 1)} /></td>
 </tr>
 <tr>
   <td>`startTime` <br /><span class="type-text">integer</span></td>
@@ -91,27 +105,35 @@ import { budgetTypes } from '@site/src/data/enums/budgetTypes';
 </tr>
 <tr>
   <td>`owId` <br /><span class="type-text">integer</span></td>
-  <td>Organization Workspace ID. Set by IQM.</td>
+  <td>Organization Workspace ID.</td>
 </tr>
 <tr>
   <td>`createdAt` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch creation time in milliseconds. Set by IQM.</td>
+  <td>Unix epoch creation time in milliseconds.</td>
 </tr>
 <tr>
   <td>`updatedAt` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch last update time in milliseconds. Set by IQM.</td>
+  <td>Unix epoch last update time in milliseconds.</td>
 </tr>
 <tr>
   <td>`ioId` <br /><span class="type-text">integer</span></td>
-  <td>ID of the [insertion order (IO)](/guidelines/campaign-api#get-insertion-order-details) created when the plan is published; <var>0</var> until then. Set by IQM.</td>
+  <td>ID of the [insertion order (IO)](/guidelines/campaign-api#get-insertion-order-details) created when the plan is published; <var>0</var> until then.</td>
 </tr>
 <tr>
   <td>`npiTypeIds` <br /><span class="type-text">array of integers</span></td>
-  <td>[NPI type IDs](#npi-type-list) to target. Every NPI type listed gets campaigns: the NPI type split only controls how they're grouped. <br /><EnumWidget values={npiTypes} /></td>
+  <td>[NPI type IDs](#npi-type-list) to target. Every NPI type listed gets campaigns: the NPI type split only controls how they're grouped. For ICT plans, these are the NPI types of the input audience from the uploaded NPI list. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
+</tr>
+<tr>
+  <td>`extensionNpiTypeIds` <br /><span class="type-text">array of integers</span></td>
+  <td>ICT plans only: [NPI type IDs](#npi-type-list) of the extension audiences. Omitted for HCP plans. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 3)} /></td>
+</tr>
+<tr>
+  <td>`ictReachCacheId` <br /><span class="type-text">string</span></td>
+  <td>ICT plans only: the <var>id</var> from [Get ICT reach details](#get-ict-reach-details). Required to create a Ready ICT plan; optional for Draft plans and on edit, where a new value replaces the plan's reach estimate and omitting it keeps the current one. Must belong to the same workspace. Omitted for HCP plans.</td>
 </tr>
 <tr>
   <td>`audienceBlocks` <br /><span class="type-text">array of objects</span></td>
-  <td>Audience blocks, at most one per audience selection method. IQM sets each block's audience type from its method.</td>
+  <td>Audience blocks, at most one per audience selection method. IQM sets each block's audience type from its method. ICT plans support only an upload NPI list block (<var>2</var>), and need exactly one to publish.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -124,7 +146,7 @@ import { budgetTypes } from '@site/src/data/enums/budgetTypes';
   </tr>
   <tr>
   <td>`speciality` <br /><span class="type-text">object</span></td>
-  <td>Specialties to target. Required for filter based, upload NPI list, and account based blocks.</td>
+  <td>Specialties to target. Required for filter based, upload NPI list, and account based blocks, except in ICT plans: the ICT upload NPI list block has no specialty, so leave it out. Returned as <var>null</var> for ICT plans.</td>
   </tr>
   <tr><td colSpan="2">
     <details className="objectPropertiesDetails">
@@ -280,7 +302,7 @@ import { budgetTypes } from '@site/src/data/enums/budgetTypes';
     <table className="objectProperties">
     <tr>
     <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>[Data partner ID](#get-data-partners-list). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
+    <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). Account based blocks support only <var>7</var> and <var>12</var>. Audience Synergy (<var>13</var>) supports RN extension audiences only. <br /><EnumWidget values={hcpDataPartners} /></td>
     </tr>
     <tr>
     <td>`selected` <br /><span class="type-text">boolean</span></td>
@@ -329,6 +351,26 @@ import { budgetTypes } from '@site/src/data/enums/budgetTypes';
   <tr>
   <td>`excludeAudienceIds` <br /><span class="type-text">array of integers</span></td>
   <td>Existing audience blocks only: [audience IDs](/guidelines/audience-api#audience-details-list) to exclude. Can't overlap with <var>includeAudienceIds</var>.</td>
+  </tr>
+  <tr>
+  <td>`extensionAudiences` <br /><span class="type-text">array of objects</span></td>
+  <td>ICT plans only: audiences to target alongside the input audience from the NPI list, each with its own data partners. Each NPI type can appear once. Publishing needs at least one, with at least one selected data partner each. Omitted for HCP plans.</td>
+  </tr>
+  <tr><td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`extensionAudiences` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`audienceSubtypeId` <br /><span class="type-text">integer</span></td>
+    <td>[NPI type ID](#npi-type-list) of the extension audience. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 3)} /></td>
+    </tr>
+    <tr>
+    <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
+    <td>Data partners for this extension audience, with the same properties as the block's <var>dataPartners</var>. Each selected data partner must support the NPI type: Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only.</td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
   </tr>
   </table></details>
   </td>
@@ -504,11 +546,11 @@ import { budgetTypes } from '@site/src/data/enums/budgetTypes';
   <table className="objectProperties">
   <tr>
   <td>`id` <br /><span class="type-text">integer</span></td>
-  <td>Proposed campaign ID. Set by IQM and re-created on each edit and publish.</td>
+  <td>Proposed campaign ID; re-created on each edit and publish.</td>
   </tr>
   <tr>
   <td>`campaignId` <br /><span class="type-text">integer</span></td>
-  <td>[Campaign ID](/guidelines/campaign-api#get-list-of-campaigns) of the campaign created when the plan is published; <var>0</var> until then. Set by IQM.</td>
+  <td>[Campaign ID](/guidelines/campaign-api#get-list-of-campaigns) of the campaign created when the plan is published; <var>0</var> until then.</td>
   </tr>
   <tr>
   <td>`name` <br /><span class="type-text">string</span></td>
@@ -516,7 +558,7 @@ import { budgetTypes } from '@site/src/data/enums/budgetTypes';
   </tr>
   <tr>
   <td>`strategy` <br /><span class="type-text">string</span></td>
-  <td>Targeting values the campaign is split by. Set by IQM.</td>
+  <td>Targeting values the campaign is split by.</td>
   </tr>
   <tr>
   <td>`startTime` <br /><span class="type-text">integer</span></td>
@@ -612,7 +654,7 @@ import { budgetTypes } from '@site/src/data/enums/budgetTypes';
     </tr>
     <tr>
     <td>`dataPartnerIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Data partner IDs](#get-data-partners-list). <br /><EnumWidget values={hcpDataPartners} /></td>
+    <td>[Data partner IDs](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners} /></td>
     </tr>
     <tr>
     <td>`deviceTypeIds` <br /><span class="type-text">array of integers</span></td>
@@ -639,15 +681,15 @@ The <var>selectedValueIds</var> in each <var>splitStrategy</var> entry must agre
 
 The rule is checked when you create a plan (ready or draft), edit it, or publish it. [Generate campaigns plan](#generate-campaigns-plan) doesn't check it. Campaign targeting isn't checked against the split strategy, so use the campaigns that generate campaigns returns.
 
-<var>selectedValueIds</var> controls how targeted values are grouped into campaigns, not which values are targeted. Each selected value gets its own campaigns, and the plan-level values that aren't selected are grouped into one campaign. For example, with <var>npiTypeIds</var> <var>[3, 4]</var> and an NPI type split of <var>[3]</var>, you get HCP campaigns and Nurse campaigns. To get HCP campaigns only, send <var>npiTypeIds</var> <var>[3]</var>.
+<var>selectedValueIds</var> controls how targeted values are grouped into campaigns, not which values are targeted. Each selected value gets its own campaigns, and the plan-level values that aren't selected are grouped into one campaign. For example, with <var>npiTypeIds</var> <var>[3, 4]</var> and an NPI type split of <var>[3]</var>, you get HCP campaigns and NP/PA campaigns. To get HCP campaigns only, send <var>npiTypeIds</var> <var>[3]</var>.
 
 <table className="targetingRuleTable">
 <tr>
-<td>Dimension</td>
-<td><var>splitDimensionTypeId</var></td>
-<td><var>selectedValueIds</var> must agree with</td>
-<td>Rule</td>
-<td>Campaign field</td>
+<th>Dimension</th>
+<th><var>splitDimensionTypeId</var></th>
+<th><var>selectedValueIds</var> must agree with</th>
+<th>Rule</th>
+<th>Campaign field</th>
 </tr>
 <tr>
 <td>Creative type</td>
@@ -837,7 +879,7 @@ Highlighted lines show the same IDs recurring across the plan-level selection, t
 <div class="endpoint-container">
   <div class="child1">
 
-Get HCP plan details by ID. The response uses the same fields as the request body for [Create HCP Planner](#create-hcp-planner), plus the fields set by IQM.
+Get HCP or ICT plan details by ID. The response uses the same fields as the request body for [Create HCP Planner](#create-hcp-planner), plus the fields set by IQM. ICT plans also return <var>extensionNpiTypeIds</var>, <var>ictReachCacheId</var>, and <var>extensionAudiences</var> on the audience block.
 
 | Path parameters  |  |
 | ----  | --- |
@@ -872,6 +914,7 @@ Get HCP plan details by ID. The response uses the same fields as the request bod
     "frequencyCap": 3,
     "frequencyCapTypeId": 1,
     "statusId": 6,
+    "objectiveId": 4,
     "npiTypeIds": [3, 4],
     "audienceBlocks": [
       {
@@ -996,7 +1039,7 @@ Get HCP plan details by ID. The response uses the same fields as the request bod
 <div class="endpoint-container">
   <div class="child1">
 
-Get a list of HCP plans.
+Get a list of HCP and ICT plans.
 
 A plan <var>id</var> can be used in the [HCP Planner details by ID](#hcp-planner-details-by-id) endpoint and to perform various actions in [HCP Planner management](#hcp-planner-management) endpoints.
 
@@ -1008,6 +1051,7 @@ A plan <var>id</var> can be used in the [HCP Planner details by ID](#hcp-planner
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-id</var>. <br />Supported values: <var>id</var>, <var>name</var>, <var>createdBy</var>, <var>createdOn</var>, <var>startDate</var>, <var>endDate</var>, <var>reach</var>, <var>impressions</var>, <var>budget</var>, <var>duration</var>. |
 | `statusIds` <br /><span class="type-text">string</span> | Comma separated [status IDs](/guidelines/planner-api#proposal-status-list). <br /><EnumWidget values={proposalStatus.filter((v) => v.id !== 1)} /> |
 | `budgetTypeIds` <br /><span class="type-text">string</span> | Comma separated budget type IDs. <br /><EnumWidget values={budgetTypes} /> |
+| `objectiveIds` <br /><span class="type-text">string</span> | Comma separated [plan objective IDs](#get-plan-objectives), such as <var>4,5</var>. Leave out to list plans of both types. <br /><EnumWidget values={hcpPlanObjectives} /> |
 | `startDate` <br /><span class="type-text">integer</span> | Epoch time in milliseconds. |
 | `endDate` <br /><span class="type-text">integer</span> | Epoch time in milliseconds. |
 
@@ -1026,6 +1070,10 @@ A plan <var>id</var> can be used in the [HCP Planner details by ID](#hcp-planner
 <tr>
   <td>`statusId` <br /><span class="type-text">integer</span></td>
   <td>Status ID. <br /><EnumWidget values={proposalStatus.filter((v) => v.id !== 1)} /></td>
+</tr>
+<tr>
+  <td>`objectiveId` <br /><span class="type-text">integer</span></td>
+  <td>[Plan objective ID](#get-plan-objectives). <br /><EnumWidget values={hcpPlanObjectives} /></td>
 </tr>
 <tr>
   <td>`createdOn` <br /><span class="type-text">integer</span></td>
@@ -1094,6 +1142,7 @@ A plan <var>id</var> can be used in the [HCP Planner details by ID](#hcp-planner
         "id": 2016,
         "name": "test",
         "statusId": 3,
+        "objectiveId": 4,
         "createdOn": 1752836679704,
         "createdBy": "Harshita Bhambhani",
         "userAvatarUrl": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/HB.png",
@@ -1126,7 +1175,7 @@ A plan <var>id</var> can be used in the [HCP Planner details by ID](#hcp-planner
 <div class="endpoint-container">
   <div class="child1">
 
-Download the HCP Planner file.
+Download the HCP Planner file. For ICT plans, the PDF also shows the input and extension reach and the extension audiences.
 
 | Request schema |  |
 | ----  | --- |
@@ -1218,6 +1267,14 @@ Create an HCP plan from the [Generate campaigns plan](#generate-campaigns-plan) 
 
 <var>/proposal/add</var> saves the plan in <var>Ready</var> (<var>6</var>) status. <var>/proposal/draft</var> saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign checks.
 
+Set <var>objectiveId</var> to <var>4</var> for an HCP plan or <var>5</var> for an ICT plan. An ICT plan also needs:
+
+* One upload NPI list block (<var>audienceSelectionMethodId</var>: <var>2</var>) with no <var>speciality</var>, and its <var>extensionAudiences</var>.
+* <var>extensionNpiTypeIds</var> for the extension audiences.
+* <var>ictReachCacheId</var> from [Get ICT reach details](#get-ict-reach-details), required for <var>/proposal/add</var> and optional for <var>/proposal/draft</var>.
+
+Each selected data partner must support the NPI types it's used for, or the request returns 422.
+
 The response <var>id</var> is the plan ID used in later requests.
 
 <a href="#hcp-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
@@ -1257,6 +1314,7 @@ The response <var>id</var> is the plan ID used in later requests.
   "maxImpressions": 360000,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
+  "objectiveId": 4,
   "npiTypeIds": [3, 4],
   "audienceBlocks": [
     {
@@ -1343,6 +1401,73 @@ The response <var>id</var> is the plan ID used in later requests.
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>ICT plan request sample</summary>
+
+```json title="Request sample (ICT, abbreviated)"
+{
+  "name": "Q4 Cardiology Care Teams",
+  "startTime": 1793505600000,
+  "endTime": 1796101199000,
+  "timezoneId": 29,
+  "budgetTypeId": 1,
+  "minBudget": 98.00,
+  "budget": 8820.00,
+  "maxBudget": 8820.00,
+  "reach": 60000,
+  "maxReach": 60000,
+  "minImpressions": 4000,
+  "impressions": 360000,
+  "maxImpressions": 360000,
+  "frequencyCap": 3,
+  "frequencyCapTypeId": 1,
+  "objectiveId": 5,
+  "npiTypeIds": [3, 4],
+  "extensionNpiTypeIds": [4, 5],
+  "ictReachCacheId": "bff413a9-55c4-49a4-89f5-c78799556a39",
+  "audienceBlocks": [
+    {
+      "audienceSelectionMethodId": 2,
+      "storagePathId": 991,
+      "locations": {
+        "countryId": 30100001,
+        "whiteListedStateIds": [],
+        "blackListedStateIds": [],
+        "whiteListedCityIds": [],
+        "blackListedCityIds": [],
+        "whiteListedZipcodes": [],
+        "blackListedZipcodes": []
+      },
+      "dataPartners": [
+        { "id": 7, "selected": true, "priority": 1, "reach": 48213, "incrementalReach": 48213 },
+        { "id": 8, "selected": true, "priority": 2, "reach": 91546, "incrementalReach": 43333 }
+      ],
+      "extensionAudiences": [
+        {
+          "audienceSubtypeId": 4,
+          "dataPartners": [
+            { "id": 7, "selected": true, "priority": 1 },
+            { "id": 8, "selected": true, "priority": 2 }
+          ]
+        },
+        {
+          "audienceSubtypeId": 5,
+          "dataPartners": [
+            { "id": 8, "selected": true, "priority": 1 },
+            { "id": 13, "selected": true, "priority": 2 }
+          ]
+        }
+      ]
+    }
+  ],
+  "planLevelTargeting": { ... },
+  "splitStrategy": [ ... ],
+  "campaigns": [ ... ]
+}
+```
+
+</details>
+
 ```json title="Response 200"
 {
   "success": true,
@@ -1362,6 +1487,18 @@ The response <var>id</var> is the plan ID used in later requests.
   "errorObjects": [
     {
       "error": "Selected creative type IDs and split IDs do not match."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (ICT plan without a reach estimate)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "ictReachCacheId is required for ICT plans.",
+      "field": "ictReachCacheId"
     }
   ]
 }
@@ -1398,6 +1535,14 @@ To edit a plan, get it with [HCP Planner details by ID](#hcp-planner-details-by-
 <tr>
   <td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
   <td>Plan ID of the plan to update; must be the same as the <var>planId</var> path parameter.</td>
+</tr>
+<tr>
+  <td>`objectiveId` <br /><span class="type-text">integer</span></td>
+  <td>The plan's type can't be changed, so if you send it, it must match the plan's objective. <br /><EnumWidget values={hcpPlanObjectives} /></td>
+</tr>
+<tr>
+  <td>`ictReachCacheId` <br /><span class="type-text">string</span></td>
+  <td>ICT plans only. A new [ICT reach details](#get-ict-reach-details) <var>id</var> replaces the plan's reach estimate; leave it out to keep the current one.</td>
 </tr>
 <tr>
   <td>`statusId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
@@ -1765,6 +1910,300 @@ Delete an uploaded NPI list file so it can't be used again. Only users in the Or
 
 ---
 
+### Get ICT reach details
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/ict/reach-details" operationId="getIctReachDetails" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Estimate reach for an ICT plan: the input audience from an [uploaded NPI list](#upload-npi-list) and each extension audience, split by NPI type and data partner. Send the response <var>id</var> as <var>ictReachCacheId</var> when you [create](#create-hcp-planner) or [update](#update-hcp-planner) the ICT plan.
+
+The same request returns the same estimate, so you can repeat it without recalculating. Each selected data partner must support the NPI types it's used for: input audience data partners must support every type in <var>npiTypeIds</var>, so Audience Synergy (<var>13</var>) can't be used there.
+
+<table>
+<tr>
+<th>Request schema</th>
+<th></th>
+</tr>
+<tr>
+  <td>`planName` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+  <td>Plan name, used to name the generated audiences in <var>audienceDetails</var>.</td>
+</tr>
+<tr>
+  <td>`npiTypeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+  <td>[NPI type IDs](#npi-type-list) of the input audience. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
+</tr>
+<tr>
+  <td>`audienceBlock` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+  <td>The ICT audience block: the NPI list, its data partners, and the extension audiences.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`audienceBlock` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`audienceSelectionMethodId` <br /><span class="type-text">integer</span></td>
+  <td>[Audience selection method ID](#get-audience-selection-methods-list): <var>2</var> (upload NPI list).</td>
+  </tr>
+  <tr>
+  <td>`storagePathId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td><var>fileId</var> from [Upload NPI list](#upload-npi-list). The file must belong to your workspace and not be deleted.</td>
+  </tr>
+  <tr>
+  <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
+  <td>Data partners for the input audience, each with <var>id</var>, <var>priority</var>, and <var>selected</var>. <br /><EnumWidget values={hcpDataPartners.filter((v) => v.id !== 13)} /></td>
+  </tr>
+  <tr>
+  <td>`extensionAudiences` <br /><span class="type-text">array of objects</span></td>
+  <td>Extension audiences to estimate, each with <var>audienceSubtypeId</var> (an [NPI type ID](#npi-type-list)) and its <var>dataPartners</var>. See [<var>extensionAudiences</var>](#hcp-planner-resource-properties) in the resource properties.</td>
+  </tr>
+  </table></details>
+</td>
+<td></td>
+</tr>
+</table>
+
+<p /><details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Response properties</summary>
+
+<table className="objectProperties">
+<tr>
+  <td>`id` <br /><span class="type-text">string</span></td>
+  <td>Reach estimate ID. Send it as <var>ictReachCacheId</var> in the plan.</td>
+</tr>
+<tr>
+  <td>`overview` <br /><span class="type-text">array of objects</span></td>
+  <td>Total reach for the input audience and for the extension audiences.</td>
+</tr>
+<tr><td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`overview` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`type` <br /><span class="type-text">string</span></td>
+  <td>Audience group: <var>input</var> or <var>extension</var>.</td>
+  </tr>
+  <tr>
+  <td>`reach` <br /><span class="type-text">integer</span></td>
+  <td>Total reach of the group.</td>
+  </tr>
+  <tr>
+  <td>`audienceCount` <br /><span class="type-text">integer</span></td>
+  <td>Number of audiences the group generates.</td>
+  </tr>
+  <tr>
+  <td>`npiTypeReach` <br /><span class="type-text">array of objects</span></td>
+  <td>Reach by NPI type: <var>id</var> ([NPI type ID](#npi-type-list)) and <var>reach</var>.</td>
+  </tr>
+  </table></details>
+</td>
+<td></td>
+</tr>
+<tr>
+  <td>`reachDistribution` <br /><span class="type-text">array of objects</span></td>
+  <td>Reach for each combination of selected data partners, per audience group.</td>
+</tr>
+<tr><td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`reachDistribution` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`type` <br /><span class="type-text">string</span></td>
+  <td>Audience group: <var>input</var> or <var>extension</var>.</td>
+  </tr>
+  <tr>
+  <td>`npiTypeIds` <br /><span class="type-text">array of integers</span></td>
+  <td>[NPI type IDs](#npi-type-list) the row covers.</td>
+  </tr>
+  <tr>
+  <td>`overview` <br /><span class="type-text">array of objects</span></td>
+  <td>One entry per data partner combination: <var>partnerIds</var>, <var>reach</var>, coverage <var>percentage</var>, and, for the input audience, <var>npiTypeReach</var>.</td>
+  </tr>
+  </table></details>
+</td>
+<td></td>
+</tr>
+<tr>
+  <td>`audienceDetails` <br /><span class="type-text">array of objects</span></td>
+  <td>The audiences the plan generates: one per NPI type and data partner.</td>
+</tr>
+<tr><td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`audienceDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>Row number in this response.</td>
+  </tr>
+  <tr>
+  <td>`name` <br /><span class="type-text">string</span></td>
+  <td>Audience name: <var>{'<planName>_<type>_<partner>'}</var> for input audiences and <var>{'<planName>_Ext_<type>_<partner>'}</var> for extension audiences.</td>
+  </tr>
+  <tr>
+  <td>`type` <br /><span class="type-text">string</span></td>
+  <td>Audience group: <var>input</var> or <var>extension</var>.</td>
+  </tr>
+  <tr>
+  <td>`npiTypeId` <br /><span class="type-text">integer</span></td>
+  <td>[NPI type ID](#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+  </tr>
+  <tr>
+  <td>`dataPartnerId` <br /><span class="type-text">integer</span></td>
+  <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners} /></td>
+  </tr>
+  <tr>
+  <td>`reach` <br /><span class="type-text">integer</span></td>
+  <td>Audience reach.</td>
+  </tr>
+  <tr>
+  <td>`eligible` <br /><span class="type-text">boolean</span></td>
+  <td>Whether the audience meets the minimum reach to be generated.</td>
+  </tr>
+  </table></details>
+</td>
+<td></td>
+</tr>
+</table>
+</details>
+
+</div>
+<div class="child2">
+
+```json title="Request sample"
+{
+  "planName": "Q4 Cardiology Care Teams",
+  "npiTypeIds": [3, 4],
+  "audienceBlock": {
+    "audienceSelectionMethodId": 2,
+    "storagePathId": 991,
+    "dataPartners": [
+      { "id": 7, "priority": 1, "selected": true },
+      { "id": 8, "priority": 2, "selected": true },
+      { "id": 11, "priority": 3, "selected": false },
+      { "id": 12, "priority": 4, "selected": false }
+    ],
+    "extensionAudiences": [
+      {
+        "audienceSubtypeId": 4,
+        "dataPartners": [
+          { "id": 7, "priority": 1, "selected": true },
+          { "id": 8, "priority": 2, "selected": true }
+        ]
+      },
+      {
+        "audienceSubtypeId": 5,
+        "dataPartners": [
+          { "id": 8, "priority": 1, "selected": true },
+          { "id": 13, "priority": 2, "selected": true }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```json title="Response 200 (abbreviated)"
+{
+  "success": true,
+  "data": {
+    "id": "bff413a9-55c4-49a4-89f5-c78799556a39",
+    "overview": [
+      {
+        "type": "input",
+        "reach": 123232,
+        "audienceCount": 4,
+        "npiTypeReach": [
+          { "id": 3, "reach": 74311 },
+          { "id": 4, "reach": 48921 }
+        ]
+      },
+      {
+        "type": "extension",
+        "reach": 35870,
+        "audienceCount": 4,
+        "npiTypeReach": [
+          { "id": 4, "reach": 21450 },
+          { "id": 5, "reach": 14420 }
+        ]
+      }
+    ],
+    "reachDistribution": [
+      {
+        "type": "input",
+        "npiTypeIds": [3, 4],
+        "overview": [
+          {
+            "partnerIds": [7],
+            "reach": 48213,
+            "percentage": 24,
+            "npiTypeReach": [
+              { "id": 3, "reach": 29102 },
+              { "id": 4, "reach": 19111 }
+            ]
+          },
+          ...
+        ]
+      },
+      ...
+    ],
+    "audienceDetails": [
+      {
+        "id": 1,
+        "name": "Q4 Cardiology Care Teams_HCP_hld",
+        "type": "input",
+        "npiTypeId": 3,
+        "dataPartnerId": 7,
+        "reach": 29102,
+        "eligible": true
+      },
+      {
+        "id": 5,
+        "name": "Q4 Cardiology Care Teams_Ext_RN_as",
+        "type": "extension",
+        "npiTypeId": 5,
+        "dataPartnerId": 13,
+        "reach": 6120,
+        "eligible": true
+      },
+      ...
+    ]
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "No uploaded file exists with the provided storagePathId."
+    }
+  ]
+}
+```
+
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Request for forbidden vertical"
+    }
+  ]
+}
+```
+
+</details>
+
+</div></div>
+
+---
+
 ### Get targeting graphs
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/plan-targeting-graphs" operationId="getTargetingGraphs" />
@@ -1780,8 +2219,12 @@ Use this endpoint to visualize how different targeting dimensions are distribute
 <table>
 <th>Request schema</th>
 <tr>
+  <td>`objectiveId` <br /><span class="type-text">integer</span></td>
+  <td>[Plan objective ID](#get-plan-objectives): <var>4</var> (or no value) for an HCP plan, <var>5</var> for an ICT plan. ICT plans take one upload NPI list block with its <var>extensionAudiences</var>. <br /><EnumWidget values={hcpPlanObjectives} /></td>
+</tr>
+<tr>
   <td>`npiTypeIds` <br /><span class="type-text">array of integers</span></td>
-  <td>[NPI type IDs](#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+  <td>[NPI type IDs](#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
 </tr>
 <tr>
   <td>`audienceBlocks` <br /><span class="type-text">array of objects</span></td>
@@ -1946,7 +2389,7 @@ Use this endpoint to visualize how different targeting dimensions are distribute
     <table className="objectProperties">
     <tr>
     <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>[Data partner ID](#get-data-partners-list). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
+    <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
     </tr>
     <tr>
     <td>`selected` <br /><span class="type-text">boolean</span></td>
@@ -2344,7 +2787,7 @@ Use this endpoint to get an audience composition analysis for a single targeting
 <th>Request schema</th>
 <tr>
   <td>`npiTypeIds` <br /><span class="type-text">array of integers</span></td>
-  <td>[NPI type IDs](#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+  <td>[NPI type IDs](#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
 </tr>
 <tr>
   <td>`audienceBlock` <br /><span class="type-text">object</span></td>
@@ -2508,7 +2951,7 @@ Use this endpoint to get an audience composition analysis for a single targeting
     <table className="objectProperties">
     <tr>
     <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>[Data partner ID](#get-data-partners-list). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
+    <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
     </tr>
     <tr>
     <td>`selected` <br /><span class="type-text">boolean</span></td>
@@ -2905,7 +3348,7 @@ Use this endpoint to preview the size and composition of each audience block bef
 <th>Request schema</th>
 <tr>
   <td>`npiTypeIds` <br /><span class="type-text">array of integers</span></td>
-  <td>[NPI type IDs](#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+  <td>[NPI type IDs](#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
 </tr>
 <tr>
   <td>`audienceBlocks` <br /><span class="type-text">array of objects</span></td>
@@ -3069,7 +3512,7 @@ Use this endpoint to preview the size and composition of each audience block bef
     <table className="objectProperties">
     <tr>
     <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>[Data partner ID](#get-data-partners-list). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
+    <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
     </tr>
     <tr>
     <td>`selected` <br /><span class="type-text">boolean</span></td>
@@ -3407,7 +3850,7 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
 </tr>
 <tr>
   <td>`npiTypeIds` <br /><span class="type-text">array of integers</span></td>
-  <td>[NPI type IDs](#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+  <td>[NPI type IDs](#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
 </tr>
 <tr>
   <td>`audienceBlocks` <br /><span class="type-text">array of objects</span></td>
@@ -3571,7 +4014,7 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
     <table className="objectProperties">
     <tr>
     <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>[Data partner ID](#get-data-partners-list). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
+    <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
     </tr>
     <tr>
     <td>`selected` <br /><span class="type-text">boolean</span></td>
@@ -3661,7 +4104,7 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
   </tr>
   <tr>
   <td>`dataPartnerId` <br /><span class="type-text">integer</span></td>
-  <td>[Data partner ID](#get-data-partners-list).</td>
+  <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience).</td>
   </tr>
   <tr>
   <td>`audienceStatusId` <br /><span class="type-text">integer</span></td>
@@ -3762,7 +4205,7 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
       },
       {
         "audienceId": -4,
-        "audienceName": "Q4 Diabetes Awareness Campaign_NPI Nurse_hld_Filtered",
+        "audienceName": "Q4 Diabetes Awareness Campaign_NP/PA_hld_Filtered",
         "audienceTypeId": 1,
         "audienceSubtypeId": 4,
         "dataPartnerId": 7,
@@ -3792,6 +4235,8 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
 Generate proposed campaigns from a plan configuration. This is the first step in creating an HCP plan. IQM builds the campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
 
 Send the plan without totals or <var>campaigns</var>. The response <var>data</var> is the request body for [Create HCP Planner](#create-hcp-planner).
+
+<var>objectiveId</var> sets the plan type: <var>4</var> (or no value) generates HCP campaigns, and <var>5</var> generates ICT campaigns. For an ICT plan, send the ICT fields described in [Create HCP Planner](#create-hcp-planner).
 
 Each campaign's <var>dataCpm</var> is the average data cost of its selected data partners, and its <var>mediaCpm</var> depends on its creative type. In each <var>splitStrategy</var> dimension, every value in <var>selectedValueIds</var> gets its own campaigns, and the plan-level values that aren't selected are grouped into one campaign. Without <var>splitStrategy</var>, campaigns are split by every creative type, NPI type, and data partner.
 
@@ -3979,6 +4424,8 @@ Publish an HCP plan to create an IO and campaigns. Send the full plan with its <
 Publishing is asynchronous. The plan moves to <var>Processing</var> (<var>5</var>) while the IO and campaigns are created, then to <var>IO Created</var> (<var>7</var>), with <var>ioId</var> and each campaign's <var>campaignId</var> set. If publishing fails, the plan moves to <var>Failed</var> (<var>4</var>). The response only confirms that publishing has started: use [HCP Planner details by ID](#hcp-planner-details-by-id) to check the result.
 
 The campaigns are created as drafts. They don't run until creatives are attached and the campaigns are approved.
+
+Publishing an ICT plan also creates its audiences: one per input NPI type and data partner, plus one per extension audience data partner, up to 20 in total. To publish, an ICT plan needs one upload NPI list block with a <var>storagePathId</var>, at least one selected data partner for the input audience, and at least one extension audience with a selected data partner.
 
 <a href="#hcp-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
 
@@ -4193,7 +4640,11 @@ Get the list of available split strategies for HCP plans.
 <div class="endpoint-container">
   <div class="child1">
 
-Get the list of available NPI types for HCP plans.
+Get the NPI types available for a plan type. HCP plans (<var>4</var>) return HCP and NP/PA; ICT plans (<var>5</var>) also return RN.
+
+| Query parameters |  |
+| --- | --- |
+| `objectiveId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Plan objective ID](#get-plan-objectives). <br /><EnumWidget values={hcpPlanObjectives} /> |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -4220,7 +4671,7 @@ Get the list of available NPI types for HCP plans.
 </div>
 <div class="child2">
 
-```json title="Response 200"
+```json title="Response 200 (objectiveId: 5)"
 {
   "success": true,
   "data": [
@@ -4234,7 +4685,88 @@ Get the list of available NPI types for HCP plans.
       "id": 4,
       "name": "npi_nurse",
       "order": 4,
-      "displayName": "NPI Nurse"
+      "displayName": "NP/PA"
+    },
+    {
+      "id": 5,
+      "name": "non_npi_nurse",
+      "order": 5,
+      "displayName": "RN"
+    }
+  ]
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid objective id provided: 1",
+      "field": "objectiveId"
+    }
+  ]
+}
+```
+
+</details>
+
+</div></div>
+
+---
+
+### Get plan objectives
+
+<CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/static/plan-objective" operationId="getPlanObjectiveTypes" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Get the plan objectives (plan types) for your Workspace's vertical. Healthcare Workspaces get HCP planning (<var>4</var>) and ICT planning (<var>5</var>).
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Response properties</summary>
+<table className="objectProperties">
+<tr>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>Plan objective ID. <br /><EnumWidget values={hcpPlanObjectives} /></td>
+</tr>
+<tr>
+  <td>`name` <br /><span class="type-text">string</span></td>
+  <td>Plan objective name.</td>
+</tr>
+<tr>
+  <td>`order` <br /><span class="type-text">integer</span></td>
+  <td>Order.</td>
+</tr>
+<tr>
+  <td>`displayName` <br /><span class="type-text">string</span></td>
+  <td>Plan objective display name.</td>
+</tr>
+</table>
+</details>
+
+</div>
+<div class="child2">
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": [
+    {
+      "id": 4,
+      "name": "hcp_planning",
+      "order": 4,
+      "displayName": "HCP Planning"
+    },
+    {
+      "id": 5,
+      "name": "ict_planning",
+      "order": 5,
+      "displayName": "ICT Planning"
     }
   ]
 }
@@ -4294,92 +4826,6 @@ Get the list of available geography segments for HCP plans.
       "name": null,
       "order": 4,
       "displayName": "City"
-    }
-  ]
-}
-```
-
-</div></div>
-
----
-
-### Get data partners list
-
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/hcp/static/data-partners" operationId="getDataPartnersForHcpPlanner" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Get the list of available data partners for HCP Planners. Account based audience blocks support only Healthlink (<var>7</var>) and RevOptimal (<var>12</var>).
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
-  <summary style={{ fontSize: "16px" }}>Response properties</summary>
-<table className="objectProperties">
-<tr>
-  <td>`id` <br /><span class="type-text">integer</span></td>
-  <td>Data partner ID.</td>
-</tr>
-<tr>
-  <td>`name` <br /><span class="type-text">string</span></td>
-  <td>Data partner name.</td>
-</tr>
-<tr>
-  <td>`order` <br /><span class="type-text">integer</span></td>
-  <td>Order.</td>
-</tr>
-<tr>
-  <td>`displayName` <br /><span class="type-text">string</span></td>
-  <td>Data partner display name.</td>
-</tr>
-<tr>
-  <td>`dataCost` <br /><span class="type-text">integer</span></td>
-  <td>Data cost.</td>
-</tr>
-<tr>
-  <td>`logoUrl` <br /><span class="type-text">string</span></td>
-  <td>Logo URL.</td>
-</tr>
-</table>
-</details>
-
-</div>
-<div class="child2">
-
-```json title="Response 200"
-{
-  "success": true,
-  "data": [
-    {
-      "id": 7,
-      "name": "hl_npi_id",
-      "order": 6,
-      "displayName": "Healthlink ID",
-      "dataCost": 10,
-      "logoUrl": "https://advp0had0vuj7rad3niaw1eus2-stage.s3.us-east-1.amazonaws.com/data_partner/hld.png"
-    },
-    {
-      "id": 8,
-      "name": "data360_npi_id",
-      "order": 7,
-      "displayName": "Data360 ID",
-      "dataCost": 15,
-      "logoUrl": "https://advp0had0vuj7rad3niaw1eus2-stage.s3.us-east-1.amazonaws.com/data_partner/D360.png"
-    },
-    {
-      "id": 11,
-      "name": "pl_npi_id",
-      "order": 10,
-      "displayName": "Purple Lab ID",
-      "dataCost": 15,
-      "logoUrl": "https://advp0had0vuj7rad3niaw1eus2-stage.s3.us-east-1.amazonaws.com/data_partner/pl.png"
-    },
-    {
-      "id": 12,
-      "name": "ro_npi_id",
-      "order": 11,
-      "displayName": "RevOptimal ID",
-      "dataCost": 8,
-      "logoUrl": "https://advp0had0vuj7rad3niaw1eus2-stage.s3.us-east-1.amazonaws.com/data_partner/ro.png"
     }
   ]
 }

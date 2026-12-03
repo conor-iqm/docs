@@ -1,0 +1,23 @@
+<var>planLevelTargeting</var> sets the creative types, devices, channels, and inventory for the whole plan. All four objects are required: a request without <var>channels</var> or <var>inventory</var> returns a <var>422</var> error, <var>Unable to fetch reach for the given campaign targeting</var>, which doesn't name the missing object. To target all channels and all Open Exchange inventory, send:
+
+```json title="Channels and inventory, all selected"
+"channels": {
+  "channelTypeIds": [],
+  "allChannelTypesSelected": true
+},
+"inventory": {
+  "openExchanges": {
+    "exchangeIds": [],
+    "allExchangesSelected": true,
+    "iabCategoryIds": [],
+    "allIabCategoriesSelected": true
+  }
+}
+```
+
+Objects such as <var>creativeTypes</var>, <var>devices</var>, and <var>channels</var> use a "select all" flag with an ID list:
+
+  * Select all: set the flag (for example <var>allCreativeTypesSelected</var>) to <var>true</var> and send an empty ID list.
+  * Select specific values: set the flag to <var>false</var> and list the IDs.
+
+Any other combination is rejected.

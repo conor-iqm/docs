@@ -7142,6 +7142,71 @@ const sidebars = {
               className: 'sidebarItemQS'
             }
           ]
+        },
+        {
+          type: 'category',
+          label: 'Integrated Care Team (ICT) Planner',
+          className: 'sidebarItem',
+          link: {
+            type: 'doc',
+            id: 'healthcare-vertical/tutorials/create-an-ict-plan'
+          },
+          items: [
+            {
+              type: `link`,
+              label: 'About ICT plans',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#about-ict-plans`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Before you begin',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#before-you-begin`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 1: Plan the audiences',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-1-plan-the-audiences`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 2: Upload the NPI list',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-2-upload-the-npi-list`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Get ICT reach details',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-3-get-ict-reach-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Generate campaigns',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-4-generate-campaigns`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 5: Create the plan',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-5-create-the-plan`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 6: Publish the IO, campaigns, and audiences',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-6-publish-the-io-campaigns-and-audiences`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 7: Check the result',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-7-check-the-result`,
+              className: 'sidebarItemQS'
+            }
+          ]
         }
       ]
     },
@@ -7802,6 +7867,12 @@ const sidebars = {
               items: [
                   {
                     type: 'link',
+                    label: 'HCP and ICT plans',
+                    href: '/healthcare-vertical/planner/#hcp-and-ict-plans',
+                    className: 'sidebarItem',
+                  },
+                  {
+                    type: 'link',
                     label: 'HCP planner resource properties',
                     href: '/healthcare-vertical/planner/#hcp-planner-resource-properties',
                     className: 'sidebarItem',
@@ -7884,6 +7955,13 @@ const sidebars = {
                   },
                   {
                     type: 'link',
+                    label: 'Get ICT reach details',
+                    href: '/healthcare-vertical/planner/#get-ict-reach-details',
+                    customProps: { method: 'POST' },
+                    className: 'sidebarItem',
+                  },
+                  {
+                    type: 'link',
                     label: 'Get targeting graphs',
                     href: '/healthcare-vertical/planner/#get-targeting-graphs',
                     customProps: { method: 'POST' },
@@ -7947,15 +8025,15 @@ const sidebars = {
                   },
                   {
                     type: 'link',
-                    label: 'Get geography segments',
-                    href: '/healthcare-vertical/planner/#get-geography-segments',
+                    label: 'Get plan objectives',
+                    href: '/healthcare-vertical/planner/#get-plan-objectives',
                     customProps: { method: 'GET' },
                     className: 'sidebarItem',
                   },
                   {
                     type: 'link',
-                    label: 'Get data partners list',
-                    href: '/healthcare-vertical/planner/#get-data-partners-list',
+                    label: 'Get geography segments',
+                    href: '/healthcare-vertical/planner/#get-geography-segments',
                     customProps: { method: 'GET' },
                     className: 'sidebarItem',
                   },

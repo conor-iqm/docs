@@ -11,7 +11,7 @@ import { proposalStatus } from '@site/src/data/enums/proposalStatus';
 import { planObjectives } from '@site/src/data/enums/planObjectives';
 import { trafficTypes } from '@site/src/data/enums/trafficTypes';
 import ApiHeaders from '@site/docs/_partials/common/api-headers.mdx';
-import OAuthHeaders from '@site/docs/_partials/common/oauth-headers.mdx';
+import OAuthLogin from '@site/docs/_partials/common/oauth-login.mdx';
 
 # Political Planner
 
@@ -54,74 +54,7 @@ To create a Political proposal and convert it into an IO, the following are requ
 
 ### Log in
 
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/ua/oauth/token" operationId="getOauthToken" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-To log in, send the <var>Authorization: Basic</var> header with your Base64-encoded Client ID and Client Secret, and send the request body as form data (<var>application/x-www-form-urlencoded</var>). The response contains an OAuth access token.
-
-To find the Organization Workspace IDs that you have access to, use [Get list of accessible Organizations](/guidelines/workspace-api#get-list-of-accessible-organizations).
-
-For further information, see [OAuth token](/guidelines/user-api#oauth-token).
-
-<OAuthHeaders />
-
-| Request schema |  |
-| ---- | --- |
-| `grant_type` <br /><span class="type-text">string</span> <span class="required-text">required</span> | <var>password</var> to log in. <br />See [OAuth grant types<ExternalLink />](https://oauth.net/2/grant-types/). |
-| `username` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User account email. |
-| `password` <br /><span class="type-text">string</span> <span class="required-text">required</span>| User account password. |
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```curl title="Request sample"
-curl -i --location 'https://api.iqm.com/api/v3/ua/oauth/token' \
---header 'accept: application/json, text/plain, */*' \
---header 'Authorization: Basic <Client ID/Client Secret>' \
---header 'Content-Type: application/x-www-form-urlencoded' \
---data-urlencode 'grant_type=password' \
---data-urlencode 'username=user@iqm.com' \
---data-urlencode 'password=<your password>'
-```
-
-```json title="Response 200"
-{
-  "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIn0...",
-  "refresh_token": "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIn0...",
-  "scope": "read write",
-  "token_type": "bearer",
-  "expires_in": 86399
-}
-```
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>More responses</summary>
-
-```json title="Response 401"
-{
-  "success": false,
-  "errorObjects": [
-    {
-      "error": "Bad Credentials or invalid grant type"
-    }
-  ]
-}
-```
-
-```json title="Response 403"
-{
-  "error": "Client details are not provided."
-}
-```
-</details>
-
-</TabItem></Tabs>
-
-</div></div>
+<OAuthLogin />
 
 ### Authentication
 

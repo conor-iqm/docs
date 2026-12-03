@@ -15,7 +15,8 @@ import { audienceTypes } from '@site/src/data/enums/audienceTypes';
 import { plannerFileTypes } from '@site/src/data/enums/plannerFileTypes';
 import { trafficTypes } from '@site/src/data/enums/trafficTypes';
 import ApiHeaders from '@site/docs/_partials/common/api-headers.mdx';
-import OAuthHeaders from '@site/docs/_partials/common/oauth-headers.mdx';
+import OAuthLogin from '@site/docs/_partials/common/oauth-login.mdx';
+import PlanLevelTargeting from '@site/docs/_partials/planner-api/hcp-plan-level-targeting.mdx';
 
 export const hcpAudienceSelectionMethods = [
   { id: 1, label: 'Filter based' },
@@ -100,74 +101,7 @@ All Planner times are Unix epoch **milliseconds**, not seconds. For example, Jan
 
 ### Log in
 
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/ua/oauth/token" operationId="getOauthToken" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-To log in, send the <var>Authorization: Basic</var> header with your Base64-encoded Client ID and Client Secret, and send the request body as form data (<var>application/x-www-form-urlencoded</var>). The response contains an OAuth access token.
-
-To find the Organization Workspace IDs that you have access to, use [Get list of accessible Organizations](/guidelines/workspace-api#get-list-of-accessible-organizations).
-
-For further information, see [OAuth token](/guidelines/user-api#oauth-token).
-
-<OAuthHeaders />
-
-| Request schema |  |
-| ---- | --- |
-| `grant_type` <br /><span class="type-text">string</span> <span class="required-text">required</span> | <var>password</var> to log in. <br />See [OAuth grant types<ExternalLink />](https://oauth.net/2/grant-types/). |
-| `username` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User account email. |
-| `password` <br /><span class="type-text">string</span> <span class="required-text">required</span>| User account password. |
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```curl title="Request sample"
-curl -i --location 'https://api.iqm.com/api/v3/ua/oauth/token' \
---header 'accept: application/json, text/plain, */*' \
---header 'Authorization: Basic <Client ID/Client Secret>' \
---header 'Content-Type: application/x-www-form-urlencoded' \
---data-urlencode 'grant_type=password' \
---data-urlencode 'username=user@iqm.com' \
---data-urlencode 'password=<your password>'
-```
-
-```json title="Response 200"
-{
-  "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIn0...",
-  "refresh_token": "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIn0...",
-  "scope": "read write",
-  "token_type": "bearer",
-  "expires_in": 86399
-}
-```
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>More responses</summary>
-
-```json title="Response 401"
-{
-  "success": false,
-  "errorObjects": [
-    {
-      "error": "Bad Credentials or invalid grant type"
-    }
-  ]
-}
-```
-
-```json title="Response 403"
-{
-  "error": "Client details are not provided."
-}
-```
-</details>
-
-</TabItem></Tabs>
-
-</div></div>
+<OAuthLogin />
 
 ### Authentication
 
@@ -197,11 +131,15 @@ This tutorial covers the following steps:
 
 Before calling any endpoint, decide who the plan targets and how its campaigns are split. These choices make up the body of every request in the following steps. See [HCP Planner resource properties](/healthcare-vertical/planner#hcp-planner-resource-properties) for all fields.
 
+#### Plan objective
+
+<var>objectiveId</var> sets the plan type, and is required when you create a plan. Send <var>4</var> (HCP planning) in every request in this tutorial. For ICT plans (<var>5</var>), see the [Integrated Care Team (ICT) Planner](/healthcare-vertical/tutorials/create-an-ict-plan) tutorial.
+
 #### NPI types
 
-<var>npiTypeIds</var> sets which professionals to reach. Get values from the [NPI type list](/healthcare-vertical/planner#npi-type-list).
+<var>npiTypeIds</var> sets which professionals to reach. Get values from the [NPI type list](/healthcare-vertical/planner#npi-type-list) with <var>objectiveId=4</var>.
 
-<EnumWidget values={npiTypes} />
+<EnumWidget values={npiTypes.filter((v) => v.id !== 5)} />
 
 #### Audience blocks
 
@@ -216,36 +154,14 @@ Before calling any endpoint, decide who the plan targets and how its campaigns a
 
 For filter-based blocks:
   * <var>locations.countryId</var> must be <var>30100001</var> (United States).
-  * <var>dataPartners</var> is a list of partners with at least one marked <var>selected: true</var>. See [Get data partners list](/healthcare-vertical/planner#get-data-partners-list); the active partners are <var>7</var>, <var>8</var>, <var>11</var>, and <var>12</var>.
+  * <var>dataPartners</var> is a list of partners with at least one marked <var>selected: true</var>. See [Data partners list for Matched audience](/guidelines/audience-api#data-partners-list-for-matched-audience); the active partners are <var>7</var>, <var>8</var>, <var>11</var>, and <var>12</var>.
   * <var>speciality</var> uses the "select all" pattern described below. See [Healthcare specialties list](/healthcare-vertical/audience-healthcare#healthcare-specialties-list).
 
 The audience type of each block is set by IQM from its method, as in the table above. Don't send <var>selectedAudienceTypeIds</var>; it is ignored.
 
 #### Plan-level targeting
 
-<var>planLevelTargeting</var> sets the creative types, devices, channels, and inventory for the whole plan. All four objects are required: a request without <var>channels</var> or <var>inventory</var> returns a <var>422</var> error, <var>Unable to fetch reach for the given campaign targeting</var>, which doesn't name the missing object. To target all channels and all Open Exchange inventory, send:
-
-```json title="Channels and inventory, all selected"
-"channels": {
-  "channelTypeIds": [],
-  "allChannelTypesSelected": true
-},
-"inventory": {
-  "openExchanges": {
-    "exchangeIds": [],
-    "allExchangesSelected": true,
-    "iabCategoryIds": [],
-    "allIabCategoriesSelected": true
-  }
-}
-```
-
-Objects such as <var>creativeTypes</var>, <var>devices</var>, <var>channels</var>, and <var>speciality</var> use a "select all" flag with an ID list:
-
-  * Select all: set the flag (for example <var>allCreativeTypesSelected</var>) to <var>true</var> and send an empty ID list.
-  * Select specific values: set the flag to <var>false</var> and list the IDs.
-
-Any other combination is rejected.
+<PlanLevelTargeting />
 
 #### Split strategy and the targeting consistency rule
 
@@ -326,8 +242,12 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
   <td>[Frequency cap type ID](/guidelines/campaign-api#get-frequency-cap-types). <br /><EnumWidget values={frequencyCapTypes} /></td>
 </tr>
 <tr>
+  <td>`objectiveId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>[Plan objective ID](/healthcare-vertical/planner#get-plan-objectives): <var>4</var> (HCP planning).</td>
+</tr>
+<tr>
   <td>`npiTypeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
-  <td>[NPI type IDs](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+  <td>[NPI type IDs](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
 </tr>
 <tr>
   <td>`audienceBlocks` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
@@ -417,7 +337,7 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
       <table className="objectProperties">
         <tr>
           <td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
-          <td>[Data partner ID](/healthcare-vertical/planner#get-data-partners-list). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
+          <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
         </tr>
         <tr>
           <td>`selected` <br /><span class="type-text">boolean</span> <span class="required-text">required</span></td>
@@ -731,6 +651,7 @@ The response contains every request field, plus:
   "budgetTypeId": 1,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
+  "objectiveId": 4,
   "npiTypeIds": [3, 4],
   "audienceBlocks": [
     {
@@ -808,6 +729,7 @@ The response contains every request field, plus:
     "frequencyCap": 3,
     "frequencyCapTypeId": 1,
     "statusId": null,
+    "objectiveId": 4,
     "npiTypeIds": [3, 4],
     "audienceBlocks": [ ... ],
     "planLevelTargeting": { ... },
@@ -967,8 +889,12 @@ To save an incomplete plan instead, use the `/draft` endpoint, which saves it in
   <td>[Frequency cap type ID](/guidelines/campaign-api#get-frequency-cap-types). <br /><EnumWidget values={frequencyCapTypes} /></td>
 </tr>
 <tr>
+  <td>`objectiveId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>[Plan objective ID](/healthcare-vertical/planner#get-plan-objectives): <var>4</var> (HCP planning).</td>
+</tr>
+<tr>
   <td>`npiTypeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
-  <td>[NPI type IDs](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+  <td>[NPI type IDs](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
 </tr>
 <tr>
   <td>`audienceBlocks` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
@@ -1058,7 +984,7 @@ To save an incomplete plan instead, use the `/draft` endpoint, which saves it in
       <table className="objectProperties">
         <tr>
           <td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
-          <td>[Data partner ID](/healthcare-vertical/planner#get-data-partners-list). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
+          <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). Account based blocks support only <var>7</var> and <var>12</var>. <br /><EnumWidget values={hcpDataPartners} /></td>
         </tr>
         <tr>
           <td>`selected` <br /><span class="type-text">boolean</span> <span class="required-text">required</span></td>
@@ -1352,11 +1278,11 @@ To save an incomplete plan instead, use the `/draft` endpoint, which saves it in
         </tr>
         <tr>
           <td>`npiTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
-          <td>[NPI type ID](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+          <td>[NPI type ID](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
         </tr>
         <tr>
           <td>`dataPartnerIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
-          <td>[Data partner IDs](/healthcare-vertical/planner#get-data-partners-list). <br /><EnumWidget values={hcpDataPartners} /></td>
+          <td>[Data partner IDs](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners} /></td>
         </tr>
         <tr>
           <td>`deviceTypeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
@@ -1400,6 +1326,7 @@ To save an incomplete plan instead, use the `/draft` endpoint, which saves it in
   "maxImpressions": 360000,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
+  "objectiveId": 4,
   "npiTypeIds": [3, 4],
   "audienceBlocks": [
     {
@@ -1626,7 +1553,7 @@ Use this endpoint to:
   </tr>
   <tr>
     <td>`npiTypeIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[NPI type IDs](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+    <td>[NPI type IDs](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
   </tr>
   <tr>
     <td>`audienceBlocks` <br /><span class="type-text">array of objects</span></td>
@@ -1740,7 +1667,7 @@ Use this endpoint to:
         <table className="objectProperties">
           <tr>
             <td>`id` <br /><span class="type-text">integer</span></td>
-            <td>[Data partner ID](/healthcare-vertical/planner#get-data-partners-list). <br /><EnumWidget values={hcpDataPartners} /></td>
+            <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners} /></td>
           </tr>
           <tr>
             <td>`selected` <br /><span class="type-text">boolean</span></td>
@@ -2044,11 +1971,11 @@ Use this endpoint to:
           </tr>
           <tr>
             <td>`npiTypeId` <br /><span class="type-text">integer</span></td>
-            <td>[NPI type ID](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes} /></td>
+            <td>[NPI type ID](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
           </tr>
           <tr>
             <td>`dataPartnerIds` <br /><span class="type-text">array of integers</span></td>
-            <td>[Data partner IDs](/healthcare-vertical/planner#get-data-partners-list). <br /><EnumWidget values={hcpDataPartners} /></td>
+            <td>[Data partner IDs](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners} /></td>
           </tr>
           <tr>
             <td>`deviceTypeIds` <br /><span class="type-text">array of integers</span></td>
@@ -2101,6 +2028,7 @@ Use this endpoint to:
     "frequencyCap": 3,
     "frequencyCapTypeId": 1,
     "statusId": 6,
+    "objectiveId": 4,
     "npiTypeIds": [3, 4],
     "audienceBlocks": [
       {
@@ -2341,6 +2269,7 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
   "maxImpressions": 360000,
   "frequencyCap": 5,
   "frequencyCapTypeId": 2,
+  "objectiveId": 4,
   "npiTypeIds": [3, 4],
   "audienceBlocks": [ ... ],
   "planLevelTargeting": {
@@ -2460,6 +2389,7 @@ Publishing is a one-way step. A published plan can't be returned to <var>Ready</
   "maxImpressions": 360000,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
+  "objectiveId": 4,
   "npiTypeIds": [3, 4],
   "audienceBlocks": [ ... ],
   "planLevelTargeting": {
