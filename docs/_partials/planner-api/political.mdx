@@ -293,7 +293,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     <table className="objectProperties">
     <tr>
     <td>`splitTypeId` <br /><span class="type-text">integer</span></td>
-    <td>[Split type ID](#get-split-types). <br /><EnumWidget values={splitTypes} /></td>
+    <td>[Split type ID](#get-split-types). Required when <var>advanced</var> is sent on a ready plan or an edit, except for Voter TV+ plans (<var>objectiveId: 3</var>). <br /><EnumWidget values={splitTypes} /></td>
     </tr>
     <tr>
     <td>`locations` <br /><span class="type-text">array of integers</span></td>
@@ -313,7 +313,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     </tr>
     <tr>
     <td>`creatives` <br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list) to split the plan by. When omitted, the plan is split by the creative types in <var>targeting.creative</var>, or by all creative types if that isn't sent. <br /><EnumWidget values={creativeTypes} /></td>
     </tr>
     </table></details>
   </td></tr>
@@ -1974,6 +1974,18 @@ See resource properties for request schema.
 }
 ```
 
+```json title="Response 422 (splitTypeId missing)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "splitTypeId is required when advanced targeting is provided.",
+      "field": "splitTypeId"
+    }
+  ]
+}
+```
+
 </details>
 
 </div></div>
@@ -2019,6 +2031,18 @@ See resource properties for request schema.
   "errorObjects": [
     {
       "error": "Power Segment audiences are not supported for Voter TV+. Remove the unsupported audience to proceed. Audience IDs: [1160231]"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (splitTypeId missing)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "splitTypeId is required when advanced targeting is provided.",
+      "field": "splitTypeId"
     }
   ]
 }
@@ -2822,7 +2846,7 @@ Estimate the reach for a Political plan based on optional CVA details and target
     </tr>
     <tr>
     <td>`creatives` <br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list) to split the plan by. When omitted, the plan is split by the creative types in <var>targeting.creative</var>, or by all creative types if that isn't sent. <br /><EnumWidget values={creativeTypes} /></td>
     </tr>
     </table></details>
   </td></tr>
@@ -2909,7 +2933,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
 <table>
 <th>Request schema</th>
 <tr>
-  <td>`planId` <br /><span class="type-text">integer</span></td>
+  <td>`planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
   <td>[Plan ID](#get-list-of-political-plans).</td>
 </tr>
 <tr>
@@ -2917,7 +2941,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
   <td>Custom strategy name.</td>
 </tr>
 <tr>
-  <td>`name` <br /><span class="type-text">string</span></td>
+  <td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
   <td>Plan name.</td>
 </tr>
 <tr>
@@ -3136,7 +3160,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
     </tr>
     <tr>
     <td>`creatives` <br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list) to split the plan by. When omitted, the plan is split by the creative types in <var>targeting.creative</var>, or by all creative types if that isn't sent. <br /><EnumWidget values={creativeTypes} /></td>
     </tr>
     </table></details>
   </td></tr>

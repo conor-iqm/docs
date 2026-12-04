@@ -37,7 +37,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
 </tr>
 <tr>
   <td>`name` <br /><span class="type-text">string</span></td>
-  <td>Plan name; must be unique in the Workspace.</td>
+  <td>Plan name, 3 to 100 characters; must be unique in the Workspace.</td>
 </tr>
 <tr>
   <td>`objectiveId` <br /><span class="type-text">integer</span></td>
@@ -69,7 +69,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
 </tr>
 <tr>
   <td>`budget` <br /><span class="type-text">number</span></td>
-  <td>Plan budget; must be between <var>minBudget</var> and <var>maxBudget</var>.</td>
+  <td>Plan budget, rounded to cents; must be between <var>minBudget</var> and <var>maxBudget</var>.</td>
 </tr>
 <tr>
   <td>`maxBudget` <br /><span class="type-text">number</span></td>
@@ -133,7 +133,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
 </tr>
 <tr>
   <td>`audienceBlocks` <br /><span class="type-text">array of objects</span></td>
-  <td>Audience blocks, at most one per audience selection method. IQM sets each block's audience type from its method. ICT plans support only an upload NPI list block (<var>2</var>), and need exactly one to publish.</td>
+  <td>Audience blocks, at most one per audience selection method. IQM sets each block's audience type from its method. Required for Ready plans; optional for Draft plans. ICT plans support only an upload NPI list block (<var>2</var>), and need exactly one to publish.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -598,7 +598,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
   </tr>
   <tr>
   <td>`budget` <br /><span class="type-text">number</span></td>
-  <td>Campaign budget; must be between <var>minBudget</var> and <var>maxBudget</var>.</td>
+  <td>Campaign budget, rounded to cents; must be between <var>minBudget</var> and <var>maxBudget</var>.</td>
   </tr>
   <tr>
   <td>`maxBudget` <br /><span class="type-text">number</span></td>
@@ -904,8 +904,8 @@ Get HCP or ICT plan details by ID. The response uses the same fields as the requ
     "createdAt": 1792533243047,
     "updatedAt": 1792533243047,
     "minBudget": null,
-    "budget": 4090019.985,
-    "maxBudget": 4090019.985,
+    "budget": 4090019.99,
+    "maxBudget": 4090019.99,
     "reach": 1666681,
     "maxReach": 0,
     "minImpressions": null,
@@ -1265,7 +1265,7 @@ Download the HCP Planner file. For ICT plans, the PDF also shows the input and e
 
 Create an HCP plan from the [Generate campaigns plan](#generate-campaigns-plan) response. Send the generate campaigns response <var>data</var> unchanged, apart from any budgets and impressions you adjust within their ranges.
 
-<var>/proposal/add</var> saves the plan in <var>Ready</var> (<var>6</var>) status. <var>/proposal/draft</var> saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign checks.
+<var>/proposal/add</var> saves the plan in <var>Ready</var> (<var>6</var>) status. <var>/proposal/draft</var> saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign checks; audience blocks are optional for a draft.
 
 Set <var>objectiveId</var> to <var>4</var> for an HCP plan or <var>5</var> for an ICT plan. An ICT plan also needs:
 
@@ -1504,6 +1504,42 @@ The response <var>id</var> is the plan ID used in later requests.
 }
 ```
 
+```json title="Response 422 (no audience blocks on a Ready plan)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Audience blocks required",
+      "field": "audienceBlocks"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (unknown NPI file)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Storage path not found",
+      "field": "storagePathId"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid inventory group)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid inventory group ids are provided",
+      "field": "inventory"
+    }
+  ]
+}
+```
+
 </details>
 
 </div></div>
@@ -1694,7 +1730,7 @@ Delete one or more HCP plans by ID.
 
 | Query parameters  |  |
 | ----  | --- |
-| `planIds` <br /><span class="type-text">string</span> | Comma separated plan IDs to delete. |
+| `planIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma separated plan IDs to delete. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1718,6 +1754,23 @@ Delete one or more HCP plans by ID.
   }
 }
 ```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "At least one plan id is required",
+      "field": "planIds"
+    }
+  ]
+}
+```
+
+</details>
 
 </div></div>
 
@@ -2151,7 +2204,7 @@ The same request returns the same estimate, so you can repeat it without recalcu
     "audienceDetails": [
       {
         "id": 1,
-        "name": "Q4 Cardiology Care Teams_HCP_hld",
+        "name": "Q4 Cardiology Care Teams_HCP_HLD",
         "type": "input",
         "npiTypeId": 3,
         "dataPartnerId": 7,
@@ -2160,7 +2213,7 @@ The same request returns the same estimate, so you can repeat it without recalcu
       },
       {
         "id": 5,
-        "name": "Q4 Cardiology Care Teams_Ext_RN_as",
+        "name": "Q4 Cardiology Care Teams_Ext_RN_Audience_Synergy",
         "type": "extension",
         "npiTypeId": 5,
         "dataPartnerId": 13,
@@ -2228,7 +2281,7 @@ Use this endpoint to visualize how different targeting dimensions are distribute
 </tr>
 <tr>
   <td>`audienceBlocks` <br /><span class="type-text">array of objects</span></td>
-  <td>Array of audience block objects.</td>
+  <td>Audience blocks. Optional for HCP plans; ICT plans need their upload NPI list block.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -4192,7 +4245,7 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
     "audiences": [
       {
         "audienceId": -1,
-        "audienceName": "Q4 Diabetes Awareness Campaign_HCP_hld_Filtered",
+        "audienceName": "Q4 Diabetes Awareness Campaign_HCP_HLD_Filtered",
         "audienceTypeId": 1,
         "audienceSubtypeId": 3,
         "dataPartnerId": 7,
@@ -4205,7 +4258,7 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
       },
       {
         "audienceId": -4,
-        "audienceName": "Q4 Diabetes Awareness Campaign_NP/PA_hld_Filtered",
+        "audienceName": "Q4 Diabetes Awareness Campaign_NP/PA_HLD_Filtered",
         "audienceTypeId": 1,
         "audienceSubtypeId": 4,
         "dataPartnerId": 7,
@@ -4322,8 +4375,8 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
     "createdAt": 0,
     "updatedAt": 0,
     "minBudget": 98.0,
-    "budget": 4090019.985,
-    "maxBudget": 4090019.985,
+    "budget": 4090019.99,
+    "maxBudget": 4090019.99,
     "reach": 1666681,
     "maxReach": 0,
     "minImpressions": 4000,
@@ -4407,6 +4460,44 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
   }
 }
 ```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (blank plan name)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Proposal name can not be blank"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid timezone)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid timezone ID provided"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (flight shorter than 30 minutes)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Start time and end time should have at least 30 minutes difference"
+    }
+  ]
+}
+```
+
+</details>
 
 </div></div>
 

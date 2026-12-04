@@ -216,7 +216,7 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
 </tr>
 <tr>
   <td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
-  <td>Plan name; must be unique in the Workspace.</td>
+  <td>Plan name, 3 to 100 characters; must be unique in the Workspace.</td>
 </tr>
 <tr>
   <td>`startTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
@@ -721,8 +721,8 @@ The response contains every request field, plus:
     "createdAt": 0,
     "updatedAt": 0,
     "minBudget": 98.0,
-    "budget": 4090019.985,
-    "maxBudget": 4090019.985,
+    "budget": 4090019.99,
+    "maxBudget": 4090019.99,
     "reach": 1666681,
     "maxReach": 0,
     "minImpressions": 4000,
@@ -749,8 +749,8 @@ The response contains every request field, plus:
         "maxMediaCpm": 1000.0,
         "dataCpm": 12.5,
         "minBudget": 30.5,
-        "budget": 2909581.965,
-        "maxBudget": 2909581.965,
+        "budget": 2909581.97,
+        "maxBudget": 2909581.97,
         "minReach": 10,
         "reach": 1059957,
         "maxReach": 1059957,
@@ -823,7 +823,7 @@ The response contains every request field, plus:
 
 Save the plan in <var>Ready</var> (<var>6</var>) status using the <var>/proposal/add</var> endpoint. Send the full response <var>data</var> from Step 2 as the request body, unchanged apart from any budgets and impressions you adjust within their ranges. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. Save the <var>id</var> from the response; it's the <var>planId</var> used in the following steps.
 
-To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint, which saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign checks.
+To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint, which saves it in <var>Draft</var> (<var>2</var>) status, skips the budget and campaign checks, and doesn't require audience blocks.
 
 <table>
 <tr>
@@ -832,7 +832,7 @@ To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint,
 </tr>
 <tr>
   <td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
-  <td>Plan name; must be unique in the Workspace.</td>
+  <td>Plan name, 3 to 100 characters; must be unique in the Workspace.</td>
 </tr>
 <tr>
   <td>`startTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
@@ -2035,8 +2035,8 @@ Use this endpoint to:
     "createdAt": 1792533243047,
     "updatedAt": 1792533243047,
     "minBudget": null,
-    "budget": 4090019.985,
-    "maxBudget": 4090019.985,
+    "budget": 4090019.99,
+    "maxBudget": 4090019.99,
     "reach": 1666681,
     "maxReach": 0,
     "minImpressions": null,
