@@ -36,6 +36,14 @@ A Political proposal is a forecast-backed media plan that IQM can turn into a li
   * **Activating** a strategy turns it into a **proposal**: an editable set of proposed campaigns with its own status.
   * **Generating an IO** from a ready proposal creates a real IO and campaigns in your Workspace. This is a one-way step.
 
+:::caution[Known issues]
+
+These steps work around current API behavior:
+
+  * **Custom strategy IDs can't be activated.** The <var>id</var> returned by [Generate custom strategies](/political-vertical/planner#generate-custom-strategies) is the forecasting service's own ID, not an IQM strategy ID. Get strategy IDs from [Step 2](#step-2-get-the-plans-strategies) instead.
+
+:::
+
 ### More resources
   * [Planner API](/political-vertical/planner) guidelines
   * [Audience API](/political-vertical/audience-segments) guidelines
@@ -163,7 +171,7 @@ A strategy's <var>budget</var>, <var>frequency</var>, creative types, and campai
 
 :::caution
 
-If you create extra strategies with [Generate custom strategies](/political-vertical/planner#generate-custom-strategies), the <var>id</var> in that endpoint's response is the forecasting service's own ID, not an IQM strategy ID, and can't be activated. Always get strategy IDs from this endpoint.
+Activate only strategy IDs from this endpoint.
 
 :::
 

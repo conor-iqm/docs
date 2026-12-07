@@ -45,6 +45,14 @@ Voter TV+ plans:
   * Must have a budget of more than <var>100</var>
   * Can't target [Power Segment audiences](/political-vertical/audience-segments#power-segment-audience-details)
 
+:::caution[Known issues]
+
+These steps work around current API behavior:
+
+  * **The split's locations field takes targeting type IDs.** Despite its name, <var>locations</var> in [Step 4](#step-4-split-a-voter-tv-proposal) takes targeting type IDs, such as <var>8</var> (state), not location IDs.
+
+:::
+
 ### More resources
   * [Planner API](/political-vertical/planner) guidelines
   * [Audience API](/political-vertical/audience-segments) guidelines
@@ -613,7 +621,7 @@ Splitting can take more than 60 seconds for large proposals. Set your client tim
 
 | Request schema |  |
 | ---- | --- |
-| `locations` <br /><span class="type-text">array of integers</span> | [Targeting type IDs](/political-vertical/planner#get-targeting-types) to split by. Despite the field name, these are targeting dimension IDs, not location IDs. For example, <var>8</var> (state), <var>12</var> (DMA), <var>15</var> (ZIP code), <var>29</var> (device). An ID that isn't a targeting type returns a generic <var>500</var> error. |
+| `locations` <br /><span class="type-text">array of integers</span> | [Targeting type IDs](/political-vertical/planner#get-targeting-types) to split by. For example, <var>8</var> (state), <var>12</var> (DMA), <var>15</var> (ZIP code), <var>29</var> (device). An ID that isn't a targeting type returns a generic <var>500</var> error. |
 
 
 

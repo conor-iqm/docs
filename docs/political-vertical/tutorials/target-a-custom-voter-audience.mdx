@@ -26,7 +26,16 @@ The following endpoints are used to find segments, get the audience reach, creat
 
 A Custom Voter audience (CVA) combines voter segments into a single audience for a Political plan. A CVA is defined by an equation of segment taxonomy IDs and the states the segments belong to, and is stored with its reach.
 
-To target a CVA, send the full CVA in the plan's <var>cva</var> object: <var>id</var>, <var>equation</var>, <var>stateIds</var>, <var>segmentIds</var>, and <var>reach</var>. All five fields are required, even though the other fields are stored with the CVA ID.
+To target a CVA, send the full CVA in the plan's <var>cva</var> object: <var>id</var>, <var>equation</var>, <var>stateIds</var>, <var>segmentIds</var>, and <var>reach</var>. All five fields are required.
+
+:::caution[Known issues]
+
+These steps work around current API behavior:
+
+  * **The plan needs the full CVA.** IQM stores the CVA's equation, states, segments, and reach with its ID, but a plan that sends only the CVA <var>id</var> is rejected. Send all five fields in [Step 4](#step-4-create-a-ready-plan-with-the-cva).
+  * **State IDs use two spellings.** [Step 2](#step-2-get-the-audience-reach) takes snake_case <var>state_ids</var>, while [Step 3](#step-3-create-cva-details) takes camelCase <var>stateIds</var>.
+
+:::
 
 ### More resources
   * [Planner API](/political-vertical/planner) guidelines
@@ -195,7 +204,7 @@ To browse the segment catalog instead of looking up known taxonomy IDs, see [Get
 
 Get the number of voters that match the equation. Use <var>segment_num_voters</var> from the response as the CVA's <var>reach</var> in the next step; IQM stores the reach you send and passes it to the forecasting service without recalculating it.
 
-This endpoint uses snake_case <var>state_ids</var>, unlike the camelCase <var>stateIds</var> in the next step. If <var>state_ids</var> is empty, the response counts no voters, so send the states your segments belong to.
+If <var>state_ids</var> is empty, the response counts no voters, so send the states your segments belong to.
 
 | Request schema |  |
 | ---- | --- |
