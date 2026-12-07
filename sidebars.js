@@ -7113,44 +7113,44 @@ const sidebars = {
             },
             {
               type: `link`,
-              label: 'Step 1: Plan the audience and targeting',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-1-plan-the-audience-and-targeting`,
+              label: 'Key concepts',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#key-concepts`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 2: Generate campaigns',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-2-generate-campaigns`,
+              label: 'Step 1: Generate campaigns',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-1-generate-campaigns`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 3: Create a plan',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-3-create-a-plan`,
+              label: 'Step 2: Create a plan',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-2-create-a-plan`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 4: Get plan details',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-4-get-plan-details`,
+              label: 'Step 3: Get plan details',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-3-get-plan-details`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 5: Edit the plan',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-5-edit-the-plan`,
+              label: 'Step 4: Edit the plan',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-4-edit-the-plan`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 6: Publish the IO and campaigns',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-6-publish-the-io-and-campaigns`,
+              label: 'Step 5: Publish the IO and campaigns',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-5-publish-the-io-and-campaigns`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 7: Download the plan',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-7-download-the-plan`,
+              label: 'Step 6: Download the plan',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-6-download-the-plan`,
               className: 'sidebarItemQS'
             }
           ]

@@ -78,9 +78,9 @@ An HCP plan goes through these steps:
 1. Publish the IO and campaigns
 
 There are three key rules to keep in mind when working with HCP plans:
-  1. **Targeting consistency:** The split strategy must agree with the plan-level targeting when you save, edit, or publish the plan. See [Step 1](#step-1-plan-the-audience-and-targeting).
-  2. **Status echo:** Every edit and publish request must include the plan's *current* <var>statusId</var>. See [Step 5](#step-5-edit-the-plan).
-  3. **Round trip:** A plan from [Step 4](#step-4-get-plan-details) can't be sent back unchanged. Set <var>inventoryGroup</var> to <var>null</var> and, for Ready plans, add <var>minBudget</var> and <var>minImpressions</var> back. See [Step 5](#step-5-edit-the-plan).
+  1. **Targeting consistency:** The split strategy must agree with the plan-level targeting when you save, edit, or publish the plan. See [Split strategy and the targeting consistency rule](#split-strategy-and-the-targeting-consistency-rule).
+  2. **Status echo:** Every edit and publish request must include the plan's *current* <var>statusId</var>. See [Step 4](#step-4-edit-the-plan).
+  3. **Round trip:** A plan from [Step 3](#step-3-get-plan-details) can't be sent back unchanged. Set <var>inventoryGroup</var> to <var>null</var> and, for Ready plans, add <var>minBudget</var> and <var>minImpressions</var> back. See [Step 4](#step-4-edit-the-plan).
 
 ### More resources
   * [Planner API](/healthcare-vertical/planner) guidelines
@@ -114,35 +114,21 @@ Use the following header parameters for all requests after logging in:
 
 </div>
 
-## Create an HCP plan using the IQM API
+## Key concepts
 
-This tutorial covers the following steps:
+Before calling any endpoint, decide who the plan targets and how its campaigns are split. These choices make up the body of every request in the steps below. See [HCP Planner resource properties](/healthcare-vertical/planner#hcp-planner-resource-properties) for all fields.
 
-1. Plan the audience and targeting
-1. Generate campaigns
-1. Create a plan
-1. Get plan details
-1. Edit the plan
-    * Optional
-1. Publish the IO and campaigns
-1. Download the plan
-    * Optional
-
-### Step 1: Plan the audience and targeting
-
-Before calling any endpoint, decide who the plan targets and how its campaigns are split. These choices make up the body of every request in the following steps. See [HCP Planner resource properties](/healthcare-vertical/planner#hcp-planner-resource-properties) for all fields.
-
-#### Plan objective
+### Plan objective
 
 <var>objectiveId</var> sets the plan type, and is required when you create a plan. Send <var>4</var> (HCP planning) in every request in this tutorial. For ICT plans (<var>5</var>), see the [Integrated Care Team (ICT) Planner](/healthcare-vertical/tutorials/create-an-ict-plan) tutorial.
 
-#### NPI types
+### NPI types
 
 <var>npiTypeIds</var> sets which professionals to reach. Get values from the [NPI type list](/healthcare-vertical/planner#npi-type-list) with <var>objectiveId=4</var>.
 
 <EnumWidget values={npiTypes.filter((v) => v.id !== 5)} />
 
-#### Audience blocks
+### Audience blocks
 
 <var>audienceBlocks</var> defines the audience. Each block uses one audience selection method, set by <var>audienceSelectionMethodId</var>, and the fields a block needs depend on its method. Use at most one block per method. See [Get audience selection methods list](/healthcare-vertical/planner#get-audience-selection-methods-list).
 
@@ -160,11 +146,11 @@ For filter-based blocks:
 
 The audience type of each block is set by IQM from its method, as in the table above. Don't send <var>selectedAudienceTypeIds</var>; it is ignored.
 
-#### Plan-level targeting
+### Plan-level targeting
 
 <PlanLevelTargeting />
 
-#### Split strategy and the targeting consistency rule
+### Split strategy and the targeting consistency rule
 
 <var>splitStrategy</var> decides how the plan is divided into campaigns. Each entry names a [split dimension](/healthcare-vertical/planner#get-split-strategy-list) and its <var>selectedValueIds</var>. The split controls how targeted values are grouped into campaigns, not which values are targeted:
 
@@ -176,7 +162,7 @@ For example, a plan targeting Mobile, Desktop, and Tablet devices with a device 
 
 A split strategy must include the creative type dimension, and the NPI type dimension unless the only audience block is an existing audience.
 
-The values in each split dimension must agree with the plan's targeting when you save, edit, or publish the plan (Steps 3, 5, and 6). This is the most common cause of rejected HCP requests. Generating campaigns (Step 2) doesn't check the rule, and drops split values that aren't in the plan-level targeting, so a split that generates campaigns can still be rejected when you save. See [Targeting consistency rule](/healthcare-vertical/planner#targeting-consistency-rule).
+The values in each split dimension must agree with the plan's targeting when you save, edit, or publish the plan (Steps 2, 4, and 5). This is the most common cause of rejected HCP requests. Generating campaigns (Step 1) doesn't check the rule, and drops split values that aren't in the plan-level targeting, so a split that generates campaigns can still be rejected when you save. See [Targeting consistency rule](/healthcare-vertical/planner#targeting-consistency-rule).
 
 | Split dimension | <var>splitDimensionTypeId</var> | <var>selectedValueIds</var> must agree with | Rule | Campaign field |
 | --- | --- | --- | --- | --- |
@@ -194,18 +180,31 @@ Mismatches are rejected with a message that names the dimension, such as <var>Se
 
 :::
 
-Each proposed campaign's targeting uses singular fields for creative and NPI type (<var>creativeTypeId</var>, <var>npiTypeId</var>), unlike the plural fields at the plan level. Campaign targeting isn't checked against the split strategy, so let IQM build the campaigns in [Step 2](#step-2-generate-campaigns) rather than writing them yourself.
+Each proposed campaign's targeting uses singular fields for creative and NPI type (<var>creativeTypeId</var>, <var>npiTypeId</var>), unlike the plural fields at the plan level. Campaign targeting isn't checked against the split strategy, so let IQM build the campaigns in [Step 1](#step-1-generate-campaigns) rather than writing them yourself.
 
-### Step 2: Generate campaigns
+## Create an HCP plan using the IQM API
+
+This tutorial covers the following steps:
+
+1. Generate campaigns
+1. Create a plan
+1. Get plan details
+1. Edit the plan
+    * Optional
+1. Publish the IO and campaigns
+1. Download the plan
+    * Optional
+
+### Step 1: Generate campaigns
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/generate-campaigns" operationId="generateHCPProposedCampaigns" />
 
 <div class="endpoint-container">
   <div class="child1">
 
-Send the plan details from Step 1 without campaigns. IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
+Send the plan details described in [Key concepts](#key-concepts) without campaigns. IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
 
-Use the response as the request body for Step 3. You can change budgets and impressions within each campaign's minimum and maximum before saving.
+Use the response as the request body for Step 2. You can change budgets and impressions within each campaign's minimum and maximum before saving.
 
 Each campaign's <var>dataCpm</var> is the average data cost of its selected data partners, and its <var>mediaCpm</var> depends on its creative type. For example, video campaigns have a higher media CPM than image campaigns.
 
@@ -813,7 +812,7 @@ The response contains every request field, plus:
 
 </div></div>
 
-### Step 3: Create a plan
+### Step 2: Create a plan
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/proposal/add" operationId="createHcpProposal" />
 <br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/proposal/draft" operationId="addHcpDraftProposal" />
@@ -821,7 +820,7 @@ The response contains every request field, plus:
 <div class="endpoint-container">
   <div class="child1">
 
-Save the plan in <var>Ready</var> (<var>6</var>) status using the <var>/proposal/add</var> endpoint. Send the full response <var>data</var> from Step 2 as the request body, unchanged apart from any budgets and impressions you adjust within their ranges. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. Save the <var>id</var> from the response; it's the <var>planId</var> used in the following steps.
+Save the plan in <var>Ready</var> (<var>6</var>) status using the <var>/proposal/add</var> endpoint. Send the full response <var>data</var> from Step 1 as the request body, unchanged apart from any budgets and impressions you adjust within their ranges. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. Save the <var>id</var> from the response; it's the <var>planId</var> used in the following steps.
 
 To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint, which saves it in <var>Draft</var> (<var>2</var>) status, skips the budget and campaign checks, and doesn't require audience blocks.
 
@@ -852,7 +851,7 @@ To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint,
 </tr>
 <tr>
   <td>`minBudget` <br /><span class="type-text">number</span> <span class="required-text">required</span></td>
-  <td>Minimum plan budget, from Step 2.</td>
+  <td>Minimum plan budget, from Step 1.</td>
 </tr>
 <tr>
   <td>`budget` <br /><span class="type-text">number</span> <span class="required-text">required</span></td>
@@ -860,11 +859,11 @@ To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint,
 </tr>
 <tr>
   <td>`maxBudget` <br /><span class="type-text">number</span> <span class="required-text">required</span></td>
-  <td>Maximum plan budget, from Step 2.</td>
+  <td>Maximum plan budget, from Step 1.</td>
 </tr>
 <tr>
   <td>`minImpressions` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
-  <td>Minimum plan impressions, from Step 2.</td>
+  <td>Minimum plan impressions, from Step 1.</td>
 </tr>
 <tr>
   <td>`impressions` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
@@ -872,15 +871,15 @@ To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint,
 </tr>
 <tr>
   <td>`maxImpressions` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
-  <td>Maximum plan impressions, from Step 2.</td>
+  <td>Maximum plan impressions, from Step 1.</td>
 </tr>
 <tr>
   <td>`reach` <br /><span class="type-text">integer</span></td>
-  <td>Forecasted reach, from Step 2.</td>
+  <td>Forecasted reach, from Step 1.</td>
 </tr>
 <tr>
   <td>`maxReach` <br /><span class="type-text">integer</span></td>
-  <td>Maximum forecasted reach, from Step 2.</td>
+  <td>Maximum forecasted reach, from Step 1.</td>
 </tr>
 <tr>
   <td>`frequencyCap` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
@@ -1182,7 +1181,7 @@ To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint,
 </tr>
 <tr>
   <td>`campaigns` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
-  <td>Proposed campaigns from Step 2, up to 250. Each campaign's media CPM, reach, and budget (or impressions, when <var>budgetTypeId</var> is <var>2</var>) must be within its own range. Every minimum and maximum field is required.</td>
+  <td>Proposed campaigns from Step 1, up to 250. Each campaign's media CPM, reach, and budget (or impressions, when <var>budgetTypeId</var> is <var>2</var>) must be within its own range. Every minimum and maximum field is required.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -1454,16 +1453,16 @@ To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint,
 
 </div></div>
 
-### Step 4: Get plan details
+### Step 3: Get plan details
 
 <CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/hcp/plans/{planId}" operationId="getHcpPlanById" />
 
 <div class="endpoint-container">
   <div class="child1">
 
-Use the <var>id</var> from Step 3 to get the saved plan. The response uses the same fields as the request in Step 3, plus the plan's <var>statusId</var> and <var>ioId</var>.
+Use the <var>id</var> from Step 2 to get the saved plan. The response uses the same fields as the request in Step 2, plus the plan's <var>statusId</var> and <var>ioId</var>.
 
-A few values in the response differ from what you saved, so you can't send it straight back to edit or publish the plan (see [Step 5](#step-5-edit-the-plan)):
+A few values in the response differ from what you saved, so you can't send it straight back to edit or publish the plan (see [Step 4](#step-4-edit-the-plan)):
   * <var>minBudget</var> and <var>minImpressions</var> are always <var>null</var>.
   * <var>planLevelTargeting.inventory.inventoryGroup</var> is an empty object, even if you sent <var>null</var>.
   * Campaign budgets are rounded to cents. The plan-level <var>budget</var> isn't.
@@ -1471,11 +1470,11 @@ A few values in the response differ from what you saved, so you can't send it st
 
 Use this endpoint to:
   * Get the current <var>statusId</var> before editing or publishing the plan
-  * Check the result of publishing in Step 6
+  * Check the result of publishing in Step 5
 
 | Path parameters |  |
 | ---- | --- |
-| `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 3. |
+| `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 2. |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -1528,7 +1527,7 @@ Use this endpoint to:
   </tr>
   <tr>
     <td>`minBudget` <br /><span class="type-text">number</span></td>
-    <td>Always <var>null</var> in this response. Keep the value from Step 2 to edit or publish the plan.</td>
+    <td>Always <var>null</var> in this response. Keep the value from Step 1 to edit or publish the plan.</td>
   </tr>
   <tr>
     <td>`budget` <br /><span class="type-text">number</span></td>
@@ -1540,7 +1539,7 @@ Use this endpoint to:
   </tr>
   <tr>
     <td>`minImpressions` <br /><span class="type-text">integer</span></td>
-    <td>Always <var>null</var> in this response. Keep the value from Step 2 to edit or publish the plan.</td>
+    <td>Always <var>null</var> in this response. Keep the value from Step 1 to edit or publish the plan.</td>
   </tr>
   <tr>
     <td>`impressions` <br /><span class="type-text">integer</span></td>
@@ -2168,7 +2167,7 @@ Use this endpoint to:
 
 </div></div>
 
-### Step 5: Edit the plan
+### Step 4: Edit the plan
 
 <CopyUrl method="PUT" url="https://api.iqm.com/api/v3/plan/hcp/proposal/{planId}" operationId="editHcpProposal" />
 
@@ -2177,14 +2176,14 @@ Use this endpoint to:
 
 Update the plan before publishing it. This step is optional. Send the full plan; the saved plan is replaced with the request body. Editing doesn't change the plan's status.
 
-To edit, get the plan with [Step 4](#step-4-get-plan-details), change the fields you need, and send it back with these changes:
-  1. Set <var>planLevelTargeting.inventory.inventoryGroup</var> to <var>null</var>, unless you target inventory groups. The empty object from Step 4 is rejected with <var>Invalid inventory groups selected.</var>
-  2. For a Ready plan, add <var>minBudget</var> and <var>minImpressions</var> back from the Step 2 response. Step 4 returns them as <var>null</var>, which is rejected.
-  3. Keep <var>id</var> and <var>statusId</var> as Step 4 returned them.
+To edit, get the plan with [Step 3](#step-3-get-plan-details), change the fields you need, and send it back with these changes:
+  1. Set <var>planLevelTargeting.inventory.inventoryGroup</var> to <var>null</var>, unless you target inventory groups. The empty object from Step 3 is rejected with <var>Invalid inventory groups selected.</var>
+  2. For a Ready plan, add <var>minBudget</var> and <var>minImpressions</var> back from the Step 1 response. Step 3 returns them as <var>null</var>, which is rejected.
+  3. Keep <var>id</var> and <var>statusId</var> as Step 3 returned them.
 
 Changing the plan-level <var>frequencyCap</var> or <var>frequencyCapTypeId</var> also updates every campaign.
 
-The request schema is the same as [Step 3](#step-3-create-a-plan), except for the fields in the table below.
+The request schema is the same as [Step 2](#step-2-create-a-plan), except for the fields in the table below.
 
 :::warning
 
@@ -2209,15 +2208,15 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
 </tr>
 <tr>
   <td>`statusId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
-  <td>The plan's current status ID from Step 4. Send it back unchanged.</td>
+  <td>The plan's current status ID from Step 3. Send it back unchanged.</td>
 </tr>
 <tr>
   <td>`minBudget` <br /><span class="type-text">number</span></td>
-  <td>Minimum plan budget, from Step 2. Required for Ready plans: Step 4 returns it as <var>null</var>, and a <var>null</var> value is rejected with <var>minBudget is required</var>. Draft plans accept <var>null</var>.</td>
+  <td>Minimum plan budget, from Step 1. Required for Ready plans: Step 3 returns it as <var>null</var>, and a <var>null</var> value is rejected with <var>minBudget is required</var>. Draft plans accept <var>null</var>.</td>
 </tr>
 <tr>
   <td>`minImpressions` <br /><span class="type-text">integer</span></td>
-  <td>Minimum plan impressions, from Step 2. Required for Ready plans: Step 4 returns it as <var>null</var>, and a <var>null</var> value is rejected with <var>minImpressions is required</var>. Draft plans accept <var>null</var>.</td>
+  <td>Minimum plan impressions, from Step 1. Required for Ready plans: Step 3 returns it as <var>null</var>, and a <var>null</var> value is rejected with <var>minImpressions is required</var>. Draft plans accept <var>null</var>.</td>
 </tr>
 <tr>
   <td>`frequencyCap` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
@@ -2247,7 +2246,7 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
       <table className="objectProperties">
         <tr>
           <td>`inventoryGroup` <br /><span class="type-text">object</span></td>
-          <td>Send <var>null</var> unless you target inventory groups. Step 4 returns an empty inventory group object, which fails with <var>Invalid inventory groups selected</var>.</td>
+          <td>Send <var>null</var> unless you target inventory groups. Step 3 returns an empty inventory group object, which fails with <var>Invalid inventory groups selected</var>.</td>
         </tr>
       </table>
       </details>
@@ -2363,20 +2362,20 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
 
 </div></div>
 
-### Step 6: Publish the IO and campaigns
+### Step 5: Publish the IO and campaigns
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/campaigns/publish" operationId="publishHcpCampaigns" />
 
 <div class="endpoint-container">
   <div class="child1">
 
-Publish the plan to create an IO and campaigns. Send the full plan with its <var>id</var> and current <var>statusId</var>, as in Step 5. Publishing saves the request body first using the same checks as an edit, so the [status echo rule](#step-5-edit-the-plan) applies here too.
+Publish the plan to create an IO and campaigns. Send the full plan with its <var>id</var> and current <var>statusId</var>, as in Step 4. Publishing saves the request body first using the same checks as an edit, so the [status echo rule](#step-4-edit-the-plan) applies here too.
 
-The request returns immediately and the plan moves to <var>Processing</var> (<var>5</var>) while the audiences, IO, and campaigns are created in the background. When publishing finishes, the plan moves to <var>IO Created</var> (<var>7</var>) and its <var>ioId</var> is set. If publishing fails, the plan moves to <var>Failed</var> (<var>4</var>) and you can publish it again. The response doesn't include the IO ID: use [Step 4](#step-4-get-plan-details) to check the result. Publishing usually takes under a minute, but can take longer; poll Step 4 every few seconds. It has finished successfully when <var>statusId</var> is <var>7</var>, <var>ioId</var> is greater than <var>0</var>, and every campaign's <var>campaignId</var> is greater than <var>0</var>.
+The request returns immediately and the plan moves to <var>Processing</var> (<var>5</var>) while the audiences, IO, and campaigns are created in the background. When publishing finishes, the plan moves to <var>IO Created</var> (<var>7</var>) and its <var>ioId</var> is set. If publishing fails, the plan moves to <var>Failed</var> (<var>4</var>) and you can publish it again. The response doesn't include the IO ID: use [Step 3](#step-3-get-plan-details) to check the result. Publishing usually takes under a minute, but can take longer; poll Step 3 every few seconds. It has finished successfully when <var>statusId</var> is <var>7</var>, <var>ioId</var> is greater than <var>0</var>, and every campaign's <var>campaignId</var> is greater than <var>0</var>.
 
 The campaigns are created as drafts. They don't run until creatives are attached and the campaigns are approved.
 
-The request schema is the same as [Step 5](#step-5-edit-the-plan), except for the fields in the table below.
+The request schema is the same as [Step 4](#step-4-edit-the-plan), except for the fields in the table below.
 
 :::danger
 
@@ -2386,8 +2385,8 @@ Publishing is a one-way step. A published plan can't be returned to <var>Ready</
 
 | Request schema |  |
 | ---- | --- |
-| `id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 3. |
-| `statusId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | The plan's current status ID from Step 4. |
+| `id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 2. |
+| `statusId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | The plan's current status ID from Step 3. |
 
 </div><div class="child2">
 
@@ -2460,7 +2459,7 @@ Publishing is a one-way step. A published plan can't be returned to <var>Ready</
 
 </div></div>
 
-### Step 7: Download the plan
+### Step 6: Download the plan
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/plan/download" operationId="downloadPlan" />
 
