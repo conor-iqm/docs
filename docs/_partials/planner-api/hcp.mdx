@@ -366,7 +366,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
     </tr>
     <tr>
     <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
-    <td>Data partners for this extension audience, with the same properties as the block's <var>dataPartners</var>. Each selected data partner must support the NPI type: Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only.</td>
+    <td>Data partners for this extension audience, with the same properties as the block's <var>dataPartners</var>; plan details return only <var>id</var>, <var>priority</var>, and <var>selected</var>. Each selected data partner must support the NPI type: Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only.</td>
     </tr>
     </table></details>
   </td>
@@ -662,7 +662,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
     </tr>
     <tr>
     <td>`audienceTypeIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Audience type IDs](/guidelines/audience-api#audience-type-list). <br /><EnumWidget values={audienceTypes.filter((v) => [1, 2, 4, 5, 9].includes(v.id))} /></td>
+    <td>[Audience type IDs](/guidelines/audience-api#audience-type-list). <br /><EnumWidget values={audienceTypes.filter((v) => [1, 2, 4, 5, 9, 11].includes(v.id))} /></td>
     </tr>
     </table></details>
   </td>
@@ -701,14 +701,14 @@ The rule is checked when you create a plan (ready or draft), edit it, or publish
 <tr>
 <td>NPI type</td>
 <td><var>2</var></td>
-<td>Top-level <var>npiTypeIds</var>.</td>
+<td>Top-level <var>npiTypeIds</var>. For ICT plans, also the <var>audienceSubtypeId</var> of each extension audience.</td>
 <td>Subset.</td>
 <td><var>npiTypeId</var></td>
 </tr>
 <tr>
 <td>Data partner</td>
 <td><var>3</var></td>
-<td>Data partner IDs across all audience blocks.</td>
+<td>Data partner IDs across all audience blocks. For ICT plans, also the data partners of the extension audiences.</td>
 <td>Subset.</td>
 <td><var>dataPartnerIds</var></td>
 </tr>
@@ -728,7 +728,7 @@ The rule is checked when you create a plan (ready or draft), edit it, or publish
 </tr>
 </table>
 
-When "select all" is used for creative types or devices, compare against the full list: creative types <var>11</var>, <var>13</var>, <var>14</var>, <var>15</var>, and <var>17</var>; devices <var>20300001</var> to <var>20300004</var>. Filter based and upload NPI list blocks have the Matched audience type (<var>1</var>), and account based blocks have the Account Based Marketing (ABM) audience type (<var>9</var>). Existing audience blocks take the types of their audiences.
+When "select all" is used for creative types or devices, compare against the full list: creative types <var>11</var>, <var>13</var>, <var>14</var>, <var>15</var>, and <var>17</var>; devices <var>20300001</var> to <var>20300004</var>. Filter based and upload NPI list blocks have the Matched audience type (<var>1</var>), except the ICT upload NPI list block, which has the Integrated Care Team (ICT) audience type (<var>11</var>). Account based blocks have the Account Based Marketing (ABM) audience type (<var>9</var>). Existing audience blocks take the types of their audiences.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>HCP example request with targeting consistency</summary>
@@ -753,6 +753,7 @@ Highlighted lines show the same IDs recurring across the plan-level selection, t
   "maxImpressions": 360000,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
+  "objectiveId": 4,
   //highlight-next-line
   "npiTypeIds": [3, 4],
   "audienceBlocks": [
@@ -1047,7 +1048,7 @@ A plan <var>id</var> can be used in the [HCP Planner details by ID](#hcp-planner
 | ----  | --- |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>.  |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.  |
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field: account name. |
+| `searchField` <br /><span class="type-text">string</span> | Filter results by plan name, creator name, or plan ID. |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-id</var>. <br />Supported values: <var>id</var>, <var>name</var>, <var>createdBy</var>, <var>createdOn</var>, <var>startDate</var>, <var>endDate</var>, <var>reach</var>, <var>impressions</var>, <var>budget</var>, <var>duration</var>. |
 | `statusIds` <br /><span class="type-text">string</span> | Comma separated [status IDs](/guidelines/planner-api#proposal-status-list). <br /><EnumWidget values={proposalStatus.filter((v) => v.id !== 1)} /> |
 | `budgetTypeIds` <br /><span class="type-text">string</span> | Comma separated budget type IDs. <br /><EnumWidget values={budgetTypes} /> |
@@ -1108,7 +1109,7 @@ A plan <var>id</var> can be used in the [HCP Planner details by ID](#hcp-planner
   <td>Impression.</td>
 </tr>
 <tr>
-  <td>`budget` <br /><span class="type-text">integer</span></td>
+  <td>`budget` <br /><span class="type-text">number</span></td>
   <td>Budget.</td>
 </tr>
 <tr>
@@ -1232,6 +1233,17 @@ Download the HCP Planner file. For ICT plans, the PDF also shows the input and e
   "success": false,
   "errorObjects": [
     {
+      "error": "Plan with ID 123 is in status 'Draft' and cannot be downloaded."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (unknown plan)"
+{
+  "success": false,
+  "errorObjects": [
+    {
       "error": "Proposal with proposal id 123 does not exist"
     }
   ]
@@ -1273,7 +1285,7 @@ Set <var>objectiveId</var> to <var>4</var> for an HCP plan or <var>5</var> for a
 * <var>extensionNpiTypeIds</var> for the extension audiences.
 * <var>ictReachCacheId</var> from [Get ICT reach details](#get-ict-reach-details), required for <var>/proposal/add</var> and optional for <var>/proposal/draft</var>.
 
-Each selected data partner must support the NPI types it's used for, or the request returns 422.
+Each selected data partner must support the NPI types it's used for.
 
 The response <var>id</var> is the plan ID used in later requests.
 
@@ -1522,7 +1534,7 @@ The response <var>id</var> is the plan ID used in later requests.
   "errorObjects": [
     {
       "error": "Storage path not found",
-      "field": "storagePathId"
+      "field": "storagePath"
     }
   ]
 }
@@ -1569,8 +1581,8 @@ To edit a plan, get it with [HCP Planner details by ID](#hcp-planner-details-by-
 <th></th>
 </tr>
 <tr>
-  <td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
-  <td>Plan ID of the plan to update; must be the same as the <var>planId</var> path parameter.</td>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>Plan ID of the plan to update. Optional; if sent, must be the same as the <var>planId</var> path parameter.</td>
 </tr>
 <tr>
   <td>`objectiveId` <br /><span class="type-text">integer</span></td>
@@ -1783,12 +1795,12 @@ Delete one or more HCP plans by ID.
 <div class="endpoint-container">
   <div class="child1">
 
-Check if an HCP plan name is available for use within the Organization. This endpoint also validates the name's character limit and vertical type.
+Check if an HCP plan name is available for use within the Workspace. This endpoint also validates the name's character limit and vertical type.
 
 
 | Request schema  |  |
 | ----  | --- |
-| `name` <br /><span class="type-text">string</span> | Plan name to validate. |
+| `name` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Plan name to validate, 3 to 100 characters. |
 
 <p /><details className="objectPropertiesDetails" style={{ maxWidth: "600px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1940,7 +1952,7 @@ Delete an uploaded NPI list file so it can't be used again. Only users in the Or
   "success": false,
   "errorObjects": [
     {
-      "error": "Organization workspace 2001 is not authorized to delete file 123."
+      "error": "NPI file ID 123 does not belong to the requesting OWID 2001."
     }
   ]
 }
@@ -1972,7 +1984,7 @@ Delete an uploaded NPI list file so it can't be used again. Only users in the Or
 
 Estimate reach for an ICT plan: the input audience from an [uploaded NPI list](#upload-npi-list) and each extension audience, split by NPI type and data partner. Send the response <var>id</var> as <var>ictReachCacheId</var> when you [create](#create-hcp-planner) or [update](#update-hcp-planner) the ICT plan.
 
-The same request returns the same estimate, so you can repeat it without recalculating. Each selected data partner must support the NPI types it's used for: input audience data partners must support every type in <var>npiTypeIds</var>, so Audience Synergy (<var>13</var>) can't be used there.
+Requests with the same NPI list, <var>npiTypeIds</var>, and selected input data partners return the same <var>id</var> and stored estimate, so you can repeat them without recalculating. The extension audience reach and <var>audienceDetails</var> are rebuilt from each request. Each selected data partner must support the NPI types it's used for: input audience data partners must support every type in <var>npiTypeIds</var>, so Audience Synergy (<var>13</var>) can't be used there.
 
 <table>
 <tr>
@@ -2010,7 +2022,23 @@ The same request returns the same estimate, so you can repeat it without recalcu
   </tr>
   <tr>
   <td>`extensionAudiences` <br /><span class="type-text">array of objects</span></td>
-  <td>Extension audiences to estimate, each with <var>audienceSubtypeId</var> (an [NPI type ID](#npi-type-list)) and its <var>dataPartners</var>. See [<var>extensionAudiences</var>](#hcp-planner-resource-properties) in the resource properties.</td>
+  <td>Extension audiences to estimate.</td>
+  </tr>
+  <tr><td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`extensionAudiences` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`audienceSubtypeId` <br /><span class="type-text">integer</span></td>
+    <td>[NPI type ID](#npi-type-list) of the extension audience. Each NPI type can appear once. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 3)} /></td>
+    </tr>
+    <tr>
+    <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
+    <td>Data partners for this extension audience, each with <var>id</var>, <var>priority</var>, and <var>selected</var>. Each selected data partner must support the NPI type: Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only. <br /><EnumWidget values={hcpDataPartners} /></td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
   </tr>
   </table></details>
 </td>
@@ -2294,7 +2322,7 @@ Use this endpoint to visualize how different targeting dimensions are distribute
   </tr>
   <tr>
   <td>`speciality` <br /><span class="type-text">object</span></td>
-  <td>Specialties to target. Required for filter based, upload NPI list, and account based blocks.</td>
+  <td>Specialties to target. Required for filter based, upload NPI list, and account based blocks, except in ICT plans: the ICT upload NPI list block has no specialty, so leave it out.</td>
   </tr>
   <tr><td colSpan="2">
     <details className="objectPropertiesDetails">
@@ -2492,6 +2520,26 @@ Use this endpoint to visualize how different targeting dimensions are distribute
   <td>`excludeAudienceIds` <br /><span class="type-text">array of integers</span></td>
   <td>Existing audience blocks only: [audience IDs](/guidelines/audience-api#audience-details-list) to exclude. Can't overlap with <var>includeAudienceIds</var>.</td>
   </tr>
+  <tr>
+  <td>`extensionAudiences` <br /><span class="type-text">array of objects</span></td>
+  <td>ICT plans only: audiences to target alongside the input audience from the NPI list, each with its own data partners.</td>
+  </tr>
+  <tr><td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`extensionAudiences` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`audienceSubtypeId` <br /><span class="type-text">integer</span></td>
+    <td>[NPI type ID](#npi-type-list) of the extension audience. Each NPI type can appear once. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 3)} /></td>
+    </tr>
+    <tr>
+    <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
+    <td>Data partners for this extension audience, each with <var>id</var>, <var>priority</var>, and <var>selected</var>. Each selected data partner must support the NPI type: Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only. <br /><EnumWidget values={hcpDataPartners} /></td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
+  </tr>
   </table></details>
   </td>
   <td></td>
@@ -2631,10 +2679,6 @@ Use this endpoint to visualize how different targeting dimensions are distribute
   </table></details>
 </td>
   <td></td>
-</tr>
-<tr>
-  <td>`owId` <br /><span class="type-text">integer</span></td>
-  <td>Organization Workspace ID.</td>
 </tr>
 </table>
 
@@ -3101,39 +3145,75 @@ Use this endpoint to get an audience composition analysis for a single targeting
   </table></details>
 </td></tr>
 <tr>
-  <td>`accountStats` <br /><span class="type-text">object</span></td>
-  <td>Account stats object.</td>
+  <td>`accounts` <br /><span class="type-text">array of objects</span></td>
+  <td>Reach by account.</td>
 </tr>
 <tr><td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`accountStats` object properties</summary>
+  <summary>`accounts` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`accountsTypeCount` <br /><span class="type-text">integer</span></td>
-  <td>Accounts type count.</td>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>Account ID.</td>
   </tr>
-    <tr>
-  <td>`accountsCount` <br /><span class="type-text">integer</span></td>
-  <td>Accounts count.</td>
+  <tr>
+  <td>`reach` <br /><span class="type-text">integer</span></td>
+  <td>Reach.</td>
   </tr>
-    <tr>
-  <td>`accounts` <br /><span class="type-text">array of objects</span></td>
-  <td>Accounts array.</td>
+  </table></details>
+</td></tr>
+<tr>
+  <td>`accountTypes` <br /><span class="type-text">array of objects</span></td>
+  <td>Reach by account type.</td>
+</tr>
+<tr><td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`accountTypes` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>Account type ID.</td>
   </tr>
-  <tr><td colSpan="2">
-    <details className="objectPropertiesDetails">
-    <summary>`accounts` object properties</summary>
-    <table className="objectProperties">
-    <tr>
-    <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>ID.</td>
-    </tr>
-      <tr>
-    <td>`reach` <br /><span class="type-text">integer</span></td>
-    <td>Reach.</td>
-    </tr>
-    </table></details>
-  </td></tr>
+  <tr>
+  <td>`reach` <br /><span class="type-text">integer</span></td>
+  <td>Reach.</td>
+  </tr>
+  </table></details>
+</td></tr>
+<tr>
+  <td>`healthSystems` <br /><span class="type-text">array of objects</span></td>
+  <td>Reach by health system.</td>
+</tr>
+<tr><td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`healthSystems` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>Health system ID.</td>
+  </tr>
+  <tr>
+  <td>`reach` <br /><span class="type-text">integer</span></td>
+  <td>Reach.</td>
+  </tr>
+  </table></details>
+</td></tr>
+<tr>
+  <td>`titles` <br /><span class="type-text">array of objects</span></td>
+  <td>Reach by title.</td>
+</tr>
+<tr><td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`titles` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>Title ID.</td>
+  </tr>
+  <tr>
+  <td>`reach` <br /><span class="type-text">integer</span></td>
+  <td>Reach.</td>
+  </tr>
   </table></details>
 </td></tr>
 <tr>
@@ -3154,15 +3234,31 @@ Use this endpoint to get an audience composition analysis for a single targeting
     <table className="objectProperties">
     <tr>
     <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>ID.</td>
+    <td>Data partner ID.</td>
     </tr>
       <tr>
     <td>`reach` <br /><span class="type-text">integer</span></td>
     <td>Reach.</td>
     </tr>
+    <tr>
+    <td>`priority` <br /><span class="type-text">integer</span></td>
+    <td>Order of preference.</td>
+    </tr>
+    <tr>
+    <td>`selected` <br /><span class="type-text">boolean</span></td>
+    <td>Whether the data partner is selected.</td>
+    </tr>
+    <tr>
+    <td>`incrementalReach` <br /><span class="type-text">integer</span></td>
+    <td>Reach this data partner adds on top of higher-priority data partners.</td>
+    </tr>
       <tr>
     <td>`coverage` <br /><span class="type-text">number</span></td>
     <td>Coverage.</td>
+    </tr>
+    <tr>
+    <td>`npiTypeReach` <br /><span class="type-text">array of objects</span></td>
+    <td>Reach by NPI type: <var>id</var> (NPI type ID) and <var>reach</var>.</td>
     </tr>
     </table></details>
   </td></tr>
@@ -3193,6 +3289,10 @@ Use this endpoint to get an audience composition analysis for a single targeting
       <tr>
     <td>`intersectionPercentage` <br /><span class="type-text">number</span></td>
     <td>Intersection percentage.</td>
+    </tr>
+    <tr>
+    <td>`npiTypeReach` <br /><span class="type-text">array of objects</span></td>
+    <td>Reach by NPI type: <var>id</var> (NPI type ID) and <var>reach</var>.</td>
     </tr>
     </table></details>
   </td></tr>
@@ -3274,106 +3374,65 @@ Use this endpoint to get an audience composition analysis for a single targeting
         "reach": 1
       }
     ],
-    "accountStats": {
-      "accountsTypeCount": 1,
-      "accountsCount": 2,
-      "accounts": [
-        {
-          "id": 440023,
-          "reach": 1
-        },
-        {
-          "id": 440016,
-          "reach": 1
-        }
-      ]
-    },
+    "accounts": [
+      { "id": 440023, "reach": 1 },
+      { "id": 440016, "reach": 1 }
+    ],
+    "accountTypes": [
+      { "id": 2, "reach": 2 }
+    ],
+    "healthSystems": [
+      { "id": 1032, "reach": 2 }
+    ],
+    "titles": [
+      { "id": 17, "reach": 1 },
+      { "id": 5, "reach": 1 }
+    ],
     "dataPartnerStats": {
       "partners": [
         {
           "id": 7,
           "reach": 2,
-          "coverage": 100
+          "priority": 1,
+          "selected": true,
+          "incrementalReach": 2,
+          "coverage": 100,
+          "npiTypeReach": [{ "id": 3, "reach": 2 }]
         },
         {
-          "id": 8,
+          "id": 12,
           "reach": 2,
-          "coverage": 100
-        },
-        {
-          "id": 10,
-          "reach": 2,
-          "coverage": 100
+          "priority": 2,
+          "selected": true,
+          "incrementalReach": 0,
+          "coverage": 100,
+          "npiTypeReach": [{ "id": 3, "reach": 2 }]
         }
       ],
       "venn": [
         {
-          "partnerIds": [
-            7
-          ],
+          "partnerIds": [7],
           "count": 0,
           "reach": 2,
           "coveragePercentage": 100,
-          "intersectionPercentage": 100
+          "intersectionPercentage": 100,
+          "npiTypeReach": [{ "id": 3, "reach": 2 }]
         },
         {
-          "partnerIds": [
-            8
-          ],
+          "partnerIds": [12],
           "count": 0,
           "reach": 2,
           "coveragePercentage": 100,
-          "intersectionPercentage": 100
+          "intersectionPercentage": 100,
+          "npiTypeReach": [{ "id": 3, "reach": 2 }]
         },
         {
-          "partnerIds": [
-            10
-          ],
-          "count": 0,
-          "reach": 2,
-          "coveragePercentage": 100,
-          "intersectionPercentage": 100
-        },
-        {
-          "partnerIds": [
-            7,
-            8
-          ],
-          "count": 0,
-          "reach": 2,
-          "coveragePercentage": 100,
-          "intersectionPercentage": 100
-        },
-        {
-          "partnerIds": [
-            7,
-            10
-          ],
-          "count": 0,
-          "reach": 2,
-          "coveragePercentage": 100,
-          "intersectionPercentage": 100
-        },
-        {
-          "partnerIds": [
-            8,
-            10
-          ],
-          "count": 0,
-          "reach": 2,
-          "coveragePercentage": 100,
-          "intersectionPercentage": 100
-        },
-        {
-          "partnerIds": [
-            7,
-            8,
-            10
-          ],
+          "partnerIds": [7, 12],
           "count": 2,
           "reach": 2,
           "coveragePercentage": 100,
-          "intersectionPercentage": 100
+          "intersectionPercentage": 100,
+          "npiTypeReach": [{ "id": 3, "reach": 2 }]
         }
       ]
     }
@@ -4307,6 +4366,7 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
   "budgetTypeId": 1,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
+  "objectiveId": 4,
   "npiTypeIds": [3, 4],
   "audienceBlocks": [
     {
@@ -4385,6 +4445,7 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
     "frequencyCap": 3,
     "frequencyCapTypeId": 1,
     "statusId": null,
+    "objectiveId": 4,
     "npiTypeIds": [3, 4],
     "audienceBlocks": [ ... ],
     "planLevelTargeting": { ... },
@@ -4463,6 +4524,29 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (no audience blocks, HCP plan)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "No audience blocks provided in the request for campaign generation."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (no audience blocks, ICT plan)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Audience blocks required",
+      "field": "audienceBlocks"
+    }
+  ]
+}
+```
 
 ```json title="Response 422 (blank plan name)"
 {

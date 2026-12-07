@@ -1,4 +1,4 @@
-<var>planLevelTargeting</var> sets the creative types, devices, channels, and inventory for the whole plan. All four objects are required: a request without <var>channels</var> or <var>inventory</var> returns a <var>422</var> error, <var>Unable to fetch reach for the given campaign targeting</var>, which doesn't name the missing object. To target all channels and all Open Exchange inventory, send:
+<var>planLevelTargeting</var> sets the creative types, devices, channels, and inventory for the whole plan. All four objects are required, including <var>channels</var> and <var>inventory</var>. To target all channels and all Open Exchange inventory, send:
 
 ```json title="Channels and inventory, all selected"
 "channels": {
