@@ -7178,44 +7178,44 @@ const sidebars = {
             },
             {
               type: `link`,
-              label: 'Step 1: Plan the audiences',
-              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-1-plan-the-audiences`,
+              label: 'Key concepts',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#key-concepts`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 2: Upload the NPI list',
-              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-2-upload-the-npi-list`,
+              label: 'Step 1: Upload the NPI list',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-1-upload-the-npi-list`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 3: Get ICT reach details',
-              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-3-get-ict-reach-details`,
+              label: 'Step 2: Get ICT reach details',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-2-get-ict-reach-details`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 4: Generate campaigns',
-              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-4-generate-campaigns`,
+              label: 'Step 3: Generate campaigns',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-3-generate-campaigns`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 5: Create the plan',
-              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-5-create-the-plan`,
+              label: 'Step 4: Create the plan',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-4-create-the-plan`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 6: Publish the IO, campaigns, and audiences',
-              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-6-publish-the-io-campaigns-and-audiences`,
+              label: 'Step 5: Publish the IO, campaigns, and audiences',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-5-publish-the-io-campaigns-and-audiences`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 7: Check the result',
-              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-7-check-the-result`,
+              label: 'Step 6: Check the result',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-6-check-the-result`,
               className: 'sidebarItemQS'
             }
           ]
