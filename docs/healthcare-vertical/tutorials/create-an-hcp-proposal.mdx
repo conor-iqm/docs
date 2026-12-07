@@ -536,7 +536,7 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
-The response contains every request field, plus:
+The response contains the request fields except <var>objectiveId</var>, plus:
 
 <table className="objectProperties">
   <tr>
@@ -552,16 +552,8 @@ The response contains every request field, plus:
     <td>Forecasted plan reach (unique users across all campaigns).</td>
   </tr>
   <tr>
-    <td>`maxReach` <br /><span class="type-text">integer</span></td>
-    <td>Not calculated for the plan; returned as <var>0</var>.</td>
-  </tr>
-  <tr>
     <td>`owId` <br /><span class="type-text">integer</span></td>
     <td>Organization Workspace ID.</td>
-  </tr>
-  <tr>
-    <td>`id`, `statusId`, `ioId` <br /><span class="type-text">integer</span></td>
-    <td><var>null</var>, because the plan isn't saved yet.</td>
   </tr>
   <tr>
     <td>`createdAt`, `updatedAt` <br /><span class="type-text">integer</span></td>
@@ -576,10 +568,6 @@ The response contains every request field, plus:
     <details className="objectPropertiesDetails">
     <summary>`campaigns` object properties</summary>
     <table className="objectProperties">
-      <tr>
-        <td>`id` <br /><span class="type-text">integer</span></td>
-        <td>Proposed campaign ID; <var>null</var> until the plan is saved.</td>
-      </tr>
       <tr>
         <td>`name` <br /><span class="type-text">string</span></td>
         <td>Campaign name, generated from the strategy, for example <var>Campaign_Video_HCP_Matched_Audience</var>.</td>
@@ -623,10 +611,6 @@ The response contains every request field, plus:
       <tr>
         <td>`targeting` <br /><span class="type-text">object</span></td>
         <td>Campaign targeting: <var>creativeTypeId</var>, <var>npiTypeId</var>, <var>dataPartnerIds</var>, <var>deviceTypeIds</var>, <var>audienceTypeIds</var>.</td>
-      </tr>
-      <tr>
-        <td>`campaignId` <br /><span class="type-text">integer</span></td>
-        <td>ID of the campaign created when the plan is published; <var>null</var> in this response.</td>
       </tr>
     </table>
     </details>
@@ -710,51 +694,29 @@ The response contains every request field, plus:
 {
   "success": true,
   "data": {
-    "id": null,
-    "name": "Q4 Cardiology Awareness",
-    "startTime": 1798779600000,
-    "endTime": 1801371599000,
-    "timezoneId": 29,
-    "budgetTypeId": 1,
-    "owId": 200001,
-    "createdAt": 0,
-    "updatedAt": 0,
-    "minBudget": 98.0,
-    "budget": 4090019.99,
-    "maxBudget": 4090019.99,
-    "reach": 1666681,
-    "maxReach": 0,
-    "minImpressions": 4000,
-    "impressions": 151012170,
-    "maxImpressions": 151012170,
-    "frequencyCap": 3,
-    "frequencyCapTypeId": 1,
-    "statusId": null,
-    "npiTypeIds": [3, 4],
     "audienceBlocks": [ ... ],
-    "planLevelTargeting": { ... },
-    "splitStrategy": [ ... ],
+    "budget": 3953685.99,
+    "budgetTypeId": 1,
     "campaigns": [
       {
-        "id": null,
         "name": "Campaign_Video_HCP_Matched_Audience",
         "startTime": 1798779600000,
         "endTime": 1801371599000,
         "frequencyCap": 3,
         "frequencyCapTypeId": 1,
         "minMediaCpm": 1.2,
-        "mediaCpm": 18.0,
-        "maxMediaCpm": 1000.0,
+        "mediaCpm": 18,
+        "maxMediaCpm": 1000,
         "dataCpm": 12.5,
         "minBudget": 30.5,
-        "budget": 2909581.97,
-        "maxBudget": 2909581.97,
+        "budget": 2812595.9,
+        "maxBudget": 2812595.9,
         "minReach": 10,
         "reach": 1059957,
         "maxReach": 1059957,
         "minImpressions": 1000,
-        "impressions": 95396130,
-        "maxImpressions": 95396130,
+        "impressions": 92216259,
+        "maxImpressions": 92216259,
         "strategy": "Video + HCP + Matched Audience",
         "isAbm": false,
         "targeting": {
@@ -764,29 +726,27 @@ The response contains every request field, plus:
           "deviceTypeIds": [20300001, 20300004],
           "npiTypeId": 3
         },
-        "campaignId": null,
         "abm": false
       },
       {
-        "id": null,
         "name": "Campaign_Image_HCP_Matched_Audience",
         "startTime": 1798779600000,
         "endTime": 1801371599000,
         "frequencyCap": 3,
         "frequencyCapTypeId": 1,
         "minMediaCpm": 1.2,
-        "mediaCpm": 6.0,
-        "maxMediaCpm": 100.0,
+        "mediaCpm": 6,
+        "maxMediaCpm": 100,
         "dataCpm": 12.5,
         "minBudget": 18.5,
-        "budget": 702300.33,
-        "maxBudget": 702300.33,
+        "budget": 678890.32,
+        "maxBudget": 678890.32,
         "minReach": 10,
         "reach": 421802,
         "maxReach": 421802,
         "minImpressions": 1000,
-        "impressions": 37962180,
-        "maxImpressions": 37962180,
+        "impressions": 36696774,
+        "maxImpressions": 36696774,
         "strategy": "Image + HCP + Matched Audience",
         "isAbm": false,
         "targeting": {
@@ -796,12 +756,28 @@ The response contains every request field, plus:
           "deviceTypeIds": [20300001, 20300004],
           "npiTypeId": 3
         },
-        "campaignId": null,
         "abm": false
       },
       ...
     ],
-    "ioId": null
+    "createdAt": 0,
+    "endTime": 1801371599000,
+    "frequencyCap": 3,
+    "frequencyCapTypeId": 1,
+    "impressions": 145978431,
+    "maxBudget": 3953685.99,
+    "maxImpressions": 145978431,
+    "minBudget": 98,
+    "minImpressions": 4000,
+    "name": "Q4 Cardiology Awareness",
+    "npiTypeIds": [3, 4],
+    "owId": 204995,
+    "planLevelTargeting": { ... },
+    "reach": 1666681,
+    "splitStrategy": [ ... ],
+    "startTime": 1798779600000,
+    "timezoneId": 29,
+    "updatedAt": 0
   }
 }
 ```
@@ -1043,27 +1019,16 @@ The <var>audienceBlocks</var>, <var>planLevelTargeting</var>, and <var>splitStra
 
 ```json title="Request sample"
 {
-  "name": "Q4 Cardiology Awareness",
-  "startTime": 1798779600000,
-  "endTime": 1801371599000,
-  "timezoneId": 29,
-  "budgetTypeId": 1,
-  "minBudget": 98.00,
-  "budget": 8820.00,
-  "maxBudget": 8820.00,
-  "reach": 60000,
-  "maxReach": 60000,
-  "minImpressions": 4000,
-  "impressions": 360000,
-  "maxImpressions": 360000,
-  "frequencyCap": 3,
-  "frequencyCapTypeId": 1,
-  "objectiveId": 4,
-  "npiTypeIds": [3, 4],
   "audienceBlocks": [
     {
       "audienceSelectionMethodId": 1,
-      "speciality": { "specialityIds": [], "allSpecialitiesSelected": true },
+      "dataPartners": [
+        { "id": 7, "incrementalReach": 0, "priority": 1, "reach": 0, "selected": true },
+        { "id": 8, "incrementalReach": 0, "priority": 2, "reach": 0, "selected": true }
+      ],
+      "excludeAudienceIds": [],
+      "extensionAudiences": [],
+      "includeAudienceIds": [],
       "locations": {
         "countryId": 30100001,
         "whiteListedStateIds": [],
@@ -1073,70 +1038,95 @@ The <var>audienceBlocks</var>, <var>planLevelTargeting</var>, and <var>splitStra
         "whiteListedZipcodes": [],
         "blackListedZipcodes": []
       },
-      "dataPartners": [
-        { "id": 7, "selected": true, "priority": 1, "reach": 120000, "incrementalReach": 120000 },
-        { "id": 8, "selected": true, "priority": 2, "reach": 90000, "incrementalReach": 30000 }
-      ]
+      "speciality": { "specialityIds": [], "allSpecialitiesSelected": true }
     }
   ],
+  "budget": 3953685.99,
+  "budgetTypeId": 1,
+  "campaigns": [
+    {
+      "name": "Campaign_Video_HCP_Matched_Audience",
+      "startTime": 1798779600000, "endTime": 1801371599000,
+      "frequencyCap": 3, "frequencyCapTypeId": 1,
+      "minMediaCpm": 1.2, "mediaCpm": 18, "maxMediaCpm": 1000, "dataCpm": 12.5,
+      "minBudget": 30.5, "budget": 2812595.9, "maxBudget": 2812595.9,
+      "minReach": 10, "reach": 1059957, "maxReach": 1059957,
+      "minImpressions": 1000, "impressions": 92216259, "maxImpressions": 92216259,
+      "strategy": "Video + HCP + Matched Audience",
+      "isAbm": false,
+      "targeting": { "audienceTypeIds": [1], "creativeTypeId": 14, "dataPartnerIds": [7, 8], "deviceTypeIds": [20300001, 20300004], "npiTypeId": 3 },
+      "abm": false
+    },
+    {
+      "name": "Campaign_Image_HCP_Matched_Audience",
+      "startTime": 1798779600000, "endTime": 1801371599000,
+      "frequencyCap": 3, "frequencyCapTypeId": 1,
+      "minMediaCpm": 1.2, "mediaCpm": 6, "maxMediaCpm": 100, "dataCpm": 12.5,
+      "minBudget": 18.5, "budget": 678890.32, "maxBudget": 678890.32,
+      "minReach": 10, "reach": 421802, "maxReach": 421802,
+      "minImpressions": 1000, "impressions": 36696774, "maxImpressions": 36696774,
+      "strategy": "Image + HCP + Matched Audience",
+      "isAbm": false,
+      "targeting": { "audienceTypeIds": [1], "creativeTypeId": 11, "dataPartnerIds": [7, 8], "deviceTypeIds": [20300001, 20300004], "npiTypeId": 3 },
+      "abm": false
+    },
+    {
+      "name": "Campaign_Video_NP/PA_Matched_Audience",
+      "startTime": 1798779600000, "endTime": 1801371599000,
+      "frequencyCap": 3, "frequencyCapTypeId": 1,
+      "minMediaCpm": 1.2, "mediaCpm": 18, "maxMediaCpm": 1000, "dataCpm": 12.5,
+      "minBudget": 30.5, "budget": 372328.51, "maxBudget": 372328.51,
+      "minReach": 10, "reach": 140316, "maxReach": 140316,
+      "minImpressions": 1000, "impressions": 12207492, "maxImpressions": 12207492,
+      "strategy": "Video + NP/PA + Matched Audience",
+      "isAbm": false,
+      "targeting": { "audienceTypeIds": [1], "creativeTypeId": 14, "dataPartnerIds": [7, 8], "deviceTypeIds": [20300001, 20300004], "npiTypeId": 4 },
+      "abm": false
+    },
+    {
+      "name": "Campaign_Image_NP/PA_Matched_Audience",
+      "startTime": 1798779600000, "endTime": 1801371599000,
+      "frequencyCap": 3, "frequencyCapTypeId": 1,
+      "minMediaCpm": 1.2, "mediaCpm": 6, "maxMediaCpm": 100, "dataCpm": 12.5,
+      "minBudget": 18.5, "budget": 89871.26, "maxBudget": 89871.26,
+      "minReach": 10, "reach": 55838, "maxReach": 55838,
+      "minImpressions": 1000, "impressions": 4857906, "maxImpressions": 4857906,
+      "strategy": "Image + NP/PA + Matched Audience",
+      "isAbm": false,
+      "targeting": { "audienceTypeIds": [1], "creativeTypeId": 11, "dataPartnerIds": [7, 8], "deviceTypeIds": [20300001, 20300004], "npiTypeId": 4 },
+      "abm": false
+    }
+  ],
+  "createdAt": 0,
+  "endTime": 1801371599000,
+  "frequencyCap": 3,
+  "frequencyCapTypeId": 1,
+  "impressions": 145978431,
+  "maxBudget": 3953685.99,
+  "maxImpressions": 145978431,
+  "minBudget": 98,
+  "minImpressions": 4000,
+  "name": "Q4 Cardiology Awareness",
+  "npiTypeIds": [3, 4],
+  //highlight-next-line
+  "objectiveId": 4,
+  "owId": 204995,
   "planLevelTargeting": {
     "devices": { "deviceTypeIds": [20300001, 20300004], "allDeviceTypesSelected": false },
-    "creativeTypes": { "creativeTypeIds": [11, 14], "allCreativeTypesSelected": false, "isTvAutoBuying": false },
     "channels": { "channelTypeIds": [], "allChannelTypesSelected": true },
+    "creativeTypes": { "creativeTypeIds": [11, 14], "allCreativeTypesSelected": false, "isTvAutoBuying": false, "tvAutoBuying": false },
     "inventory": {
       "openExchanges": { "exchangeIds": [], "allExchangesSelected": true, "iabCategoryIds": [], "allIabCategoriesSelected": true }
     }
   },
+  "reach": 1666681,
   "splitStrategy": [
     { "splitDimensionTypeId": 1, "selectedValueIds": [11, 14] },
     { "splitDimensionTypeId": 2, "selectedValueIds": [3, 4] }
   ],
-  "campaigns": [
-    {
-      "name": "Image - Physicians",
-      "startTime": 1798779600000, "endTime": 1801371599000,
-      "frequencyCap": 3, "frequencyCapTypeId": 1,
-      "minMediaCpm": 6.00, "mediaCpm": 6.00, "maxMediaCpm": 6.00, "dataCpm": 12.50,
-      "minBudget": 18.50, "budget": 2331.00, "maxBudget": 2331.00,
-      "minReach": 10, "reach": 42000, "maxReach": 42000,
-      "minImpressions": 1000, "impressions": 126000, "maxImpressions": 126000,
-      "isAbm": false,
-      "targeting": { "dataPartnerIds": [7, 8], "creativeTypeId": 11, "deviceTypeIds": [20300001, 20300004], "npiTypeId": 3, "audienceTypeIds": [1] }
-    },
-    {
-      "name": "Image - Nurses",
-      "startTime": 1798779600000, "endTime": 1801371599000,
-      "frequencyCap": 3, "frequencyCapTypeId": 1,
-      "minMediaCpm": 6.00, "mediaCpm": 6.00, "maxMediaCpm": 6.00, "dataCpm": 12.50,
-      "minBudget": 18.50, "budget": 999.00, "maxBudget": 999.00,
-      "minReach": 10, "reach": 18000, "maxReach": 18000,
-      "minImpressions": 1000, "impressions": 54000, "maxImpressions": 54000,
-      "isAbm": false,
-      "targeting": { "dataPartnerIds": [7, 8], "creativeTypeId": 11, "deviceTypeIds": [20300001, 20300004], "npiTypeId": 4, "audienceTypeIds": [1] }
-    },
-    {
-      "name": "Video - Physicians",
-      "startTime": 1798779600000, "endTime": 1801371599000,
-      "frequencyCap": 3, "frequencyCapTypeId": 1,
-      "minMediaCpm": 18.00, "mediaCpm": 18.00, "maxMediaCpm": 18.00, "dataCpm": 12.50,
-      "minBudget": 30.50, "budget": 3843.00, "maxBudget": 3843.00,
-      "minReach": 10, "reach": 42000, "maxReach": 42000,
-      "minImpressions": 1000, "impressions": 126000, "maxImpressions": 126000,
-      "isAbm": false,
-      "targeting": { "dataPartnerIds": [7, 8], "creativeTypeId": 14, "deviceTypeIds": [20300001, 20300004], "npiTypeId": 3, "audienceTypeIds": [1] }
-    },
-    {
-      "name": "Video - Nurses",
-      "startTime": 1798779600000, "endTime": 1801371599000,
-      "frequencyCap": 3, "frequencyCapTypeId": 1,
-      "minMediaCpm": 18.00, "mediaCpm": 18.00, "maxMediaCpm": 18.00, "dataCpm": 12.50,
-      "minBudget": 30.50, "budget": 1647.00, "maxBudget": 1647.00,
-      "minReach": 10, "reach": 18000, "maxReach": 18000,
-      "minImpressions": 1000, "impressions": 54000, "maxImpressions": 54000,
-      "isAbm": false,
-      "targeting": { "dataPartnerIds": [7, 8], "creativeTypeId": 14, "deviceTypeIds": [20300001, 20300004], "npiTypeId": 4, "audienceTypeIds": [1] }
-    }
-  ]
+  "startTime": 1798779600000,
+  "timezoneId": 29,
+  "updatedAt": 0
 }
 ```
 
@@ -1146,7 +1136,7 @@ The <var>audienceBlocks</var>, <var>planLevelTargeting</var>, and <var>splitStra
   "data": {
     "message": "Q4 Cardiology Awareness generated successfully",
     //highlight-next-line
-    "id": 4512
+    "id": 8659
   }
 }
 ```
@@ -1194,7 +1184,7 @@ The <var>audienceBlocks</var>, <var>planLevelTargeting</var>, and <var>splitStra
 Use the <var>id</var> from Step 2 to get the saved plan. The response uses the same fields as the request in Step 2, plus the plan's <var>statusId</var> and <var>ioId</var>.
 
 A few values in the response differ from what you saved, so you can't send it straight back to edit or publish the plan (see [Step 4](#step-4-edit-the-plan)):
-  * <var>minBudget</var> and <var>minImpressions</var> are always <var>null</var>.
+  * <var>minBudget</var> and <var>minImpressions</var> aren't included.
   * <var>planLevelTargeting.inventory.inventoryGroup</var> is an empty object, even if you sent <var>null</var>.
   * Campaign budgets are rounded to cents. The plan-level <var>budget</var> isn't.
   * <var>campaigns[].id</var> values change every time the plan is edited or published, so don't store them. After publishing, use each campaign's <var>campaignId</var>.
@@ -1207,6 +1197,8 @@ Use this endpoint to:
 | ---- | --- |
 | `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 2. |
 
+
+The response properties below are the ones this tutorial uses. For every field, see the HCP Planner resource properties.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1229,36 +1221,8 @@ Use this endpoint to:
     <td>[IO ID](/guidelines/campaign-api#get-insertion-order-details) generated when the plan is published; <var>0</var> until then.</td>
   </tr>
   <tr>
-    <td>`owId` <br /><span class="type-text">integer</span></td>
-    <td>Organization Workspace ID.</td>
-  </tr>
-  <tr>
-    <td>`startTime` <br /><span class="type-text">integer</span></td>
-    <td>Unix epoch start time in milliseconds.</td>
-  </tr>
-  <tr>
-    <td>`endTime` <br /><span class="type-text">integer</span></td>
-    <td>Unix epoch end time in milliseconds.</td>
-  </tr>
-  <tr>
-    <td>`timezoneId` <br /><span class="type-text">integer</span></td>
-    <td>[Timezone ID](/guidelines/master-api#get-timezones).</td>
-  </tr>
-  <tr>
-    <td>`createdAt` <br /><span class="type-text">integer</span></td>
-    <td>Unix epoch creation time in milliseconds.</td>
-  </tr>
-  <tr>
-    <td>`updatedAt` <br /><span class="type-text">integer</span></td>
-    <td>Unix epoch last update time in milliseconds.</td>
-  </tr>
-  <tr>
-    <td>`budgetTypeId` <br /><span class="type-text">integer</span></td>
-    <td>Budget type ID. <br /><EnumWidget values={budgetTypes} /></td>
-  </tr>
-  <tr>
     <td>`minBudget` <br /><span class="type-text">number</span></td>
-    <td>Always <var>null</var> in this response. Keep the value from Step 1 to edit or publish the plan.</td>
+    <td>Not included in this response. Keep the value from Step 1 to edit or publish the plan.</td>
   </tr>
   <tr>
     <td>`budget` <br /><span class="type-text">number</span></td>
@@ -1270,203 +1234,7 @@ Use this endpoint to:
   </tr>
   <tr>
     <td>`minImpressions` <br /><span class="type-text">integer</span></td>
-    <td>Always <var>null</var> in this response. Keep the value from Step 1 to edit or publish the plan.</td>
-  </tr>
-  <tr>
-    <td>`impressions` <br /><span class="type-text">integer</span></td>
-    <td>Plan impressions.</td>
-  </tr>
-  <tr>
-    <td>`maxImpressions` <br /><span class="type-text">integer</span></td>
-    <td>Maximum plan impressions.</td>
-  </tr>
-  <tr>
-    <td>`reach` <br /><span class="type-text">integer</span></td>
-    <td>Forecasted reach.</td>
-  </tr>
-  <tr>
-    <td>`maxReach` <br /><span class="type-text">integer</span></td>
-    <td>Not calculated for the plan; returned as <var>0</var>.</td>
-  </tr>
-  <tr>
-    <td>`frequencyCap` <br /><span class="type-text">integer</span></td>
-    <td>Frequency cap.</td>
-  </tr>
-  <tr>
-    <td>`frequencyCapTypeId` <br /><span class="type-text">integer</span></td>
-    <td>[Frequency cap type ID](/guidelines/campaign-api#get-frequency-cap-types). <br /><EnumWidget values={frequencyCapTypes} /></td>
-  </tr>
-  <tr>
-    <td>`npiTypeIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[NPI type IDs](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
-  </tr>
-  <tr>
-    <td>`audienceBlocks` <br /><span class="type-text">array of objects</span></td>
-    <td>Audience blocks.</td>
-  </tr>
-  <tr>
-  <td colSpan="2">
-    <details className="objectPropertiesDetails">
-    <summary>`audienceBlocks` object properties</summary>
-    <table className="objectProperties">
-      <tr>
-        <td>`audienceSelectionMethodId` <br /><span class="type-text">integer</span></td>
-        <td>[Audience selection method ID](/healthcare-vertical/planner#get-audience-selection-methods-list). <br /><EnumWidget values={hcpAudienceSelectionMethods} /></td>
-      </tr>
-      <tr>
-        <td>`speciality` <br /><span class="type-text">object</span></td>
-        <td>Targeted specialties; <var>null</var> for existing audience blocks.</td>
-      </tr>
-      <tr>
-      <td colSpan="2">
-        <details className="objectPropertiesDetails">
-        <summary>`speciality` object properties</summary>
-        <table className="objectProperties">
-          <tr>
-            <td>`allSpecialitiesSelected` <br /><span class="type-text">boolean</span></td>
-            <td>Whether all specialties are targeted.</td>
-          </tr>
-          <tr>
-            <td>`specialityIds` <br /><span class="type-text">array of integers</span></td>
-            <td>[Specialty IDs](/healthcare-vertical/audience-healthcare#healthcare-specialties-list); empty when all specialties are targeted.</td>
-          </tr>
-        </table>
-        </details>
-      </td>
-      <td></td>
-      </tr>
-      <tr>
-        <td>`account` <br /><span class="type-text">object</span></td>
-        <td>ABM account selection: <var>accountIds</var> (array of integers) and <var>allAccountsSelected</var> (boolean). Returned for every block; empty with <var>allAccountsSelected</var> <var>false</var> when the block doesn't target accounts.</td>
-      </tr>
-      <tr>
-        <td>`accountType` <br /><span class="type-text">object</span></td>
-        <td>ABM account type selection: <var>accountTypeIds</var> (array of integers) and <var>allAccountTypesSelected</var> (boolean). Returned for every block.</td>
-      </tr>
-      <tr>
-        <td>`healthSystem` <br /><span class="type-text">object</span></td>
-        <td>Health system selection: <var>healthSystemIds</var> (array of integers) and <var>allHealthSystemsSelected</var> (boolean). Returned for every block.</td>
-      </tr>
-      <tr>
-        <td>`title` <br /><span class="type-text">object</span></td>
-        <td>Title selection: <var>titleIds</var> (array of integers) and <var>allTitlesSelected</var> (boolean). Returned for every block.</td>
-      </tr>
-      <tr>
-        <td>`locations` <br /><span class="type-text">object</span></td>
-        <td>Targeted and excluded locations; <var>null</var> for existing audience blocks.</td>
-      </tr>
-      <tr>
-      <td colSpan="2">
-        <details className="objectPropertiesDetails">
-        <summary>`locations` object properties</summary>
-        <table className="objectProperties">
-          <tr>
-            <td>`countryId` <br /><span class="type-text">integer</span></td>
-            <td>[Country ID](/guidelines/master-api#get-country-segment).</td>
-          </tr>
-          <tr>
-            <td>`whiteListedStateIds` <br /><span class="type-text">array of integers</span></td>
-            <td>Targeted [state IDs](/guidelines/master-api#get-state-segment).</td>
-          </tr>
-          <tr>
-            <td>`blackListedStateIds` <br /><span class="type-text">array of integers</span></td>
-            <td>Excluded [state IDs](/guidelines/master-api#get-state-segment).</td>
-          </tr>
-          <tr>
-            <td>`whiteListedCityIds` <br /><span class="type-text">array of integers</span></td>
-            <td>Targeted [city IDs](/guidelines/master-api#get-city-segment).</td>
-          </tr>
-          <tr>
-            <td>`blackListedCityIds` <br /><span class="type-text">array of integers</span></td>
-            <td>Excluded [city IDs](/guidelines/master-api#get-city-segment).</td>
-          </tr>
-          <tr>
-            <td>`whiteListedZipcodeIds` <br /><span class="type-text">array of integers</span></td>
-            <td>Internal ZIP code IDs for <var>whiteListedZipcodes</var>. Ignored on edit.</td>
-          </tr>
-          <tr>
-            <td>`blackListedZipcodeIds` <br /><span class="type-text">array of integers</span></td>
-            <td>Internal ZIP code IDs for <var>blackListedZipcodes</var>. Ignored on edit.</td>
-          </tr>
-          <tr>
-            <td>`whiteListedZipcodes` <br /><span class="type-text">array of strings</span></td>
-            <td>Targeted ZIP codes.</td>
-          </tr>
-          <tr>
-            <td>`blackListedZipcodes` <br /><span class="type-text">array of strings</span></td>
-            <td>Excluded ZIP codes.</td>
-          </tr>
-        </table>
-        </details>
-      </td>
-      <td></td>
-      </tr>
-      <tr>
-        <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
-        <td>Data partners for the block.</td>
-      </tr>
-      <tr>
-      <td colSpan="2">
-        <details className="objectPropertiesDetails">
-        <summary>`dataPartners` object properties</summary>
-        <table className="objectProperties">
-          <tr>
-            <td>`id` <br /><span class="type-text">integer</span></td>
-            <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners} /></td>
-          </tr>
-          <tr>
-            <td>`selected` <br /><span class="type-text">boolean</span></td>
-            <td>Whether the data partner is used.</td>
-          </tr>
-          <tr>
-            <td>`priority` <br /><span class="type-text">integer</span></td>
-            <td>Order of preference.</td>
-          </tr>
-          <tr>
-            <td>`reach` <br /><span class="type-text">integer</span></td>
-            <td>Data partner reach.</td>
-          </tr>
-          <tr>
-            <td>`incrementalReach` <br /><span class="type-text">integer</span></td>
-            <td>Reach this data partner adds on top of higher-priority data partners.</td>
-          </tr>
-        </table>
-        </details>
-      </td>
-      <td></td>
-      </tr>
-      <tr>
-        <td>`storagePathId` <br /><span class="type-text">integer</span></td>
-        <td>Upload NPI list blocks only: file ID of the uploaded NPI list.</td>
-      </tr>
-      <tr>
-        <td>`storagePath` <br /><span class="type-text">string</span></td>
-        <td>Upload NPI list blocks only: storage path of the uploaded NPI list file.</td>
-      </tr>
-      <tr>
-        <td>`storageFileName` <br /><span class="type-text">string</span></td>
-        <td>Upload NPI list blocks only: name of the uploaded NPI list file.</td>
-      </tr>
-      <tr>
-        <td>`storageFileSize` <br /><span class="type-text">integer</span></td>
-        <td>Upload NPI list blocks only: size of the uploaded NPI list file in bytes.</td>
-      </tr>
-      <tr>
-        <td>`storageFileRows` <br /><span class="type-text">integer</span></td>
-        <td>Upload NPI list blocks only: number of rows in the uploaded NPI list file.</td>
-      </tr>
-      <tr>
-        <td>`includeAudienceIds` <br /><span class="type-text">array of integers</span></td>
-        <td>Existing audience blocks only: included audience IDs.</td>
-      </tr>
-      <tr>
-        <td>`excludeAudienceIds` <br /><span class="type-text">array of integers</span></td>
-        <td>Existing audience blocks only: excluded audience IDs.</td>
-      </tr>
-    </table>
-    </details>
-  </td>
-  <td></td>
+    <td>Not included in this response. Keep the value from Step 1 to edit or publish the plan.</td>
   </tr>
   <tr>
     <td>`planLevelTargeting` <br /><span class="type-text">object</span></td>
@@ -1478,80 +1246,6 @@ Use this endpoint to:
     <summary>`planLevelTargeting` object properties</summary>
     <table className="objectProperties">
       <tr>
-        <td>`creativeTypes` <br /><span class="type-text">object</span></td>
-        <td>Targeted creative types.</td>
-      </tr>
-      <tr>
-      <td colSpan="2">
-        <details className="objectPropertiesDetails">
-        <summary>`creativeTypes` object properties</summary>
-        <table className="objectProperties">
-          <tr>
-            <td>`allCreativeTypesSelected` <br /><span class="type-text">boolean</span></td>
-            <td>Whether all creative types are targeted.</td>
-          </tr>
-          <tr>
-            <td>`creativeTypeIds` <br /><span class="type-text">array of integers</span></td>
-            <td>[Creative type IDs](/guidelines/creative-api#get-creative-types-list); empty when all creative types are targeted. <br /><EnumWidget values={hcpCreativeTypes} /></td>
-          </tr>
-          <tr>
-            <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
-            <td>Whether TV auto buying is enabled.</td>
-          </tr>
-          <tr>
-            <td>`tvAutoBuying` <br /><span class="type-text">boolean</span></td>
-            <td>Same value as <var>isTvAutoBuying</var>.</td>
-          </tr>
-        </table>
-        </details>
-      </td>
-      <td></td>
-      </tr>
-      <tr>
-        <td>`devices` <br /><span class="type-text">object</span></td>
-        <td>Targeted devices.</td>
-      </tr>
-      <tr>
-      <td colSpan="2">
-        <details className="objectPropertiesDetails">
-        <summary>`devices` object properties</summary>
-        <table className="objectProperties">
-          <tr>
-            <td>`allDeviceTypesSelected` <br /><span class="type-text">boolean</span></td>
-            <td>Whether all device types are targeted.</td>
-          </tr>
-          <tr>
-            <td>`deviceTypeIds` <br /><span class="type-text">array of integers</span></td>
-            <td>[Device type IDs](/guidelines/master-api#get-device-type); empty when all device types are targeted. <br /><EnumWidget values={hcpDeviceTypes} /></td>
-          </tr>
-        </table>
-        </details>
-      </td>
-      <td></td>
-      </tr>
-      <tr>
-        <td>`channels` <br /><span class="type-text">object</span></td>
-        <td>Targeted channels.</td>
-      </tr>
-      <tr>
-      <td colSpan="2">
-        <details className="objectPropertiesDetails">
-        <summary>`channels` object properties</summary>
-        <table className="objectProperties">
-          <tr>
-            <td>`allChannelTypesSelected` <br /><span class="type-text">boolean</span></td>
-            <td>Whether all channels are targeted.</td>
-          </tr>
-          <tr>
-            <td>`channelTypeIds` <br /><span class="type-text">array of integers</span></td>
-            <td>Targeted [channel type IDs](/guidelines/master-api#get-traffic-types); empty when all channels are targeted. <br /><EnumWidget values={trafficTypes} /></td>
-          </tr>
-        </table>
-        </details>
-      </td>
-      <td></td>
-      </tr>
-      <tr>
         <td>`inventory` <br /><span class="type-text">object</span></td>
         <td>Targeted inventory.</td>
       </tr>
@@ -1561,10 +1255,6 @@ Use this endpoint to:
         <summary>`inventory` object properties</summary>
         <table className="objectProperties">
           <tr>
-            <td>`openExchanges` <br /><span class="type-text">object</span></td>
-            <td>Targeted Open Exchange inventory: <var>allExchangesSelected</var>, <var>exchangeIds</var>, <var>allIabCategoriesSelected</var>, and <var>iabCategoryIds</var>.</td>
-          </tr>
-          <tr>
             <td>`inventoryGroup` <br /><span class="type-text">object</span></td>
             <td>Targeted inventory groups. Returned as an empty object when none are targeted; set it to <var>null</var> before sending the plan back to edit or publish it.</td>
           </tr>
@@ -1572,28 +1262,6 @@ Use this endpoint to:
         </details>
       </td>
       <td></td>
-      </tr>
-    </table>
-    </details>
-  </td>
-  <td></td>
-  </tr>
-  <tr>
-    <td>`splitStrategy` <br /><span class="type-text">array of objects</span></td>
-    <td>Split dimensions used to divide the plan into campaigns.</td>
-  </tr>
-  <tr>
-  <td colSpan="2">
-    <details className="objectPropertiesDetails">
-    <summary>`splitStrategy` object properties</summary>
-    <table className="objectProperties">
-      <tr>
-        <td>`splitDimensionTypeId` <br /><span class="type-text">integer</span></td>
-        <td>[Split dimension ID](/healthcare-vertical/planner#get-split-strategy-list). <br /><EnumWidget values={splitStrategies} /></td>
-      </tr>
-      <tr>
-        <td>`selectedValueIds` <br /><span class="type-text">array of integers</span></td>
-        <td>Values that each get their own campaign slice; other plan-level values of the dimension are grouped into one slice.</td>
       </tr>
     </table>
     </details>
@@ -1622,118 +1290,8 @@ Use this endpoint to:
         <td>ID of the campaign created when the plan is published; <var>0</var> until then.</td>
       </tr>
       <tr>
-        <td>`strategy` <br /><span class="type-text">string</span></td>
-        <td>Targeting dimensions the campaign was split by.</td>
-      </tr>
-      <tr>
-        <td>`startTime` <br /><span class="type-text">integer</span></td>
-        <td>Unix epoch start time in milliseconds.</td>
-      </tr>
-      <tr>
-        <td>`endTime` <br /><span class="type-text">integer</span></td>
-        <td>Unix epoch end time in milliseconds.</td>
-      </tr>
-      <tr>
-        <td>`frequencyCap` <br /><span class="type-text">integer</span></td>
-        <td>Frequency cap, copied from the plan.</td>
-      </tr>
-      <tr>
-        <td>`frequencyCapTypeId` <br /><span class="type-text">integer</span></td>
-        <td>[Frequency cap type ID](/guidelines/campaign-api#get-frequency-cap-types). <br /><EnumWidget values={frequencyCapTypes} /></td>
-      </tr>
-      <tr>
-        <td>`minMediaCpm` <br /><span class="type-text">number</span></td>
-        <td>Minimum media cost per mille (CPM).</td>
-      </tr>
-      <tr>
-        <td>`mediaCpm` <br /><span class="type-text">number</span></td>
-        <td>Media CPM.</td>
-      </tr>
-      <tr>
-        <td>`maxMediaCpm` <br /><span class="type-text">number</span></td>
-        <td>Maximum media CPM.</td>
-      </tr>
-      <tr>
-        <td>`dataCpm` <br /><span class="type-text">number</span></td>
-        <td>Data CPM, based on the selected data partners.</td>
-      </tr>
-      <tr>
-        <td>`minBudget` <br /><span class="type-text">number</span></td>
-        <td>Minimum campaign budget.</td>
-      </tr>
-      <tr>
         <td>`budget` <br /><span class="type-text">number</span></td>
         <td>Campaign budget.</td>
-      </tr>
-      <tr>
-        <td>`maxBudget` <br /><span class="type-text">number</span></td>
-        <td>Maximum campaign budget.</td>
-      </tr>
-      <tr>
-        <td>`minReach` <br /><span class="type-text">integer</span></td>
-        <td>Minimum campaign reach.</td>
-      </tr>
-      <tr>
-        <td>`reach` <br /><span class="type-text">integer</span></td>
-        <td>Campaign reach.</td>
-      </tr>
-      <tr>
-        <td>`maxReach` <br /><span class="type-text">integer</span></td>
-        <td>Maximum campaign reach.</td>
-      </tr>
-      <tr>
-        <td>`minImpressions` <br /><span class="type-text">integer</span></td>
-        <td>Minimum campaign impressions.</td>
-      </tr>
-      <tr>
-        <td>`impressions` <br /><span class="type-text">integer</span></td>
-        <td>Campaign impressions.</td>
-      </tr>
-      <tr>
-        <td>`maxImpressions` <br /><span class="type-text">integer</span></td>
-        <td>Maximum campaign impressions.</td>
-      </tr>
-      <tr>
-        <td>`isAbm` <br /><span class="type-text">boolean</span></td>
-        <td>Whether the campaign targets an ABM audience.</td>
-      </tr>
-      <tr>
-        <td>`abm` <br /><span class="type-text">boolean</span></td>
-        <td>Same value as <var>isAbm</var>.</td>
-      </tr>
-      <tr>
-        <td>`targeting` <br /><span class="type-text">object</span></td>
-        <td>Campaign targeting.</td>
-      </tr>
-      <tr>
-      <td colSpan="2">
-        <details className="objectPropertiesDetails">
-        <summary>`targeting` object properties</summary>
-        <table className="objectProperties">
-          <tr>
-            <td>`creativeTypeId` <br /><span class="type-text">integer</span></td>
-            <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={hcpCreativeTypes} /></td>
-          </tr>
-          <tr>
-            <td>`npiTypeId` <br /><span class="type-text">integer</span></td>
-            <td>[NPI type ID](/healthcare-vertical/planner#npi-type-list). <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
-          </tr>
-          <tr>
-            <td>`dataPartnerIds` <br /><span class="type-text">array of integers</span></td>
-            <td>[Data partner IDs](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners} /></td>
-          </tr>
-          <tr>
-            <td>`deviceTypeIds` <br /><span class="type-text">array of integers</span></td>
-            <td>[Device type IDs](/guidelines/master-api#get-device-type). <br /><EnumWidget values={hcpDeviceTypes} /></td>
-          </tr>
-          <tr>
-            <td>`audienceTypeIds` <br /><span class="type-text">array of integers</span></td>
-            <td>[Audience type IDs](/guidelines/audience-api#audience-type-list). <br /><EnumWidget values={audienceTypes.filter((v) => [1, 2, 4, 5, 9].includes(v.id))} />.</td>
-          </tr>
-        </table>
-        </details>
-      </td>
-      <td></td>
       </tr>
     </table>
     </details>
@@ -1744,7 +1302,7 @@ Use this endpoint to:
 
 </details>
 
-<a href="/healthcare-vertical/planner#hcp-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
+<a href="/healthcare-vertical/planner#hcp-planner-resource-properties"><button className="responsePropertiesButton"><Caret />HCP Planner resource properties</button></a>
 
 </div><div class="child2">
 
@@ -1755,37 +1313,18 @@ Use this endpoint to:
 {
   "success": true,
   "data": {
-    "id": 4512,
-    "name": "Q4 Cardiology Awareness",
-    "startTime": 1798779600000,
-    "endTime": 1801371599000,
-    "timezoneId": 29,
-    "budgetTypeId": 1,
-    "owId": 200001,
-    "createdAt": 1792533243047,
-    "updatedAt": 1792533243047,
-    "minBudget": null,
-    "budget": 4090019.99,
-    "maxBudget": 4090019.99,
-    "reach": 1666681,
-    "maxReach": 0,
-    "minImpressions": null,
-    "impressions": 151012170,
-    "maxImpressions": 151012170,
-    "frequencyCap": 3,
-    "frequencyCapTypeId": 1,
-    //highlight-next-line
-    "statusId": 6,
-    "objectiveId": 4,
-    "npiTypeIds": [3, 4],
     "audienceBlocks": [
       {
-        "audienceSelectionMethodId": 1,
-        "speciality": { "specialityIds": [], "allSpecialitiesSelected": true },
         "account": { "accountIds": [], "allAccountsSelected": false },
         "accountType": { "accountTypeIds": [], "allAccountTypesSelected": false },
+        "audienceSelectionMethodId": 1,
+        "dataPartners": [
+          { "id": 7, "incrementalReach": 0, "priority": 1, "reach": 0, "selected": true },
+          { "id": 8, "incrementalReach": 0, "priority": 2, "reach": 0, "selected": true }
+        ],
+        "excludeAudienceIds": [],
         "healthSystem": { "healthSystemIds": [], "allHealthSystemsSelected": false },
-        "title": { "titleIds": [], "allTitlesSelected": false },
+        "includeAudienceIds": [],
         "locations": {
           "countryId": 30100001,
           "whiteListedStateIds": [],
@@ -1797,53 +1336,33 @@ Use this endpoint to:
           "whiteListedZipcodes": [],
           "blackListedZipcodes": []
         },
-        "dataPartners": [
-          { "id": 7, "selected": true, "priority": 1, "reach": 6686411, "incrementalReach": 0 },
-          { "id": 8, "selected": true, "priority": 2, "reach": 4248087, "incrementalReach": 0 }
-        ],
-        "storagePathId": null,
-        "storagePath": null,
-        "storageFileName": null,
-        "storageFileSize": null,
-        "storageFileRows": null,
-        "includeAudienceIds": [],
-        "excludeAudienceIds": []
+        "speciality": { "specialityIds": [], "allSpecialitiesSelected": true },
+        "title": { "titleIds": [], "allTitlesSelected": false }
       }
     ],
-    "planLevelTargeting": {
-      "devices": { "deviceTypeIds": [20300001, 20300004], "allDeviceTypesSelected": false },
-      "creativeTypes": { "creativeTypeIds": [11, 14], "allCreativeTypesSelected": false, "isTvAutoBuying": false, "tvAutoBuying": false },
-      "channels": { "channelTypeIds": [], "allChannelTypesSelected": true },
-      "inventory": {
-        "openExchanges": { "exchangeIds": [], "allExchangesSelected": true, "iabCategoryIds": [], "allIabCategoriesSelected": true },
-        "inventoryGroup": { "inventoryGroupIds": [], "allInventoryGroupsSelected": false }
-      }
-    },
-    "splitStrategy": [
-      { "splitDimensionTypeId": 1, "selectedValueIds": [11, 14] },
-      { "splitDimensionTypeId": 2, "selectedValueIds": [3, 4] }
-    ],
+    "budget": 3953685.99,
+    "budgetTypeId": 1,
     "campaigns": [
       {
-        "id": 53104,
+        "id": 70885,
         "name": "Campaign_Video_HCP_Matched_Audience",
         "startTime": 1798779600000,
         "endTime": 1801371599000,
         "frequencyCap": 3,
         "frequencyCapTypeId": 1,
         "minMediaCpm": 1.2,
-        "mediaCpm": 18.0,
-        "maxMediaCpm": 1000.0,
+        "mediaCpm": 18,
+        "maxMediaCpm": 1000,
         "dataCpm": 12.5,
         "minBudget": 30.5,
-        "budget": 2909581.97,
-        "maxBudget": 2909581.97,
+        "budget": 2812595.9,
+        "maxBudget": 2812595.9,
         "minReach": 10,
         "reach": 1059957,
         "maxReach": 1059957,
         "minImpressions": 1000,
-        "impressions": 95396130,
-        "maxImpressions": 95396130,
+        "impressions": 92216259,
+        "maxImpressions": 92216259,
         "strategy": "Video + HCP + Matched Audience",
         "isAbm": false,
         "targeting": {
@@ -1859,8 +1378,40 @@ Use this endpoint to:
       },
       ...
     ],
+    "createdAt": 1796685860887,
+    "endTime": 1801371599000,
+    "frequencyCap": 3,
+    "frequencyCapTypeId": 1,
+    "id": 8659,
+    "impressions": 145978431,
     //highlight-next-line
-    "ioId": 0
+    "ioId": 0,
+    "maxBudget": 3953685.99,
+    "maxImpressions": 145978431,
+    "maxReach": 0,
+    "name": "Q4 Cardiology Awareness",
+    "npiTypeIds": [3, 4],
+    "objectiveId": 4,
+    "owId": 204995,
+    "planLevelTargeting": {
+      "devices": { "deviceTypeIds": [20300001, 20300004], "allDeviceTypesSelected": false },
+      "channels": { "channelTypeIds": [], "allChannelTypesSelected": true },
+      "creativeTypes": { "creativeTypeIds": [11, 14], "allCreativeTypesSelected": false, "isTvAutoBuying": false, "tvAutoBuying": false },
+      "inventory": {
+        "openExchanges": { "exchangeIds": [], "allExchangesSelected": true, "iabCategoryIds": [], "allIabCategoriesSelected": true },
+        "inventoryGroup": { "inventoryGroupIds": [], "allInventoryGroupsSelected": false }
+      }
+    },
+    "reach": 1666681,
+    "splitStrategy": [
+      { "splitDimensionTypeId": 1, "selectedValueIds": [11, 14] },
+      { "splitDimensionTypeId": 2, "selectedValueIds": [3, 4] }
+    ],
+    "startTime": 1798779600000,
+    //highlight-next-line
+    "statusId": 6,
+    "timezoneId": 29,
+    "updatedAt": 1796685860860
   }
 }
 ```
@@ -1909,7 +1460,7 @@ Update the plan before publishing it. This step is optional. Send the full plan;
 
 To edit, get the plan with [Step 3](#step-3-get-plan-details), change the fields you need, and send it back with these changes:
   1. Set <var>planLevelTargeting.inventory.inventoryGroup</var> to <var>null</var>, unless you target inventory groups. The empty object from Step 3 is rejected with <var>Invalid inventory groups selected.</var>
-  2. For a Ready plan, add <var>minBudget</var> and <var>minImpressions</var> back from the Step 1 response. Step 3 returns them as <var>null</var>, which is rejected.
+  2. For a Ready plan, add <var>minBudget</var> and <var>minImpressions</var> back from the Step 1 response. Step 3 doesn't return them, and they're required.
   3. Keep <var>id</var> and <var>statusId</var> as Step 3 returned them.
 
 Changing the plan-level <var>frequencyCap</var> or <var>frequencyCapTypeId</var> also updates every campaign.
@@ -1943,11 +1494,11 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
 </tr>
 <tr>
   <td>`minBudget` <br /><span class="type-text">number</span></td>
-  <td>Minimum plan budget, from Step 1. Required for Ready plans: Step 3 returns it as <var>null</var>, and a <var>null</var> value is rejected with <var>minBudget is required</var>. Draft plans accept <var>null</var>.</td>
+  <td>Minimum plan budget, from Step 1. Required for Ready plans; Step 3 doesn't return it. Draft plans can leave it out.</td>
 </tr>
 <tr>
   <td>`minImpressions` <br /><span class="type-text">integer</span></td>
-  <td>Minimum plan impressions, from Step 1. Required for Ready plans: Step 3 returns it as <var>null</var>, and a <var>null</var> value is rejected with <var>minImpressions is required</var>. Draft plans accept <var>null</var>.</td>
+  <td>Minimum plan impressions, from Step 1. Required for Ready plans; Step 3 doesn't return it. Draft plans can leave it out.</td>
 </tr>
 <tr>
   <td>`frequencyCap` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
@@ -2005,7 +1556,7 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
 ```json title="Request sample (abbreviated)"
 {
   //highlight-start
-  "id": 4512,
+  "id": 8659,
   "statusId": 6,
   //highlight-end
   "name": "Q4 Cardiology Awareness",
@@ -2013,12 +1564,12 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
   "endTime": 1801371599000,
   "timezoneId": 29,
   "budgetTypeId": 1,
-  "minBudget": 98.00,
-  "budget": 8820.00,
-  "maxBudget": 8820.00,
+  "minBudget": 98,
+  "budget": 3953685.99,
+  "maxBudget": 3953685.99,
   "minImpressions": 4000,
-  "impressions": 360000,
-  "maxImpressions": 360000,
+  "impressions": 145978431,
+  "maxImpressions": 145978431,
   "frequencyCap": 5,
   "frequencyCapTypeId": 2,
   "objectiveId": 4,
@@ -2043,7 +1594,7 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
   "success": true,
   "data": {
     "message": "Q4 Cardiology Awareness updated successfully",
-    "id": 4512
+    "id": 8659
   }
 }
 ```
@@ -2127,7 +1678,7 @@ Publishing is a one-way step. A published plan can't be returned to <var>Ready</
 ```json title="Request sample (abbreviated)"
 {
   //highlight-start
-  "id": 4512,
+  "id": 8659,
   "statusId": 6,
   //highlight-end
   "name": "Q4 Cardiology Awareness",
@@ -2135,12 +1686,12 @@ Publishing is a one-way step. A published plan can't be returned to <var>Ready</
   "endTime": 1801371599000,
   "timezoneId": 29,
   "budgetTypeId": 1,
-  "minBudget": 98.00,
-  "budget": 8820.00,
-  "maxBudget": 8820.00,
+  "minBudget": 98,
+  "budget": 3953685.99,
+  "maxBudget": 3953685.99,
   "minImpressions": 4000,
-  "impressions": 360000,
-  "maxImpressions": 360000,
+  "impressions": 145978431,
+  "maxImpressions": 145978431,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
   "objectiveId": 4,
@@ -2225,7 +1776,7 @@ Plans in <var>Ready</var> (<var>6</var>), <var>Processing</var> (<var>5</var>), 
 
 ```json title="Request sample"
 {
-  "planId": 4512,
+  "planId": 8659,
   "fileTypeId": 1
 }
 ```
@@ -2234,7 +1785,7 @@ Plans in <var>Ready</var> (<var>6</var>), <var>Processing</var> (<var>5</var>), 
 {
   "success": true,
   "data": {
-    "downloadUrl": "https://iqm-planner-healthcare.s3.amazonaws.com/planner/proposal/report/download/200001/Q4%20Cardiology%20Awareness_1793036543120.xlsx?X-Amz-Algorithm=AWS4-HMAC-SHA256&..."
+    "downloadUrl": "https://iqm-planner-healthcare.s3.amazonaws.com/planner/proposal/report/download/204995/Q4%20Cardiology%20Awareness_1796686160887.xlsx?X-Amz-Algorithm=AWS4-HMAC-SHA256&..."
   }
 }
 ```

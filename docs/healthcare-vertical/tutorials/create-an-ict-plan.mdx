@@ -256,7 +256,7 @@ curl -X POST "https://api.iqm.com/api/v3/plan/hcp/npi-files" \
   -H "Authorization: Bearer <token>" \
   -H "X-IAA-OW-ID: <owId>" \
   # highlight-next-line
-  -F "file=@cardiology_npis.csv"
+  -F "file=@ict_npi_list.csv"
 ```
 
 ```json title="Response 200"
@@ -264,13 +264,13 @@ curl -X POST "https://api.iqm.com/api/v3/plan/hcp/npi-files" \
   "success": true,
   "data": {
     //highlight-next-line
-    "fileId": 991,
-    "fileName": "cardiology_npis.csv",
+    "fileId": 3597,
+    "fileName": "ict_npi_list.csv",
     "fileType": "text/csv",
-    "sizeBytes": 1024,
+    "sizeBytes": 2127,
     "preview": {
       "columns": 1,
-      "rows": 42
+      "rows": 193
     }
   }
 }
@@ -383,7 +383,7 @@ Keep the response <var>id</var>: it's the plan's <var>ictReachCacheId</var> in S
   "audienceBlock": {
     "audienceSelectionMethodId": 2,
     //highlight-next-line
-    "storagePathId": 991,
+    "storagePathId": 3597,
     "dataPartners": [
       { "id": 7, "priority": 1, "selected": true },
       { "id": 8, "priority": 2, "selected": true }
@@ -413,10 +413,10 @@ Keep the response <var>id</var>: it's the plan's <var>ictReachCacheId</var> in S
   "success": true,
   "data": {
     //highlight-next-line
-    "id": "bff413a9-55c4-49a4-89f5-c78799556a39",
+    "id": "44d91aca-134b-4d17-b5a0-359baef22766",
     "overview": [
-      { "type": "input", "reach": 123232, "audienceCount": 4, "npiTypeReach": [ ... ] },
-      { "type": "extension", "reach": 35870, "audienceCount": 4, "npiTypeReach": [ ... ] }
+      { "type": "input", "reach": 82, "audienceCount": 4, "npiTypeReach": [ ... ] },
+      { "type": "extension", "reach": 230, "audienceCount": 4, "npiTypeReach": [ ... ] }
     ],
     "reachDistribution": [ ... ],
     "audienceDetails": [ ... ]
@@ -783,7 +783,7 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
     {
       "audienceSelectionMethodId": 2,
       //highlight-next-line
-      "storagePathId": 991,
+      "storagePathId": 3597,
       "locations": {
         "countryId": 30100001,
         "whiteListedStateIds": [],
@@ -849,90 +849,63 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
 }
 ```
 
-{/* TODO: built from planner-api release/33.0.0 (ICTCampaignService, AudienceGenerationService), not a real response. Replace with a Stage response once ICT planning is testable: check campaign names, strategy, audienceTypeIds and per-NPI-type dataPartnerIds. */}
 ```json title="Response 200 (abbreviated)"
 {
   "success": true,
   "data": {
-    "id": null,
-    "name": "Q4 Cardiology Care Teams",
-    "startTime": 1798779600000,
-    "endTime": 1801371599000,
-    "timezoneId": 29,
-    "budgetTypeId": 1,
-    "owId": 204995,
-    "createdAt": 0,
-    "updatedAt": 0,
-    "minBudget": 98.0,
-    "budget": 41250.5,
-    "maxBudget": 41250.5,
-    "reach": 159102,
-    "maxReach": 0,
-    "minImpressions": 4000,
-    "impressions": 2864160,
-    "maxImpressions": 2864160,
-    "frequencyCap": 3,
-    "frequencyCapTypeId": 1,
-    "statusId": null,
-    "objectiveId": 5,
-    "npiTypeIds": [3, 4],
-    "extensionNpiTypeIds": [4, 5],
     "audienceBlocks": [ ... ],
-    "planLevelTargeting": { ... },
-    "splitStrategy": [ ... ],
+    "budget": 176.75,
+    "budgetTypeId": 1,
     "campaigns": [
       {
-        "id": null,
-        "name": "Campaign_Video_HCP_ICT_Audience",
+        "name": "Campaign_Video_NP/PA_ICT_Audience",
         "startTime": 1798779600000,
         "endTime": 1801371599000,
         "frequencyCap": 3,
         "frequencyCapTypeId": 1,
         "minMediaCpm": 1.2,
-        "mediaCpm": 18.0,
-        "maxMediaCpm": 1000.0,
+        "mediaCpm": 18,
+        "maxMediaCpm": 1000,
         "dataCpm": 12.5,
         "minBudget": 30.5,
-        "budget": 13394.7,
-        "maxBudget": 13394.7,
+        "budget": 79.61,
+        "maxBudget": 79.61,
         "minReach": 10,
-        "reach": 74311,
-        "maxReach": 74311,
+        "reach": 30,
+        "maxReach": 30,
         "minImpressions": 1000,
-        "impressions": 437910,
-        "maxImpressions": 437910,
-        "strategy": "Video + HCP + ICT Audience",
+        "impressions": 2610,
+        "maxImpressions": 2610,
+        "strategy": "Video + NP/PA + ICT Audience",
         "isAbm": false,
         "targeting": {
           "audienceTypeIds": [11],
           "creativeTypeId": 14,
           "dataPartnerIds": [7, 8],
           "deviceTypeIds": [20300001, 20300004],
-          "npiTypeId": 3
+          "npiTypeId": 4
         },
-        "campaignId": null,
         "abm": false
       },
       {
-        "id": null,
         "name": "Campaign_Video_RN_ICT_Audience",
         "startTime": 1798779600000,
         "endTime": 1801371599000,
         "frequencyCap": 3,
         "frequencyCapTypeId": 1,
         "minMediaCpm": 1.2,
-        "mediaCpm": 18.0,
-        "maxMediaCpm": 1000.0,
-        "dataCpm": 15.0,
-        "minBudget": 33.0,
-        "budget": 2869.2,
-        "maxBudget": 2869.2,
+        "mediaCpm": 18,
+        "maxMediaCpm": 1000,
+        "dataCpm": 15,
+        "minBudget": 33,
+        "budget": 37.32,
+        "maxBudget": 37.32,
         "minReach": 10,
-        "reach": 14420,
-        "maxReach": 14420,
+        "reach": 13,
+        "maxReach": 13,
         "minImpressions": 1000,
-        "impressions": 86940,
-        "maxImpressions": 86940,
+        "impressions": 1131,
+        "maxImpressions": 1131,
         "strategy": "Video + RN + ICT Audience",
         "isAbm": false,
         "targeting": {
@@ -944,12 +917,30 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
           //highlight-next-line
           "npiTypeId": 5
         },
-        "campaignId": null,
         "abm": false
       },
       ...
     ],
-    "ioId": null
+    "createdAt": 0,
+    "endTime": 1801371599000,
+    "extensionNpiTypeIds": [4, 5],
+    "frequencyCap": 3,
+    "frequencyCapTypeId": 1,
+    "impressions": 6351,
+    "maxBudget": 205.43,
+    "maxImpressions": 7308,
+    "minBudget": 152,
+    "minImpressions": 5567,
+    "name": "Q4 Cardiology Care Teams",
+    "npiTypeIds": [3, 4],
+    "objectiveId": 5,
+    "owId": 204995,
+    "planLevelTargeting": { ... },
+    "reach": 74,
+    "splitStrategy": [ ... ],
+    "startTime": 1798779600000,
+    "timezoneId": 29,
+    "updatedAt": 0
   }
 }
 ```
@@ -980,25 +971,71 @@ The response <var>id</var> is the plan ID. Use it to get the plan with [HCP Plan
   "endTime": 1801371599000,
   "timezoneId": 29,
   "budgetTypeId": 1,
-  "minBudget": 98.0,
-  "budget": 41250.5,
-  "maxBudget": 41250.5,
-  "reach": 159102,
-  "maxReach": 0,
-  "minImpressions": 4000,
-  "impressions": 2864160,
-  "maxImpressions": 2864160,
+  "minBudget": 152,
+  //highlight-next-line
+  "budget": 205.43,
+  "maxBudget": 205.43,
+  "reach": 74,
+  "minImpressions": 5567,
+  "impressions": 6351,
+  "maxImpressions": 7308,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
   "objectiveId": 5,
   "npiTypeIds": [3, 4],
   "extensionNpiTypeIds": [4, 5],
   //highlight-next-line
-  "ictReachCacheId": "bff413a9-55c4-49a4-89f5-c78799556a39",
+  "ictReachCacheId": "44d91aca-134b-4d17-b5a0-359baef22766",
   "audienceBlocks": [ ... ],
   "planLevelTargeting": { ... },
   "splitStrategy": [ ... ],
-  "campaigns": [ ... ]
+  "campaigns": [
+    ...,
+    {
+      "name": "Campaign_Image_NP/PA_ICT_Audience",
+      ...
+      "minBudget": 18.5,
+      //highlight-next-line
+      "budget": 18.5,
+      "maxBudget": 18.5,
+      ...
+    },
+    {
+      "name": "Campaign_Video_HCP_ICT_Audience",
+      ...
+      "minBudget": 30.5,
+      //highlight-next-line
+      "budget": 30.5,
+      "maxBudget": 30.5,
+      ...
+    },
+    {
+      "name": "Campaign_Image_RN_ICT_Audience",
+      ...
+      "minBudget": 21,
+      //highlight-next-line
+      "budget": 21,
+      "maxBudget": 21,
+      "minReach": 10,
+      //highlight-next-line
+      "reach": 10,
+      "maxReach": 10,
+      ...
+    },
+    {
+      "name": "Campaign_Image_HCP_ICT_Audience",
+      ...
+      "minBudget": 18.5,
+      //highlight-next-line
+      "budget": 18.5,
+      "maxBudget": 18.5,
+      "minReach": 10,
+      //highlight-next-line
+      "reach": 10,
+      "maxReach": 10,
+      ...
+    }
+  ]
 }
 ```
 
@@ -1007,7 +1044,7 @@ The response <var>id</var> is the plan ID. Use it to get the plan with [HCP Plan
   "success": true,
   "data": {
     "message": "Q4 Cardiology Care Teams generated successfully",
-    "id": 4513
+    "id": 8658
   }
 }
 ```
@@ -1058,7 +1095,7 @@ The request returns immediately and the plan moves to <var>Processing</var> (<va
 ```json title="Request sample (abbreviated)"
 {
   //highlight-start
-  "id": 4513,
+  "id": 8658,
   "statusId": 6,
   //highlight-end
   "name": "Q4 Cardiology Care Teams",
@@ -1066,18 +1103,18 @@ The request returns immediately and the plan moves to <var>Processing</var> (<va
   "endTime": 1801371599000,
   "timezoneId": 29,
   "budgetTypeId": 1,
-  "minBudget": 98.0,
-  "budget": 41250.5,
-  "maxBudget": 41250.5,
-  "minImpressions": 4000,
-  "impressions": 2864160,
-  "maxImpressions": 2864160,
+  "minBudget": 152,
+  "budget": 205.43,
+  "maxBudget": 205.43,
+  "minImpressions": 5567,
+  "impressions": 6351,
+  "maxImpressions": 7308,
   "frequencyCap": 3,
   "frequencyCapTypeId": 1,
   "objectiveId": 5,
   "npiTypeIds": [3, 4],
   "extensionNpiTypeIds": [4, 5],
-  "ictReachCacheId": "bff413a9-55c4-49a4-89f5-c78799556a39",
+  "ictReachCacheId": "44d91aca-134b-4d17-b5a0-359baef22766",
   "audienceBlocks": [ ... ],
   "planLevelTargeting": { ... },
   "splitStrategy": [ ... ],
@@ -1134,7 +1171,7 @@ While <var>statusId</var> is <var>5</var> (Processing), publishing is still runn
 | ---- | --- |
 | `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 4. |
 
-The response is the saved plan, with the same fields as the Step 4 request plus the fields IQM sets: <var>id</var>, <var>statusId</var>, <var>owId</var>, <var>createdAt</var>, <var>updatedAt</var>, <var>ioId</var>, and each campaign's <var>id</var> and <var>campaignId</var>. ICT plans also return <var>extensionNpiTypeIds</var>, <var>ictReachCacheId</var>, and the block's <var>extensionAudiences</var>; the ICT block's <var>speciality</var> is <var>null</var>.
+The response is the saved plan, with the same fields as the Step 4 request plus the fields IQM sets: <var>id</var>, <var>statusId</var>, <var>owId</var>, <var>createdAt</var>, <var>updatedAt</var>, <var>ioId</var>, and each campaign's <var>id</var> and <var>campaignId</var>. ICT plans also return <var>extensionNpiTypeIds</var>, <var>ictReachCacheId</var>, and the block's <var>extensionAudiences</var>; the ICT block has no <var>speciality</var>.
 
 See the full [Planner resource properties](/healthcare-vertical/planner#hcp-planner-resource-properties).
 
@@ -1145,34 +1182,34 @@ See the full [Planner resource properties](/healthcare-vertical/planner#hcp-plan
 {
   "success": true,
   "data": {
-    "id": 4513,
+    "id": 8658,
     "name": "Q4 Cardiology Care Teams",
     //highlight-next-line
     "statusId": 7,
     "objectiveId": 5,
     "npiTypeIds": [3, 4],
     "extensionNpiTypeIds": [4, 5],
-    "ictReachCacheId": "bff413a9-55c4-49a4-89f5-c78799556a39",
+    "ictReachCacheId": "44d91aca-134b-4d17-b5a0-359baef22766",
     "audienceBlocks": [ ... ],
     "planLevelTargeting": { ... },
     "splitStrategy": [ ... ],
     "campaigns": [
       {
-        "id": 61207,
-        "name": "Campaign_Video_HCP_ICT_Audience",
-        "strategy": "Video + HCP + ICT Audience",
+        "id": 70879,
+        "name": "Campaign_Video_NP/PA_ICT_Audience",
+        "strategy": "Video + NP/PA + ICT Audience",
         "targeting": {
           "audienceTypeIds": [11],
           "creativeTypeId": 14,
           "dataPartnerIds": [7, 8],
           "deviceTypeIds": [20300001, 20300004],
-          "npiTypeId": 3
+          "npiTypeId": 4
         },
         //highlight-next-line
-        "campaignId": 627601
+        "campaignId": 643313
       },
       {
-        "id": 61208,
+        "id": 70880,
         "name": "Campaign_Video_RN_ICT_Audience",
         "strategy": "Video + RN + ICT Audience",
         "targeting": {
@@ -1183,12 +1220,12 @@ See the full [Planner resource properties](/healthcare-vertical/planner#hcp-plan
           "npiTypeId": 5
         },
         //highlight-next-line
-        "campaignId": 627602
+        "campaignId": 643309
       },
       ...
     ],
     //highlight-next-line
-    "ioId": 29701
+    "ioId": 30967
   }
 }
 ```
