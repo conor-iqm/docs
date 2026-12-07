@@ -730,7 +730,6 @@ The response contains every request field, plus:
     "frequencyCap": 3,
     "frequencyCapTypeId": 1,
     "statusId": null,
-    "objectiveId": 4,
     "npiTypeIds": [3, 4],
     "audienceBlocks": [ ... ],
     "planLevelTargeting": { ... },
@@ -820,7 +819,7 @@ The response contains every request field, plus:
 <div class="endpoint-container">
   <div class="child1">
 
-Save the plan in <var>Ready</var> (<var>6</var>) status using the <var>/proposal/add</var> endpoint. Send the full response <var>data</var> from Step 1 as the request body, unchanged apart from any budgets and impressions you adjust within their ranges. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. Save the <var>id</var> from the response; it's the <var>planId</var> used in the following steps.
+Save the plan in <var>Ready</var> (<var>6</var>) status using the <var>/proposal/add</var> endpoint. Send the full response <var>data</var> from Step 1 as the request body, with <var>objectiveId</var> set to <var>4</var>, unchanged apart from any budgets and impressions you adjust within their ranges. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. Save the <var>id</var> from the response; it's the <var>planId</var> used in the following steps.
 
 To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint, which saves it in <var>Draft</var> (<var>2</var>) status, skips the budget and campaign checks, and doesn't require audience blocks.
 

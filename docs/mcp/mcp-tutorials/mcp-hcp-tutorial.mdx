@@ -87,10 +87,10 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
       size={200}
       radius={8}
     /></td>
-  <td>Nothing is saved in this step. The objective set here carries through to the saved plan, so include it in the generate request. MCP converts the flight to epoch milliseconds and returns one proposed campaign per creative type and NPI type. IQM names the campaigns from the split, for example <var>Campaign_Video_HCP_Matched_Audience</var>. The HCP Planner also needs channel and inventory targeting; when the prompt doesn't include them, MCP sends them as all selected.</td>
+  <td>Nothing is saved in this step. MCP converts the flight to epoch milliseconds and returns one proposed campaign per creative type and NPI type. IQM names the campaigns from the split, for example <var>Campaign_Video_HCP_Matched_Audience</var>. The HCP Planner also needs channel and inventory targeting; when the prompt doesn't include them, MCP sends them as all selected.</td>
 </tr>
 <tr>
-  <td>Save this as a ready HCP plan, sending the full response from the generate step as the request body without changing the campaigns. Show me the plan ID that comes back.</td>
+  <td>Save this as a ready HCP plan, sending the full response from the generate step plus objectiveId 4 as the request body, without changing the campaigns. Show me the plan ID that comes back.</td>
   <td><ImageLightbox
       thumb={Hcp3}
       full={Hcp3}
@@ -98,7 +98,7 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
       size={200}
       radius={8}
     /></td>
-  <td>Ask MCP to send the generate response unchanged. Saving rounds budgets to cents but doesn't check that the plan totals match the campaigns. The returned ID is the plan ID for every later step.</td>
+  <td>The generate response doesn't include the plan objective, so the prompt adds it back. Otherwise, ask MCP to send the generate response unchanged. Saving rounds budgets to cents but doesn't check that the plan totals match the campaigns. The returned ID is the plan ID for every later step.</td>
 </tr>
 <tr>
   <td>Get the details of that plan. Show me its statusId (it should be Ready, 6), its ioId, and a summary of the saved campaigns.</td>
