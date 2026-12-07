@@ -7,6 +7,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import ExternalLink from '@site/static/img/external-link2.svg';
 import CopyUrl from '@site/src/components/CopyUrl';
+import Caret from '@site/static/img/caret.svg';
 import { proposalStatus } from '@site/src/data/enums/proposalStatus';
 import { planObjectives } from '@site/src/data/enums/planObjectives';
 import { trafficTypes } from '@site/src/data/enums/trafficTypes';
@@ -559,6 +560,8 @@ To change the proposal's budget, dates, or campaigns first, see [Edit proposal](
 | ---- | --- |
 | `proposalId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Proposal ID from Step 3. |
 
+The response properties below are the ones this tutorial uses. For every field, including the Voter TV+ and linear TV fields, see the proposal resource properties.
+
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
@@ -576,24 +579,12 @@ To change the proposal's budget, dates, or campaigns first, see [Edit proposal](
     <td>ID of the plan the proposal was created from.</td>
   </tr>
   <tr>
-    <td>`planName` <br /><span class="type-text">string</span></td>
-    <td>Name of the plan the proposal was created from.</td>
-  </tr>
-  <tr>
-    <td>`objectiveId` <br /><span class="type-text">integer</span></td>
-    <td>[Plan objective ID](/political-vertical/planner#get-plan-objectives). <br /><EnumWidget values={planObjectives} /></td>
-  </tr>
-  <tr>
     <td>`statusId` <br /><span class="type-text">integer</span></td>
     <td>[Proposal status ID](/guidelines/planner-api#proposal-status-list). <br /><EnumWidget values={proposalStatus} /></td>
   </tr>
   <tr>
     <td>`ioId` <br /><span class="type-text">integer</span></td>
     <td>[IO ID](/guidelines/campaign-api#get-insertion-order-details) generated from the proposal, once it's converted.</td>
-  </tr>
-  <tr>
-    <td>`owId` <br /><span class="type-text">integer</span></td>
-    <td>Organization Workspace ID.</td>
   </tr>
   <tr>
     <td>`startTime` <br /><span class="type-text">integer</span></td>
@@ -604,134 +595,12 @@ To change the proposal's budget, dates, or campaigns first, see [Edit proposal](
     <td>Unix epoch end time in milliseconds.</td>
   </tr>
   <tr>
-    <td>`timeZoneId` <br /><span class="type-text">integer</span></td>
-    <td>[Timezone ID](/guidelines/master-api#get-timezones).</td>
-  </tr>
-  <tr>
-    <td>`timeZoneName` <br /><span class="type-text">string</span></td>
-    <td>Timezone name.</td>
-  </tr>
-  <tr>
-    <td>`frequencyCap` <br /><span class="type-text">integer</span></td>
-    <td>Frequency cap.</td>
-  </tr>
-  <tr>
-    <td>`minReach` <br /><span class="type-text">integer</span></td>
-    <td>Minimum forecasted reach.</td>
-  </tr>
-  <tr>
-    <td>`reach` <br /><span class="type-text">integer</span></td>
-    <td>Forecasted reach.</td>
-  </tr>
-  <tr>
-    <td>`maxReach` <br /><span class="type-text">integer</span></td>
-    <td>Maximum forecasted reach.</td>
-  </tr>
-  <tr>
-    <td>`minImpressions` <br /><span class="type-text">integer</span></td>
-    <td>Minimum forecasted impressions.</td>
-  </tr>
-  <tr>
-    <td>`impressions` <br /><span class="type-text">integer</span></td>
-    <td>Forecasted impressions.</td>
-  </tr>
-  <tr>
-    <td>`maxImpressions` <br /><span class="type-text">integer</span></td>
-    <td>Maximum forecasted impressions.</td>
-  </tr>
-  <tr>
-    <td>`minBudget` <br /><span class="type-text">number</span></td>
-    <td>Minimum budget.</td>
-  </tr>
-  <tr>
     <td>`budget` <br /><span class="type-text">number</span></td>
     <td>Proposal budget.</td>
   </tr>
   <tr>
-    <td>`maxBudget` <br /><span class="type-text">number</span></td>
-    <td>Maximum budget.</td>
-  </tr>
-  <tr>
-    <td>`minCpm` <br /><span class="type-text">number</span></td>
-    <td>Minimum cost per mille (CPM); can be <var>null</var> at the proposal level.</td>
-  </tr>
-  <tr>
-    <td>`cpm` <br /><span class="type-text">number</span></td>
-    <td>CPM; can be <var>null</var> at the proposal level. Each proposed campaign has its own CPM.</td>
-  </tr>
-  <tr>
-    <td>`maxCpm` <br /><span class="type-text">number</span></td>
-    <td>Maximum CPM; can be <var>null</var> at the proposal level.</td>
-  </tr>
-  <tr>
     <td>`campaignGeneratable` <br /><span class="type-text">boolean</span></td>
     <td>Whether an IO and campaigns can be generated from the proposal. <var>false</var> once the proposal is converted.</td>
-  </tr>
-  <tr>
-    <td>`linearTvReach` <br /><span class="type-text">integer</span></td>
-    <td>Voter TV+ proposals only: Linear TV reach. <var>null</var> for other proposals.</td>
-  </tr>
-  <tr>
-    <td>`linearTvMaxReach` <br /><span class="type-text">integer</span></td>
-    <td>Voter TV+ proposals only: maximum Linear TV reach. <var>null</var> for other proposals.</td>
-  </tr>
-  <tr>
-    <td>`linearTvImpressions` <br /><span class="type-text">integer</span></td>
-    <td>Voter TV+ proposals only: Linear TV impressions. <var>null</var> for other proposals.</td>
-  </tr>
-  <tr>
-    <td>`linearTvMaxImpressions` <br /><span class="type-text">integer</span></td>
-    <td>Voter TV+ proposals only: maximum Linear TV impressions. <var>null</var> for other proposals.</td>
-  </tr>
-  <tr>
-    <td>`linearTvBudget` <br /><span class="type-text">number</span></td>
-    <td>Voter TV+ proposals only: Linear TV budget. <var>null</var> for other proposals.</td>
-  </tr>
-  <tr>
-    <td>`linearTvMaxBudget` <br /><span class="type-text">number</span></td>
-    <td>Voter TV+ proposals only: maximum Linear TV budget. <var>null</var> for other proposals.</td>
-  </tr>
-  <tr>
-    <td>`linearTvCpm` <br /><span class="type-text">number</span></td>
-    <td>Voter TV+ proposals only: Linear TV CPM. <var>null</var> for other proposals.</td>
-  </tr>
-  <tr>
-    <td>`crossScreenGraphResponse` <br /><span class="type-text">object</span></td>
-    <td>Voter TV+ proposals only: the reach saturation graph the plan was created from, in the same shape as the reach saturation graph response in Voter TV+ Step 1. <var>null</var> for other proposals.</td>
-  </tr>
-  <tr>
-  <td colSpan="2">
-    <details className="objectPropertiesDetails">
-    <summary>`crossScreenGraphResponse` object properties</summary>
-    <table className="objectProperties">
-      <tr>
-        <td>`graphId` <br /><span class="type-text">string</span></td>
-        <td>Graph ID; <var>null</var> in proposal details.</td>
-      </tr>
-      <tr>
-        <td>`overview` <br /><span class="type-text">object</span></td>
-        <td>Forecast inputs: <var>linearTvCpm</var>, <var>ctvCpm</var>, <var>grp</var>, <var>linearTvPercentage</var>, and <var>ctvFrequency</var>.</td>
-      </tr>
-      <tr>
-        <td>`audienceOverlap` <br /><span class="type-text">object</span></td>
-        <td>Forecasted reach: <var>population</var>, <var>totalReach</var>, <var>linearTvReach</var>, <var>ctvReach</var>, <var>overlapReach</var>, and <var>ctvIncrementalReach</var>.</td>
-      </tr>
-      <tr>
-        <td>`maximumAudienceOverlap` <br /><span class="type-text">object</span></td>
-        <td>Same fields as <var>audienceOverlap</var>, for the maximum achievable reach.</td>
-      </tr>
-      <tr>
-        <td>`reachSaturation` <br /><span class="type-text">array of objects</span></td>
-        <td>Cumulative reach by flight day: <var>day</var>, <var>ctvReach</var>, <var>linearTvReach</var>, and <var>overallReach</var>.</td>
-      </tr>
-    </table>
-    </details>
-  </td>
-  <td></td>
-  </tr>
-  <tr>
-    <td>`targeting` <br /><span class="type-text">object</span></td>
-    <td>Voter TV+ proposals only: the plan's targeting, in the same shape as the <var>targeting</var> object in the Voter TV+ plan request, for example <var>whiteListedLocation</var>, <var>device</var>, and <var>creative</var>. <var>null</var> for other proposals.</td>
   </tr>
   <tr>
     <td>`proposedCampaigns` <br /><span class="type-text">array of objects</span></td>
@@ -751,10 +620,6 @@ To change the proposal's budget, dates, or campaigns first, see [Edit proposal](
         <td>Campaign name.</td>
       </tr>
       <tr>
-        <td>`type` <br /><span class="type-text">string</span></td>
-        <td>Voter TV+ proposals only: <var>CTV</var> or <var>Linear TV</var>. Only CTV campaigns are created when the IO is generated. <var>null</var> for other proposals.</td>
-      </tr>
-      <tr>
         <td>`strategy` <br /><span class="type-text">string</span></td>
         <td>Targeting dimensions the campaign was split by, for example <var>creative_device_channel</var>. For Voter TV+ proposals, the campaign's media, for example <var>VTV + Video</var> or <var>Video</var>.</td>
       </tr>
@@ -771,64 +636,8 @@ To change the proposal's budget, dates, or campaigns first, see [Edit proposal](
         <td>Unix epoch end time in milliseconds.</td>
       </tr>
       <tr>
-        <td>`duration` <br /><span class="type-text">integer</span></td>
-        <td>Flight duration in days.</td>
-      </tr>
-      <tr>
-        <td>`modelType` <br /><span class="type-text">string</span></td>
-        <td>Pricing model; always <var>CPM</var>.</td>
-      </tr>
-      <tr>
-        <td>`frequencyCap` <br /><span class="type-text">integer</span></td>
-        <td>Frequency cap.</td>
-      </tr>
-      <tr>
-        <td>`minTargetedReach` <br /><span class="type-text">integer</span></td>
-        <td>Minimum targeted reach.</td>
-      </tr>
-      <tr>
-        <td>`targetedReach` <br /><span class="type-text">integer</span></td>
-        <td>Targeted reach.</td>
-      </tr>
-      <tr>
-        <td>`maxTargetedReach` <br /><span class="type-text">integer</span></td>
-        <td>Maximum targeted reach.</td>
-      </tr>
-      <tr>
-        <td>`minTargetedImpressions` <br /><span class="type-text">integer</span></td>
-        <td>Minimum targeted impressions.</td>
-      </tr>
-      <tr>
-        <td>`targetedImpressions` <br /><span class="type-text">integer</span></td>
-        <td>Targeted impressions.</td>
-      </tr>
-      <tr>
-        <td>`maxTargetedImpressions` <br /><span class="type-text">integer</span></td>
-        <td>Maximum targeted impressions.</td>
-      </tr>
-      <tr>
-        <td>`minCpm` <br /><span class="type-text">number</span></td>
-        <td>Minimum CPM.</td>
-      </tr>
-      <tr>
-        <td>`cpm` <br /><span class="type-text">number</span></td>
-        <td>CPM.</td>
-      </tr>
-      <tr>
-        <td>`maxCpm` <br /><span class="type-text">number</span></td>
-        <td>Maximum CPM.</td>
-      </tr>
-      <tr>
-        <td>`minBudget` <br /><span class="type-text">number</span></td>
-        <td>Minimum budget.</td>
-      </tr>
-      <tr>
         <td>`budget` <br /><span class="type-text">number</span></td>
         <td>Campaign budget.</td>
-      </tr>
-      <tr>
-        <td>`maxBudget` <br /><span class="type-text">number</span></td>
-        <td>Maximum budget.</td>
       </tr>
     </table>
     </details>
@@ -838,6 +647,8 @@ To change the proposal's budget, dates, or campaigns first, see [Edit proposal](
 </table>
 
 </details>
+
+<a href="/political-vertical/planner#political-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Proposal resource properties</button></a>
 
 </div><div class="child2">
 
