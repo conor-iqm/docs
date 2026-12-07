@@ -100,7 +100,7 @@ Create a ready plan, compare the strategies IQM generates for it, and activate o
       size={200}
       radius={8}
     /></td>
-  <td>MCP looks up the objective ID, uses US/Eastern when no timezone is given, and converts the flight to epoch milliseconds. The start date can't be in the past. A plan without location targeting targets the whole United States. If the targeting is too narrow, the plan is rejected with <var>No strategies meet your criteria</var> and nothing is created.</td>
+  <td>MCP looks up the objective ID and converts the flight to epoch milliseconds. The plan uses your Organization's timezone. The start date can't be in the past. A plan without location targeting targets the whole United States. If the targeting is too narrow, the plan is rejected with <var>No strategies meet your criteria</var> and nothing is created.</td>
 </tr>
 <tr>
   <td>List the strategies generated for that plan. Put them in a table comparing name, strategy type, campaign count, budget, reach, impressions, and CPM, and recommend which one to activate for maximum reach.</td>
@@ -160,7 +160,7 @@ Turn the proposal into an IO and draft campaigns.
 
 ## Voter TV+ proposals
 
-Voter TV+ (objective <var>3</var>) plans forecast reach across linear TV and CTV. A Voter TV+ plan must have a flight of 7 to 31 days and a budget of at least <var>100</var>, and can't target Power Segment audiences.
+Voter TV+ (objective <var>3</var>) plans forecast reach across linear TV and CTV. A Voter TV+ plan must have a flight of 7 to 31 days and a budget of more than <var>100</var>, and can't target Power Segment audiences.
 
 ### Get a reach saturation graph
 
@@ -277,6 +277,11 @@ The table below lists the tools that MCP uses in this tutorial, with links to th
 <th>Description</th>
 <th>Documentation</th>
 <tr>
+  <td><code>getPlanObjectiveTypes</code></td>
+  <td>Get the plan objectives for your Workspace's vertical</td>
+  <td>[Get plan objectives](/political-vertical/planner#get-plan-objectives)</td>
+</tr>
+<tr>
   <td><code>createReadyPlan</code></td>
   <td>Create a Political plan in ready status</td>
   <td>[Create plan](/political-vertical/planner#create-plan)</td>
@@ -287,7 +292,7 @@ The table below lists the tools that MCP uses in this tutorial, with links to th
   <td>[Get plan details by ID](/political-vertical/planner#get-plan-details-by-id)</td>
 </tr>
 <tr>
-  <td><code>editPlan</code></td>
+  <td><code>editPoliticalPlan</code></td>
   <td>Update a Political plan</td>
   <td>[Edit plan](/political-vertical/planner#edit-plan)</td>
 </tr>
@@ -302,7 +307,7 @@ The table below lists the tools that MCP uses in this tutorial, with links to th
   <td>[Activate proposal](/political-vertical/planner#activate-proposal)</td>
 </tr>
 <tr>
-  <td><code>getProposalDetailsById_1</code></td>
+  <td><code>getPoliticalProposalDetailsById</code></td>
   <td>Get the details of a Political proposal by ID</td>
   <td>[Get proposal details](/political-vertical/planner#get-proposal-details)</td>
 </tr>
@@ -312,7 +317,7 @@ The table below lists the tools that MCP uses in this tutorial, with links to th
   <td>[Get list of Advertiser profiles and details](/guidelines/workspace-api#get-list-of-advertiser-profiles-and-details)</td>
 </tr>
 <tr>
-  <td><code>generateIOCampaigns_1</code></td>
+  <td><code>generatePoliticalIOCampaigns</code></td>
   <td>Generate an IO and draft campaigns from a Political proposal</td>
   <td>[Generate IO and campaigns](/political-vertical/planner#generate-io-and-campaigns)</td>
 </tr>
@@ -320,6 +325,11 @@ The table below lists the tools that MCP uses in this tutorial, with links to th
   <td><code>getCrossScreenGraph</code></td>
   <td>Get a reach saturation graph for a Voter TV+ plan</td>
   <td>[Get reach saturation graph](/political-vertical/planner#get-reach-saturation-graph)</td>
+</tr>
+<tr>
+  <td><code>getTargetingTypes</code></td>
+  <td>Get the targeting type IDs used to split a proposal</td>
+  <td>[Get targeting types](/political-vertical/planner#get-targeting-types)</td>
 </tr>
 <tr>
   <td><code>splitProposal</code></td>

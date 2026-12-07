@@ -42,6 +42,8 @@ The HCP Planner builds a media plan that targets healthcare professionals by Nat
 1. Edit the plan (optional)
 1. Publish the IO and campaigns
 
+This tutorial covers HCP plans (objective <var>4</var>). Integrated Care Team (ICT) plans (objective <var>5</var>) also need an uploaded NPI list and an ICT reach estimate, and aren't covered here.
+
 ### More resources
   * [Healthcare Professional (HCP) Planner](/healthcare-vertical/tutorials/create-an-hcp-proposal) tutorial
   * [Planner API](/healthcare-vertical/planner) guidelines
@@ -77,7 +79,7 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>Generate the proposed campaigns for this plan. Show me the plan totals (min/max budget, impressions, and reach) and a table of the proposed campaigns with name, creative type, NPI type, media CPM, data CPM, budget, reach, and impressions. Keep the full response; we'll save it as the plan next.<ul><li>Name: MCP HCP 02</li><li>Flight: November 1, 2026 to November 30, 2026, US/Eastern (timezoneId 29), converted to epoch milliseconds</li><li>Budget type: Budget</li><li>Frequency cap: 3 per day</li><li>NPI types: HCP and NPI nurse</li><li>One filter-based audience block: all specialties, United States with no state, city, or ZIP code filters, data partners 7 (priority 1) and 8 (priority 2), both selected</li><li>Plan-level targeting: creative types image and video, device types 20300001 and 20300004, TV auto buying off</li><li>Split strategy: by creative type and by NPI type</li></ul></td>
+  <td>Generate the proposed campaigns for this plan. Show me the plan totals (min/max budget, impressions, and reach) and a table of the proposed campaigns with name, creative type, NPI type, media CPM, data CPM, budget, reach, and impressions. Keep the full response; we'll save it as the plan next.<ul><li>Name: MCP HCP 02</li><li>Objective: HCP Planning (objectiveId 4)</li><li>Flight: November 1, 2026 to November 30, 2026, US/Eastern (timezoneId 29), converted to epoch milliseconds</li><li>Budget type: Budget</li><li>Frequency cap: 3 per day</li><li>NPI types: HCP (3) and NP/PA (4)</li><li>One filter-based audience block: all specialties, United States with no state, city, or ZIP code filters, data partners 7 (priority 1) and 8 (priority 2), both selected</li><li>Plan-level targeting: creative types image and video, device types 20300001 and 20300004, TV auto buying off</li><li>Split strategy: by creative type and by NPI type</li></ul></td>
   <td><ImageLightbox
       thumb={Hcp2}
       full={Hcp2}
@@ -85,7 +87,7 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
       size={200}
       radius={8}
     /></td>
-  <td>Nothing is saved in this step. MCP converts the flight to epoch milliseconds and returns one proposed campaign per creative type and NPI type. IQM names the campaigns from the split, for example <var>Campaign_Video_HCP_Matched_Audience</var>. The HCP Planner also needs channel and inventory targeting; when the prompt doesn't include them, MCP sends them as all selected.</td>
+  <td>Nothing is saved in this step. The objective set here carries through to the saved plan, so include it in the generate request. MCP converts the flight to epoch milliseconds and returns one proposed campaign per creative type and NPI type. IQM names the campaigns from the split, for example <var>Campaign_Video_HCP_Matched_Audience</var>. The HCP Planner also needs channel and inventory targeting; when the prompt doesn't include them, MCP sends them as all selected.</td>
 </tr>
 <tr>
   <td>Save this as a ready HCP plan, sending the full response from the generate step as the request body without changing the campaigns. Show me the plan ID that comes back.</td>
@@ -96,7 +98,7 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
       size={200}
       radius={8}
     /></td>
-  <td>Ask MCP to send the generate response unchanged. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. The returned ID is the plan ID for every later step.</td>
+  <td>Ask MCP to send the generate response unchanged. Saving rounds budgets to cents but doesn't check that the plan totals match the campaigns. The returned ID is the plan ID for every later step.</td>
 </tr>
 <tr>
   <td>Get the details of that plan. Show me its statusId (it should be Ready, 6), its ioId, and a summary of the saved campaigns.</td>
@@ -178,12 +180,12 @@ The table below lists the tools that MCP uses in this tutorial, with links to th
   <td>[Generate campaigns plan](/healthcare-vertical/planner#generate-campaigns-plan)</td>
 </tr>
 <tr>
-  <td><code>createProposal_1</code></td>
+  <td><code>createHcpProposal</code></td>
   <td>Save an HCP plan in ready status</td>
   <td>[Create HCP Planner](/healthcare-vertical/planner#create-hcp-planner)</td>
 </tr>
 <tr>
-  <td><code>addDraftProposal_1</code></td>
+  <td><code>addHcpDraftProposal</code></td>
   <td>Save an HCP plan in draft status</td>
   <td>[Create HCP Planner](/healthcare-vertical/planner#create-hcp-planner)</td>
 </tr>
@@ -193,12 +195,12 @@ The table below lists the tools that MCP uses in this tutorial, with links to th
   <td>[HCP Planner details by ID](/healthcare-vertical/planner#hcp-planner-details-by-id)</td>
 </tr>
 <tr>
-  <td><code>editProposal_1</code></td>
+  <td><code>editHcpProposal</code></td>
   <td>Update an HCP plan</td>
   <td>[Update HCP Planner](/healthcare-vertical/planner#update-hcp-planner)</td>
 </tr>
 <tr>
-  <td><code>generateIOCampaigns_2</code></td>
+  <td><code>publishHcpCampaigns</code></td>
   <td>Publish an HCP plan to create an IO and draft campaigns</td>
   <td>[Publish campaigns plan](/healthcare-vertical/planner#publish-campaigns-plan)</td>
 </tr>
