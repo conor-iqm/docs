@@ -5984,7 +5984,7 @@ const sidebars = {
       items: [
         {
           type: 'category',
-          label: 'Political Planner',
+          label: 'Create a Political proposal',
           className: 'sidebarItem',
           link: {
             type: 'doc',
@@ -6004,120 +6004,186 @@ const sidebars = {
               className: 'sidebarItemQS'
             },
             {
-              type: 'category',
-              label: 'Create a Political proposal',
-              className: 'sidebarItemQS',
-              items: [
-                {
-                  type: `link`,
-                  label: 'Step 1: Create a ready plan',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-1-create-a-ready-plan`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: "Step 2: Get the plan's strategies",
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-2-get-the-plans-strategies`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 3: Activate a strategy into a proposal',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-3-activate-a-strategy-into-a-proposal`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 4: Check proposal details',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-4-check-proposal-details`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 5: Generate an IO and campaigns',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-5-generate-an-io-and-campaigns`,
-                  className: 'sidebarItemQS'
-                }
-              ]
-            },
-            {
-              type: 'category',
-              label: 'Voter TV+ proposals',
-              className: 'sidebarItemQS',
-              items: [
-                {
-                  type: `link`,
-                  label: 'About Voter TV+ proposals',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#voter-tv-proposals`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 1: Get a reach saturation graph',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-1-get-a-reach-saturation-graph`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 2: Create a Voter TV+ plan',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-2-create-a-voter-tv-plan`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 3: Activate a Voter TV+ plan',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-3-activate-a-voter-tv-plan`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 4: Split a Voter TV+ proposal',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-4-split-a-voter-tv-proposal`,
-                  className: 'sidebarItemQS'
-                }
-              ]
-            },
-            {
-              type: 'category',
-              label: 'Target a Custom Voter audience',
-              className: 'sidebarItemQS',
-              items: [
-                {
-                  type: `link`,
-                  label: 'About Custom Voter audiences',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#target-a-custom-voter-audience`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 1: Find segment IDs',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-1-find-segment-ids`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 2: Get the audience reach',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-2-get-the-audience-reach`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 3: Create CVA details',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-3-create-cva-details`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Add the CVA to a plan',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#add-the-cva-to-a-plan`,
-                  className: 'sidebarItemQS'
-                }
-              ]
+              type: `link`,
+              label: 'Step 1: Create a ready plan',
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-1-create-a-ready-plan`,
+              className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Restore an expired proposal',
-              href: `/political-vertical/tutorials/create-a-political-proposal#restore-an-expired-proposal`,
+              label: "Step 2: Get the plan's strategies",
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-2-get-the-plans-strategies`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Activate a strategy into a proposal',
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-3-activate-a-strategy-into-a-proposal`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Check proposal details',
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-4-check-proposal-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 5: Generate an IO and campaigns',
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-5-generate-an-io-and-campaigns`,
+              className: 'sidebarItemQS'
+            }
+          ]
+        },
+        {
+          type: 'category',
+          label: 'Create a Voter TV+ proposal',
+          className: 'sidebarItem',
+          link: {
+            type: 'doc',
+            id: 'political-vertical/tutorials/create-a-voter-tv-plus-proposal'
+          },
+          items: [
+            {
+              type: `link`,
+              label: 'About Voter TV+ proposals',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#about-voter-tv-proposals`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Before you begin',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#before-you-begin`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 1: Get a reach saturation graph',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-1-get-a-reach-saturation-graph`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 2: Create a Voter TV+ plan',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-2-create-a-voter-tv-plan`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Activate a Voter TV+ plan',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-3-activate-a-voter-tv-plan`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Split a Voter TV+ proposal',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-4-split-a-voter-tv-proposal`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 5: Check proposal details',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-5-check-proposal-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 6: Generate an IO and campaigns',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-6-generate-an-io-and-campaigns`,
+              className: 'sidebarItemQS'
+            }
+          ]
+        },
+        {
+          type: 'category',
+          label: 'Target a Custom Voter audience',
+          className: 'sidebarItem',
+          link: {
+            type: 'doc',
+            id: 'political-vertical/tutorials/target-a-custom-voter-audience'
+          },
+          items: [
+            {
+              type: `link`,
+              label: 'About Custom Voter audiences',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#about-custom-voter-audiences`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Before you begin',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#before-you-begin`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 1: Find segment IDs',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#step-1-find-segment-ids`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 2: Get the audience reach',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#step-2-get-the-audience-reach`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Create CVA details',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#step-3-create-cva-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Create a ready plan with the CVA',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#step-4-create-a-ready-plan-with-the-cva`,
+              className: 'sidebarItemQS'
+            }
+          ]
+        },
+        {
+          type: 'category',
+          label: 'Restore an expired proposal',
+          className: 'sidebarItem',
+          link: {
+            type: 'doc',
+            id: 'political-vertical/tutorials/restore-an-expired-proposal'
+          },
+          items: [
+            {
+              type: `link`,
+              label: 'About expired proposals',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#about-expired-proposals`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Before you begin',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#before-you-begin`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 1: Find expired proposals',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#step-1-find-expired-proposals`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 2: Restore the proposal',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#step-2-restore-the-proposal`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Check proposal details',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#step-3-check-proposal-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Generate an IO and campaigns',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#step-4-generate-an-io-and-campaigns`,
               className: 'sidebarItemQS'
             }
           ]
