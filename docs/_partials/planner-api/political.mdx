@@ -7,10 +7,9 @@ import { planStatus } from '@site/src/data/enums/planStatus';
 import { planObjectives } from '@site/src/data/enums/planObjectives';
 import { strategyTypes } from '@site/src/data/enums/strategyTypes';
 import { splitTypes } from '@site/src/data/enums/splitTypes';
-import { targetingTypes } from '@site/src/data/enums/targetingTypes';
+import { locationTargetingTypes, audienceTargetingTypes } from '@site/src/data/enums/targetingTypes';
 import { trafficTypes } from '@site/src/data/enums/trafficTypes';
 import { plannerFileTypes } from '@site/src/data/enums/plannerFileTypes';
-import { audienceTypes } from '@site/src/data/enums/audienceTypes';
 import { deviceType } from '@site/src/data/enums/deviceType';
 
 ## Political proposal Planner details
@@ -27,11 +26,23 @@ import { deviceType } from '@site/src/data/enums/deviceType';
 </tr>
 <tr>
   <td>`name` <br /><span class="type-text">string</span></td>
-  <td>Plan name.</td>
+  <td>Plan name. Required, up to 255 characters, and can't contain the NUL character.</td>
 </tr>
 <tr>
   <td>`objectiveId` <br /><span class="type-text">integer</span></td>
   <td>[Plan objective ID](#get-plan-objectives). <br /><EnumWidget values={planObjectives} /></td>
+</tr>
+<tr>
+  <td>`owId` <br /><span class="type-text">integer</span></td>
+  <td>Organization Workspace ID of the plan. Response only.</td>
+</tr>
+<tr>
+  <td>`lastVisitedScreen` <br /><span class="type-text">string</span></td>
+  <td>Last visited screen in plan creation. Defaults to <var>plan_initialization</var> for a new draft plan.</td>
+</tr>
+<tr>
+  <td>`proposalIds` <br /><span class="type-text">array of integers</span></td>
+  <td>[Proposal IDs](#get-list-of-proposals) created from the plan. Response only.</td>
 </tr>
 <tr>
   <td>`graphId` <br /><span class="type-text">string</span></td>
@@ -69,11 +80,11 @@ import { deviceType } from '@site/src/data/enums/deviceType';
 </td></tr>
 <tr>
   <td>`totalBudget` <br /><span class="type-text">number</span></td>
-  <td>Total plan budget.</td>
+  <td>Total plan budget. Required, and greater than <var>0</var>, for Reach forecasting plans (<var>objectiveId: 1</var>), including drafts. Saved as <var>0</var> for Budget estimation draft plans (<var>objectiveId: 2</var>). For Voter TV+ plans (<var>objectiveId: 3</var>), must be more than <var>100</var>.</td>
 </tr>
 <tr>
   <td>`details` <br /><span class="type-text">object</span></td>
-  <td>Plan details object.</td>
+  <td>Plan details object. Required when creating or editing a ready plan.</td>
 </tr>
 <tr><td colSpan="2">
   <details className="objectPropertiesDetails">
@@ -81,11 +92,11 @@ import { deviceType } from '@site/src/data/enums/deviceType';
   <table className="objectProperties">
   <tr>
   <td>`startDate` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch start date, in milliseconds.</td>
+  <td>Unix epoch start date, in milliseconds. Required when creating or editing a ready plan; can't be in the past.</td>
   </tr>
   <tr>
   <td>`endDate` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch end date, in milliseconds.</td>
+  <td>Unix epoch end date, in milliseconds. Required when creating or editing a ready plan; must be at least 30 minutes after <var>startDate</var>. For Voter TV+ plans, the flight must be 7 to 31 days.</td>
   </tr>
   <tr>
   <td>`timezoneId` <br /><span class="type-text">integer</span></td>
@@ -93,11 +104,11 @@ import { deviceType } from '@site/src/data/enums/deviceType';
   </tr>
   <tr>
   <td>`frequencyCap` <br /><span class="type-text">integer</span></td>
-  <td>Frequency cap.</td>
+  <td>Frequency cap, from <var>1</var> to <var>999</var>.</td>
   </tr>
   <tr>
   <td>`marginValue` <br /><span class="type-text">integer</span></td>
-  <td>Margin applied on top of the base CPM, as a percentage from <var>0</var> to <var>100</var> (not a currency amount). Defaults to the Customer's margin.</td>
+  <td>Margin applied on top of the base CPM, as a percentage from <var>0</var> to <var>100</var> (not a currency amount). Defaults to the Customer's margin. Can be sent only by Workspace users. Returned only to Workspace and admin users.</td>
   </tr>
   </table></details>
 </td></tr>
@@ -153,7 +164,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     <table className="objectProperties">
     <tr>
     <td>`country` <br /><span class="type-text">integer</span></td>
-    <td>[Country ID](/guidelines/master-api/#get-country-segment).</td>
+    <td>[Country ID](/guidelines/master-api/#get-country-segment). Only <var>30100001</var> (USA) is supported.</td>
     </tr>
     <tr>
     <td>`states` <br /><span class="type-text">array of integers</span></td>
@@ -187,11 +198,15 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     <td>`zipCodes` <br /><span class="type-text">array of strings</span></td>
     <td>[ZIP codes](/guidelines/master-api/#get-zip-codes-and-state-ids).</td>
     </tr>
+    <tr>
+    <td>`zipCodeIds` <br /><span class="type-text">array of integers</span></td>
+    <td>IDs of the targeted ZIP codes. Response only.</td>
+    </tr>
     </table></details>
   </td></tr>
   <tr>
   <td>`blackListedLocation` <br /><span class="type-text">object</span></td>
-  <td>Blacklisted location targeting (same structure as whitelisted).</td>
+  <td>Blacklisted location targeting (same structure as whitelisted). Can't include locations that are also whitelisted.</td>
   </tr>
   <tr>
   <td>`device` <br /><span class="type-text">object</span></td>
@@ -213,7 +228,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
   </td></tr>
   <tr>
   <td>`inventory` <br /><span class="type-text">object</span></td>
-  <td>Inventory targeting.</td>
+  <td>Inventory targeting. Send either <var>openExchange</var> or <var>inventoryGroupIds</var>, not both.</td>
   </tr>
   <tr><td colSpan="2">
     <details className="objectPropertiesDetails">
@@ -223,6 +238,20 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     <td>`openExchange` <br /><span class="type-text">object</span></td>
     <td>Open Exchange targeting.</td>
     </tr>
+    <tr><td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`openExchange` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`exchanges` <br /><span class="type-text">array of integers</span></td>
+      <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
+      </tr>
+      <tr>
+      <td>`iabCategories` <br /><span class="type-text">array of integers</span></td>
+      <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
+      </tr>
+      </table></details>
+    </td></tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
     <td>[Inventory Group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
@@ -243,13 +272,13 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     </tr>
     <tr>
     <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates CTV auto-buying is enabled.</td>
+    <td>Indicates CTV auto-buying is enabled. Can be <var>true</var> only when the creative types include Video (<var>14</var>), and must be <var>true</var> to target the CTV or OTT channels.</td>
     </tr>
     </table></details>
   </td></tr>
   <tr>
   <td>`whitelistedAudiences` <br /><span class="type-text">array of integers</span></td>
-  <td>Whitelisted [audience IDs](/guidelines/audience-api/#audience-details-list). [Power Segment audiences](/political-vertical/audience-segments/#power-segment-audience-details) are supported, except for Voter TV+ plans (<var>objectiveId: 3</var>).</td>
+  <td>Whitelisted [audience IDs](/guidelines/audience-api/#audience-details-list). [Power Segment audiences](/political-vertical/audience-segments/#power-segment-audience-details) are supported, except for Voter TV+ plans (<var>objectiveId: 3</var>). For Voter TV+ plans, whitelisted and blacklisted audiences combined are limited to 19, must be ID-based audiences, and segmented audiences must belong to the Political vertical.</td>
   </tr>
   <tr>
   <td>`blacklistedAudiences` <br /><span class="type-text">array of integers</span></td>
@@ -293,11 +322,11 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     <table className="objectProperties">
     <tr>
     <td>`splitTypeId` <br /><span class="type-text">integer</span></td>
-    <td>[Split type ID](#get-split-types). Required when <var>advanced</var> is sent on a ready plan or an edit, except for Voter TV+ plans (<var>objectiveId: 3</var>). <br /><EnumWidget values={splitTypes} /></td>
+    <td>[Split type ID](#get-split-types). Required when <var>advanced</var> is sent while creating or editing a ready plan, except for Voter TV+ plans (<var>objectiveId: 3</var>). With AI split (<var>1</var>), only <var>creatives</var> can be sent. With Manual split (<var>2</var>), each dimension sent must also be targeted in the plan's main targeting. <br /><EnumWidget values={splitTypes} /></td>
     </tr>
     <tr>
     <td>`locations` <br /><span class="type-text">array of integers</span></td>
-    <td>[Targeting type IDs](#get-targeting-types) for locations. <br /><EnumWidget values={targetingTypes} /></td>
+    <td>[Targeting type IDs](#get-targeting-types) of the location types to split the plan by. These are targeting dimension IDs, not location IDs. <br /><EnumWidget values={locationTargetingTypes} /></td>
     </tr>
     <tr>
     <td>`devices` <br /><span class="type-text">array of integers</span></td>
@@ -309,11 +338,11 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     </tr>
     <tr>
     <td>`audienceTypes` <br /><span class="type-text">array of integers</span></td>
-    <td>[Audience type IDs](/guidelines/audience-api/#audience-type-list). <br /><EnumWidget values={audienceTypes} /></td>
+    <td>[Targeting type IDs](#get-targeting-types) of the audience types to split the plan by (targeting types under Audience). These are targeting dimension IDs, not audience type IDs. <br /><EnumWidget values={audienceTargetingTypes} /></td>
     </tr>
     <tr>
     <td>`creatives` <br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list) to split the plan by. When omitted, the plan is split by the creative types in <var>targeting.creative</var>, or by all creative types if that isn't sent. <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list) to split the plan by. When omitted, the plan is split by the creative types in the plan's creative targeting, or by all creative types if that isn't sent. <br /><EnumWidget values={creativeTypes} /></td>
     </tr>
     </table></details>
   </td></tr>
@@ -656,7 +685,7 @@ Get Political proposal Planner details by plan ID.
         "congressionalDistrict": [30601009],
         "stateHouse": [30800263],
         "stateSenate": [30701056],
-        "zipCodes": ["10002"]
+        "zipCodes": ["10003"]
       },
       "device": {
         "deviceTypeIds": [20300004, 20300003],
@@ -668,21 +697,22 @@ Get Political proposal Planner details by plan ID.
       },
       "creative": {
         "creativeTypeIds": [11, 13],
-        "isTvAutoBuying": true
+        "isTvAutoBuying": false
       },
       "whitelistedAudiences": [1142625, 1143191, 1156665, 1144602, 1157452, 1159375],
       "blacklistedAudiences": [1140931, 1142626, 1143189, 1144600, 1157451, 1159357, 1142239],
       "prebidSegments": [32, 422],
       "audienceSegments": [323, 232, 12],
       "advanced": {
-        "splitTypeId": 1,
+        "splitTypeId": 2,
         "locations": [8, 9, 10],
         "devices": [20300004, 20300003],
         "inventoryGroupIds": [3904859, 3897153],
         "audienceTypes": [18, 19],
         "creatives": [11, 13]
       }
-    }
+    },
+    "proposalIds": [7, 8]
   }
 }
 ```
@@ -743,10 +773,10 @@ Get Political proposal Planner details by plan ID.
         "congressionalDistrict": [30601009],
         "stateHouse": [30800263],
         "stateSenate": [30701056],
-        "zipCodes": ["10002"]
+        "zipCodes": ["10003"]
       },
       "device": {
-        "deviceTypeIds": [20300004, 20300003],
+        "deviceTypeIds": [20300003],
         "channelTypeIds": [11, 12]
       },
       "inventory": {
@@ -754,8 +784,8 @@ Get Political proposal Planner details by plan ID.
         "inventoryGroupIds": [3904859, 3897153]
       },
       "creative": {
-        "creativeTypeIds": [11, 13],
-        "isTvAutoBuying": true
+        "creativeTypeIds": [14],
+        "isTvAutoBuying": false
       },
       "whitelistedAudiences": [1142625, 1143191, 1156665, 1144602, 1157452, 1159375],
       "blacklistedAudiences": [1140931, 1142626, 1143189, 1144600, 1157451, 1159357, 1142239],
@@ -767,14 +797,10 @@ Get Political proposal Planner details by plan ID.
       "ethnicitySegments": [401, 402],
       "partyAffiliationSegments": [501, 502],
       "advanced": {
-        "splitTypeId": 1,
-        "locations": [8, 9, 10],
-        "devices": [20300004, 20300003],
-        "inventoryGroupIds": [3904859, 3897153],
-        "audienceTypes": [18, 19],
-        "creatives": [11, 13]
+        "locations": [8]
       }
-    }
+    },
+    "proposalIds": [7, 8]
   }
 }
 ```
@@ -793,7 +819,7 @@ Get Political proposal Planner details by plan ID.
 <div class="endpoint-container">
   <div class="child1">
 
-Generate a signed URL for downloading a Political plan report in PDF format.
+Generate a signed URL for downloading a Political plan report in PDF format. The plan must be a Voter TV+ plan (<var>objectiveId: 3</var>) with a reach saturation graph.
 
 | Path parameters  |  |
 | ----  | --- |
@@ -824,6 +850,18 @@ Generate a signed URL for downloading a Political plan report in PDF format.
   "errorObjects": [
     {
       "error": "Invalid File type"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (not a Voter TV+ plan)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "PDF download is supported only for Voter TV+ objective",
+      "field": "planId"
     }
   ]
 }
@@ -1051,6 +1089,22 @@ Get a paginated list of Political proposals with comprehensive metadata includin
   <td>`linearTvBudget` <br /><span class="type-text">number</span></td>
   <td>Linear TV budget (cross-screen proposals only, <var>null</var> otherwise).</td>
 </tr>
+<tr>
+  <td>`linearTvCpm` <br /><span class="type-text">number</span></td>
+  <td>Linear TV cost per thousand impressions (cross-screen proposals only, <var>null</var> otherwise).</td>
+</tr>
+<tr>
+  <td>`planId` <br /><span class="type-text">integer</span></td>
+  <td>[Plan ID](#get-list-of-political-plans) the proposal was created from.</td>
+</tr>
+<tr>
+  <td>`planObjectiveId` <br /><span class="type-text">integer</span></td>
+  <td>[Plan objective ID](#get-plan-objectives) of the plan. <br /><EnumWidget values={planObjectives} /></td>
+</tr>
+<tr>
+  <td>`campaignGeneratable` <br /><span class="type-text">boolean</span></td>
+  <td>Whether an IO and campaigns can be generated from the proposal.</td>
+</tr>
 </table>
 </details>
 
@@ -1085,7 +1139,11 @@ Get a paginated list of Political proposals with comprehensive metadata includin
         "strategyTypeId": 1,
         "linearTvReach": null,
         "linearTvImpressions": null,
-        "linearTvBudget": null
+        "linearTvBudget": null,
+        "linearTvCpm": null,
+        "planId": 1001,
+        "planObjectiveId": 1,
+        "campaignGeneratable": false
       },
       {
         "id": 2002,
@@ -1107,7 +1165,11 @@ Get a paginated list of Political proposals with comprehensive metadata includin
         "strategyTypeId": 2,
         "linearTvReach": null,
         "linearTvImpressions": null,
-        "linearTvBudget": null
+        "linearTvBudget": null,
+        "linearTvCpm": null,
+        "planId": 1002,
+        "planObjectiveId": 2,
+        "campaignGeneratable": true
       }
     ],
     "totalRecords": 45,
@@ -1147,7 +1209,11 @@ Get a paginated list of Political proposals with comprehensive metadata includin
         "strategyTypeId": 1,
         "linearTvReach": 232322,
         "linearTvImpressions": 3245,
-        "linearTvBudget": 23232323
+        "linearTvBudget": 23232323,
+        "linearTvCpm": 20.0,
+        "planId": 1003,
+        "planObjectiveId": 3,
+        "campaignGeneratable": false
       },
       {
         "id": 2002,
@@ -1169,7 +1235,11 @@ Get a paginated list of Political proposals with comprehensive metadata includin
         "strategyTypeId": 2,
         "linearTvReach": 232322,
         "linearTvImpressions": 3245,
-        "linearTvBudget": 23232323
+        "linearTvBudget": 23232323,
+        "linearTvCpm": 20.0,
+        "planId": 1004,
+        "planObjectiveId": 3,
+        "campaignGeneratable": true
       }
     ],
     "totalRecords": 45,
@@ -1461,7 +1531,7 @@ Get the complete details of a Political proposal including budgeting metrics, ti
 Generate a signed URL for downloading a Political proposal report in CSV, XLSX, or PDF
 format. 
 
-The target proposal must currently have status ID <var>1</var> (Converted), <var>3</var> (Expired), <var>4</var> (Failed), or <var>6</var> (Ready).
+The target proposal must currently have status ID <var>1</var> (Converted), <var>3</var> (Expired), <var>4</var> (Failed), or <var>6</var> (Ready). PDF (<var>fileType: 3</var>) is available only for Voter TV+ proposals (<var>objectiveId: 3</var>) with a reach saturation graph.
 
 | Path parameters  |  |
 | ----  | --- |
@@ -1469,7 +1539,7 @@ The target proposal must currently have status ID <var>1</var> (Converted), <var
 
 | Query parameters  |  |
 | ----  | --- |
-| `fileType` <br /><span class="type-text">integer</span> | Type of file to download. <br /><EnumWidget values={plannerFileTypes} /> |
+| `fileType` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Type of file to download. <br /><EnumWidget values={plannerFileTypes} /> |
 
 </div>
 <div class="child2">
@@ -1482,6 +1552,34 @@ The target proposal must currently have status ID <var>1</var> (Converted), <var
   }
 }
 ```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid file type provided"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (PDF for a proposal that isn't Voter TV+)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "PDF download is supported only for Voter TV+ objective",
+      "field": "proposalId"
+    }
+  ]
+}
+```
+
+</details>
 
 </div></div>
 
@@ -1799,6 +1897,10 @@ Get the details of a single Political strategy by ID.
   <td>Number of campaigns.</td>
 </tr>
 <tr>
+  <td>`proposalId` <br /><span class="type-text">integer</span></td>
+  <td>[Proposal ID](#get-list-of-proposals) created from this strategy, or <var>null</var> if it hasn't been activated.</td>
+</tr>
+<tr>
   <td>`budget` <br /><span class="type-text">number</span></td>
   <td>Strategy budget.</td>
 </tr>
@@ -1830,6 +1932,10 @@ Get the details of a single Political strategy by ID.
   <td>`channels` <br /><span class="type-text">array of integers</span></td>
   <td>[Channel type IDs](/guidelines/master-api#get-traffic-types). <br /><EnumWidget values={trafficTypes} /></td>
 </tr>
+<tr>
+  <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates CTV auto-buying is enabled.</td>
+</tr>
 </table>
 </details>
 
@@ -1847,6 +1953,7 @@ Get the details of a single Political strategy by ID.
     "duration": 10,
     "strategyTypeId": 1,
     "campaignsCount": 5,
+    "proposalId": null,
     "budget": 50000,
     "frequency": 3,
     "reach": 750000,
@@ -1854,7 +1961,8 @@ Get the details of a single Political strategy by ID.
     "cpm": 22.22,
     "creatives": [11, 14],
     "devices": [20300001, 20300004],
-    "channels": [11, 12, 13, 14]
+    "channels": [11, 12, 13, 14],
+    "isTvAutoBuying": true
   }
 }
 ```
@@ -1876,11 +1984,11 @@ Get the details of a single Political strategy by ID.
 
 Create a new ready or draft Political plan. A ready plan requires name, details, and targeting. A Voter TV+ (<var>objectiveId: 3</var>) plan requires the <var>graphId</var> from [Get reach saturation graph](#get-reach-saturation-graph); <var>overview</var> is optional.
 
-A draft plan requires only a name; all other fields are optional but validated if present.
+A draft plan requires only a name, plus a <var>totalBudget</var> greater than <var>0</var> for Reach forecasting plans (<var>objectiveId: 1</var>); all other fields are optional but validated if present.
 
 :::caution[note]
 
-The forecasting service decides which targeting and budget combinations can be planned, and there is no fixed list of valid combinations. A plausible request can still be rejected (response 422). If this happens, nothing is created: widen the targeting or change the budget and try again.
+The forecasting service decides which targeting and budget combinations can be planned, and there is no fixed list of valid combinations. If it can't plan a ready plan, nothing is created: widen the targeting or change the budget and try again.
 
 :::
 
@@ -1934,13 +2042,14 @@ See resource properties for request schema.
     },
     "creative": {
       "creativeTypeIds": [11, 13],
-      "isTvAutoBuying": true
+      "isTvAutoBuying": false
     },
     "whitelistedAudiences": [1142625, 1143191, 1156665, 1144602, 1157452, 1159375],
     "blacklistedAudiences": [1140931, 1142626, 1143189, 1144600, 1157451, 1159357, 1142239],
     "prebidSegments": [32, 422],
     "audienceSegments": [323, 232, 12],
     "advanced": {
+      "splitTypeId": 2,
       "locations": [8, 9, 10],
       "devices": [20300004, 20300003],
       "inventoryGroupIds": [3904859, 3897153],
@@ -1981,6 +2090,29 @@ See resource properties for request schema.
     {
       "error": "splitTypeId is required when advanced targeting is provided.",
       "field": "splitTypeId"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (no strategies for the targeting and budget)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "No strategies meet your criteria. Edit the plan to explore more options."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (draft Reach forecasting plan without totalBudget)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Total budget must be greater than 0",
+      "field": "totalBudget"
     }
   ]
 }
@@ -2102,7 +2234,7 @@ Delete one or more Political plans by IDs. Associated strategies are also delete
 
 | Query parameters  |  |
 | ----  | --- |
-| `planIds` <br /><span class="type-text">string</span> | Comma-separated [plan IDs](#get-list-of-political-plans) to delete. |
+| `planIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [plan IDs](#get-list-of-political-plans) to delete. |
 
 </div>
 <div class="child2">
@@ -2202,12 +2334,12 @@ Update a proposal's name, date range, and campaign budgeting details, and soft-d
   <td>Updated proposal name.</td>
 </tr>
 <tr>
-  <td>`startTime` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch start date, in milliseconds.</td>
+  <td>`startTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Unix epoch start date, in milliseconds; can't be in the past.</td>
 </tr>
 <tr>
   <td>`endTime` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch end date, in milliseconds.</td>
+  <td>Unix epoch end date, in milliseconds; must be at least 30 minutes after <var>startTime</var>. Required, except for Voter TV+ proposals, where it can be omitted to keep the current duration; if sent for a Voter TV+ proposal, the duration in days must stay the same and be 7 to 31 days.</td>
 </tr>
 <tr>
   <td>`reach` <br /><span class="type-text">integer</span></td>
@@ -2222,8 +2354,8 @@ Update a proposal's name, date range, and campaign budgeting details, and soft-d
   <td>Proposal budget.</td>
 </tr>
 <tr>
-  <td>`frequencyCap` <br /><span class="type-text">integer</span></td>
-  <td>Frequency cap.</td>
+  <td>`frequencyCap` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Frequency cap, from <var>1</var> to <var>999</var>.</td>
 </tr>
 <tr>
   <td>`maxReach` <br /><span class="type-text">integer</span></td>
@@ -2298,8 +2430,8 @@ Update a proposal's name, date range, and campaign budgeting details, and soft-d
   <td>Campaign budget.</td>
   </tr>
   <tr>
-  <td>`frequencyCap` <br /><span class="type-text">integer</span></td>
-  <td>Frequency cap.</td>
+  <td>`frequencyCap` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Frequency cap, from <var>1</var> to <var>999</var>.</td>
   </tr>
   <tr>
   <td>`maxTargetedReach` <br /><span class="type-text">integer</span></td>
@@ -2500,7 +2632,7 @@ Delete one or more Political proposals by IDs. Associated proposed campaigns are
 
 | Query parameters  |  |
 | ----  | --- |
-| `proposalIds` <br /><span class="type-text">string</span> | Comma-separated [proposal IDs](#get-list-of-proposals) to delete. |
+| `proposalIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [proposal IDs](#get-list-of-proposals) to delete. |
 
 </div>
 <div class="child2">
@@ -2572,7 +2704,7 @@ Use the returned <var>id</var> to estimate reach for a Political plan with [Esti
 
 | Request schema |  |
 | ----  | --- |
-| `equation` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Segment equation. |
+| `equation` <br /><span class="type-text">string</span> | Segment equation. |
 | `stateIds` <br /><span class="type-text">array of integers</span> | [State IDs](/political-vertical/audience-segments/#get-available-states-for-custom-voter-audiences) to limit the audience to. |
 | `reach` <br /><span class="type-text">integer</span> | Audience reach: <var>segment_num_voters</var> from [Get CVA reach](/political-vertical/audience-segments/#get-cva-reach). Stored and passed to the forecasting service as provided; it isn't calculated. |
 
@@ -2660,14 +2792,24 @@ Update an existing Custom Voter audience (CVA) detail record with new state IDs,
 <div class="endpoint-container">
   <div class="child1">
 
-Estimate the reach for a Political plan based on optional CVA details and targeting criteria. If a <var>cvaId</var> is provided, CVA details are fetched from the database. The targeting and CVA data are forwarded to the data API for reach estimation.
+Estimate the reach for a Political plan based on optional CVA details and targeting criteria. If <var>cva</var> is sent, its <var>id</var> is required and must be an existing CVA; the CVA details are fetched from the database by that ID, and other <var>cva</var> properties are ignored. The targeting and CVA data are forwarded to the data API for reach estimation.
 
 <table>
 <th>Request schema</th>
 <tr>
-  <td>`cvaId` <br /><span class="type-text">integer</span></td>
-  <td>[CVA ID](#create-cva-details) (optional, fetches CVA details if provided).</td>
+  <td>`cva` <br /><span class="type-text">object</span></td>
+  <td>Custom Voter audience (CVA) to estimate reach for.</td>
 </tr>
+<tr><td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`cva` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>CVA ID from [Create CVA details](#create-cva-details).</td>
+  </tr>
+  </table></details>
+</td></tr>
 <tr>
   <td>`targeting` <br /><span class="type-text">object</span></td>
   <td>Targeting object.</td>
@@ -2830,7 +2972,7 @@ Estimate the reach for a Political plan based on optional CVA details and target
     </tr>
     <tr>
     <td>`locations` <br /><span class="type-text">array of integers</span></td>
-    <td>[Targeting type IDs](#get-targeting-types) for locations. <br /><EnumWidget values={targetingTypes} /></td>
+    <td>[Targeting type IDs](#get-targeting-types) of the location types to split the plan by. These are targeting dimension IDs, not location IDs. <br /><EnumWidget values={locationTargetingTypes} /></td>
     </tr>
     <tr>
     <td>`devices` <br /><span class="type-text">array of integers</span></td>
@@ -2842,11 +2984,11 @@ Estimate the reach for a Political plan based on optional CVA details and target
     </tr>
     <tr>
     <td>`audienceTypes` <br /><span class="type-text">array of integers</span></td>
-    <td>[Audience type IDs](/guidelines/audience-api/#audience-type-list). <br /><EnumWidget values={audienceTypes} /></td>
+    <td>[Targeting type IDs](#get-targeting-types) of the audience types to split the plan by (targeting types under Audience). These are targeting dimension IDs, not audience type IDs. <br /><EnumWidget values={audienceTargetingTypes} /></td>
     </tr>
     <tr>
     <td>`creatives` <br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list) to split the plan by. When omitted, the plan is split by the creative types in <var>targeting.creative</var>, or by all creative types if that isn't sent. <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list) to split the plan by. When omitted, the plan is split by the creative types in the plan's creative targeting, or by all creative types if that isn't sent. <br /><EnumWidget values={creativeTypes} /></td>
     </tr>
     </table></details>
   </td></tr>
@@ -2859,7 +3001,9 @@ Estimate the reach for a Political plan based on optional CVA details and target
 
 ```json title="Request sample"
 {
-  "cvaId": 12234,
+  "cva": {
+    "id": 12234
+  },
   "targeting": {
     "whiteListedLocation": {
       "country": 30100001,
@@ -2927,6 +3071,8 @@ Estimate the reach for a Political plan based on optional CVA details and target
   <div class="child1">
 
 Generate custom strategies for an existing plan by calling the forecasting service with the provided targeting and budget parameters. This endpoint persists the resulting strategies, proposals, and campaigns, then returns strategy summaries.
+
+A plan can have up to 5 custom strategies.
 
 The <var>id</var> in the response is the forecasting service's own ID, not the saved strategy ID, and can't be activated. To get the saved strategy IDs, call [Get list of strategies](#get-list-of-strategies) for this <var>planId</var>.
 
@@ -3144,7 +3290,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
     </tr>
     <tr>
     <td>`locations` <br /><span class="type-text">array of integers</span></td>
-    <td>[Targeting type IDs](#get-targeting-types) for locations. <br /><EnumWidget values={targetingTypes} /></td>
+    <td>[Targeting type IDs](#get-targeting-types) of the location types to split the plan by. These are targeting dimension IDs, not location IDs. <br /><EnumWidget values={locationTargetingTypes} /></td>
     </tr>
     <tr>
     <td>`devices` <br /><span class="type-text">array of integers</span></td>
@@ -3156,11 +3302,11 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
     </tr>
     <tr>
     <td>`audienceTypes` <br /><span class="type-text">array of integers</span></td>
-    <td>[Audience type IDs](/guidelines/audience-api/#audience-type-list). <br /><EnumWidget values={audienceTypes} /></td>
+    <td>[Targeting type IDs](#get-targeting-types) of the audience types to split the plan by (targeting types under Audience). These are targeting dimension IDs, not audience type IDs. <br /><EnumWidget values={audienceTargetingTypes} /></td>
     </tr>
     <tr>
     <td>`creatives` <br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list) to split the plan by. When omitted, the plan is split by the creative types in <var>targeting.creative</var>, or by all creative types if that isn't sent. <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list) to split the plan by. When omitted, the plan is split by the creative types in the plan's creative targeting, or by all creative types if that isn't sent. <br /><EnumWidget values={creativeTypes} /></td>
     </tr>
     </table></details>
   </td></tr>
@@ -3219,11 +3365,11 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
 </tr>
 <tr>
   <td>`duration` <br /><span class="type-text">integer</span></td>
-  <td>Duration in days.</td>
+  <td>Always <var>0</var> in this response; the saved strategy has the actual duration.</td>
 </tr>
 <tr>
   <td>`strategyTypeId` <br /><span class="type-text">integer</span></td>
-  <td>[Strategy type ID](#get-strategy-types). <br /><EnumWidget values={strategyTypes} /></td>
+  <td>[Strategy type ID](#get-strategy-types); always <var>5</var> (Custom). <br /><EnumWidget values={strategyTypes} /></td>
 </tr>
 <tr>
   <td>`campaignsCount` <br /><span class="type-text">integer</span></td>
@@ -3231,7 +3377,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
 </tr>
 <tr>
   <td>`proposalId` <br /><span class="type-text">integer</span></td>
-  <td>Linked [proposal ID](#get-list-of-proposals).</td>
+  <td>Always <var>null</var>: a new strategy hasn't been activated.</td>
 </tr>
 <tr>
   <td>`budget` <br /><span class="type-text">number</span></td>
@@ -3265,6 +3411,10 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
   <td>`channels` <br /><span class="type-text">array of integers</span></td>
   <td>[Channel type IDs](/guidelines/master-api#get-traffic-types). <br /><EnumWidget values={trafficTypes} /></td>
 </tr>
+<tr>
+  <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
+  <td>Always <var>null</var> in this response.</td>
+</tr>
 </table>
 </details>
 
@@ -3274,6 +3424,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
 ```json title="Request sample"
 {
   "planId": 1,
+  "name": "Plan Name",
   "strategyName": "Maximum Reach",
   "totalBudget": 120000,
   "details": {
@@ -3300,10 +3451,10 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
       "name": "Maximum Reach",
       "startDate": 1747195200000,
       "endDate": 1777089600000,
-      "duration": 30,
-      "strategyTypeId": 1,
+      "duration": 0,
+      "strategyTypeId": 5,
       "campaignsCount": 3,
-      "proposalId": 1,
+      "proposalId": null,
       "budget": 40000,
       "frequency": 3,
       "reach": 500000,
@@ -3311,11 +3462,28 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
       "cpm": 15.5,
       "creatives": [11, 13],
       "devices": [20300004, 20300003],
-      "channels": [11, 12]
+      "channels": [11, 12],
+      "isTvAutoBuying": null
     }
   ]
 }
 ```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (custom strategy limit reached)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Maximum number of strategies are generated"
+    }
+  ]
+}
+```
+
+</details>
 
 </div></div>
 
@@ -3442,6 +3610,264 @@ Get the list of available targeting types for Political Planners.
       "name": "Location",
       "order": 1,
       "displayName": "Location"
+    },
+    {
+      "id": 2,
+      "name": "Audience",
+      "order": 2,
+      "displayName": "Audience"
+    },
+    {
+      "id": 3,
+      "name": "Creative",
+      "order": 3,
+      "displayName": "Creative"
+    },
+    {
+      "id": 4,
+      "name": "Device",
+      "order": 4,
+      "displayName": "Device"
+    },
+    {
+      "id": 5,
+      "name": "Inventory",
+      "order": 5,
+      "displayName": "Inventory"
+    },
+    {
+      "id": 6,
+      "name": "Advanced",
+      "order": 6,
+      "displayName": "Advanced"
+    },
+    {
+      "id": 7,
+      "name": "Country",
+      "order": 7,
+      "displayName": "Country"
+    },
+    {
+      "id": 8,
+      "name": "State",
+      "order": 8,
+      "displayName": "State"
+    },
+    {
+      "id": 9,
+      "name": "City",
+      "order": 9,
+      "displayName": "City"
+    },
+    {
+      "id": 10,
+      "name": "County",
+      "order": 10,
+      "displayName": "County"
+    },
+    {
+      "id": 11,
+      "name": "CD",
+      "order": 11,
+      "displayName": "Congressional District"
+    },
+    {
+      "id": 12,
+      "name": "DMA",
+      "order": 12,
+      "displayName": "DMA"
+    },
+    {
+      "id": 13,
+      "name": "SS",
+      "order": 13,
+      "displayName": "State Senate District"
+    },
+    {
+      "id": 14,
+      "name": "SH",
+      "order": 14,
+      "displayName": "State House District"
+    },
+    {
+      "id": 15,
+      "name": "Zip",
+      "order": 15,
+      "displayName": "Zip Code"
+    },
+    {
+      "id": 16,
+      "name": "CVA",
+      "order": 16,
+      "displayName": "Custom Voter Audience From Planner"
+    },
+    {
+      "id": 17,
+      "name": "Matched",
+      "order": 17,
+      "displayName": "Matched Audience"
+    },
+    {
+      "id": 18,
+      "name": "Segmented",
+      "order": 18,
+      "displayName": "Segmented Audience"
+    },
+    {
+      "id": 19,
+      "name": "Retargeted",
+      "order": 19,
+      "displayName": "Retargeted Audience"
+    },
+    {
+      "id": 20,
+      "name": "Geo-farmed",
+      "order": 20,
+      "displayName": "Geo-Farmed Audience"
+    },
+    {
+      "id": 21,
+      "name": "Contextual",
+      "order": 21,
+      "displayName": "Contextual Audience"
+    },
+    {
+      "id": 22,
+      "name": "Look-Alike",
+      "order": 22,
+      "displayName": "Look-Alike Audience"
+    },
+    {
+      "id": 23,
+      "name": "Campaign-Audience",
+      "order": 23,
+      "displayName": "Campaign Audience"
+    },
+    {
+      "id": 24,
+      "name": "Pre-Bid Audience",
+      "order": 24,
+      "displayName": "Pre-Bid Audience"
+    },
+    {
+      "id": 25,
+      "name": "Custom-Voter-Audience",
+      "order": 25,
+      "displayName": "Custom Voter Audience"
+    },
+    {
+      "id": 26,
+      "name": "Audience-Segments",
+      "order": 26,
+      "displayName": "Third-Party Audience-Segments"
+    },
+    {
+      "id": 27,
+      "name": "Pre-Bid-Segments",
+      "order": 27,
+      "displayName": "Pre-bid Audience-Segments"
+    },
+    {
+      "id": 44,
+      "name": "Power-Segment-Audience",
+      "order": 44,
+      "displayName": "Power Segment Audience"
+    },
+    {
+      "id": 28,
+      "name": "Creative",
+      "order": 28,
+      "displayName": "Creative Targeting"
+    },
+    {
+      "id": 29,
+      "name": "Device",
+      "order": 29,
+      "displayName": "Device Targeting"
+    },
+    {
+      "id": 30,
+      "name": "Channel",
+      "order": 30,
+      "displayName": "Channel Targeting"
+    },
+    {
+      "id": 31,
+      "name": "IAB",
+      "order": 31,
+      "displayName": "IAB Category Targeting"
+    },
+    {
+      "id": 32,
+      "name": "Exchanges",
+      "order": 32,
+      "displayName": "Ad Exchange Targeting"
+    },
+    {
+      "id": 33,
+      "name": "Inventory-Groups",
+      "order": 33,
+      "displayName": "Inventory Group Targeting"
+    },
+    {
+      "id": 34,
+      "name": "Location-Advanced",
+      "order": 34,
+      "displayName": "Advanced Location Targeting"
+    },
+    {
+      "id": 35,
+      "name": "Audience-Advanced",
+      "order": 35,
+      "displayName": "Advanced Audience Targeting"
+    },
+    {
+      "id": 36,
+      "name": "Creative-Advanced",
+      "order": 36,
+      "displayName": "Advanced Creative Targeting"
+    },
+    {
+      "id": 37,
+      "name": "Device-Advanced",
+      "order": 37,
+      "displayName": "Advanced Device Targeting"
+    },
+    {
+      "id": 38,
+      "name": "Inventory-Advanced",
+      "order": 38,
+      "displayName": "Advanced Inventory Targeting"
+    },
+    {
+      "id": 39,
+      "name": "Age-Group",
+      "order": 39,
+      "displayName": "Age-Group"
+    },
+    {
+      "id": 40,
+      "name": "Gender",
+      "order": 40,
+      "displayName": "Gender"
+    },
+    {
+      "id": 41,
+      "name": "Income Range",
+      "order": 41,
+      "displayName": "Income Range"
+    },
+    {
+      "id": 42,
+      "name": "Ethnicity",
+      "order": 42,
+      "displayName": "Ethnicity"
+    },
+    {
+      "id": 43,
+      "name": "Party Affiliation",
+      "order": 43,
+      "displayName": "Party Affiliation"
     }
   ]
 }
@@ -3500,6 +3926,24 @@ Get the list of available strategy types for Political Planners.
       "name": "maximum_impressions",
       "order": 2,
       "displayName": "Maximum Impressions"
+    },
+    {
+      "id": 3,
+      "name": "balanced",
+      "order": 3,
+      "displayName": "Balanced"
+    },
+    {
+      "id": 4,
+      "name": "most_economical",
+      "order": 4,
+      "displayName": "Most Economical"
+    },
+    {
+      "id": 5,
+      "name": "custom",
+      "order": 5,
+      "displayName": "Custom"
     }
   ]
 }

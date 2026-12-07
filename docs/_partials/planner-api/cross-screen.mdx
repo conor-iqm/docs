@@ -3,9 +3,8 @@ import Caret from '@site/static/img/caret.svg'
 import { creativeTypes } from '@site/src/data/enums/creativeTypes';
 import { planObjectives } from '@site/src/data/enums/planObjectives';
 import { splitTypes } from '@site/src/data/enums/splitTypes';
-import { targetingTypes } from '@site/src/data/enums/targetingTypes';
+import { targetingTypes, locationTargetingTypes, audienceTargetingTypes } from '@site/src/data/enums/targetingTypes';
 import { deviceType } from '@site/src/data/enums/deviceType';
-import { audienceTypes } from '@site/src/data/enums/audienceTypes';
 import { trafficTypes } from '@site/src/data/enums/trafficTypes';
 
 ### Get reach saturation graph
@@ -28,8 +27,8 @@ The first request for a new graph calls an external data service and can take mo
 <table>
 <th>Request schema</th>
 <tr>
-  <td>`name` <br /><span class="type-text">string</span></td>
-  <td>Plan name.</td>
+  <td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+  <td>Plan name, up to 255 characters; can't contain the NUL character.</td>
 </tr>
 <tr>
   <td>`objectiveId` <br /><span class="type-text">integer</span></td>
@@ -37,7 +36,7 @@ The first request for a new graph calls an external data service and can take mo
 </tr>
 <tr>
   <td>`totalBudget` <br /><span class="type-text">number</span></td>
-  <td>Total plan budget.</td>
+  <td>Total plan budget. For Voter TV+ plans (<var>objectiveId: 3</var>), <var>0</var> or at least <var>100</var>.</td>
 </tr>
 <tr>
   <td>`lastVisitedScreen` <br /><span class="type-text">string</span></td>
@@ -57,7 +56,7 @@ The first request for a new graph calls an external data service and can take mo
   </tr>
   <tr>
   <td>`endDate` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch end date, in milliseconds.</td>
+  <td>Unix epoch end date, in milliseconds. For Voter TV+ plans, the flight must be 7 to 31 days.</td>
   </tr>
   <tr>
   <td>`timezoneId` <br /><span class="type-text">integer</span></td>
@@ -65,7 +64,7 @@ The first request for a new graph calls an external data service and can take mo
   </tr>
   <tr>
   <td>`frequencyCap` <br /><span class="type-text">integer</span></td>
-  <td>Frequency cap.</td>
+  <td>Frequency cap, from <var>1</var> to <var>999</var>.</td>
   </tr>
   <tr>
   <td>`marginValue` <br /><span class="type-text">integer</span></td>
@@ -235,7 +234,7 @@ The first request for a new graph calls an external data service and can take mo
     </tr>
     <tr>
     <td>`locations` <br /><span class="type-text">array of integers</span></td>
-    <td>[Targeting type IDs](#get-targeting-types) for locations. <br /><EnumWidget values={targetingTypes} /></td>
+    <td>[Targeting type IDs](#get-targeting-types) of the location types to split the plan by. These are targeting dimension IDs, not location IDs. <br /><EnumWidget values={locationTargetingTypes} /></td>
     </tr>
     <tr>
     <td>`devices` <br /><span class="type-text">array of integers</span></td>
@@ -247,7 +246,7 @@ The first request for a new graph calls an external data service and can take mo
     </tr>
     <tr>
     <td>`audienceTypes` <br /><span class="type-text">array of integers</span></td>
-    <td>[Audience type IDs](/guidelines/audience-api/#audience-type-list). <br /><EnumWidget values={audienceTypes} /></td>
+    <td>[Targeting type IDs](#get-targeting-types) of the audience types to split the plan by (targeting types under Audience). These are targeting dimension IDs, not audience type IDs. <br /><EnumWidget values={audienceTargetingTypes} /></td>
     </tr>
     <tr>
     <td>`creatives` <br /><span class="type-text">array of integers</span></td>
@@ -547,7 +546,7 @@ Get active demographics segment definitions used for cross-screen planning audie
 </tr>
 <tr>
   <td>`order` <br /><span class="type-text">integer</span></td>
-  <td>Display order of this demographics value. Only present when <var>parentIds</var> was supplied in the request.</td>
+  <td>Display order of this demographics value. <var>0</var> for top-level segment keys.</td>
 </tr>
 </table>
 </details>
@@ -562,12 +561,14 @@ Get active demographics segment definitions used for cross-screen planning audie
     {
       "id": 1,
       "segmentId": 10,
-      "name": "Age Group"
+      "name": "Age Group",
+      "order": 0
     },
     {
       "id": 2,
       "segmentId": 2,
-      "name": "Income Range"
+      "name": "Income Range",
+      "order": 0
     }
   ]
 }
@@ -610,7 +611,7 @@ Get active demographics segment definitions used for cross-screen planning audie
 
 Split a Voter TV+ proposal's CTV campaigns into one campaign per value of a targeting dimension, such as one campaign per state. Only works for cross-screen proposals with a [plan objective ID](#get-plan-objectives) of <var>3</var>. The existing CTV campaigns are replaced. Send an empty <var>locations</var> list to merge them back into a single CTV campaign.
 
-A split only has an effect for dimensions that the plan targets with more than one value. Split campaigns are named with a numbered suffix, such as <var>_Video + Loc_1</var> and <var>_Loc_2</var>.
+Only <var>locations</var> is used to split; the other properties are saved with the proposal's advanced targeting. A split only has an effect for dimensions that the plan targets with more than one value. Split campaigns are named with a numbered suffix, such as <var>_Video + Loc_1</var> and <var>_Loc_2</var>.
 
 :::info
 Computation time for this endpoint may take more than 60 seconds depending on the complexity of the targeting criteria and the size of the proposal being split. Please allow for sufficient time for the request to complete.
@@ -626,10 +627,10 @@ Computation time for this endpoint may take more than 60 seconds depending on th
 | `locations` <br /><span class="type-text">array of integers</span> | [Targeting type IDs](#get-targeting-types) to split by. These are targeting dimension IDs, not location IDs, for example <var>8</var> (state), <var>12</var> (DMA), <var>15</var> (ZIP code), or <var>29</var> (device). <br /><EnumWidget values={targetingTypes} /> |
 | `devices` <br /><span class="type-text">array of integers</span> | [Device type IDs](/guidelines/master-api/#get-device-type). <br /><EnumWidget values={deviceType} /> |
 | `inventoryGroupIds` <br /><span class="type-text">array of integers</span> | [Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups). |
-| `audienceTypes` <br /><span class="type-text">array of integers</span> | [Audience type IDs](/guidelines/audience-api/#audience-type-list). <br /><EnumWidget values={audienceTypes} /> |
+| `audienceTypes` <br /><span class="type-text">array of integers</span> | [Targeting type IDs](#get-targeting-types) of audience types (targeting types under Audience). <br /><EnumWidget values={audienceTargetingTypes} /> |
 | `creatives` <br /><span class="type-text">array of integers</span> | [Creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
 
-Returns the proposal details as they were before the split. To see the new campaigns, call [Get proposal details](#get-proposal-details).
+Returns the proposal details with <var>proposedCampaigns</var> listing the campaigns after the split; the other values are from before the split. To see the updated totals, call [Get proposal details](#get-proposal-details).
 
 <a href="#political-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Proposal resource properties</button></a>
 
@@ -670,14 +671,14 @@ Returns the proposal details as they were before the split. To see the new campa
     "proposedCampaigns": [
       {
         "id": 501,
-        "name": "Voter TV+ Plan_Mix_01_VTV + Video",
+        "name": "Voter TV+ Plan_VTV + Video",
         "type": "Linear TV",
         "strategy": "VTV + Video",
         "budget": 50000.0
       },
       {
         "id": 502,
-        "name": "Voter TV+ Plan_Mix_01_Video",
+        "name": "Voter TV+ Plan_Video",
         "type": "CTV",
         "strategy": "Video",
         "budget": 653388.96
