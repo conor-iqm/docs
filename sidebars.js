@@ -6047,6 +6047,12 @@ const sidebars = {
               items: [
                 {
                   type: `link`,
+                  label: 'About Voter TV+ proposals',
+                  href: `/political-vertical/tutorials/create-a-political-proposal#voter-tv-proposals`,
+                  className: 'sidebarItemQS'
+                },
+                {
+                  type: `link`,
                   label: 'Step 1: Get a reach saturation graph',
                   href: `/political-vertical/tutorials/create-a-political-proposal#step-1-get-a-reach-saturation-graph`,
                   className: 'sidebarItemQS'
@@ -6076,6 +6082,12 @@ const sidebars = {
               label: 'Target a Custom Voter audience',
               className: 'sidebarItemQS',
               items: [
+                {
+                  type: `link`,
+                  label: 'About Custom Voter audiences',
+                  href: `/political-vertical/tutorials/create-a-political-proposal#target-a-custom-voter-audience`,
+                  className: 'sidebarItemQS'
+                },
                 {
                   type: `link`,
                   label: 'Step 1: Find segment IDs',
