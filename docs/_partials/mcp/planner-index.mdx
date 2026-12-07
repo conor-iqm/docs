@@ -115,6 +115,11 @@
     <td>Get the count of plans grouped by plan type</td>
     <td>[Get plan count by type](/guidelines/planner-api/#get-plan-count-by-type)</td>
   </tr>
+  <tr>
+    <td><code>getPlanObjectiveTypes</code></td>
+    <td>Get the plan objectives for your Workspace's vertical</td>
+    <td>[Get plan objectives](/political-vertical/planner/#get-plan-objectives)</td>
+  </tr>
   </table>
 
 ### Cross-screen Planner
@@ -130,7 +135,7 @@
   </tr>
   <tr>
     <td><code>splitProposal</code></td>
-    <td>Split a cross-screen proposal's CTV campaigns by device or creative</td>
+    <td>Split a cross-screen proposal's CTV campaigns by targeting type, such as location, device, or creative</td>
     <td>[Split proposal](/political-vertical/planner/#split-proposal)</td>
   </tr>
   <tr>
@@ -325,11 +330,6 @@
     <td>Get available plan status types</td>
     <td>[Get plan statuses](/political-vertical/planner/#get-plan-statuses)</td>
   </tr>
-  <tr>
-    <td><code>getPlanObjectiveTypes</code></td>
-    <td>Get available plan objective types</td>
-    <td>[Get plan objectives](/political-vertical/planner/#get-plan-objectives)</td>
-  </tr>
   </table>
 
 ### HCP Planner details
@@ -363,17 +363,17 @@
   <th>Documentation</th>
   <tr>
     <td><code>addHcpDraftProposal</code></td>
-    <td>Create an HCP planner proposal in draft state</td>
+    <td>Create an HCP or ICT plan in draft state</td>
     <td rowSpan={2}>[Create HCP Planner](/healthcare-vertical/planner/#create-hcp-planner)</td>
   </tr>
   <tr>
     <td><code>createHcpProposal</code></td>
-    <td>Create an HCP planner proposal in ready state</td>
+    <td>Create an HCP or ICT plan in ready state</td>
     <td></td>
   </tr>
   <tr>
     <td><code>editHcpProposal</code></td>
-    <td>Update an existing HCP planner proposal</td>
+    <td>Update an existing HCP or ICT plan</td>
     <td>[Update HCP Planner](/healthcare-vertical/planner/#update-hcp-planner)</td>
   </tr>
   <tr>
@@ -403,13 +403,18 @@
   </tr>
   <tr>
     <td><code>generateHCPProposedCampaigns</code></td>
-    <td>Generate proposed campaigns split by strategy for an HCP plan</td>
+    <td>Generate proposed campaigns split by strategy for an HCP or ICT plan</td>
     <td>[Generate campaigns plan](/healthcare-vertical/planner/#generate-campaigns-plan)</td>
   </tr>
   <tr>
     <td><code>publishHcpCampaigns</code></td>
-    <td>Publish draft campaigns for an HCP plan</td>
+    <td>Publish an HCP or ICT plan to create an IO and draft campaigns</td>
     <td>[Publish campaigns plan](/healthcare-vertical/planner/#publish-campaigns-plan)</td>
+  </tr>
+  <tr>
+    <td><code>getIctReachDetails</code></td>
+    <td>Estimate input and extension audience reach for an ICT plan</td>
+    <td>[Get ICT reach details](/healthcare-vertical/planner/#get-ict-reach-details)</td>
   </tr>
   </table>
 
@@ -449,7 +454,7 @@
   </tr>
   <tr>
     <td><code>getNpiTypesList</code></td>
-    <td>Get available NPI types</td>
+    <td>Get the NPI types for a plan objective</td>
     <td>[NPI type list](/healthcare-vertical/planner/#npi-type-list)</td>
   </tr>
   <tr>
