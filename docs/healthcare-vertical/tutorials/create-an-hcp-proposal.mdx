@@ -77,10 +77,18 @@ An HCP plan goes through these steps:
 1. Edit the plan (optional)
 1. Publish the IO and campaigns
 
-There are three key rules to keep in mind when working with HCP plans:
+There are two key rules to keep in mind when working with HCP plans:
   1. **Targeting consistency:** The split strategy must agree with the plan-level targeting when you save, edit, or publish the plan. See [Split strategy and the targeting consistency rule](#split-strategy-and-the-targeting-consistency-rule).
   2. **Status echo:** Every edit and publish request must include the plan's *current* <var>statusId</var>. See [Step 4](#step-4-edit-the-plan).
-  3. **Round trip:** A plan from [Step 3](#step-3-get-plan-details) can't be sent back unchanged. Set <var>inventoryGroup</var> to <var>null</var> and, for Ready plans, add <var>minBudget</var> and <var>minImpressions</var> back. See [Step 4](#step-4-edit-the-plan).
+
+:::caution[Known issues]
+
+These steps work around current API behavior:
+
+  * **Generate doesn't return the plan objective.** The Step 1 response has no <var>objectiveId</var>, so set it to <var>4</var> when you save the plan in [Step 2](#step-2-create-a-plan).
+  * **Plan details can't be sent back unchanged.** [Step 3](#step-3-get-plan-details) returns <var>inventoryGroup</var> as an empty object and leaves out <var>minBudget</var> and <var>minImpressions</var>. Before you edit or publish the plan, set <var>inventoryGroup</var> to <var>null</var> and, for a Ready plan, add <var>minBudget</var> and <var>minImpressions</var> back from the Step 1 response. See [Step 4](#step-4-edit-the-plan).
+
+:::
 
 ### More resources
   * [Planner API](/healthcare-vertical/planner) guidelines
@@ -1459,7 +1467,7 @@ The response properties below are the ones this tutorial uses. For every field, 
 Update the plan before publishing it. This step is optional. Send the full plan; the saved plan is replaced with the request body. Editing doesn't change the plan's status.
 
 To edit, get the plan with [Step 3](#step-3-get-plan-details), change the fields you need, and send it back with these changes:
-  1. Set <var>planLevelTargeting.inventory.inventoryGroup</var> to <var>null</var>, unless you target inventory groups. The empty object from Step 3 is rejected with <var>Invalid inventory groups selected.</var>
+  1. Set <var>planLevelTargeting.inventory.inventoryGroup</var> to <var>null</var>, unless you target inventory groups. The empty object that Step 3 returns isn't accepted.
   2. For a Ready plan, add <var>minBudget</var> and <var>minImpressions</var> back from the Step 1 response. Step 3 doesn't return them, and they're required.
   3. Keep <var>id</var> and <var>statusId</var> as Step 3 returned them.
 
@@ -1528,7 +1536,7 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
       <table className="objectProperties">
         <tr>
           <td>`inventoryGroup` <br /><span class="type-text">object</span></td>
-          <td>Send <var>null</var> unless you target inventory groups. Step 3 returns an empty inventory group object, which fails with <var>Invalid inventory groups selected</var>.</td>
+          <td>Send <var>null</var> unless you target inventory groups. Step 3 returns an empty inventory group object, which isn't accepted.</td>
         </tr>
       </table>
       </details>
@@ -1608,6 +1616,17 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
   "errorObjects": [
     {
       "error": "Proposal cannot be edited in its current status."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (empty inventory group)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid inventory groups selected."
     }
   ]
 }
