@@ -14,7 +14,7 @@ Get Custom Voter audience details by ID.
 
 | Path parameter | |
 | --- | --- |
-| `audienceId` <br /><span class="type-text">string</span> |  [Audience ID](/guidelines/audience-api/#audience-details-list). |
+| `audienceId` <br /><span class="type-text">integer</span> |  [Audience ID](/guidelines/audience-api/#audience-details-list). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -36,32 +36,8 @@ Get Custom Voter audience details by ID.
   <td>Cost per thousand impressions.</td>
 </tr>
 <tr>
-  <td>`reach` <br /><span className="type-text">integer</span></td>
-  <td>Audience reach.</td>
-</tr>
-<tr>
   <td>`createdAt` <br /><span className="type-text">integer</span></td>
   <td>Unix epoch creation date (milliseconds).</td>
-</tr>
-<tr>
-  <td>`keywords` <br /><span className="type-text">array of strings</span></td>
-  <td>Keywords.</td>
-</tr>
-<tr>  
-  <td>`urls` <br /><span className="type-text">array of strings</span></td>
-  <td>URLs.</td>
-</tr>
-<tr>
-  <td>`dataCollectionMethodId` <br /><span className="type-text">integer</span></td>
-  <td>Data collection method ID.</td>
-</tr>
-<tr>
-  <td>`dataCollectionDays` <br /><span className="type-text">integer</span></td>
-  <td>Data collection days.</td>
-</tr>
-<tr>
-  <td>`frequency` <br /><span className="type-text">integer</span></td>
-  <td>Frequency.</td>
 </tr>
 <tr>
   <td>`equation` <br /><span className="type-text">string</span></td>
@@ -134,7 +110,6 @@ Get Custom Voter audience details by ID.
     "audienceStatusId": 1,
     "cpm": 1.5,
     "createdAt": 1764742053642,
-    "reach": 0,
     "equation": "(!iqm1123|iqm334)&(iqm1123)",
     "stateIds": [
       123,
@@ -169,6 +144,23 @@ Get Custom Voter audience details by ID.
   }
 }
 ```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "No active audience found with the given Id.",
+      "field": "audienceId"
+    }
+  ]
+}
+```
+
+</details>
 
 </div></div>
 
@@ -248,7 +240,7 @@ Get list of available states for Custom Voter audiences. (Note: This endpoint on
 <div class="endpoint-container">
   <div class="child1">
 
-Browse the Custom Voter audience segment catalogue to find segments to reference in a CVA <var>equation</var> (see [Create CVA Details](/political-vertical/planner/#create-cva-details)).
+Browse the Custom Voter audience segment catalogue to find segments to reference in a CVA <var>equation</var> (see [Create CVA Details](/political-vertical/planner/#create-cva-details)). Only Advertiser users in the Political vertical can use this endpoint.
 
 The catalogue is a tree. Only leaf segments (<var>isLeaf: true</var>) carry a real, non-zero reach and are valid to reference in an equation. Category/grouping nodes (states, topic groupings, etc.) always report <var>reach: 0</var> and exist only to organize the tree. A leaf segment's <var>taxonomyId</var> (e.g. <var>IQMCVACA041742</var>) is the exact token to use inside an equation string.
 
@@ -265,12 +257,12 @@ This endpoint fetches the segments based on the search parameters provided:
 | --- | --- |
 | `stateIds` <br /><span class="type-text">array of integers</span> | List of state IDs used to fetch root segments for those states along with their child segments. |
 | `parentSegmentId` <br /><span class="type-text">integer</span> | Parent segment ID used to fetch child segments for that parent — use this to drill down the tree. |
-| `searchField` <br /><span class="type-text">string</span> | Comma-separated search keywords used to fetch leaf segments matching those keywords in the path key and description. |
-| `taxonomyIds` <br /><span class="type-text">array of strings</span> | List of taxonomy IDs used to fetch leaf segments. |
+| `searchField` <br /><span class="type-text">string</span> | Comma-separated search keywords used to fetch leaf segments matching those keywords in the path key and description. Up to 10 keywords. |
+| `taxonomyIds` <br /><span class="type-text">array of strings</span> | List of taxonomy IDs used to fetch leaf segments. Required, and must not be empty, when <var>validateTaxonomyIds</var> is <var>true</var>. Null or blank entries are ignored. |
 | `validateTaxonomyIds` <br /><span class="type-text">boolean</span> | Flag to validate if all taxonomy IDs provided exist, default: <var>false</var>. |
 | `segmentIds` <br /><span class="type-text">array of integers</span> | List of segment IDs used to fetch segments. |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number. |
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries per page. |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number, default: <var>1</var>. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries per page, default: <var>100</var>. |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -704,6 +696,56 @@ This endpoint fetches the segments based on the search parameters provided:
   </CodeOption>
 </CodeDropdown>
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Taxonomy IDs must be provided for segment validation.",
+      "field": "taxonomyIds"
+    }
+  ]
+}
+```
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Search keywords cannot be more than 10."
+    }
+  ]
+}
+```
+
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "User is not allowed to access this API. Only Advertiser users can access this API."
+    }
+  ]
+}
+```
+
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Request for resource with forbidden vertical ID."
+    }
+  ]
+}
+```
+
+</details>
+
 </div></div>
 
 ---
@@ -717,7 +759,9 @@ This endpoint fetches the segments based on the search parameters provided:
 
 Create a Custom Voter audience by providing audience details in the request body. The response includes the created audience ID which can be used to retrieve audience details and apply the audience to campaigns.
 
-Using segment IDs (from the [Master API](/guidelines/master-api)), you can build an audience with the <var>equation</var> field. Segment IDs in parentheses, separated by a vertical bar (|), will be in an 'or' relationship, which will combine the sets of segments; groups of segments in parentheses, separated by an ampersand (&), will be in an 'and' relationship, which will build an audience based on the intersection of those groups. 
+Only Advertiser users in the Political vertical can use this endpoint.
+
+Using taxonomy IDs of leaf segments (from [Get Custom Voter audience segment details](#get-custom-voter-audience-segment-details)), such as <var>IQMCVACA069112</var>, you can build an audience with the <var>equation</var> field. Taxonomy IDs in parentheses, separated by a vertical bar (|), will be in an 'or' relationship, which will combine the sets of segments; groups of segments in parentheses, separated by an ampersand (&), will be in an 'and' relationship, which will build an audience based on the intersection of those groups. 
 
 You can see an example of this format in the "Request sample" code block on the right-hand side of the page, or you can read more in our Help Center article on [Segments Groups and Relationships<ExternalLink />](https://help.iqm.com/en/articles/5651486-segmented-audience-overview#h_31da47f45c).
 
@@ -730,20 +774,12 @@ You can see an example of this format in the "Request sample" code block on the 
 </thead>
 <tbody>
 <tr>
-  <td>`audienceName` <br /><span class="type-text">string</span></td>
-  <td>Audience name.</td>
+  <td>`audienceName` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+  <td>Audience name, up to 255 characters.</td>
 </tr>
 <tr>
-  <td>`equation` <br /><span class="type-text">string</span></td>
-  <td>Equation string representing the segment ID groups in AND/OR relationship.</td>
-</tr>
-<tr>
-  <td>`reach` <br /><span class="type-text">integer</span></td>
-  <td>Audience reach.</td>
-</tr>
-<tr>
-  <td>`audienceSize` <br /><span class="type-text">number</span></td>
-  <td>Audience size as a percentage (0-100).</td>
+  <td>`equation` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+  <td>Equation string representing the taxonomy ID groups in AND/OR relationship. A group can use either <var>&amp;</var> or <var>|</var>, not both, and <var>!</var> before a taxonomy ID excludes that segment. By default, up to 500 segments and 3 nested levels.</td>
 </tr>
 <tr>
   <td>`stateIds` <br /><span class="type-text">array of integers</span></td>
@@ -771,9 +807,7 @@ You can see an example of this format in the "Request sample" code block on the 
 ```json title="Request sample"
 {
   "audienceName": "sampleAudienceName1",
-  "equation": "(iqm1234&iqm3456)|(iqm21345|!iqm45675)",
-  "reach": 1234566,
-  "audienceSize": 24.57,
+  "equation": "(IQMCVACA069112&IQMCVACA041742)|(IQMCVACA041743|!IQMCVACA101616)",
   "stateIds": [
     123,
     456
@@ -790,6 +824,77 @@ You can see an example of this format in the "Request sample" code block on the 
   }
 }
 ``` 
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Unsupported/Invalid states provided in request"
+    }
+  ]
+}
+```
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid equation provided in request"
+    }
+  ]
+}
+```
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid taxonomy IDs provided in the equation"
+    }
+  ]
+}
+```
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "No segments provided in the equation"
+    }
+  ]
+}
+```
+
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "User is not allowed to access this API. Only Advertiser users can access this API."
+    }
+  ]
+}
+```
+
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Request for resource with forbidden vertical ID."
+    }
+  ]
+}
+```
+
+</details>
 
 </div></div>
 
