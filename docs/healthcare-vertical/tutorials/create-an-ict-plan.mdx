@@ -32,7 +32,7 @@ The following endpoints are used to estimate reach, generate campaigns, save a p
 
 ## About ICT plans
 
-An ICT plan reaches the care team around a list of healthcare professionals. You upload a list of National Provider Identifiers (NPIs) as the input audience, and the plan adds extension audiences: the NP/PAs and RNs who work alongside them. Each audience is matched through its own data partners.
+An ICT plan reaches the care team around a list of healthcare professionals. You upload a list of NPIs as the input audience, and the plan adds extension audiences: the NP/PAs and RNs who work alongside them. Each audience is matched through its own data partners.
 
 ICT plans are Healthcare Professional (HCP) Planner plans with <var>objectiveId</var> set to <var>5</var>. They use the same Planner API endpoints as HCP plans, plus [Get ICT reach details](/healthcare-vertical/planner#get-ict-reach-details), and add the ICT fields described in this tutorial.
 
@@ -433,7 +433,7 @@ Keep the response <var>id</var>: it's the plan's <var>ictReachCacheId</var> in S
 
 Send the plan details described in [Key concepts](#key-concepts) with <var>objectiveId</var> set to <var>5</var>, the ICT audience block, and <var>extensionNpiTypeIds</var>, without campaigns.
 
-IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's cost per mille (CPM), impressions, and budget range, along with the plan's totals. Nothing is saved.
+IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
 
 Use the response <var>data</var> as the request body for Step 4. You can change budgets and impressions within each campaign's minimum and maximum before saving.
 
@@ -961,7 +961,7 @@ Each campaign's <var>budget</var> and <var>reach</var> must be within its own mi
 
 <var>/proposal/add</var> saves a ready plan and requires <var>ictReachCacheId</var>; <var>/proposal/draft</var> saves a draft plan, where it's optional.
 
-The response <var>id</var> is the plan ID. Use it to get the plan with [HCP Planner details by ID](/healthcare-vertical/planner#hcp-planner-details-by-id), change it with [Update HCP Planner](/healthcare-vertical/planner#update-hcp-planner), or download it with [Download HCP Planner](/healthcare-vertical/planner#download-hcp-planner). An edited plan stays an ICT plan, and a new <var>ictReachCacheId</var> replaces its reach estimate.
+The response <var>id</var> is the plan ID. Use it to get the plan with [HCP plan details by ID](/healthcare-vertical/planner#hcp-plan-details-by-id), change it with [Update HCP plan](/healthcare-vertical/planner#update-hcp-plan), or download it with [Download HCP plan](/healthcare-vertical/planner#download-hcp-plan). An edited plan stays an ICT plan, and a new <var>ictReachCacheId</var> replaces its reach estimate.
 
 </div>
 <div class="child2">

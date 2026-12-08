@@ -340,7 +340,7 @@ Every taxonomy ID in the equation must exist, and the parentheses must be balanc
 <div class="endpoint-container">
   <div class="child1">
 
-Create a ready plan with a budget, flight dates, and targeting, and pass the full CVA in the <var>cva</var> object: the <var>id</var> from Step 3, the <var>equation</var> and <var>stateIds</var> you sent in Step 3, the <var>segmentIds</var> from Step 1, and the <var>reach</var> from Step 2. All five fields are required. To keep the forecast consistent, target the CVA's states in the plan's <var>whiteListedLocation</var> as well.
+Create a ready plan with a budget, flight dates, and targeting, and pass the full CVA in the <var>cva</var> object: the <var>id</var> from Step 3, the <var>equation</var> and <var>stateIds</var> you sent in Step 3, the <var>segmentIds</var> from Step 1, and the <var>reach</var> from Step 2. All five fields are required. To keep the forecast consistent, target the CVA's states in the plan's allowlisted locations (<var>whiteListedLocation</var>) as well.
 
 When a ready plan is created, IQM sends its details to the forecasting service, which generates the plan's strategies for the CVA. Save the <var>planId</var> from the response.
 

@@ -33,7 +33,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
 <table className="objectProperties">
 <tr>
   <td>`id` <br /><span class="type-text">integer</span></td>
-  <td>[Plan ID](#get-list-of-hcp-planners).</td>
+  <td>[Plan ID](#get-list-of-hcp-plans).</td>
 </tr>
 <tr>
   <td>`name` <br /><span class="type-text">string</span></td>
@@ -873,18 +873,18 @@ Highlighted lines show the same IDs recurring across the plan-level selection, t
 
 </details>
 
-### HCP Planner details by ID
+### HCP plan details by ID
 
 <CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/hcp/plans/{planId}" operationId="getHcpPlanById" />
 
 <div class="endpoint-container">
   <div class="child1">
 
-Get HCP or ICT plan details by ID. The response uses the same fields as the request body for [Create HCP Planner](#create-hcp-planner), plus the fields set by IQM. ICT plans also return <var>extensionNpiTypeIds</var>, <var>ictReachCacheId</var>, and <var>extensionAudiences</var> on the audience block.
+Get HCP or ICT plan details by ID. The response uses the same fields as the request body for [Create HCP plan](#create-hcp-plan), plus the fields set by IQM. ICT plans also return <var>extensionNpiTypeIds</var>, <var>ictReachCacheId</var>, and <var>extensionAudiences</var> on the audience block.
 
 | Path parameters  |  |
 | ----  | --- |
-| `planId` <br /><span class="type-text">integer</span> | [Plan ID](#get-list-of-hcp-planners). |
+| `planId` <br /><span class="type-text">integer</span> | [Plan ID](#get-list-of-hcp-plans). |
 
 <a href="#hcp-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
 
@@ -1033,7 +1033,7 @@ Get HCP or ICT plan details by ID. The response uses the same fields as the requ
 
 ---
 
-### Get list of HCP Planners
+### Get list of HCP plans
 
 <CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/hcp/plans" operationId="hcpPlannerListing" />
 
@@ -1042,7 +1042,7 @@ Get HCP or ICT plan details by ID. The response uses the same fields as the requ
 
 Get a list of HCP and ICT plans.
 
-A plan <var>id</var> can be used in the [HCP Planner details by ID](#hcp-planner-details-by-id) endpoint and to perform various actions in [HCP Planner management](#hcp-planner-management) endpoints.
+A plan <var>id</var> can be used in the [HCP plan details by ID](#hcp-plan-details-by-id) endpoint and to perform various actions in [HCP Planner management](#hcp-planner-management) endpoints.
 
 | Query parameters  |  |
 | ----  | --- |
@@ -1169,7 +1169,7 @@ A plan <var>id</var> can be used in the [HCP Planner details by ID](#hcp-planner
 
 ---
 
-### Download HCP Planner
+### Download HCP plan
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/plan/download" operationId="downloadPlan" />
 
@@ -1180,7 +1180,7 @@ Download an HCP plan file. For ICT plans, the PDF also shows the input and exten
 
 | Request schema |  |
 | ----  | --- |
-| `planId` <br /><span class="type-text">integer</span> | [Plan ID](#get-list-of-hcp-planners). |
+| `planId` <br /><span class="type-text">integer</span> | [Plan ID](#get-list-of-hcp-plans). |
 | `fileTypeId` <br /><span class="type-text">integer</span> | File type ID. <br /><EnumWidget values={plannerFileTypes.filter((v) => [1, 3].includes(v.id))} /> |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -1267,7 +1267,7 @@ Download an HCP plan file. For ICT plans, the PDF also shows the input and exten
 
 ## HCP Planner management
 
-### Create HCP Planner
+### Create HCP plan
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/proposal/add" operationId="createHcpProposal" />
 <br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/proposal/draft" operationId="addHcpDraftProposal" />
@@ -1558,7 +1558,7 @@ The response <var>id</var> is the plan ID used in later requests.
 
 ---
 
-### Update HCP Planner
+### Update HCP plan
 
 <CopyUrl method="PUT" url="https://api.iqm.com/api/v3/plan/hcp/proposal/{planId}" operationId="editHcpProposal" />
 
@@ -1567,13 +1567,13 @@ The response <var>id</var> is the plan ID used in later requests.
 
 Update an HCP plan by ID. Send the full plan; the saved plan is replaced with the request body. Editing doesn't change the plan's status. Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</var>) status can't be edited.
 
-To edit a plan, get it with [HCP Planner details by ID](#hcp-planner-details-by-id), change the fields you need, and send it back. The request schema is the same as [Create HCP Planner](#create-hcp-planner), except for the fields in the following table.
+To edit a plan, get it with [HCP plan details by ID](#hcp-plan-details-by-id), change the fields you need, and send it back. The request schema is the same as [Create HCP plan](#create-hcp-plan), except for the fields in the following table.
 
 <a href="#hcp-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
 
 | Path parameters  |  |
 | ----  | --- |
-| `planId` <br /><span class="type-text">integer</span> | [Plan ID](#get-list-of-hcp-planners). |
+| `planId` <br /><span class="type-text">integer</span> | [Plan ID](#get-list-of-hcp-plans). |
 
 <table>
 <tr>
@@ -1731,7 +1731,7 @@ To edit a plan, get it with [HCP Planner details by ID](#hcp-planner-details-by-
 
 ---
 
-### Delete HCP Planner
+### Delete HCP plans
 
 <CopyUrl method="DELETE" url="https://api.iqm.com/api/v3/plan/hcp/plan" operationId="deleteProposals" />
 
@@ -1788,7 +1788,7 @@ Delete one or more HCP plans by ID.
 
 ---
 
-### Validate Planner name
+### Validate plan name
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/validate-name" operationId="validatePlannerName" />
 
@@ -1846,7 +1846,7 @@ Upload a CSV or XLSX file of NPIs for an audience block that uses the Upload NPI
 
 | Query parameter | |
 | --- | --- |
-| `planId` <br /><span class="type-text">integer</span> | [HCP plan ID](#get-list-of-hcp-planners), when replacing a file while editing an existing plan. |
+| `planId` <br /><span class="type-text">integer</span> | [HCP plan ID](#get-list-of-hcp-plans), when replacing a file while editing an existing plan. |
 
 | Form data | |
 | --- | --- |
@@ -1982,7 +1982,7 @@ Delete an uploaded NPI list file so it can't be used again. Only users in the Or
 <div class="endpoint-container">
   <div class="child1">
 
-Estimate reach for an ICT plan: the input audience from an [uploaded NPI list](#upload-npi-list) and each extension audience, split by NPI type and data partner. Send the response <var>id</var> as <var>ictReachCacheId</var> when you [create](#create-hcp-planner) or [update](#update-hcp-planner) the ICT plan.
+Estimate reach for an ICT plan: the input audience from an [uploaded NPI list](#upload-npi-list) and each extension audience, split by NPI type and data partner. Send the response <var>id</var> as <var>ictReachCacheId</var> when you [create](#create-hcp-plan) or [update](#update-hcp-plan) the ICT plan.
 
 Requests with the same NPI list, <var>npiTypeIds</var>, and selected input data partners return the same <var>id</var> and stored estimate, so you can repeat them without recalculating. The extension audience reach and <var>audienceDetails</var> are rebuilt from each request. Each selected data partner must support the NPI types it's used for: input audience data partners must support every type in <var>npiTypeIds</var>, so Audience Synergy (<var>13</var>) can't be used there.
 
@@ -4346,9 +4346,9 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
 
 Generate proposed campaigns from a plan configuration. This is the first step in creating an HCP plan. IQM builds the campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
 
-Send the plan without totals or <var>campaigns</var>. The response <var>data</var> is the request body for [Create HCP Planner](#create-hcp-planner).
+Send the plan without totals or <var>campaigns</var>. The response <var>data</var> is the request body for [Create HCP plan](#create-hcp-plan).
 
-<var>objectiveId</var> sets the plan type: <var>4</var> (or no value) generates HCP campaigns, and <var>5</var> generates ICT campaigns. For an ICT plan, send the ICT fields described in [Create HCP Planner](#create-hcp-planner).
+<var>objectiveId</var> sets the plan type: <var>4</var> (or no value) generates HCP campaigns, and <var>5</var> generates ICT campaigns. For an ICT plan, send the ICT fields described in [Create HCP plan](#create-hcp-plan).
 
 Each campaign's <var>dataCpm</var> is the average data cost of its selected data partners, and its <var>mediaCpm</var> depends on its creative type. In each <var>splitStrategy</var> dimension, every value in <var>selectedValueIds</var> gets its own campaigns, and the plan-level values that aren't selected are grouped into one campaign. Without <var>splitStrategy</var>, campaigns are split by every creative type, NPI type, and data partner.
 
@@ -4593,9 +4593,9 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
 <div class="endpoint-container">
   <div class="child1">
 
-Publish an HCP plan to create an IO and campaigns. Send the full plan with its <var>id</var> and current <var>statusId</var>. Publishing first saves the request body with the same checks as [Update HCP Planner](#update-hcp-planner), so the same request rules apply. Only Advertiser Organizations can publish plans.
+Publish an HCP plan to create an IO and campaigns. Send the full plan with its <var>id</var> and current <var>statusId</var>. Publishing first saves the request body with the same checks as [Update HCP plan](#update-hcp-plan), so the same request rules apply. Only Advertiser Organizations can publish plans.
 
-Publishing is asynchronous. The plan moves to <var>Processing</var> (<var>5</var>) while the IO and campaigns are created, then to <var>IO Created</var> (<var>7</var>), with <var>ioId</var> and each campaign's <var>campaignId</var> set. If publishing fails, the plan moves to <var>Failed</var> (<var>4</var>). The response only confirms that publishing has started: use [HCP Planner details by ID](#hcp-planner-details-by-id) to check the result.
+Publishing is asynchronous. The plan moves to <var>Processing</var> (<var>5</var>) while the IO and campaigns are created, then to <var>IO Created</var> (<var>7</var>), with <var>ioId</var> and each campaign's <var>campaignId</var> set. If publishing fails, the plan moves to <var>Failed</var> (<var>4</var>). The response only confirms that publishing has started: use [HCP plan details by ID](#hcp-plan-details-by-id) to check the result.
 
 The campaigns are created as drafts. They don't run until creatives are attached and the campaigns are approved.
 
@@ -4610,7 +4610,7 @@ Publishing an ICT plan also creates its audiences: one per input NPI type and da
 </tr>
 <tr>
   <td>`id` <br /><span class="type-text">integer</span></td>
-  <td>[Plan ID](#get-list-of-hcp-planners) of the plan to publish. Without an <var>id</var>, a new plan is created and published.</td>
+  <td>[Plan ID](#get-list-of-hcp-plans) of the plan to publish. Without an <var>id</var>, a new plan is created and published.</td>
 </tr>
 <tr>
   <td>`statusId` <br /><span class="type-text">integer</span></td>

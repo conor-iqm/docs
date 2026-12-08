@@ -79,7 +79,7 @@ This tutorial covers the following steps:
 
 Send the plan's budget, dates, and targeting with <var>objectiveId</var> <var>3</var> to get a reach forecast for linear TV and CTV. Save the <var>graphId</var> and <var>overview</var> from the response for the next step.
 
-Before continuing, check that <var>audienceOverlap.totalReach</var> in the response is greater than <var>0</var>, which means the targeting matches voters. A plan needs reach in its graph to produce proposal budgets that you can split. To get reach, narrow the location targeting, for example to states or designated market areas (DMAs), and request a new graph. The sample targets Ohio (<var>30200036</var>) and Pennsylvania (<var>30200039</var>).
+Before continuing, check that <var>audienceOverlap.totalReach</var> in the response is greater than <var>0</var>, which means the targeting matches voters. A plan needs reach in its graph to produce proposal budgets that you can split. To get reach, narrow the location targeting, for example to states or DMAs, and request a new graph. The sample targets Ohio (<var>30200036</var>) and Pennsylvania (<var>30200039</var>).
 
 To adjust the forecast, call this endpoint again with the same <var>graphId</var> and new <var>overview</var> values.
 

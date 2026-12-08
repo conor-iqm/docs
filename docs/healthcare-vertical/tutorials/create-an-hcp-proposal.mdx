@@ -258,7 +258,7 @@ This tutorial covers the following steps:
 <div class="endpoint-container">
   <div class="child1">
 
-Send the plan details described in [Key concepts](#key-concepts) without campaigns. IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's cost per mille (CPM), impressions, and budget range, along with the plan's totals. Nothing is saved.
+Send the plan details described in [Key concepts](#key-concepts) without campaigns. IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
 
 Use the response as the request body for Step 2. You can change budgets and impressions within each campaign's minimum and maximum before saving.
 
@@ -642,7 +642,7 @@ The response contains the request fields except <var>objectiveId</var>, plus:
       </tr>
       <tr>
         <td>`minMediaCpm`, `mediaCpm`, `maxMediaCpm` <br /><span class="type-text">number</span></td>
-        <td>Media cost per mille (CPM): the allowed range and the suggested value. The range depends on the creative type, for example, <var>1.2</var> to <var>1000</var> for video and <var>1.2</var> to <var>100</var> for image.</td>
+        <td>Media CPM: the allowed range and the suggested value. The range depends on the creative type, for example, <var>1.2</var> to <var>1000</var> for video and <var>1.2</var> to <var>100</var> for image.</td>
       </tr>
       <tr>
         <td>`dataCpm` <br /><span class="type-text">number</span></td>
@@ -972,7 +972,7 @@ The <var>audienceBlocks</var>, <var>planLevelTargeting</var>, and <var>splitStra
     </tr>
     <tr>
       <td>`minMediaCpm` <br /><span class="type-text">number</span> <span class="required-text">required</span></td>
-      <td>Minimum media cost per mille (CPM).</td>
+      <td>Minimum media CPM.</td>
     </tr>
     <tr>
       <td>`mediaCpm` <br /><span class="type-text">number</span> <span class="required-text">required</span></td>
