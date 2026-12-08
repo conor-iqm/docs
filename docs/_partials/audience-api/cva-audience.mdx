@@ -761,7 +761,7 @@ Create a Custom Voter audience by providing audience details in the request body
 
 Only Advertiser users in the Political vertical can use this endpoint.
 
-Using taxonomy IDs of leaf segments (from [Get Custom Voter audience segment details](#get-custom-voter-audience-segment-details)), such as <var>IQMCVACA069112</var>, you can build an audience with the <var>equation</var> field. Taxonomy IDs in parentheses, separated by a vertical bar (|), are in an OR relationship, which combines the sets of segments; groups of segments in parentheses, separated by an ampersand (&), are in an AND relationship, which builds an audience based on the intersection of those groups.
+Using taxonomy IDs of leaf segments (from [Get Custom Voter audience segment details](#get-custom-voter-audience-segment-details)), such as <var>IQMCVACA069112</var>, you can build an audience with the <var>equation</var> field. Join taxonomy IDs with a vertical bar (<var>|</var>) for an OR relationship, which combines the segments, or with an ampersand (<var>&amp;</var>) for an AND relationship, which keeps only voters in every segment. Each group in parentheses uses one of the two operators, and groups can be joined with either. Put <var>!</var> before a taxonomy ID to exclude that segment.
 
 You can see an example of this format in the "Request sample" code block on the right-hand side of the page, or you can read more in our Help Center article on [Segments Groups and Relationships<ExternalLink />](https://help.iqm.com/en/articles/5651486-segmented-audience-overview#h_31da47f45c).
 
@@ -913,7 +913,7 @@ See the [Create Custom Voter audience](#create-custom-voter-audience) endpoint f
 
 | Request schema |  |
 | ---- | --- |
-| `equation` <br /><span class="type-text">string</span> | Equation string representing the segment ID groups in an AND/OR relationship. |
+| `equation` <br /><span class="type-text">string</span> | Equation string representing the taxonomy ID groups in an AND/OR relationship. |
 | `state_ids` <br /><span class="type-text">array of integers</span> | [State IDs](#get-available-states-for-custom-voter-audiences). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -992,7 +992,7 @@ See the [Create Custom Voter audience](#create-custom-voter-audience) endpoint f
 
 | Request schema |  |
 | ---- | --- |
-| `equation` <br /><span class="type-text">string</span> | Equation string representing the segment ID groups in an AND/OR relationship. |
+| `equation` <br /><span class="type-text">string</span> | Equation string representing the taxonomy ID groups in an AND/OR relationship. |
 | `state_ids` <br /><span class="type-text">array of integers</span> | [State IDs](#get-available-states-for-custom-voter-audiences). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
