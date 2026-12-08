@@ -113,7 +113,9 @@ The input audience is the NPI list you upload.
 
 ### Audience limit
 
-Publishing creates one audience for each input NPI type and selected input data partner, plus one for each selected extension audience data partner. A plan can create at most 20 audiences. For example, 2 input NPI types with 2 data partners create 4 audiences, and 2 extension audiences with 2 data partners each create 4 more, for 8 in total.
+Publishing creates one audience for each input NPI type and selected input data partner, plus one for each selected extension audience data partner. A plan can create at most 20 audiences. 
+
+For example, 2 input NPI types with 2 data partners create 4 audiences, and 2 extension audiences with 2 data partners each create 4 more, for 8 in total.
 
 ### Plan-level targeting
 
@@ -302,7 +304,9 @@ curl -X POST "https://api.iqm.com/api/v3/plan/hcp/npi-files" \
 <div class="endpoint-container">
   <div class="child1">
 
-Estimate the reach of the input and extension audiences. The response shows the total reach of each group, the reach of each data partner combination, and the audiences the plan will generate, with whether each one has enough reach to be generated.
+Estimate the reach of the input and extension audiences. 
+
+The response shows the total reach of each group, the reach of each data partner combination, and the audiences the plan will generate, with whether each one has enough reach to be generated.
 
 Keep the response <var>id</var>: it's the plan's <var>ictReachCacheId</var> in Step 4. If you change the NPI list, NPI types, or data partners, get the reach details again and use the new <var>id</var>.
 
@@ -433,7 +437,9 @@ Keep the response <var>id</var>: it's the plan's <var>ictReachCacheId</var> in S
 <div class="endpoint-container">
   <div class="child1">
 
-Send the plan details described in [Key concepts](#key-concepts) with <var>objectiveId</var> <var>5</var>, the ICT audience block, and <var>extensionNpiTypeIds</var>, without campaigns. IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
+Send the plan details described in [Key concepts](#key-concepts) with <var>objectiveId</var> <var>5</var>, the ICT audience block, and <var>extensionNpiTypeIds</var>, without campaigns. 
+
+IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
 
 Use the response <var>data</var> as the request body for Step 4. You can change budgets and impressions within each campaign's minimum and maximum before saving.
 
@@ -1051,6 +1057,9 @@ The response <var>id</var> is the plan ID. Use it to get the plan with [HCP Plan
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 422 (campaign budget below its minimum)"
 {
   "success": false,
@@ -1073,6 +1082,7 @@ The response <var>id</var> is the plan ID. Use it to get the plan with [HCP Plan
   ]
 }
 ```
+</details>
 
 </div></div>
 
@@ -1083,7 +1093,9 @@ The response <var>id</var> is the plan ID. Use it to get the plan with [HCP Plan
 <div class="endpoint-container">
   <div class="child1">
 
-Publish the plan to create its audiences, IO, and campaigns. Send the full plan (from Step 4) with its <var>id</var> and current <var>statusId</var>. Publishing saves the request body first, with the same checks as an edit, so <var>statusId</var> must be the plan's current status.
+Publish the plan to create its audiences, IO, and campaigns. 
+
+Send the full plan (from Step 4) with its <var>id</var> and current <var>statusId</var>. Publishing saves the request body first, with the same checks as an edit, so <var>statusId</var> must be the plan's current status.
 
 Publishing creates the plan's audiences from the NPI list and the extension audiences, and the campaigns target them. The campaigns are created as drafts: they don't run until creatives are attached and the campaigns are approved.
 
@@ -1180,13 +1192,15 @@ Publishing has finished successfully when:
 
 While <var>statusId</var> is <var>5</var> (Processing), publishing is still running. If it's <var>4</var> (Failed), publish the plan again with Step 5.
 
+The response is the saved plan, with the same fields as the Step 4 request plus the fields IQM sets: <var>id</var>, <var>statusId</var>, <var>owId</var>, <var>createdAt</var>, <var>updatedAt</var>, <var>ioId</var>, and each campaign's <var>id</var> and <var>campaignId</var>. ICT plans also return <var>extensionNpiTypeIds</var>, <var>ictReachCacheId</var>, and the block's <var>extensionAudiences</var>; the ICT block has no <var>speciality</var>.
+
+See the full [Planner resource properties](/healthcare-vertical/planner#hcp-planner-resource-properties).
+
 | Path parameter |  |
 | ---- | --- |
 | `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 4. |
 
-The response is the saved plan, with the same fields as the Step 4 request plus the fields IQM sets: <var>id</var>, <var>statusId</var>, <var>owId</var>, <var>createdAt</var>, <var>updatedAt</var>, <var>ioId</var>, and each campaign's <var>id</var> and <var>campaignId</var>. ICT plans also return <var>extensionNpiTypeIds</var>, <var>ictReachCacheId</var>, and the block's <var>extensionAudiences</var>; the ICT block has no <var>speciality</var>.
 
-See the full [Planner resource properties](/healthcare-vertical/planner#hcp-planner-resource-properties).
 
 </div>
 <div class="child2">
