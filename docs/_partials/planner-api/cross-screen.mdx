@@ -18,7 +18,7 @@ Fetch cross-screen Planner graph data based on the targeting and budgeting crite
 
 To adjust the forecast, call this endpoint again with the same <var>graphId</var> and new <var>overview</var> values. Use the <var>graphId</var> and <var>overview</var> from the response to [create a Voter TV+ plan](#create-plan).
 
-If <var>audienceOverlap.totalReach</var> is <var>0</var>, a plan created from the graph produces a proposal with <var>0</var> budgets. Narrow the location targeting, for example to states or DMAs, and request a new graph.
+Create a plan from a graph whose <var>audienceOverlap.totalReach</var> is greater than <var>0</var>; a plan created from a graph with no reach produces a proposal with <var>0</var> budgets. To get a graph with reach, narrow the location targeting, for example to states or DMAs, and request a new graph.
 
 :::info
 The first request for a new graph calls an external data service and can take more than 60 seconds. Allow sufficient time for the request to complete. Later requests with the same <var>graphId</var> are calculated without the external call.
@@ -128,7 +128,7 @@ The first request for a new graph calls an external data service and can take mo
   </td></tr>
   <tr>
   <td>`blackListedLocation` <br /><span class="type-text">object</span></td>
-  <td>Blacklisted location targeting (same structure as whitelisted).</td>
+  <td>Blacklisted location targeting, with the same properties as <var>whiteListedLocation</var>.</td>
   </tr>
   <tr>
   <td>`device` <br /><span class="type-text">object</span></td>
@@ -162,7 +162,7 @@ The first request for a new graph calls an external data service and can take mo
     </tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory Group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
     </tr>
     </table></details>
   </td></tr>
@@ -194,7 +194,7 @@ The first request for a new graph calls an external data service and can take mo
   </tr>
   <tr>
   <td>`prebidSegments` <br /><span class="type-text">array of integers</span></td>
-  <td>Prebid segment IDs.</td>
+  <td>Pre-bid segment IDs.</td>
   </tr>
   <tr>
   <td>`audienceSegments` <br /><span class="type-text">array of integers</span></td>
@@ -242,7 +242,7 @@ The first request for a new graph calls an external data service and can take mo
     </tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory Group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
     </tr>
     <tr>
     <td>`audienceTypes` <br /><span class="type-text">array of integers</span></td>
@@ -609,12 +609,12 @@ Get active demographics segment definitions used for cross-screen planning audie
 <div class="endpoint-container">
   <div class="child1">
 
-Split a Voter TV+ proposal's CTV campaigns into one campaign per value of a targeting dimension, such as one campaign per state. Only works for cross-screen proposals with a [plan objective ID](#get-plan-objectives) of <var>3</var>. The existing CTV campaigns are replaced. Send an empty <var>locations</var> list to merge them back into a single CTV campaign.
+Split a Voter TV+ proposal's CTV campaigns into one campaign per value of a targeting dimension, such as one campaign per state. Applies only to cross-screen proposals with a [plan objective ID](#get-plan-objectives) of <var>3</var>. The existing CTV campaigns are replaced. Send an empty <var>locations</var> list to merge them back into a single CTV campaign.
 
 Only <var>locations</var> is used to split; the other properties are saved with the proposal's advanced targeting. A split only has an effect for dimensions that the plan targets with more than one value. Split campaigns are named with a numbered suffix, such as <var>_Video + Loc_1</var> and <var>_Loc_2</var>.
 
 :::info
-Computation time for this endpoint may take more than 60 seconds depending on the complexity of the targeting criteria and the size of the proposal being split. Please allow for sufficient time for the request to complete.
+This endpoint can take more than 60 seconds, depending on the complexity of the targeting criteria and the size of the proposal being split. Allow sufficient time for the request to complete.
 :::
 
 | Path parameters |  |

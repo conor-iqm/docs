@@ -206,7 +206,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
   </td></tr>
   <tr>
   <td>`blackListedLocation` <br /><span class="type-text">object</span></td>
-  <td>Blacklisted location targeting (same structure as whitelisted). Can't include locations that are also whitelisted.</td>
+  <td>Blacklisted location targeting, with the same properties as <var>whiteListedLocation</var>. Can't include locations that are also whitelisted.</td>
   </tr>
   <tr>
   <td>`device` <br /><span class="type-text">object</span></td>
@@ -254,7 +254,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     </td></tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory Group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
     </tr>
     </table></details>
   </td></tr>
@@ -278,7 +278,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
   </td></tr>
   <tr>
   <td>`whitelistedAudiences` <br /><span class="type-text">array of integers</span></td>
-  <td>Whitelisted [audience IDs](/guidelines/audience-api/#audience-details-list). [Power Segment audiences](/political-vertical/audience-segments/#power-segment-audience-details) are supported, except for Voter TV+ plans (<var>objectiveId: 3</var>). For Voter TV+ plans, whitelisted and blacklisted audiences combined are limited to 19, must be ID-based audiences, and segmented audiences must belong to the Political vertical.</td>
+  <td>Whitelisted [audience IDs](/guidelines/audience-api/#audience-details-list). [Power Segment audiences](/political-vertical/audience-segments/#power-segment-audience-details) are supported, except for Voter TV+ plans (<var>objectiveId: 3</var>). For Voter TV+ plans, whitelisted and blacklisted audiences combined are limited to 19, must be ID-based audiences, and Segmented audiences must belong to the Political vertical.</td>
   </tr>
   <tr>
   <td>`blacklistedAudiences` <br /><span class="type-text">array of integers</span></td>
@@ -286,7 +286,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
   </tr>
   <tr>
   <td>`prebidSegments` <br /><span class="type-text">array of integers</span></td>
-  <td>Prebid segment IDs.</td>
+  <td>Pre-bid segment IDs.</td>
   </tr>
   <tr>
   <td>`audienceSegments` <br /><span class="type-text">array of integers</span></td>
@@ -334,7 +334,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
     </tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory Group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
     </tr>
     <tr>
     <td>`audienceTypes` <br /><span class="type-text">array of integers</span></td>
@@ -626,11 +626,11 @@ import { deviceType } from '@site/src/data/enums/deviceType';
 <div class="endpoint-container">
   <div class="child1">
 
-Get Political proposal Planner details by plan ID.
+Get the details of a Political plan by plan ID.
 
 | Path parameters  |  |
 | ----  | --- |
-| `planId` <br /><span class="type-text">integer</span> | Plan ID. |
+| `planId` <br /><span class="type-text">integer</span> | [Plan ID](#get-list-of-political-plans). |
 
 <a href="#political-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Plan resource properties</button></a>
 
@@ -1027,7 +1027,7 @@ Get a paginated list of Political proposals with comprehensive metadata includin
 </tr>
 <tr>
   <td>`ioId` <br /><span class="type-text">integer</span></td>
-  <td>Insertion order ID.</td>
+  <td>[Insertion order ID](/guidelines/campaign-api#get-insertion-order-details).</td>
 </tr>
 <tr>
   <td>`createdOn` <br /><span class="type-text">integer</span></td>
@@ -1269,7 +1269,7 @@ Get the complete details of a Political proposal including budgeting metrics, ti
 
 | Path parameters  |  |
 | ----  | --- |
-| `proposalId` <br /><span class="type-text">integer</span> | Proposal ID. |
+| `proposalId` <br /><span class="type-text">integer</span> | [Proposal ID](#get-list-of-proposals). |
 
 <a href="#political-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Proposal resource properties</button></a>
 
@@ -1528,14 +1528,13 @@ Get the complete details of a Political proposal including budgeting metrics, ti
 <div class="endpoint-container">
   <div class="child1">
 
-Generate a signed URL for downloading a Political proposal report in CSV, XLSX, or PDF
-format. 
+Generate a signed URL for downloading a Political proposal report in CSV, XLSX, or PDF format.
 
 The target proposal must currently have status ID <var>1</var> (Converted), <var>3</var> (Expired), <var>4</var> (Failed), or <var>6</var> (Ready). PDF (<var>fileType: 3</var>) is available only for Voter TV+ proposals (<var>objectiveId: 3</var>) with a reach saturation graph.
 
 | Path parameters  |  |
 | ----  | --- |
-| `proposalId` <br /><span class="type-text">integer</span> | Proposal ID. |
+| `proposalId` <br /><span class="type-text">integer</span> | [Proposal ID](#get-list-of-proposals). |
 
 | Query parameters  |  |
 | ----  | --- |
@@ -1596,7 +1595,7 @@ Get a proposal summary including reach/impressions, bid landscape, device graph,
 
 | Path parameters  |  |
 | ----  | --- |
-| `proposalId` <br /><span class="type-text">integer</span> | Proposal ID. |
+| `proposalId` <br /><span class="type-text">integer</span> | [Proposal ID](#get-list-of-proposals). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1986,9 +1985,9 @@ Create a new ready or draft Political plan. A ready plan requires name, details,
 
 A draft plan requires only a name, plus a <var>totalBudget</var> greater than <var>0</var> for Reach forecasting plans (<var>objectiveId: 1</var>); all other fields are optional but validated if present.
 
-:::caution[note]
+:::caution[Note]
 
-The forecasting service decides which targeting and budget combinations can be planned, and there is no fixed list of valid combinations. If it can't plan a ready plan, nothing is created: widen the targeting or change the budget and try again.
+The forecasting service determines which targeting and budget combinations can be planned; there's no fixed list of valid combinations. A ready plan is created only when the forecasting service can generate strategies for its targeting and budget.
 
 :::
 
@@ -2230,7 +2229,7 @@ Update the name of an existing Political plan.
 <div class="endpoint-container">
   <div class="child1">
 
-Delete one or more Political plans by IDs. Associated strategies are also deleted, but proposals and proposed campaigns are NOT deleted.
+Delete one or more Political plans by IDs. Associated strategies are also deleted, but proposals and proposed campaigns aren't deleted.
 
 | Query parameters  |  |
 | ----  | --- |
@@ -2749,11 +2748,11 @@ Use the returned <var>id</var> to estimate reach for a Political plan with [Esti
 <div class="endpoint-container">
   <div class="child1">
 
-Update an existing Custom Voter audience (CVA) detail record with new state IDs, reach value, and an equation string.
+Update an existing CVA detail record with new state IDs, reach value, and an equation string.
 
 | Path parameters  |  |
 | ----  | --- |
-| `cvaId` <br /><span class="type-text">integer</span> | CVA ID. |
+| `cvaId` <br /><span class="type-text">integer</span> | CVA ID from [Create CVA details](#create-cva-details). |
 
 | Request schema |  |
 | ----  | --- |
@@ -2866,7 +2865,7 @@ Estimate the reach for a Political plan based on optional CVA details and target
   </td></tr>
   <tr>
   <td>`blackListedLocation` <br /><span class="type-text">object</span></td>
-  <td>Blacklisted location targeting (same structure as whitelisted).</td>
+  <td>Blacklisted location targeting, with the same properties as <var>whiteListedLocation</var>.</td>
   </tr>
   <tr>
   <td>`device` <br /><span class="type-text">object</span></td>
@@ -2900,7 +2899,7 @@ Estimate the reach for a Political plan based on optional CVA details and target
     </tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory Group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
     </tr>
     </table></details>
   </td></tr>
@@ -2932,7 +2931,7 @@ Estimate the reach for a Political plan based on optional CVA details and target
   </tr>
   <tr>
   <td>`prebidSegments` <br /><span class="type-text">array of integers</span></td>
-  <td>Prebid segment IDs.</td>
+  <td>Pre-bid segment IDs.</td>
   </tr>
   <tr>
   <td>`audienceSegments` <br /><span class="type-text">array of integers</span></td>
@@ -2980,7 +2979,7 @@ Estimate the reach for a Political plan based on optional CVA details and target
     </tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory Group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
     </tr>
     <tr>
     <td>`audienceTypes` <br /><span class="type-text">array of integers</span></td>
@@ -3184,7 +3183,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
   </td></tr>
   <tr>
   <td>`blackListedLocation` <br /><span class="type-text">object</span></td>
-  <td>Blacklisted location targeting (same structure as whitelisted).</td>
+  <td>Blacklisted location targeting, with the same properties as <var>whiteListedLocation</var>.</td>
   </tr>
   <tr>
   <td>`device` <br /><span class="type-text">object</span></td>
@@ -3218,7 +3217,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
     </tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory Group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
     </tr>
     </table></details>
   </td></tr>
@@ -3250,7 +3249,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
   </tr>
   <tr>
   <td>`prebidSegments` <br /><span class="type-text">array of integers</span></td>
-  <td>Prebid segment IDs.</td>
+  <td>Pre-bid segment IDs.</td>
   </tr>
   <tr>
   <td>`audienceSegments` <br /><span class="type-text">array of integers</span></td>
@@ -3298,7 +3297,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
     </tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory Group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
     </tr>
     <tr>
     <td>`audienceTypes` <br /><span class="type-text">array of integers</span></td>
@@ -3574,7 +3573,7 @@ Get the supported parameters for Political plan configuration including CVA and 
 <div class="endpoint-container">
   <div class="child1">
 
-Get the list of available targeting types for Political Planners.
+Get the list of available targeting types for the Political Planner.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3884,7 +3883,7 @@ Get the list of available targeting types for Political Planners.
 <div class="endpoint-container">
   <div class="child1">
 
-Get the list of available strategy types for Political Planners.
+Get the list of available strategy types for the Political Planner.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3960,7 +3959,7 @@ Get the list of available strategy types for Political Planners.
 <div class="endpoint-container">
   <div class="child1">
 
-Get the list of available split types for Political Planners.
+Get the list of available split types for the Political Planner.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -4018,7 +4017,7 @@ Get the list of available split types for Political Planners.
 <div class="endpoint-container">
   <div class="child1">
 
-Get the list of available plan statuses for Political Planners.
+Get the list of available plan statuses for the Political Planner.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
