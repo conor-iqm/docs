@@ -11,13 +11,13 @@ Convert the proposal into an IO and campaigns. The proposal must be in <var>Read
 
 The request returns immediately and the proposal moves to <var>Processing</var> (<var>5</var>) while the IO and campaigns are created in the background. When generation finishes, the proposal moves to <var>Converted</var> (<var>1</var>) and its <var>ioId</var> is set. If generation fails, the proposal moves to <var>Failed</var> (<var>4</var>) and you can retry this step. Use <a href={props.checkHref}>{props.checkStep}</a> to check the result.
 
-The converted proposal doesn't link its proposed campaigns to the campaigns that were created. To find the new campaigns, call [Get basic details of campaigns](/guidelines/campaign-api#get-basic-details-of-campaigns) with the proposal's <var>ioId</var> in <var>ioIdsList</var>, for example <var>&#123;"ioIdsList": [29046]&#125;</var>. The campaigns are created as drafts.
+To find the campaigns created from the proposal, call [Get basic details of campaigns](/guidelines/campaign-api#get-basic-details-of-campaigns) with the proposal's <var>ioId</var> in <var>ioIdsList</var>, for example <var>&#123;"ioIdsList": [29046]&#125;</var>. The campaigns are created as drafts.
 
 Manage the generated IO and campaigns with the [Campaign API](/guidelines/campaign-api).
 
 :::danger
 
-Generating an IO is a one-way step. A converted proposal can't be returned to <var>Ready</var>, and calls that require a <var>Ready</var>, <var>Failed</var>, or <var>Expired</var> proposal, such as editing, downloading, or restoring, no longer work for it.
+Generating an IO is a one-way step. A converted proposal stays in <var>Converted</var> (<var>1</var>) status. Editing, downloading, and restoring apply only to proposals in <var>Ready</var>, <var>Failed</var>, or <var>Expired</var> status.
 
 :::
 

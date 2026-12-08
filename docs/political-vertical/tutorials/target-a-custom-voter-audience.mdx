@@ -40,7 +40,7 @@ To follow this tutorial, the following are required:
 
   * An account on the IQM platform in a Political Workspace
     * See the [Getting started](/getting-started/before-you-begin) section to create an account and request a Client ID and Client Secret.
-    * Planner API requests from a Workspace outside the Political vertical are rejected.
+    * Send Planner API requests from a Workspace in the Political vertical.
 
 <TutorialLogin />
 
@@ -67,7 +67,7 @@ To browse the segment catalog instead of looking up known taxonomy IDs, see [Get
 | Request schema |  |
 | ---- | --- |
 | `taxonomyIds` <br /><span class="type-text">array of strings</span> | Taxonomy IDs of the segments to look up. |
-| `validateTaxonomyIds` <br /><span class="type-text">boolean</span> | Set to <var>true</var> to return an error if any taxonomy ID doesn't exist (default: <var>false</var>). |
+| `validateTaxonomyIds` <br /><span class="type-text">boolean</span> | Whether to validate that every taxonomy ID exists (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -193,7 +193,7 @@ To browse the segment catalog instead of looking up known taxonomy IDs, see [Get
 
 Get the number of voters that match the equation. Use <var>segment_num_voters</var> from the response as the CVA's <var>reach</var> in the next step; IQM stores the reach you send and passes it to the forecasting service without recalculating it.
 
-If <var>state_ids</var> is empty, the response counts no voters, so send the states your segments belong to.
+Send the states your segments belong to in <var>state_ids</var>; voters are counted only in those states.
 
 | Request schema |  |
 | ---- | --- |
@@ -263,7 +263,7 @@ If <var>state_ids</var> is empty, the response counts no voters, so send the sta
 Define the CVA with an equation of the taxonomy IDs from Step 1, and the reach from Step 2.
 
 Equation syntax:
-  * Wrap each segment ID in parentheses
+  * Wrap each taxonomy ID in parentheses
   * Separate segments with <var>|</var> to combine them (OR)
   * Separate groups with <var>&</var> to intersect them (AND)
 
@@ -347,7 +347,7 @@ See [Political Planner resource properties](/political-vertical/planner#politica
 
 :::caution[note]
 
-The forecasting service decides which targeting and budget combinations can be planned, and there is no fixed list of valid combinations. A plausible request can still be rejected (response 422). If this happens, nothing is created: widen the targeting or change the budget and try again.
+The forecasting service decides which targeting and budget combinations it can plan, so there's no fixed list of valid combinations. To give the forecasting service more options, widen the targeting or change the budget.
 
 :::
 

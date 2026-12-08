@@ -27,7 +27,7 @@ The following endpoints are used to find and restore expired proposals, and gene
 
 ## About expired proposals
 
-A Political proposal that isn't converted into an IO becomes <var>Expired</var> (<var>3</var>) after its end date passes, and an IO can't be generated from it. To use an expired proposal again, restore it with new flight dates. A restored proposal returns to <var>Ready</var> (<var>6</var>) status, and you can then generate an IO and campaigns from it.
+A Political proposal that isn't converted into an IO becomes <var>Expired</var> (<var>3</var>) after its end date passes. To generate an IO from an expired proposal, restore it with new flight dates. A restored proposal returns to <var>Ready</var> (<var>6</var>) status, and you can then generate an IO and campaigns from it.
 
 ### More resources
   * [Planner API](/political-vertical/planner) guidelines
@@ -170,7 +170,7 @@ curl -X GET 'https://api.iqm.com/api/v3/plan/political/proposals?statusIds=3&sor
 
 Pass the IDs of the expired proposals from Step 1 with new flight dates to restore them. Restored proposals return to <var>Ready</var> (<var>6</var>) status.
 
-The new flight can be a different length from the original; unlike generating an IO, restoring doesn't require the duration to stay the same. Restoring only works on expired proposals. It isn't an undo for deleting proposals.
+The new flight can be a different length from the original; unlike generating an IO, restoring doesn't require the duration to stay the same. Only proposals in <var>Expired</var> (<var>3</var>) status can be restored.
 
 | Request schema |  |
 | ---- | --- |
