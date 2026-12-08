@@ -131,7 +131,7 @@ Before calling any endpoint, decide who the plan targets and how its campaigns a
 
 <var>audienceBlocks</var> defines the audience. Each block uses one audience selection method, set by <var>audienceSelectionMethodId</var>, and the fields a block needs depend on its method. Use at most one block per method. See [Get audience selection methods list](/healthcare-vertical/planner#get-audience-selection-methods-list).
 
-<table className="targetingRuleTable">
+<table className="targetingRuleTable narrowIdColumn">
 <tr>
 <th>Method</th>
 <th>ID</th>
@@ -857,17 +857,16 @@ The response contains the request fields except <var>objectiveId</var>, plus:
 <div class="endpoint-container">
   <div class="child1">
 
-Save the plan in <var>Ready</var> (<var>6</var>) status using the <var>/proposal/add</var> endpoint. Send the full response <var>data</var> from Step 1 as the request body, with <var>objectiveId</var> set to <var>4</var>, unchanged apart from any budgets and impressions you adjust within their ranges. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. Save the <var>id</var> from the response; it's the <var>planId</var> used in the following steps.
+Save the plan in <var>Ready</var> (<var>6</var>) status using the <var>/proposal/add</var> endpoint. Or, save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint, which saves it in <var>Draft</var> (<var>2</var>) status, skips the budget and campaign checks, and doesn't require audience blocks.
 
-To save an incomplete plan instead, use the <var>/proposal/draft</var> endpoint, which saves it in <var>Draft</var> (<var>2</var>) status, skips the budget and campaign checks, and doesn't require audience blocks.
+Send the full response <var>data</var> from Step 1 as the request body, with <var>objectiveId</var> set to <var>4</var>, unchanged apart from any budgets and impressions you adjust within their ranges. Saving doesn't check that the plan totals match the campaigns, so a modified body is saved as sent. Save the <var>id</var> from the response; it's the <var>planId</var> used in the following steps.
 
 The <var>audienceBlocks</var>, <var>planLevelTargeting</var>, and <var>splitStrategy</var> objects have the same properties as in the [Step 1 request schema](#step-1-generate-campaigns).
 
-<table>
-<tr>
-<th>Request schema</th>
-<th></th>
-</tr>
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Request schema</summary>
+
+<table className="objectProperties">
 <tr>
   <td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
   <td>Plan name, 3 to 100 characters; must be unique in the Workspace.</td>
@@ -1073,6 +1072,7 @@ The <var>audienceBlocks</var>, <var>planLevelTargeting</var>, and <var>splitStra
 <td></td>
 </tr>
 </table>
+</details>
 
 </div><div class="child2">
 
@@ -1255,12 +1255,14 @@ Use this endpoint to:
   * Get the current <var>statusId</var> before editing or publishing the plan
   * Check the result of publishing in Step 5
 
+The response properties below are the ones this tutorial uses. For every field, see the full [HCP Planner resource properties](/healthcare-vertical/planner#hcp-planner-resource-properties).
+
 | Path parameters |  |
 | ---- | --- |
 | `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 2. |
 
 
-The response properties below are the ones this tutorial uses. For every field, see the HCP Planner resource properties.
+
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1364,7 +1366,6 @@ The response properties below are the ones this tutorial uses. For every field, 
 
 </details>
 
-<a href="/healthcare-vertical/planner#hcp-planner-resource-properties"><button className="responsePropertiesButton"><Caret />HCP Planner resource properties</button></a>
 
 </div><div class="child2">
 
@@ -1523,11 +1524,11 @@ Update the plan before publishing it. This step is optional. Send the full plan;
 To edit, get the plan with [Step 3](#step-3-get-plan-details), change the fields you need, and send it back with these changes:
   1. Set <var>planLevelTargeting.inventory.inventoryGroup</var> to <var>null</var>, unless you target inventory groups. Step 3 returns it as an empty object.
   2. For a Ready plan, add <var>minBudget</var> and <var>minImpressions</var> back from the Step 1 response. Step 3 doesn't return them, and they're required.
-  3. Keep <var>id</var> and <var>statusId</var> as Step 3 returned them.
+  3. Keep <var>statusId</var> as Step 3 returned it.
 
 Changing the plan-level <var>frequencyCap</var> or <var>frequencyCapTypeId</var> also updates every campaign.
 
-The request schema is the same as [Step 2](#step-2-create-a-plan), except for the fields in the table below.
+The request schema is the same as [Step 2](#step-2-create-a-plan), except for the fields in the request schema table below.
 
 :::warning
 
@@ -1541,14 +1542,13 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
 | ---- | --- |
 | `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID. |
 
-<table>
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Request schema</summary>
+
+<table className="objectProperties">
 <tr>
-<th>Request schema</th>
-<th></th>
-</tr>
-<tr>
-  <td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
-  <td>Plan ID; must be the same as the <var>planId</var> path parameter, or the request is rejected with <var>id in the request body must match planId in the URL</var>.</td>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>Plan ID. Optional; if sent, must be the same as the <var>planId</var> path parameter.</td>
 </tr>
 <tr>
   <td>`statusId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
@@ -1607,6 +1607,7 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
   <td>Proposed campaigns. Each edit re-creates the campaigns with new <var>id</var> values, so don't store those IDs; publishing does the same. The <var>frequencyCap</var> and <var>frequencyCapTypeId</var> values in each campaign are ignored.</td>
 </tr>
 </table>
+</details>
 
 
 
@@ -1726,7 +1727,9 @@ Plans in <var>Processing</var> (<var>5</var>) or <var>IO Created</var> (<var>7</
 
 Publish the plan to create an IO and campaigns. Send the full plan with its <var>id</var> and current <var>statusId</var>, as in Step 4. Publishing saves the request body first using the same checks as an edit, so the [status echo rule](#step-4-edit-the-plan) applies here too.
 
-The request returns immediately and the plan moves to <var>Processing</var> (<var>5</var>) while the audiences, IO, and campaigns are created in the background. When publishing finishes, the plan moves to <var>IO Created</var> (<var>7</var>) and its <var>ioId</var> is set. If publishing fails, the plan moves to <var>Failed</var> (<var>4</var>) and you can publish it again. The response doesn't include the IO ID: use [Step 3](#step-3-get-plan-details) to check the result. Publishing usually takes under a minute, but can take longer; poll Step 3 every few seconds. It has finished successfully when <var>statusId</var> is <var>7</var>, <var>ioId</var> is greater than <var>0</var>, and every campaign's <var>campaignId</var> is greater than <var>0</var>.
+The request returns immediately and the plan moves to <var>Processing</var> (<var>5</var>) while the audiences, IO, and campaigns are created in the background. When publishing finishes, the plan moves to <var>IO Created</var> (<var>7</var>) and its <var>ioId</var> is set. If publishing fails, the plan moves to <var>Failed</var> (<var>4</var>) and you can publish it again. 
+
+The response doesn't include the IO ID: use [Step 3](#step-3-get-plan-details) to check the result. Publishing usually takes under a minute, but can take longer. It has finished successfully when <var>statusId</var> is <var>7</var>, <var>ioId</var> is greater than <var>0</var>, and every campaign's <var>campaignId</var> is greater than <var>0</var>.
 
 The campaigns are created as drafts. They don't run until creatives are attached and the campaigns are approved.
 
