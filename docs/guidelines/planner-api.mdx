@@ -17,9 +17,9 @@ import ApiHeaders from '@site/docs/_partials/common/api-headers.mdx';
 
 The Planner API allows you to draft an ad strategy proposal that meets an Advertiser's requirements while also achieving campaign goals.
 
-Planner proposals offer insight summaries for reach and impression parameters that can then be applied to campaigns to pre-optimize their success. The Planner API can also apply audience and targeting details to a campaign. 
+Planner proposals offer insight summaries for reach and impression parameters that can then be applied to campaigns to pre-optimize their success. The Planner API can also apply audience and targeting details to a campaign.
 
-Once a proposal is drafted, the Planner API can generate an insertion order and campaign while also validating the proposal details. 
+Once a proposal is drafted, the Planner API can generate an insertion order and campaign while also validating the proposal details.
 
 This page covers the common endpoints and methods associated with the Planner API.
 
@@ -73,7 +73,7 @@ Get proposal details by ID.
 </tr>
 <tr>
 <td>`endTime` <br /><span class="type-text">integer</span></td>
-<td>Unix epoch timestamp (in milliseconds) of end time. </td>
+<td>Unix epoch timestamp (in milliseconds) of end time.</td>
 </tr>
 <tr>
 <td>`status` <br /><span class="type-text">integer</span></td>
@@ -109,7 +109,7 @@ Get proposal details by ID.
 </tr>
 <tr>
 <td>`politicalAdvertiserId` <br /><span class="type-text">integer</span></td>
-<td>Political advertiser ID.</td>
+<td>Political Advertiser ID.</td>
 </tr>
 <tr>
 <td>`owId` <br /><span class="type-text">integer</span></td>
@@ -142,7 +142,7 @@ Get proposal details by ID.
     </tr>
     <tr>
     <td>`endTime` <br /><span class="type-text">integer</span></td>
-    <td>Unix epoch timestamp (in milliseconds) of end time. </td>
+    <td>Unix epoch timestamp (in milliseconds) of end time.</td>
   </tr>
   <tr>
   <td>`strategy` <br /><span class="type-text">string</span></td>
@@ -206,7 +206,7 @@ Get proposal details by ID.
 </tr>
 <tr>
 <td>`marginValue` <br /><span class="type-text">number</span></td>
-<td>Margin percentage applied on top of base CPM, not a currency amount (range: 0-100). Returned only for users with workspace or admin organization access.</td>
+<td>Margin percentage applied on top of base CPM, not a currency amount (range: 0-100). Returned only for users with Workspace or admin Organization access.</td>
 </tr>
 <tr>
 <td>`proposalTargeting` <br /><span class="type-text">object</span></td>
@@ -232,35 +232,35 @@ Get proposal details by ID.
   </tr>
     <tr>
     <td>`states`<br /><span class="type-text">array of integers</span></td>
-    <td>[States ID](/guidelines/master-api#get-state-segment).</td>
+    <td>[State IDs](/guidelines/master-api#get-state-segment).</td>
   </tr>
   <tr>
     <td>`dma`<br /><span class="type-text">array of integers</span></td>
-    <td>[DMA ID](/guidelines/master-api#get-dma-code-segment).</td>
+    <td>[DMA IDs](/guidelines/master-api#get-dma-code-segment).</td>
   </tr>
   <tr>
     <td>`city`<br /><span class="type-text">array of integers</span></td>
-    <td>[City ID](/guidelines/master-api#get-city-segment).</td>
+    <td>[City IDs](/guidelines/master-api#get-city-segment).</td>
   </tr>
   <tr>
     <td>`county`<br /><span class="type-text">array of integers</span></td>
-    <td>[County ID](/guidelines/master-api#get-county-segment).</td>
+    <td>[County IDs](/guidelines/master-api#get-county-segment).</td>
   </tr>
   <tr>
     <td>`congressionalDistricts`<br /><span class="type-text">array of integers</span></td>
-    <td>[Congressional district ID](/guidelines/master-api#get-congressional-district-segment).</td>
+    <td>[Congressional district IDs](/guidelines/master-api#get-congressional-district-segment).</td>
   </tr>
   <tr>
     <td>`stateHouse`<br /><span class="type-text">array of integers</span></td>
-    <td>[State house ID](/guidelines/master-api#get-house-district-segment).</td>
+    <td>[House district IDs](/guidelines/master-api#get-house-district-segment).</td>
   </tr>
   <tr>
     <td>`stateSenate`<br /><span class="type-text">array of integers</span></td>
-    <td>[State senate ID](/guidelines/master-api#get-senate-district-segment).</td>
+    <td>[Senate district IDs](/guidelines/master-api#get-senate-district-segment).</td>
   </tr>
   <tr>
     <td>`zipCodes`<br /><span class="type-text">string</span></td>
-    <td>Comma separated [zip code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
+    <td>Comma-separated [ZIP code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
   </tr>
     <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -268,7 +268,7 @@ Get proposal details by ID.
   </tr>
     <tr>
     <td>`locationAdvanceTargeted` <br /><span class="type-text">array of integers</span></td>
-    <td>Location type IDs to split into separate campaigns: <var>302</var> (state), <var>303</var> (county), <var>304</var> (city), <var>305</var> (zip code), <var>306</var> (congressional district), <var>307</var> (state senate), <var>308</var> (state house), or <var>309</var> (DMA). Each type must also be targeted in this location object.</td>
+    <td>Location type IDs to split into separate campaigns: <var>302</var> (state), <var>303</var> (county), <var>304</var> (city), <var>305</var> (ZIP code), <var>306</var> (congressional district), <var>307</var> (state senate), <var>308</var> (state house), or <var>309</var> (DMA). Each type must also be targeted in this location object.</td>
   </tr>
   </table></details>
   </td>
@@ -285,7 +285,7 @@ Get proposal details by ID.
   <table className="objectProperties">
   <tr>
     <td>`audienceSegmentIds`<br /><span class="type-text">array of integers</span></td>
-    <td>Audience segment ID.</td>
+    <td>Audience segment IDs.</td>
   </tr>
   <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -305,7 +305,7 @@ Get proposal details by ID.
   <table className="objectProperties">
   <tr>
     <td>`creativeTypeIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type ID](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
   </tr>
   <tr>
     <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
@@ -334,18 +334,18 @@ Get proposal details by ID.
       <table className="objectProperties">
       <tr>
         <td>`iabCategories`<br /><span class="type-text">array of integers</span></td>
-        <td>[IAB category ID](/guidelines/master-api#get-publisher-ad-categories).</td>
+        <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
       </tr>
       <tr>
         <td>`exchanges`<br /><span class="type-text">array of integers</span></td>
-        <td>[Exchange ID](/guidelines/master-api#get-exchanges).</td>
+        <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
       </tr>
       </table></details>
       </td>
   </tr>
   <tr>
     <td>`inventoryGroupIds`<br /><span class="type-text">array of integers</span></td>
-    <td>Inventory group ID.</td>
+    <td>Inventory group IDs.</td>
   </tr>
   <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -621,11 +621,11 @@ A proposal <var>id</var> can be used in the [Get proposal details by ID](#get-pr
 
 | Query parameters | |
 | --- | --- |
-| `statusIds` <br /><span class="type-text">string</span> | Comma separated [status IDs](#proposal-status-list) to filter by. <br /><EnumWidget values={proposalStatus} /> |
+| `statusIds` <br /><span class="type-text">string</span> | Comma-separated [status IDs](#proposal-status-list) to filter by. <br /><EnumWidget values={proposalStatus} /> |
 | `searchField` <br /><span class="type-text">string</span> | Search by proposal ID, name, or creator name. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries per page. Must be at least <var>1</var>, default: <var>20</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number. Must be at least <var>1</var>, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sort by field. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>-id</var>. <br />Supported values: <var>id</var>, <var>name</var>, <var>createdBy</var>, <var>createdOn</var>, <var>startDate</var>, <var>endDate</var>, <var>impression</var>, <var>reach</var>, <var>budget</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Field to sort by. Prefix with a plus (+) sign for ascending order or a minus (-) sign for descending order, default: <var>-id</var>. <br />Supported values: <var>id</var>, <var>name</var>, <var>createdBy</var>, <var>createdOn</var>, <var>startDate</var>, <var>endDate</var>, <var>impression</var>, <var>reach</var>, <var>budget</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -681,7 +681,7 @@ A proposal <var>id</var> can be used in the [Get proposal details by ID](#get-pr
 </tr>
 <tr>
 <td>`endDate` <br /><span class="type-text">integer</span></td>
-<td>Unix epoch timestamp (in milliseconds) of end date. </td>
+<td>Unix epoch timestamp (in milliseconds) of end date.</td>
 </tr>
 <tr>
 <td>`createdBy` <br /><span class="type-text">string</span></td>
@@ -788,7 +788,7 @@ A proposal <var>id</var> can be used in the [Get proposal details by ID](#get-pr
 <div class="endpoint-container">
   <div class="child1">
 
-Get summary of maximum reach and impressions for different targeting parameters in a proposal based on statistics and historical serving data. 
+Get a summary of maximum reach and impressions for different targeting parameters in a proposal based on statistics and historical serving data.
 
 <table>
 <th>Request schema</th>
@@ -811,35 +811,35 @@ Get summary of maximum reach and impressions for different targeting parameters 
   </tr>
     <tr>
     <td>`states`<br /><span class="type-text">array of integers</span></td>
-    <td>[States ID](/guidelines/master-api#get-state-segment).</td>
+    <td>[State IDs](/guidelines/master-api#get-state-segment).</td>
   </tr>
   <tr>
     <td>`dma`<br /><span class="type-text">array of integers</span></td>
-    <td>[DMA ID](/guidelines/master-api#get-dma-code-segment).</td>
+    <td>[DMA IDs](/guidelines/master-api#get-dma-code-segment).</td>
   </tr>
   <tr>
     <td>`city`<br /><span class="type-text">array of integers</span></td>
-    <td>[City ID](/guidelines/master-api#get-city-segment).</td>
+    <td>[City IDs](/guidelines/master-api#get-city-segment).</td>
   </tr>
   <tr>
     <td>`county`<br /><span class="type-text">array of integers</span></td>
-    <td>[County ID](/guidelines/master-api#get-county-segment).</td>
+    <td>[County IDs](/guidelines/master-api#get-county-segment).</td>
   </tr>
   <tr>
     <td>`congressionalDistricts`<br /><span class="type-text">array of integers</span></td>
-    <td>[Congressional district ID](/guidelines/master-api#get-congressional-district-segment).</td>
+    <td>[Congressional district IDs](/guidelines/master-api#get-congressional-district-segment).</td>
   </tr>
   <tr>
     <td>`stateHouse`<br /><span class="type-text">array of integers</span></td>
-    <td>[State house ID](/guidelines/master-api#get-house-district-segment).</td>
+    <td>[House district IDs](/guidelines/master-api#get-house-district-segment).</td>
   </tr>
   <tr>
     <td>`stateSenate`<br /><span class="type-text">array of integers</span></td>
-    <td>[State senate ID](/guidelines/master-api#get-senate-district-segment).</td>
+    <td>[Senate district IDs](/guidelines/master-api#get-senate-district-segment).</td>
   </tr>
   <tr>
     <td>`zipCodes`<br /><span class="type-text">string</span></td>
-    <td>Comma separated [zip code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
+    <td>Comma-separated [ZIP code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
   </tr>
   </table></details>
   </td>
@@ -856,7 +856,7 @@ Get summary of maximum reach and impressions for different targeting parameters 
   <table className="objectProperties">
   <tr>
     <td>`audienceSegmentIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Audience segment ID](/guidelines/audience-api#audience-details-list).</td>
+    <td>[Audience segment IDs](/guidelines/audience-api#audience-details-list).</td>
   </tr>
   </table></details>
   </td>
@@ -897,18 +897,18 @@ Get summary of maximum reach and impressions for different targeting parameters 
       <table className="objectProperties">
       <tr>
         <td>`iabCategories`<br /><span class="type-text">array of integers</span></td>
-        <td>[IAB category ID](/guidelines/master-api#get-publisher-ad-categories).</td>
+        <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
       </tr>
       <tr>
         <td>`exchanges`<br /><span class="type-text">array of integers</span></td>
-        <td>[Exchange ID](/guidelines/master-api#get-exchanges).</td>
+        <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
       </tr>
       </table></details>
       </td>
   </tr>
   <tr>
     <td>`inventoryGroupIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory group ID](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
   </tr>
   </table></details>
   </td>
@@ -1105,7 +1105,7 @@ Get summary of maximum reach and impressions for different targeting parameters 
 <div class="endpoint-container">
   <div class="child1">
 
-Get summary of impressions distribution for different device types targeted in a proposal.
+Get a summary of impressions distribution for different device types targeted in a proposal.
 
 <table>
 <th>Request schema</th>
@@ -1128,35 +1128,35 @@ Get summary of impressions distribution for different device types targeted in a
   </tr>
     <tr>
     <td>`states`<br /><span class="type-text">array of integers</span></td>
-    <td>[States ID](/guidelines/master-api#get-state-segment).</td>
+    <td>[State IDs](/guidelines/master-api#get-state-segment).</td>
   </tr>
   <tr>
     <td>`dma`<br /><span class="type-text">array of integers</span></td>
-    <td>[DMA ID](/guidelines/master-api#get-dma-code-segment).</td>
+    <td>[DMA IDs](/guidelines/master-api#get-dma-code-segment).</td>
   </tr>
   <tr>
     <td>`city`<br /><span class="type-text">array of integers</span></td>
-    <td>[City ID](/guidelines/master-api#get-city-segment).</td>
+    <td>[City IDs](/guidelines/master-api#get-city-segment).</td>
   </tr>
   <tr>
     <td>`county`<br /><span class="type-text">array of integers</span></td>
-    <td>[County ID](/guidelines/master-api#get-county-segment).</td>
+    <td>[County IDs](/guidelines/master-api#get-county-segment).</td>
   </tr>
   <tr>
     <td>`congressionalDistricts`<br /><span class="type-text">array of integers</span></td>
-    <td>[Congressional district ID](/guidelines/master-api#get-congressional-district-segment).</td>
+    <td>[Congressional district IDs](/guidelines/master-api#get-congressional-district-segment).</td>
   </tr>
   <tr>
     <td>`stateHouse`<br /><span class="type-text">array of integers</span></td>
-    <td>[State house ID](/guidelines/master-api#get-house-district-segment).</td>
+    <td>[House district IDs](/guidelines/master-api#get-house-district-segment).</td>
   </tr>
   <tr>
     <td>`stateSenate`<br /><span class="type-text">array of integers</span></td>
-    <td>[State senate ID](/guidelines/master-api#get-senate-district-segment).</td>
+    <td>[Senate district IDs](/guidelines/master-api#get-senate-district-segment).</td>
   </tr>
   <tr>
     <td>`zipCodes`<br /><span class="type-text">string</span></td>
-    <td>Comma separated [zip code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
+    <td>Comma-separated [ZIP code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
   </tr>
   </table></details>
   </td>
@@ -1173,7 +1173,7 @@ Get summary of impressions distribution for different device types targeted in a
   <table className="objectProperties">
   <tr>
     <td>`audienceSegmentIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Audience segment ID](/guidelines/audience-api#audience-details-list).</td>
+    <td>[Audience segment IDs](/guidelines/audience-api#audience-details-list).</td>
   </tr>
   </table></details>
   </td>
@@ -1214,18 +1214,18 @@ Get summary of impressions distribution for different device types targeted in a
       <table className="objectProperties">
       <tr>
         <td>`iabCategories`<br /><span class="type-text">array of integers</span></td>
-        <td>[IAB category ID](/guidelines/master-api#get-publisher-ad-categories).</td>
+        <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
       </tr>
       <tr>
         <td>`exchanges`<br /><span class="type-text">array of integers</span></td>
-        <td>[Exchange ID](/guidelines/master-api#get-exchanges).</td>
+        <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
       </tr>
       </table></details>
       </td>
   </tr>
   <tr>
     <td>`inventoryGroupIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory group ID](/guidelines/master-api#get-inventory).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
   </tr>
   </table></details>
   </td>
@@ -1257,7 +1257,7 @@ Get summary of impressions distribution for different device types targeted in a
 <table className="objectProperties">
 <tr>
 <td>`deviceTypes` <br /><span class="type-text">array of objects</span></td>
-<td>Device types details.</td>
+<td>Device type details.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -1458,7 +1458,7 @@ Get summary of impressions distribution for different device types targeted in a
 <div class="endpoint-container">
   <div class="child1">
 
-Get summary of impressions distribution for different channel types targeted in a proposal.
+Get a summary of impressions distribution for different channel types targeted in a proposal.
 
 <table>
 <th>Request schema</th>
@@ -1481,35 +1481,35 @@ Get summary of impressions distribution for different channel types targeted in 
   </tr>
     <tr>
     <td>`states`<br /><span class="type-text">array of integers</span></td>
-    <td>[States ID](/guidelines/master-api#get-state-segment).</td>
+    <td>[State IDs](/guidelines/master-api#get-state-segment).</td>
   </tr>
   <tr>
     <td>`dma`<br /><span class="type-text">array of integers</span></td>
-    <td>[DMA ID](/guidelines/master-api#get-dma-code-segment).</td>
+    <td>[DMA IDs](/guidelines/master-api#get-dma-code-segment).</td>
   </tr>
   <tr>
     <td>`city`<br /><span class="type-text">array of integers</span></td>
-    <td>[City ID](/guidelines/master-api#get-city-segment).</td>
+    <td>[City IDs](/guidelines/master-api#get-city-segment).</td>
   </tr>
   <tr>
     <td>`county`<br /><span class="type-text">array of integers</span></td>
-    <td>[County ID](/guidelines/master-api#get-county-segment).</td>
+    <td>[County IDs](/guidelines/master-api#get-county-segment).</td>
   </tr>
   <tr>
     <td>`congressionalDistricts`<br /><span class="type-text">array of integers</span></td>
-    <td>[Congressional district ID](/guidelines/master-api#get-congressional-district-segment).</td>
+    <td>[Congressional district IDs](/guidelines/master-api#get-congressional-district-segment).</td>
   </tr>
   <tr>
     <td>`stateHouse`<br /><span class="type-text">array of integers</span></td>
-    <td>[State house ID](/guidelines/master-api#get-house-district-segment).</td>
+    <td>[House district IDs](/guidelines/master-api#get-house-district-segment).</td>
   </tr>
   <tr>
     <td>`stateSenate`<br /><span class="type-text">array of integers</span></td>
-    <td>[State senate ID](/guidelines/master-api#get-senate-district-segment).</td>
+    <td>[Senate district IDs](/guidelines/master-api#get-senate-district-segment).</td>
   </tr>
   <tr>
     <td>`zipCodes`<br /><span class="type-text">string</span></td>
-    <td>Comma separated [zip code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
+    <td>Comma-separated [ZIP code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
   </tr>
   </table></details>
   </td>
@@ -1526,7 +1526,7 @@ Get summary of impressions distribution for different channel types targeted in 
   <table className="objectProperties">
   <tr>
     <td>`audienceSegmentIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Audience segment ID](/guidelines/audience-api#audience-details-list).</td>
+    <td>[Audience segment IDs](/guidelines/audience-api#audience-details-list).</td>
   </tr>
   </table></details>
   </td>
@@ -1567,18 +1567,18 @@ Get summary of impressions distribution for different channel types targeted in 
       <table className="objectProperties">
       <tr>
         <td>`iabCategories`<br /><span class="type-text">array of integers</span></td>
-        <td>[IAB category ID](/guidelines/master-api#get-publisher-ad-categories).</td>
+        <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
       </tr>
       <tr>
         <td>`exchanges`<br /><span class="type-text">array of integers</span></td>
-        <td>[Exchange ID](/guidelines/master-api#get-exchanges).</td>
+        <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
       </tr>
       </table></details>
       </td>
   </tr>
   <tr>
     <td>`inventoryGroupIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory group ID](/guidelines/master-api#get-inventory).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
   </tr>
   </table></details>
   </td>
@@ -1610,7 +1610,7 @@ Get summary of impressions distribution for different channel types targeted in 
 <table className="objectProperties">
 <tr>
 <td>`channelTypes` <br /><span class="type-text">array of objects</span></td>
-<td>Channel types details.</td>
+<td>Channel type details.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -1811,7 +1811,7 @@ Get summary of impressions distribution for different channel types targeted in 
 <div class="endpoint-container">
   <div class="child1">
 
-Get summary of impressions distribution for different bid landscapes targeted in a proposal.
+Get a summary of impressions distribution for different bid landscapes targeted in a proposal.
 
 <table>
 <th>Request schema</th>
@@ -1834,35 +1834,35 @@ Get summary of impressions distribution for different bid landscapes targeted in
   </tr>
     <tr>
     <td>`states`<br /><span class="type-text">array of integers</span></td>
-    <td>[States ID](/guidelines/master-api#get-state-segment).</td>
+    <td>[State IDs](/guidelines/master-api#get-state-segment).</td>
   </tr>
   <tr>
     <td>`dma`<br /><span class="type-text">array of integers</span></td>
-    <td>[DMA ID](/guidelines/master-api#get-dma-code-segment).</td>
+    <td>[DMA IDs](/guidelines/master-api#get-dma-code-segment).</td>
   </tr>
   <tr>
     <td>`city`<br /><span class="type-text">array of integers</span></td>
-    <td>[City ID](/guidelines/master-api#get-city-segment).</td>
+    <td>[City IDs](/guidelines/master-api#get-city-segment).</td>
   </tr>
   <tr>
     <td>`county`<br /><span class="type-text">array of integers</span></td>
-    <td>[County ID](/guidelines/master-api#get-county-segment).</td>
+    <td>[County IDs](/guidelines/master-api#get-county-segment).</td>
   </tr>
   <tr>
     <td>`congressionalDistricts`<br /><span class="type-text">array of integers</span></td>
-    <td>[Congressional district ID](/guidelines/master-api#get-congressional-district-segment).</td>
+    <td>[Congressional district IDs](/guidelines/master-api#get-congressional-district-segment).</td>
   </tr>
   <tr>
     <td>`stateHouse`<br /><span class="type-text">array of integers</span></td>
-    <td>[State house ID](/guidelines/master-api#get-house-district-segment).</td>
+    <td>[House district IDs](/guidelines/master-api#get-house-district-segment).</td>
   </tr>
   <tr>
     <td>`stateSenate`<br /><span class="type-text">array of integers</span></td>
-    <td>[State senate ID](/guidelines/master-api#get-senate-district-segment).</td>
+    <td>[Senate district IDs](/guidelines/master-api#get-senate-district-segment).</td>
   </tr>
   <tr>
     <td>`zipCodes`<br /><span class="type-text">string</span></td>
-    <td>Comma separated [zip code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
+    <td>Comma-separated [ZIP code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
   </tr>
   </table></details>
   </td>
@@ -1879,7 +1879,7 @@ Get summary of impressions distribution for different bid landscapes targeted in
   <table className="objectProperties">
   <tr>
     <td>`audienceSegmentIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Audience segment ID](/guidelines/audience-api#audience-details-list).</td>
+    <td>[Audience segment IDs](/guidelines/audience-api#audience-details-list).</td>
   </tr>
   </table></details>
   </td>
@@ -1920,18 +1920,18 @@ Get summary of impressions distribution for different bid landscapes targeted in
       <table className="objectProperties">
       <tr>
         <td>`iabCategories`<br /><span class="type-text">array of integers</span></td>
-        <td>[IAB category ID](/guidelines/master-api#get-publisher-ad-categories).</td>
+        <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
       </tr>
       <tr>
         <td>`exchanges`<br /><span class="type-text">array of integers</span></td>
-        <td>[Exchange ID](/guidelines/master-api#get-exchanges).</td>
+        <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
       </tr>
       </table></details>
       </td>
   </tr>
   <tr>
     <td>`inventoryGroupIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory group ID](/guidelines/master-api#get-inventory).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
   </tr>
   </table></details>
   </td>
@@ -2185,7 +2185,7 @@ Get summary of impressions distribution for different bid landscapes targeted in
 <div class="endpoint-container">
   <div class="child1">
 
-Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var>, <var>converted</var>, or <var>expired</var>.
+Get a download URL for a proposal. The proposal must be in <var>ready</var>, <var>failed</var>, <var>converted</var>, or <var>expired</var> status.
 
 | Path parameters | |
 | --- | --- |
@@ -2261,7 +2261,7 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
 </tr>
 <tr>
 <td>`margin` <br /><span class="type-text">number</span></td>
-<td>Margin percentage applied on top of base CPM, not a currency amount, valid range: 0-100. Only users with workspace organization access can set it.</td>
+<td>Margin percentage applied on top of base CPM, not a currency amount. Valid range: 0-100. Only users with Workspace Organization access can set it.</td>
 </tr>
 <tr>
 <td>`location` <br /><span class="type-text">object</span></td>
@@ -2278,35 +2278,35 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
   </tr>
     <tr>
     <td>`states`<br /><span class="type-text">array of integers</span></td>
-    <td>[States ID](/guidelines/master-api#get-state-segment).</td>
+    <td>[State IDs](/guidelines/master-api#get-state-segment).</td>
   </tr>
   <tr>
     <td>`dma`<br /><span class="type-text">array of integers</span></td>
-    <td>[DMA ID](/guidelines/master-api#get-dma-code-segment).</td>
+    <td>[DMA IDs](/guidelines/master-api#get-dma-code-segment).</td>
   </tr>
   <tr>
     <td>`city`<br /><span class="type-text">array of integers</span></td>
-    <td>[City ID](/guidelines/master-api#get-city-segment).</td>
+    <td>[City IDs](/guidelines/master-api#get-city-segment).</td>
   </tr>
   <tr>
     <td>`county`<br /><span class="type-text">array of integers</span></td>
-    <td>[County ID](/guidelines/master-api#get-county-segment).</td>
+    <td>[County IDs](/guidelines/master-api#get-county-segment).</td>
   </tr>
   <tr>
     <td>`congressionalDistricts`<br /><span class="type-text">array of integers</span></td>
-    <td>[Congressional district ID](/guidelines/master-api#get-congressional-district-segment).</td>
+    <td>[Congressional district IDs](/guidelines/master-api#get-congressional-district-segment).</td>
   </tr>
   <tr>
     <td>`stateHouse`<br /><span class="type-text">array of integers</span></td>
-    <td>[State house ID](/guidelines/master-api#get-house-district-segment).</td>
+    <td>[House district IDs](/guidelines/master-api#get-house-district-segment).</td>
   </tr>
   <tr>
     <td>`stateSenate`<br /><span class="type-text">array of integers</span></td>
-    <td>[State senate ID](/guidelines/master-api#get-senate-district-segment).</td>
+    <td>[Senate district IDs](/guidelines/master-api#get-senate-district-segment).</td>
   </tr>
   <tr>
     <td>`zipCodes`<br /><span class="type-text">string</span></td>
-    <td>Comma separated [zip code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
+    <td>Comma-separated [ZIP code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
   </tr>
     <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -2314,7 +2314,7 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
   </tr>
     <tr>
     <td>`locationAdvanceTargeted` <br /><span class="type-text">array of integers</span></td>
-    <td>Location type IDs to split into separate campaigns: <var>302</var> (state), <var>303</var> (county), <var>304</var> (city), <var>305</var> (zip code), <var>306</var> (congressional district), <var>307</var> (state senate), <var>308</var> (state house), or <var>309</var> (DMA). Each type must also be targeted in this location object.</td>
+    <td>Location type IDs to split into separate campaigns: <var>302</var> (state), <var>303</var> (county), <var>304</var> (city), <var>305</var> (ZIP code), <var>306</var> (congressional district), <var>307</var> (state senate), <var>308</var> (state house), or <var>309</var> (DMA). Each type must also be targeted in this location object.</td>
   </tr>
   </table></details>
   </td>
@@ -2331,7 +2331,7 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
   <table className="objectProperties">
   <tr>
     <td>`audienceSegmentIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Audience segment ID](/guidelines/audience-api#audience-details-list). Up to 100 IDs.</td>
+    <td>[Audience segment IDs](/guidelines/audience-api#audience-details-list). Up to 100 IDs.</td>
   </tr>
   <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -2351,7 +2351,7 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
   <table className="objectProperties">
   <tr>
     <td>`creativeTypeIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type ID](/guidelines/creative-api/#get-creative-types-list). Required unless <var>id</var> is sent. <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list). Required unless <var>id</var> is sent. <br /><EnumWidget values={creativeTypes} /></td>
   </tr>
   <tr>
     <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
@@ -2380,18 +2380,18 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
       <table className="objectProperties">
       <tr>
         <td>`iabCategories`<br /><span class="type-text">array of integers</span></td>
-        <td>[IAB category ID](/guidelines/master-api#get-publisher-ad-categories).</td>
+        <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
       </tr>
       <tr>
         <td>`exchanges`<br /><span class="type-text">array of integers</span></td>
-        <td>[Exchange ID](/guidelines/master-api#get-exchanges).</td>
+        <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
       </tr>
       </table></details>
       </td>
   </tr>
   <tr>
     <td>`inventoryGroupIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory group ID](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
   </tr>
   <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -2588,7 +2588,7 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
 </tr>
 <tr>
 <td>`margin` <br /><span class="type-text">number</span></td>
-<td>Margin percentage applied on top of base CPM, not a currency amount, valid range: 0-100. Only users with workspace organization access can set it.</td>
+<td>Margin percentage applied on top of base CPM, not a currency amount. Valid range: 0-100. Only users with Workspace Organization access can set it.</td>
 </tr>
 <tr>
 <td>`location` <br /><span class="type-text">object</span></td>
@@ -2605,35 +2605,35 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
   </tr>
     <tr>
     <td>`states`<br /><span class="type-text">array of integers</span></td>
-    <td>[States ID](/guidelines/master-api#get-state-segment).</td>
+    <td>[State IDs](/guidelines/master-api#get-state-segment).</td>
   </tr>
   <tr>
     <td>`dma`<br /><span class="type-text">array of integers</span></td>
-    <td>[DMA ID](/guidelines/master-api#get-dma-code-segment).</td>
+    <td>[DMA IDs](/guidelines/master-api#get-dma-code-segment).</td>
   </tr>
   <tr>
     <td>`city`<br /><span class="type-text">array of integers</span></td>
-    <td>[City ID](/guidelines/master-api#get-city-segment).</td>
+    <td>[City IDs](/guidelines/master-api#get-city-segment).</td>
   </tr>
   <tr>
     <td>`county`<br /><span class="type-text">array of integers</span></td>
-    <td>[County ID](/guidelines/master-api#get-county-segment).</td>
+    <td>[County IDs](/guidelines/master-api#get-county-segment).</td>
   </tr>
   <tr>
     <td>`congressionalDistricts`<br /><span class="type-text">array of integers</span></td>
-    <td>[Congressional district ID](/guidelines/master-api#get-congressional-district-segment).</td>
+    <td>[Congressional district IDs](/guidelines/master-api#get-congressional-district-segment).</td>
   </tr>
   <tr>
     <td>`stateHouse`<br /><span class="type-text">array of integers</span></td>
-    <td>[State house ID](/guidelines/master-api#get-house-district-segment).</td>
+    <td>[House district IDs](/guidelines/master-api#get-house-district-segment).</td>
   </tr>
   <tr>
     <td>`stateSenate`<br /><span class="type-text">array of integers</span></td>
-    <td>[State senate ID](/guidelines/master-api#get-senate-district-segment).</td>
+    <td>[Senate district IDs](/guidelines/master-api#get-senate-district-segment).</td>
   </tr>
   <tr>
     <td>`zipCodes`<br /><span class="type-text">string</span></td>
-    <td>Comma separated [zip code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
+    <td>Comma-separated [ZIP code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
   </tr>
     <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -2641,7 +2641,7 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
   </tr>
     <tr>
     <td>`locationAdvanceTargeted` <br /><span class="type-text">array of integers</span></td>
-    <td>Location type IDs to split into separate campaigns: <var>302</var> (state), <var>303</var> (county), <var>304</var> (city), <var>305</var> (zip code), <var>306</var> (congressional district), <var>307</var> (state senate), <var>308</var> (state house), or <var>309</var> (DMA). Each type must also be targeted in this location object.</td>
+    <td>Location type IDs to split into separate campaigns: <var>302</var> (state), <var>303</var> (county), <var>304</var> (city), <var>305</var> (ZIP code), <var>306</var> (congressional district), <var>307</var> (state senate), <var>308</var> (state house), or <var>309</var> (DMA). Each type must also be targeted in this location object.</td>
   </tr>
   </table></details>
   </td>
@@ -2658,7 +2658,7 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
   <table className="objectProperties">
   <tr>
     <td>`audienceSegmentIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Audience segment ID](/guidelines/audience-api#audience-details-list). Up to 100 IDs.</td>
+    <td>[Audience segment IDs](/guidelines/audience-api#audience-details-list). Up to 100 IDs.</td>
   </tr>
   <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -2678,7 +2678,7 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
   <table className="objectProperties">
   <tr>
     <td>`creativeTypeIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type ID](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
   </tr>
   <tr>
     <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
@@ -2707,18 +2707,18 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
       <table className="objectProperties">
       <tr>
         <td>`iabCategories`<br /><span class="type-text">array of integers</span></td>
-        <td>[IAB category ID](/guidelines/master-api#get-publisher-ad-categories).</td>
+        <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
       </tr>
       <tr>
         <td>`exchanges`<br /><span class="type-text">array of integers</span></td>
-        <td>[Exchange ID](/guidelines/master-api#get-exchanges).</td>
+        <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
       </tr>
       </table></details>
       </td>
   </tr>
   <tr>
     <td>`inventoryGroupIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory group ID](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
   </tr>
   <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -2738,7 +2738,7 @@ Get download URL for proposals with statuses: <var>ready</var>, <var>failed</var
   <table className="objectProperties">
   <tr>
     <td>`deviceTypesTargetedIds`<br /><span class="type-text">array of integers</span></td>
-    <td>Device types targeted ID.</td>
+    <td>Targeted [device type IDs](/guidelines/master-api#get-device-type).</td>
   </tr>
    <tr>
     <td>`channelTypesTargetedIds`<br /><span class="type-text">array of integers</span></td>
@@ -2909,7 +2909,7 @@ Update proposal details. The target proposal must be in <var>ready</var> or <var
 </tr>
 <tr>
 <td>`proposalEndTime` <br /><span class="type-text">integer</span></td>
-<td>Unix epoch timestamp (in milliseconds) of end time. </td>
+<td>Unix epoch timestamp (in milliseconds) of end time.</td>
 </tr>
 <tr>
 <td>`politicalAdvertiserId` <br /><span class="type-text">integer</span></td>
@@ -2970,7 +2970,7 @@ Update proposal details. The target proposal must be in <var>ready</var> or <var
   </tr>
   <tr>
     <td>`endTime`<br /><span class="type-text">integer</span></td>
-    <td>Unix epoch timestamp (in milliseconds) of end time. </td>
+    <td>Unix epoch timestamp (in milliseconds) of end time.</td>
   </tr>
   <tr>
     <td>`reach`<br /><span class="type-text">integer</span></td>
@@ -3100,7 +3100,7 @@ Update proposal details. The target proposal must be in <var>ready</var> or <var
 <div class="endpoint-container">
   <div class="child1">
 
-Update draft proposal details. 
+Update draft proposal details.
 
 | Path parameters | |
 | --- | --- |
@@ -3130,7 +3130,7 @@ Update draft proposal details.
 </tr>
 <tr>
 <td>`margin` <br /><span class="type-text">number</span></td>
-<td>Margin percentage applied on top of base CPM, not a currency amount, valid range: 0-100. Only users with workspace organization access can set it.</td>
+<td>Margin percentage applied on top of base CPM, not a currency amount. Valid range: 0-100. Only users with Workspace Organization access can set it.</td>
 </tr>
 <tr>
 <td>`location` <br /><span class="type-text">object</span></td>
@@ -3147,35 +3147,35 @@ Update draft proposal details.
   </tr>
     <tr>
     <td>`states`<br /><span class="type-text">array of integers</span></td>
-    <td>[States ID](/guidelines/master-api#get-state-segment).</td>
+    <td>[State IDs](/guidelines/master-api#get-state-segment).</td>
   </tr>
   <tr>
     <td>`dma`<br /><span class="type-text">array of integers</span></td>
-    <td>[DMA ID](/guidelines/master-api#get-dma-code-segment).</td>
+    <td>[DMA IDs](/guidelines/master-api#get-dma-code-segment).</td>
   </tr>
   <tr>
     <td>`city`<br /><span class="type-text">array of integers</span></td>
-    <td>[City ID](/guidelines/master-api#get-city-segment).</td>
+    <td>[City IDs](/guidelines/master-api#get-city-segment).</td>
   </tr>
   <tr>
     <td>`county`<br /><span class="type-text">array of integers</span></td>
-    <td>[County ID](/guidelines/master-api#get-county-segment).</td>
+    <td>[County IDs](/guidelines/master-api#get-county-segment).</td>
   </tr>
   <tr>
     <td>`congressionalDistricts`<br /><span class="type-text">array of integers</span></td>
-    <td>[Congressional district ID](/guidelines/master-api#get-congressional-district-segment).</td>
+    <td>[Congressional district IDs](/guidelines/master-api#get-congressional-district-segment).</td>
   </tr>
   <tr>
     <td>`stateHouse`<br /><span class="type-text">array of integers</span></td>
-    <td>[State house ID](/guidelines/master-api#get-house-district-segment).</td>
+    <td>[House district IDs](/guidelines/master-api#get-house-district-segment).</td>
   </tr>
   <tr>
     <td>`stateSenate`<br /><span class="type-text">array of integers</span></td>
-    <td>[State senate ID](/guidelines/master-api#get-senate-district-segment).</td>
+    <td>[Senate district IDs](/guidelines/master-api#get-senate-district-segment).</td>
   </tr>
   <tr>
     <td>`zipCodes`<br /><span class="type-text">string</span></td>
-    <td>Comma separated [zip code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
+    <td>Comma-separated [ZIP code IDs](/guidelines/master-api#get-zip-codes-and-state-ids).</td>
   </tr>
     <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -3183,7 +3183,7 @@ Update draft proposal details.
   </tr>
     <tr>
     <td>`locationAdvanceTargeted` <br /><span class="type-text">array of integers</span></td>
-    <td>Location type IDs to split into separate campaigns: <var>302</var> (state), <var>303</var> (county), <var>304</var> (city), <var>305</var> (zip code), <var>306</var> (congressional district), <var>307</var> (state senate), <var>308</var> (state house), or <var>309</var> (DMA). Each type must also be targeted in this location object.</td>
+    <td>Location type IDs to split into separate campaigns: <var>302</var> (state), <var>303</var> (county), <var>304</var> (city), <var>305</var> (ZIP code), <var>306</var> (congressional district), <var>307</var> (state senate), <var>308</var> (state house), or <var>309</var> (DMA). Each type must also be targeted in this location object.</td>
   </tr>
   </table></details>
   </td>
@@ -3200,7 +3200,7 @@ Update draft proposal details.
   <table className="objectProperties">
   <tr>
     <td>`audienceSegmentIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Audience segment ID](/guidelines/audience-api#audience-details-list). Up to 100 IDs.</td>
+    <td>[Audience segment IDs](/guidelines/audience-api#audience-details-list). Up to 100 IDs.</td>
   </tr>
   <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -3220,7 +3220,7 @@ Update draft proposal details.
   <table className="objectProperties">
   <tr>
     <td>`creativeTypeIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type ID](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
+    <td>[Creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
   </tr>
   <tr>
     <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
@@ -3249,18 +3249,18 @@ Update draft proposal details.
       <table className="objectProperties">
       <tr>
         <td>`iabCategories`<br /><span class="type-text">array of integers</span></td>
-        <td>[IAB category ID](/guidelines/master-api#get-publisher-ad-categories).</td>
+        <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
       </tr>
       <tr>
         <td>`exchanges`<br /><span class="type-text">array of integers</span></td>
-        <td>[Exchange ID](/guidelines/master-api#get-exchanges).</td>
+        <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
       </tr>
       </table></details>
       </td>
   </tr>
   <tr>
     <td>`inventoryGroupIds`<br /><span class="type-text">array of integers</span></td>
-    <td>[Inventory group ID](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
+    <td>[Inventory group IDs](/guidelines/inventory-api#get-list-of-inventory-groups).</td>
   </tr>
   <tr>
     <td>`isAdvanceTargeted` <br /><span class="type-text">boolean</span></td>
@@ -3280,7 +3280,7 @@ Update draft proposal details.
   <table className="objectProperties">
   <tr>
     <td>`deviceTypesTargetedIds`<br /><span class="type-text">array of integers</span></td>
-    <td>Device types targeted ID.</td>
+    <td>Targeted [device type IDs](/guidelines/master-api#get-device-type).</td>
   </tr>
    <tr>
     <td>`channelTypesTargetedIds`<br /><span class="type-text">array of integers</span></td>
@@ -3460,7 +3460,7 @@ Update draft proposal details.
 <div class="endpoint-container">
   <div class="child1">
 
-Convert a proposal into an insertion order with draft campaigns. The proposal status updates to <var>processing</var> and triggers async campaign generation; once completed the status becomes <var>converted</var>. The target proposal must be in <var>ready</var> or <var>failed</var> status. Converting to <var>converted</var> is a one-way transition.
+Convert a proposal into an insertion order with draft campaigns. The proposal status updates to <var>processing</var> and triggers async campaign generation; once completed, the status becomes <var>converted</var>. The target proposal must be in <var>ready</var> or <var>failed</var> status. Converting to <var>converted</var> is a one-way transition.
 
 | Path parameters | |
 | --- | --- |
@@ -3532,7 +3532,7 @@ Convert a proposal into an insertion order with draft campaigns. The proposal st
 <div class="endpoint-container">
   <div class="child1">
 
-Restore <var>expired</var> proposals back to <var>ready</var> status by recalculating their budgeting based on new start and end dates. All proposals must be in <var>expired</var> status. This is not an undo for a soft-deleted proposal; [Delete proposal](#delete-proposal) and this restore operation are unrelated.
+Restore <var>expired</var> proposals to <var>ready</var> status by recalculating their budgets based on new start and end dates. All proposals must be in <var>expired</var> status.
 
 | Request schema | |
 | --- | --- |
@@ -3626,7 +3626,7 @@ Restore <var>expired</var> proposals back to <var>ready</var> status by recalcul
 <div class="endpoint-container">
   <div class="child1">
 
-Duplicate an existing proposal. 
+Duplicate an existing proposal.
 
 | Path parameters | |
 | --- | --- |
@@ -3708,7 +3708,7 @@ Delete existing proposals. Proposals must be in <var>draft</var>, <var>ready</va
 
 | Query parameters | |
 | --- | --- |
-| `proposalIds` <br /><span class="type-text">string</span> | Comma separated [proposal IDs](#get-list-of-proposals).
+| `proposalIds` <br /><span class="type-text">string</span> | Comma-separated [proposal IDs](#get-list-of-proposals).
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3923,7 +3923,7 @@ Get a list of proposal status IDs.
 <div class="endpoint-container">
   <div class="child1">
 
-Get a list of supported parameters for proposal summaries. 
+Get a list of supported parameters for proposal summaries.
 
 </div>
 <div class="child2">
@@ -4021,7 +4021,7 @@ Get a list of supported parameters for proposal summaries.
 <div class="endpoint-container">
   <div class="child1">
 
-Get the number of plans in your Organization Workspace for each planner type. Deleted plans aren't counted, and only planner types available to your workspace's vertical are included.
+Get the number of plans in your Organization Workspace for each Planner type. Deleted plans aren't counted, and only Planner types available to your Workspace's vertical are included.
 
 <p /><details className="objectPropertiesDetails" style={{ maxWidth: "600px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -4029,7 +4029,7 @@ Get the number of plans in your Organization Workspace for each planner type. De
 <table className="objectProperties">
 <tr>
   <td>`{plannerTypeId}` <br /><span class="type-text">integer</span></td>
-  <td>Number of plans, keyed by planner type ID: <var>1</var> (Generic), <var>2</var> (HCP), or <var>3</var> (Political). Types with no plans are omitted, except <var>3</var> (Political), which is always included for the political vertical.</td>
+  <td>Number of plans, keyed by Planner type ID: <var>1</var> (Generic), <var>2</var> (HCP), or <var>3</var> (Political). Types with no plans are omitted, except <var>3</var> (Political), which is always included for the Political vertical.</td>
 </tr>
 </table>
 </details>
@@ -4059,22 +4059,22 @@ Get the number of plans in your Organization Workspace for each planner type. De
 <div class="endpoint-container">
   <div class="child1">
 
-Get user access details of logged-in Organization's parent Organizations. 
+Get user access details for the parent Organizations of the logged-in Organization.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 <table className="objectProperties">
     <tr>
     <td>`parentOrganisationAccess` <br /><span class="type-text">boolean</span></td>
-    <td>Checks if user has access to the Advertiser: <var>true</var>.</td>
+    <td>If <var>true</var>, the user has access to the Advertiser.</td>
     </tr>
     <tr>
     <td>`adminOrganisationAccess` <br /><span class="type-text">boolean</span></td>
-    <td>Checks if user has access to the Workspace and Advertiser: <var>true</var>.</td>
+    <td>If <var>true</var>, the user has access to the Workspace and Advertiser.</td>
     </tr>
     <tr>
     <td>`marginValue` <br /><span class="type-text">number</span></td>
-    <td>The Customer/Workspace's default gross margin percentage, sourced from Finance, a suggested default to pre-fill when creating a proposal, not the same field as a specific proposal's own <var>margin</var>/<var>marginValue</var> (see [Create proposal](#create-proposal)).</td>
+    <td>Default gross margin percentage of the Customer or Workspace, sourced from Finance. Use it as the suggested default <var>margin</var> when you create a proposal.</td>
     </tr>
 </table></details>
 
