@@ -36,7 +36,7 @@ To create a Political proposal and generate an IO, the following are required:
 1. IQM MCP connected to your AI assistant
    * See [MCP getting started](/mcp/mcp-getting-started).
 1. Access to a Political Workspace
-   * Political Planner requests from a Workspace outside the Political vertical are rejected.
+   * Political Planner requests work only in a Workspace in the Political vertical.
 1. A Political Advertiser profile
    * Required to generate an IO. See [Get list of Advertiser profiles and details](/guidelines/workspace-api#get-list-of-advertiser-profiles-and-details).
 
@@ -100,7 +100,7 @@ Create a ready plan, compare the strategies IQM generates for it, and activate o
       size={200}
       radius={8}
     /></td>
-  <td>MCP looks up the objective ID and converts the flight to epoch milliseconds. The plan uses your Organization's timezone. The start date can't be in the past. A plan without location targeting targets the whole United States. If the targeting is too narrow, the plan is rejected with <var>No strategies meet your criteria</var> and nothing is created.</td>
+  <td>MCP looks up the objective ID and converts the flight to epoch milliseconds. The plan uses your Organization's timezone. The start date can't be in the past. A plan without location targeting targets the whole United States. The targeting must be broad enough for IQM to generate at least one strategy.</td>
 </tr>
 <tr>
   <td>List the strategies generated for that plan. Put them in a table comparing name, strategy type, campaign count, budget, reach, impressions, and CPM, and recommend which one to activate for maximum reach.</td>

@@ -10,7 +10,7 @@ import { audienceStatuses } from '@site/src/data/enums/audienceStatuses';
 <div class="endpoint-container">
   <div class="child1">
 
-Get Custom Voter audience details by ID.
+Get Custom Voter audience (CVA) details by ID.
 
 | Path parameter | |
 | --- | --- |
@@ -45,7 +45,7 @@ Get Custom Voter audience details by ID.
 </tr>
 <tr>
   <td>`stateIds` <br /><span class="type-text">array of integers</span></td>
-  <td>State IDs.</td>
+  <td>[State IDs](#get-available-states-for-custom-voter-audiences).</td>
 </tr>
 <tr>
   <td>`segmentList` <br /><span class="type-text">array of objects</span></td>
@@ -74,7 +74,7 @@ Get Custom Voter audience details by ID.
   </tr>
   <tr>
     <td>`isLeaf` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates if segment is a leaf node.</td>
+    <td>Indicates if the segment is a leaf node.</td>
   </tr>
   <tr>
     <td>`reach` <br /><span class="type-text">integer</span></td>
@@ -173,7 +173,7 @@ Get Custom Voter audience details by ID.
 <div class="endpoint-container">
   <div class="child1">
 
-Get list of available states for Custom Voter audiences. (Note: This endpoint only returns states in the United States.)
+Get the list of available states for Custom Voter audiences. This endpoint returns only states in the United States.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -196,7 +196,7 @@ Get list of available states for Custom Voter audiences. (Note: This endpoint on
 </tr>
 <tr>
   <td>`geojsonUrl` <br /><span class="type-text">string</span></td>
-  <td>URL for state geojson file.</td>
+  <td>URL of the state's GeoJSON file.</td>
 </tr>
 </table>
 </details>
@@ -240,22 +240,22 @@ Get list of available states for Custom Voter audiences. (Note: This endpoint on
 <div class="endpoint-container">
   <div class="child1">
 
-Browse the Custom Voter audience segment catalogue to find segments to reference in a CVA <var>equation</var> (see [Create CVA Details](/political-vertical/planner/#create-cva-details)). Only Advertiser users in the Political vertical can use this endpoint.
+Browse the Custom Voter audience segment catalog to find segments to reference in a CVA <var>equation</var> (see [Create CVA details](/political-vertical/planner/#create-cva-details)). Only Advertiser users in the Political vertical can use this endpoint.
 
-The catalogue is a tree. Only leaf segments (<var>isLeaf: true</var>) carry a real, non-zero reach and are valid to reference in an equation. Category/grouping nodes (states, topic groupings, etc.) always report <var>reach: 0</var> and exist only to organize the tree. A leaf segment's <var>taxonomyId</var> (e.g. <var>IQMCVACA041742</var>) is the exact token to use inside an equation string.
+The catalog is a tree. Only leaf segments (<var>isLeaf: true</var>) carry a real, non-zero reach and are valid to reference in an equation. Category/grouping nodes (states, topic groupings, etc.) always report <var>reach: 0</var> and exist only to organize the tree. A leaf segment's <var>taxonomyId</var> (e.g. <var>IQMCVACA041742</var>) is the exact token to use inside an equation string.
 
 This endpoint fetches the segments based on the search parameters provided:
-  * If no parameters are provided, it fetches all root segments for the whole country (currently U.S.) along with their child segments.
+  * If no parameters are provided, it fetches all root segments for the whole country (currently the United States) along with their child segments.
   * If only state IDs are provided, it fetches all root segments for those states along with their child segments.
   * If a parent segment ID is provided, it fetches all child segments for that parent segment — this is how you drill down the tree to find leaf segments.
   * If search keywords are provided, it fetches all leaf segments matching those keywords in the path key and description.
-  * If taxonomy IDs are provided, it fetches all leaf segments matching those taxonomy IDs. If the <var>validateTaxonomyIds</var> flag is true, it validates that all taxonomy IDs exist.
+  * If taxonomy IDs are provided, it fetches all leaf segments matching those taxonomy IDs. If the <var>validateTaxonomyIds</var> flag is <var>true</var>, it validates that all taxonomy IDs exist.
   * If segment IDs are provided, it fetches those segments.
-  * If valid supplied search criteria match no segments, it returns an empty list.
+  * If no segments match the search criteria, it returns an empty list.
 
 | Request schema |  |
 | --- | --- |
-| `stateIds` <br /><span class="type-text">array of integers</span> | List of state IDs used to fetch root segments for those states along with their child segments. |
+| `stateIds` <br /><span class="type-text">array of integers</span> | List of [state IDs](#get-available-states-for-custom-voter-audiences) used to fetch root segments for those states along with their child segments. |
 | `parentSegmentId` <br /><span class="type-text">integer</span> | Parent segment ID used to fetch child segments for that parent — use this to drill down the tree. |
 | `searchField` <br /><span class="type-text">string</span> | Comma-separated search keywords used to fetch leaf segments matching those keywords in the path key and description. Up to 10 keywords. |
 | `taxonomyIds` <br /><span class="type-text">array of strings</span> | List of taxonomy IDs used to fetch leaf segments. Required, and must not be empty, when <var>validateTaxonomyIds</var> is <var>true</var>. Null or blank entries are ignored. |
@@ -757,18 +757,18 @@ This endpoint fetches the segments based on the search parameters provided:
 <div class="endpoint-container">
   <div class="child1">
 
-Create a Custom Voter audience by providing audience details in the request body. The response includes the created audience ID which can be used to retrieve audience details and apply the audience to campaigns.
+Create a Custom Voter audience by providing audience details in the request body. The response includes the created audience ID, which you can use to retrieve audience details and apply the audience to campaigns.
 
 Only Advertiser users in the Political vertical can use this endpoint.
 
-Using taxonomy IDs of leaf segments (from [Get Custom Voter audience segment details](#get-custom-voter-audience-segment-details)), such as <var>IQMCVACA069112</var>, you can build an audience with the <var>equation</var> field. Taxonomy IDs in parentheses, separated by a vertical bar (|), will be in an 'or' relationship, which will combine the sets of segments; groups of segments in parentheses, separated by an ampersand (&), will be in an 'and' relationship, which will build an audience based on the intersection of those groups. 
+Using taxonomy IDs of leaf segments (from [Get Custom Voter audience segment details](#get-custom-voter-audience-segment-details)), such as <var>IQMCVACA069112</var>, you can build an audience with the <var>equation</var> field. Taxonomy IDs in parentheses, separated by a vertical bar (|), are in an OR relationship, which combines the sets of segments; groups of segments in parentheses, separated by an ampersand (&), are in an AND relationship, which builds an audience based on the intersection of those groups.
 
 You can see an example of this format in the "Request sample" code block on the right-hand side of the page, or you can read more in our Help Center article on [Segments Groups and Relationships<ExternalLink />](https://help.iqm.com/en/articles/5651486-segmented-audience-overview#h_31da47f45c).
 
 <table>
 <thead>
 <tr>
-  <th>Request body properties</th>
+  <th>Request schema</th>
   <th></th>
 </tr>
 </thead>
@@ -779,11 +779,11 @@ You can see an example of this format in the "Request sample" code block on the 
 </tr>
 <tr>
   <td>`equation` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
-  <td>Equation string representing the taxonomy ID groups in AND/OR relationship. A group can use either <var>&amp;</var> or <var>|</var>, not both, and <var>!</var> before a taxonomy ID excludes that segment. By default, up to 500 segments and 3 nested levels.</td>
+  <td>Equation string representing the taxonomy ID groups in an AND/OR relationship. A group can use either <var>&amp;</var> or <var>|</var>, not both, and <var>!</var> before a taxonomy ID excludes that segment. By default, up to 500 segments and 3 nested levels.</td>
 </tr>
 <tr>
   <td>`stateIds` <br /><span class="type-text">array of integers</span></td>
-  <td><a href="#get-available-states-for-custom-voter-audiences">State IDs</a> (Audience will include all states by default if no IDs are included.).</td>
+  <td><a href="#get-available-states-for-custom-voter-audiences">State IDs</a>. If no IDs are included, the audience includes all states.</td>
 </tr>
 </tbody>
 </table>
@@ -907,13 +907,13 @@ You can see an example of this format in the "Request sample" code block on the 
 <div class="endpoint-container">
   <div class="child1">
 
-Get reach data for a Custom Voter audience. 
+Get reach data for a Custom Voter audience.
 
-See the [Create Custom Voter audience](#create-custom-voter-audience) endpoint for details on the <var>equation</var> parameter. 
+See the [Create Custom Voter audience](#create-custom-voter-audience) endpoint for details on the <var>equation</var> parameter.
 
 | Request schema |  |
 | ---- | --- |
-| `equation` <br /><span class="type-text">string</span> | Equation string representing the segment ID groups in AND/OR relationship. |
+| `equation` <br /><span class="type-text">string</span> | Equation string representing the segment ID groups in an AND/OR relationship. |
 | `state_ids` <br /><span class="type-text">array of integers</span> | [State IDs](#get-available-states-for-custom-voter-audiences). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -988,11 +988,11 @@ See the [Create Custom Voter audience](#create-custom-voter-audience) endpoint f
 
 Get Insights data for a Custom Voter audience, including demographic breakdowns for party registration, gender, urbanicity, age, and ethnicity.
 
-See the [Create Custom Voter audience](#create-custom-voter-audience) endpoint for details on the <var>equation</var> parameter. 
+See the [Create Custom Voter audience](#create-custom-voter-audience) endpoint for details on the <var>equation</var> parameter.
 
 | Request schema |  |
 | ---- | --- |
-| `equation` <br /><span class="type-text">string</span> | Equation string representing the segment ID groups in AND/OR relationship. |
+| `equation` <br /><span class="type-text">string</span> | Equation string representing the segment ID groups in an AND/OR relationship. |
 | `state_ids` <br /><span class="type-text">array of integers</span> | [State IDs](#get-available-states-for-custom-voter-audiences). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>

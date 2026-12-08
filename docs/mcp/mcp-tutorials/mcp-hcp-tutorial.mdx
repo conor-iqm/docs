@@ -98,7 +98,7 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
       size={200}
       radius={8}
     /></td>
-  <td>The generate response doesn't include the plan objective, so the prompt adds it back. Otherwise, ask MCP to send the generate response unchanged. Saving rounds budgets to cents but doesn't check that the plan totals match the campaigns. The returned ID is the plan ID for every later step.</td>
+  <td>The save request is the full generate response, sent unchanged, plus the plan's <var>objectiveId</var>. Saving rounds budgets to cents and keeps the plan totals as sent. The returned ID is the plan ID for every later step.</td>
 </tr>
 <tr>
   <td>Get the details of that plan. Show me its statusId (it should be Ready, 6), its ioId, and a summary of the saved campaigns.</td>
@@ -109,7 +109,7 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
       size={200}
       radius={8}
     /></td>
-  <td>A saved plan is <var>Ready</var> (<var>6</var>), and its <var>ioId</var> is <var>0</var> until it's published. The details return <var>minBudget</var> and <var>minImpressions</var> as <var>null</var> and the inventory group as an empty object; MCP corrects these when it edits or publishes the plan.</td>
+  <td>A saved plan is <var>Ready</var> (<var>6</var>), and its <var>ioId</var> is <var>0</var> until it's published. The details return <var>minBudget</var> and <var>minImpressions</var> as <var>null</var> and the inventory group as an empty object; MCP sets these values when it edits or publishes the plan.</td>
 </tr>
 </table>
 
