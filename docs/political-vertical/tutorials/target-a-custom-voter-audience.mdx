@@ -6,6 +6,7 @@ hide_table_of_contents: true
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import ExternalLink from '@site/static/img/external-link2.svg';
+import ForecastingNote from '@site/docs/_partials/planner-api/political-forecasting-note.mdx';
 import CopyUrl from '@site/src/components/CopyUrl';
 import TutorialLogin from '@site/docs/_partials/planner-api/political-tutorial-login.mdx';
 import ReadyPlanSchema from '@site/docs/_partials/planner-api/political-ready-plan-schema.mdx';
@@ -345,11 +346,7 @@ When a ready plan is created, IQM sends its details to the forecasting service, 
 
 See [Political Planner resource properties](/political-vertical/planner#political-planner-resource-properties) for the full list of fields and their descriptions.
 
-:::caution[note]
-
-The forecasting service decides which targeting and budget combinations it can plan, so there's no fixed list of valid combinations. To give the forecasting service more options, widen the targeting or change the budget.
-
-:::
+<ForecastingNote />
 
 <ReadyPlanSchema />
 
