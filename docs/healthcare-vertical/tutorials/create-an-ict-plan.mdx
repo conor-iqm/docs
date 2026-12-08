@@ -32,9 +32,9 @@ The following endpoints are used to estimate reach, generate campaigns, save a p
 
 ## About ICT plans
 
-An ICT plan reaches the care team around a list of healthcare professionals. You upload a list of NPIs (the input audience), and the plan adds extension audiences: the NP/PAs and RNs who work alongside them. Each audience is matched through its own data partners.
+An ICT plan reaches the care team around a list of healthcare professionals. You upload a list of National Provider Identifiers (NPIs) as the input audience, and the plan adds extension audiences: the NP/PAs and RNs who work alongside them. Each audience is matched through its own data partners.
 
-ICT plans are HCP Planner plans with <var>objectiveId</var> <var>5</var>. They use the same Planner API endpoints as HCP plans, plus [Get ICT reach details](/healthcare-vertical/planner#get-ict-reach-details), and add the ICT fields described in this tutorial.
+ICT plans are Healthcare Professional (HCP) Planner plans with <var>objectiveId</var> set to <var>5</var>. They use the same Planner API endpoints as HCP plans, plus [Get ICT reach details](/healthcare-vertical/planner#get-ict-reach-details), and add the ICT fields described in this tutorial.
 
 An ICT plan goes through these steps:
 
@@ -55,10 +55,10 @@ To create and publish an ICT plan, the following are required:
 
   * An account on the IQM platform in a Healthcare Workspace
     * See the [Getting started](/getting-started/before-you-begin) section to create an account and request a Client ID and Client Secret.
-    * Planner API requests from a Workspace outside the Healthcare vertical are rejected.
+    * The Planner API is available only to Workspaces in the Healthcare vertical.
   * An Advertiser Organization
-    * Publishing and downloading a plan is only available to Advertiser Organizations.
-  * A CSV file of NPIs to target
+    * Publishing and downloading a plan are available only to Advertiser Organizations.
+  * A CSV or XLSX file of NPIs to target
 
 All Planner times are Unix epoch **milliseconds**, not seconds.
 
@@ -78,7 +78,7 @@ Use the following header parameters for all requests after logging in:
 
 ## Key concepts
 
-An ICT plan has a single audience block, which uses the upload NPI list method (<var>audienceSelectionMethodId</var>: <var>2</var>). Other audience selection methods return 422.
+An ICT plan has a single audience block, which uses the upload NPI list method (<var>audienceSelectionMethodId</var>: <var>2</var>).
 
 ### Input audience
 
@@ -86,7 +86,7 @@ The input audience is the NPI list you upload.
 
 * <var>npiTypeIds</var> sets the NPI types of the input audience. Get values from the [NPI type list](/healthcare-vertical/planner#npi-type-list) with <var>objectiveId=5</var>. <EnumWidget values={npiTypes.filter((v) => v.id !== 5)} />
 * <var>dataPartners</var> on the block sets the data partners for the input audience. Each selected data partner must support every input NPI type. <EnumWidget values={hcpDataPartners.filter((v) => v.id !== 13)} />
-* Don't send <var>speciality</var>: the ICT block has no specialty, and sending one returns 422.
+* Don't send <var>speciality</var>; the ICT block has no specialty.
 * <var>locations</var> sets the locations to target. <var>locations.countryId</var> must be <var>30100001</var> (United States).
 
 ### Extension audiences
@@ -113,7 +113,7 @@ The input audience is the NPI list you upload.
 
 ### Audience limit
 
-Publishing creates one audience for each input NPI type and selected input data partner, plus one for each selected extension audience data partner. A plan can create at most 20 audiences. 
+Publishing creates one audience for each input NPI type and selected input data partner, plus one for each selected extension audience data partner. A plan can create at most 20 audiences.
 
 For example, 2 input NPI types with 2 data partners create 4 audiences, and 2 extension audiences with 2 data partners each create 4 more, for 8 in total.
 
@@ -138,7 +138,7 @@ A split strategy must include the creative type and NPI type dimensions. In an I
 ]
 ```
 
-The values in each split dimension must agree with the plan's targeting when you create, edit, or publish the plan. Generating campaigns (Step 3) doesn't check this rule, so a split that generates campaigns can still be rejected when you create the plan in Step 4.
+The values in each split dimension must agree with the plan's targeting when you create, edit, or publish the plan. Generating campaigns (Step 3) doesn't apply this rule, so check your split against the table below before you create the plan in Step 4.
 
 <table className="targetingRuleTable">
 <tr>
@@ -146,52 +146,46 @@ The values in each split dimension must agree with the plan's targeting when you
 <th><var>splitDimensionTypeId</var></th>
 <th><var>selectedValueIds</var> must agree with</th>
 <th>Rule</th>
-<th>Campaign field</th>
+<th>Campaign targeting field</th>
 </tr>
 <tr>
   <td>Creative type</td>
   <td><var>1</var></td>
-  <td><var>planLevelTargeting.creativeTypes.creativeTypeIds</var></td>
+  <td>Plan-level <var>creativeTypeIds</var></td>
   <td>Exact match</td>
-  <td><var>targeting.creativeTypeId</var></td>
+  <td><var>creativeTypeId</var></td>
 </tr>
 <tr>
   <td>NPI type</td>
   <td><var>2</var></td>
   <td><var>npiTypeIds</var> and the extension audiences' <var>audienceSubtypeId</var> values</td>
   <td>Subset</td>
-  <td><var>targeting.npiTypeId</var></td>
+  <td><var>npiTypeId</var></td>
 </tr>
 <tr>
   <td>Data partner</td>
   <td><var>3</var></td>
   <td>Data partner IDs of the input audience and the extension audiences</td>
   <td>Subset</td>
-  <td><var>targeting.dataPartnerIds</var></td>
+  <td><var>dataPartnerIds</var></td>
 </tr>
 <tr>
   <td>Device type</td>
   <td><var>4</var></td>
-  <td><var>planLevelTargeting.devices.deviceTypeIds</var></td>
+  <td>Plan-level <var>deviceTypeIds</var></td>
   <td>Subset</td>
-  <td><var>targeting.deviceTypeIds</var></td>
+  <td><var>deviceTypeIds</var></td>
 </tr>
 <tr>
   <td>Audience type</td>
   <td><var>5</var></td>
   <td>Audience type of the audience block, set from its selection method</td>
   <td>Subset</td>
-  <td><var>targeting.audienceTypeIds</var></td>
+  <td><var>audienceTypeIds</var></td>
 </tr>
 </table>
 
 When "select all" is used for creative types or devices, compare against the full list: creative types <var>11</var>, <var>13</var>, <var>14</var>, <var>15</var>, and <var>17</var>; devices <var>20300001</var> to <var>20300004</var>.
-
-:::caution
-
-Mismatches are rejected with a message that names the dimension, such as <var>Selected npi type IDs and split IDs do not match.</var> Check that dimension against the table above.
-
-:::
 
 ## Create an ICT plan using the IQM API
 
@@ -237,7 +231,7 @@ The response <var>fileId</var> is the <var>storagePathId</var> of the audience b
 </tr>
 <tr>
   <td>`fileType` <br /><span class="type-text">string</span></td>
-  <td>File MIME type, for example <var>text/csv</var>.</td>
+  <td>File MIME type, for example, <var>text/csv</var>.</td>
 </tr>
 <tr>
   <td>`sizeBytes` <br /><span class="type-text">integer</span></td>
@@ -304,9 +298,9 @@ curl -X POST "https://api.iqm.com/api/v3/plan/hcp/npi-files" \
 <div class="endpoint-container">
   <div class="child1">
 
-Estimate the reach of the input and extension audiences. 
+Estimate the reach of the input and extension audiences.
 
-The response shows the total reach of each group, the reach of each data partner combination, and the audiences the plan will generate, with whether each one has enough reach to be generated.
+The response shows the total reach of each group, the reach of each data partner combination, and the audiences that the plan generates, including whether each one has enough reach to be generated.
 
 Keep the response <var>id</var>: it's the plan's <var>ictReachCacheId</var> in Step 4. If you change the NPI list, NPI types, or data partners, get the reach details again and use the new <var>id</var>.
 
@@ -437,9 +431,9 @@ Keep the response <var>id</var>: it's the plan's <var>ictReachCacheId</var> in S
 <div class="endpoint-container">
   <div class="child1">
 
-Send the plan details described in [Key concepts](#key-concepts) with <var>objectiveId</var> <var>5</var>, the ICT audience block, and <var>extensionNpiTypeIds</var>, without campaigns. 
+Send the plan details described in [Key concepts](#key-concepts) with <var>objectiveId</var> set to <var>5</var>, the ICT audience block, and <var>extensionNpiTypeIds</var>, without campaigns.
 
-IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
+IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's cost per mille (CPM), impressions, and budget range, along with the plan's totals. Nothing is saved.
 
 Use the response <var>data</var> as the request body for Step 4. You can change budgets and impressions within each campaign's minimum and maximum before saving.
 
@@ -1093,7 +1087,7 @@ The response <var>id</var> is the plan ID. Use it to get the plan with [HCP Plan
 <div class="endpoint-container">
   <div class="child1">
 
-Publish the plan to create its audiences, IO, and campaigns. 
+Publish the plan to create its audiences, IO, and campaigns.
 
 Send the full plan (from Step 4) with its <var>id</var> and current <var>statusId</var>. Publishing saves the request body first, with the same checks as an edit, so <var>statusId</var> must be the plan's current status.
 
