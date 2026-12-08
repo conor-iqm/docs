@@ -131,12 +131,38 @@ Before calling any endpoint, decide who the plan targets and how its campaigns a
 
 <var>audienceBlocks</var> defines the audience. Each block uses one audience selection method, set by <var>audienceSelectionMethodId</var>, and the fields a block needs depend on its method. Use at most one block per method. See [Get audience selection methods list](/healthcare-vertical/planner#get-audience-selection-methods-list).
 
-| Method | ID | Required block fields | Audience type |
-| --- | --- | --- | --- |
-| Filter based | <var>1</var> | <var>speciality</var>, <var>locations</var>, <var>dataPartners</var> | Matched audience (<var>1</var>) |
-| Upload NPI list | <var>2</var> | <var>speciality</var>, <var>locations</var>, <var>dataPartners</var>, and <var>storagePathId</var> from an uploaded NPI file | Matched audience (<var>1</var>) |
-| Existing audience | <var>3</var> | <var>includeAudienceIds</var> and/or <var>excludeAudienceIds</var>, up to 14 in total. Don't send specialty, location, or data partner fields. | Taken from the selected audiences |
-| Account based | <var>4</var> | <var>speciality</var>, <var>locations</var>, <var>account</var>, <var>accountType</var>, <var>healthSystem</var>, <var>title</var>, <var>dataPartners</var>. Requires NPI type <var>3</var>. | Account Based Marketing (ABM) audience (<var>9</var>) |
+<table className="targetingRuleTable">
+<tr>
+<th>Method</th>
+<th>ID</th>
+<th>Required block fields</th>
+<th>Audience type</th>
+</tr>
+<tr>
+  <td>Filter based</td>
+  <td><var>1</var></td>
+  <td><var>speciality</var>, <var>locations</var>, <var>dataPartners</var></td>
+  <td>Matched audience (<var>1</var>)</td>
+</tr>
+<tr>
+  <td>Upload NPI list</td>
+  <td><var>2</var></td>
+  <td><var>speciality</var>, <var>locations</var>, <var>dataPartners</var>, and <var>storagePathId</var> from an uploaded NPI file</td>
+  <td>Matched audience (<var>1</var>)</td>
+</tr>
+<tr>
+  <td>Existing audience</td>
+  <td><var>3</var></td>
+  <td><var>includeAudienceIds</var> and/or <var>excludeAudienceIds</var>, up to 14 in total. Don't send specialty, location, or data partner fields.</td>
+  <td>Taken from the selected audiences</td>
+</tr>
+<tr>
+  <td>Account based</td>
+  <td><var>4</var></td>
+  <td><var>speciality</var>, <var>locations</var>, <var>account</var>, <var>accountType</var>, <var>healthSystem</var>, <var>title</var>, <var>dataPartners</var>. Requires NPI type <var>3</var>.</td>
+  <td>Account Based Marketing (ABM) audience (<var>9</var>)</td>
+</tr>
+</table>
 
 For filter-based blocks:
   * <var>locations.countryId</var> must be <var>30100001</var> (United States).
@@ -163,13 +189,50 @@ A split strategy must include the creative type dimension, and the NPI type dime
 
 The values in each split dimension must agree with the plan's targeting when you save, edit, or publish the plan (Steps 2, 4, and 5). This is the most common cause of rejected HCP requests. Generating campaigns (Step 1) doesn't check the rule, and drops split values that aren't in the plan-level targeting, so a split that generates campaigns can still be rejected when you save. See [Targeting consistency rule](/healthcare-vertical/planner#targeting-consistency-rule).
 
-| Split dimension | <var>splitDimensionTypeId</var> | <var>selectedValueIds</var> must agree with | Rule | Campaign field |
-| --- | --- | --- | --- | --- |
-| Creative type | <var>1</var> | <var>planLevelTargeting.creativeTypes.creativeTypeIds</var> | Exact match | <var>targeting.creativeTypeId</var> |
-| NPI type | <var>2</var> | <var>npiTypeIds</var> | Subset | <var>targeting.npiTypeId</var> |
-| Data partner | <var>3</var> | <var>dataPartners[].id</var> across all audience blocks | Subset | <var>targeting.dataPartnerIds</var> |
-| Device type | <var>4</var> | <var>planLevelTargeting.devices.deviceTypeIds</var> | Subset | <var>targeting.deviceTypeIds</var> |
-| Audience type | <var>5</var> | Audience types of all audience blocks | Subset | <var>targeting.audienceTypeIds</var> |
+<table className="targetingRuleTable">
+<tr>
+<th>Split dimension</th>
+<th><var>splitDimensionTypeId</var></th>
+<th><var>selectedValueIds</var> must agree with</th>
+<th>Rule</th>
+<th>Campaign field</th>
+</tr>
+<tr>
+  <td>Creative type</td>
+  <td><var>1</var></td>
+  <td><var>planLevelTargeting.creativeTypes.creativeTypeIds</var></td>
+  <td>Exact match</td>
+  <td><var>targeting.creativeTypeId</var></td>
+</tr>
+<tr>
+  <td>NPI type</td>
+  <td><var>2</var></td>
+  <td><var>npiTypeIds</var></td>
+  <td>Subset</td>
+  <td><var>targeting.npiTypeId</var></td>
+</tr>
+<tr>
+  <td>Data partner</td>
+  <td><var>3</var></td>
+  <td><var>dataPartners[].id</var> across all audience blocks</td>
+  <td>Subset</td>
+  <td><var>targeting.dataPartnerIds</var></td>
+</tr>
+<tr>
+  <td>Device type</td>
+  <td><var>4</var></td>
+  <td><var>planLevelTargeting.devices.deviceTypeIds</var></td>
+  <td>Subset</td>
+  <td><var>targeting.deviceTypeIds</var></td>
+</tr>
+<tr>
+  <td>Audience type</td>
+  <td><var>5</var></td>
+  <td>Audience types of all audience blocks</td>
+  <td>Subset</td>
+  <td><var>targeting.audienceTypeIds</var></td>
+</tr>
+</table>
 
 When "select all" is used for creative types or devices, compare against the full list: creative types <var>11</var>, <var>13</var>, <var>14</var>, <var>15</var>, and <var>17</var>; devices <var>20300001</var> to <var>20300004</var>.
 
