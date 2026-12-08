@@ -11,7 +11,7 @@ Convert the proposal into an IO and campaigns. The proposal must be in <var>Read
 
 The request returns immediately and the proposal moves to <var>Processing</var> (<var>5</var>) while the IO and campaigns are created in the background. When generation finishes, the proposal moves to <var>Converted</var> (<var>1</var>) and its <var>ioId</var> is set. If generation fails, the proposal moves to <var>Failed</var> (<var>4</var>) and you can retry this step. Use <a href={props.checkHref}>{props.checkStep}</a> to check the result.
 
-The converted proposal doesn't link its proposed campaigns to the campaigns that were created. To find the new campaigns, call [Get basic details of campaigns](/guidelines/campaign-api#get-basic-details-of-campaigns) (<span class="code-text">POST /api/v3/cmp/basic/list</span>) with the proposal's <var>ioId</var> in <var>ioIdsList</var>, for example <var>&#123;"ioIdsList": [29046]&#125;</var>. The campaigns are created as drafts.
+The converted proposal doesn't link its proposed campaigns to the campaigns that were created. To find the new campaigns, call [Get basic details of campaigns](/guidelines/campaign-api#get-basic-details-of-campaigns) with the proposal's <var>ioId</var> in <var>ioIdsList</var>, for example <var>&#123;"ioIdsList": [29046]&#125;</var>. The campaigns are created as drafts.
 
 Manage the generated IO and campaigns with the [Campaign API](/guidelines/campaign-api).
 

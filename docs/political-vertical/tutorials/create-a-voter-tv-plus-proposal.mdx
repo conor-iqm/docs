@@ -326,7 +326,9 @@ The first request for a new graph calls an external data service and can take mo
 <div class="endpoint-container">
   <div class="child1">
 
-Create a ready plan with <var>objectiveId</var> <var>3</var>, and copy the <var>graphId</var> and <var>overview</var> from your Step 1 response. Use the same budget, dates, and targeting you sent in Step 1 so the plan matches the graph. Save the <var>planId</var> from the response.
+Create a ready plan with <var>objectiveId</var> <var>3</var>, and copy the <var>graphId</var> and <var>overview</var> from your Step 1 response. 
+
+Use the same budget, dates, and targeting you sent in Step 1 so the plan matches the graph. Save the <var>planId</var> from the response.
 
 :::info
 
@@ -554,11 +556,13 @@ Voter TV+ plans don't generate strategies, so listing the plan's strategies retu
 <div class="endpoint-container">
   <div class="child1">
 
-Pass the <var>planId</var> from Step 2 to create a proposal from the plan's graph. The budget is split between linear TV and CTV campaigns using the <var>linearTvPercentage</var> from the overview. The proposal's <var>budget</var>, <var>reach</var>, and <var>impressions</var> are the CTV share only; the linear TV share is in <var>linearTvBudget</var>, <var>linearTvReach</var>, and <var>linearTvImpressions</var>. For example, with the sample's 50% split, a 100,000 plan gives a proposal <var>budget</var> of 50,000. The proposal is created in <var>Ready</var> (<var>6</var>) status. Save the proposal <var>id</var> from the response for the next steps.
+Pass the <var>planId</var> from Step 2 to create a proposal from the plan's graph. 
+
+The budget is split between linear TV and CTV campaigns using the <var>linearTvPercentage</var> from the overview. The proposal's <var>budget</var>, <var>reach</var>, and <var>impressions</var> are the CTV share only; the linear TV share is in <var>linearTvBudget</var>, <var>linearTvReach</var>, and <var>linearTvImpressions</var>. For example, with the sample's 50% split, a 100,000 plan gives a proposal <var>budget</var> of 50,000. The proposal is created in <var>Ready</var> (<var>6</var>) status. Save the proposal <var>id</var> from the response for the next steps.
 
 | Request schema |  |
 | ---- | --- |
-| `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Voter TV+ plan ID. Don't send <var>strategyId</var> in the same request. |
+| `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Voter TV+ plan ID. |
 
 </div><div class="child2">
 
@@ -593,7 +597,9 @@ Pass the <var>planId</var> from Step 2 to create a proposal from the plan's grap
 <div class="endpoint-container">
   <div class="child1">
 
-Split a Voter TV+ proposal's CTV campaigns into one campaign per value of a targeting dimension, such as one campaign per state. The existing CTV campaigns are replaced. Send an empty <var>locations</var> list to merge them back into a single CTV campaign. Check the merged campaign's budget before you generate an IO: a merge can give it a budget far above the proposal's <var>budget</var>. This step is optional.
+Split a Voter TV+ proposal's CTV campaigns into one campaign per value of a targeting dimension, such as one campaign per state. 
+
+The existing CTV campaigns are replaced. Send an empty <var>locations</var> list to merge them back into a single CTV campaign. Check the merged campaign's budget before you generate an IO: a merge can give it a budget far above the proposal's <var>budget</var>. This step is optional.
 
 A split only has an effect for dimensions that the plan targets with more than one value. The sample splits by state (<var>8</var>), because the sample plan targets two states; splitting it by ZIP code or device gives a single CTV campaign. A split can also create fewer campaigns than the dimension has values: with the sample's age and gender segments, a state split currently gives one CTV campaign, while the same plan without them gives one per state. Re-read the proposal to check how many campaigns were created. Split campaigns are named after the plan with a numbered suffix, such as <var>&lt;plan name&gt;_Video + Loc_1</var> and <var>&lt;plan name&gt;_Video + Loc_2</var>, not with the state name.
 
@@ -613,7 +619,7 @@ Splitting can take more than 60 seconds for large proposals. Set your client tim
 
 | Request schema |  |
 | ---- | --- |
-| `locations` <br /><span class="type-text">array of integers</span> | [Targeting type IDs](/political-vertical/planner#get-targeting-types) to split by. For example, <var>8</var> (state), <var>12</var> (DMA), <var>15</var> (ZIP code), <var>29</var> (device). An ID that isn't a targeting type returns a generic <var>500</var> error. |
+| `locations` <br /><span class="type-text">array of integers</span> | [Targeting type IDs](/political-vertical/planner#get-targeting-types) to split by. For example, <var>8</var> (state), <var>12</var> (DMA), <var>15</var> (ZIP code), <var>29</var> (device). |
 
 
 
@@ -707,11 +713,12 @@ The proposal's <var>budget</var>, <var>reach</var>, and <var>impressions</var> a
 
 To change the proposal's budget, dates, or campaigns first, see [Edit proposal](/political-vertical/planner#edit-proposal).
 
+The response properties below are the ones this tutorial uses. For every field, see the full [Political Planner resource properties](/political-vertical/planner#political-planner-resource-properties).
+
 | Path parameters |  |
 | ---- | --- |
 | `proposalId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Proposal ID from Step 3. |
 
-The response properties below are the ones this tutorial uses. For every field, see the proposal resource properties.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -881,7 +888,6 @@ The response properties below are the ones this tutorial uses. For every field, 
 
 </details>
 
-<a href="/political-vertical/planner#political-planner-resource-properties"><button className="responsePropertiesButton"><Caret />Proposal resource properties</button></a>
 
 </div><div class="child2">
 
@@ -1042,8 +1048,3 @@ The response properties below are the ones this tutorial uses. For every field, 
 
 <GenerateIo proposalSource="Step 3" checkStep="Step 5" checkHref="#step-5-check-proposal-details" />
 
-:::info
-
-For a Voter TV+ proposal, only the CTV proposed campaigns become campaigns when the IO is generated; linear TV campaigns aren't created.
-
-:::
