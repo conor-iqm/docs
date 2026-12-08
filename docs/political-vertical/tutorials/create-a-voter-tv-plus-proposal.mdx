@@ -599,7 +599,7 @@ The budget is split between linear TV and CTV campaigns using the <var>linearTvP
 
 Split a Voter TV+ proposal's CTV campaigns into one campaign per value of a targeting dimension, such as one campaign per state.
 
-This step is optional. The split replaces the existing CTV campaigns. To merge them back into a single CTV campaign, send an empty <var>locations</var> list. Before you generate an IO, check the merged campaign's budget, which can be higher than the proposal's <var>budget</var>.
+This step is optional. The split replaces the existing CTV campaigns. To merge them back into a single CTV campaign, send an empty <var>locations</var> list.
 
 A split only has an effect for dimensions that the plan targets with more than one value. The sample splits by state (<var>8</var>), because the sample plan targets two states; splitting it by ZIP code or device gives a single CTV campaign. A split can also create fewer campaigns than the dimension has values: with the sample's age and gender segments, a state split currently gives one CTV campaign, while the same plan without them gives one per state. Re-read the proposal to check how many campaigns were created. Split campaigns are named after the plan with a numbered suffix, such as <var>&lt;plan name&gt;_Video + Loc_1</var> and <var>&lt;plan name&gt;_Video + Loc_2</var>, not with the state name.
 

@@ -58,11 +58,11 @@ import { deviceType } from '@site/src/data/enums/deviceType';
   <table className="objectProperties">
   <tr>
   <td>`linearTvCpm` <br /><span class="type-text">number</span></td>
-  <td>Linear TV cost per thousand impressions.</td>
+  <td>Linear TV CPM.</td>
   </tr>
   <tr>
   <td>`ctvCpm` <br /><span class="type-text">number</span></td>
-  <td>CTV cost per thousand impressions.</td>
+  <td>CTV CPM.</td>
   </tr>
   <tr>
   <td>`grp` <br /><span class="type-text">number</span></td>
@@ -433,15 +433,15 @@ import { deviceType } from '@site/src/data/enums/deviceType';
 </tr>
 <tr>
   <td>`minCpm` <br /><span class="type-text">number</span></td>
-  <td>Minimum cost per thousand impressions; can be <var>null</var> at the proposal level.</td>
+  <td>Minimum CPM; can be <var>null</var> at the proposal level.</td>
 </tr>
 <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
-  <td>Cost per thousand impressions; can be <var>null</var> at the proposal level. Each proposed campaign has its own CPM.</td>
+  <td>CPM; can be <var>null</var> at the proposal level. Each proposed campaign has its own CPM.</td>
 </tr>
 <tr>
   <td>`maxCpm` <br /><span class="type-text">number</span></td>
-  <td>Maximum cost per thousand impressions; can be <var>null</var> at the proposal level.</td>
+  <td>Maximum CPM; can be <var>null</var> at the proposal level.</td>
 </tr>
 <tr>
   <td>`campaignGeneratable` <br /><span class="type-text">boolean</span></td>
@@ -481,7 +481,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
 </tr>
 <tr>
   <td>`linearTvCpm` <br /><span class="type-text">number</span></td>
-  <td>Linear TV cost per thousand impressions (cross-screen proposals only).</td>
+  <td>Linear TV CPM (cross-screen proposals only).</td>
 </tr>
 <tr>
   <td>`crossScreenGraphResponse` <br /><span class="type-text">object</span></td>
@@ -588,7 +588,7 @@ import { deviceType } from '@site/src/data/enums/deviceType';
   </tr>
   <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
-  <td>Cost per thousand impressions.</td>
+  <td>CPM.</td>
   </tr>
   <tr>
   <td>`minCpm` <br /><span class="type-text">number</span></td>
@@ -1063,7 +1063,7 @@ Get a paginated list of Political proposals with comprehensive metadata includin
 </tr>
 <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
-  <td>Cost per thousand impressions.</td>
+  <td>CPM.</td>
 </tr>
 <tr>
   <td>`budget` <br /><span class="type-text">number</span></td>
@@ -1091,7 +1091,7 @@ Get a paginated list of Political proposals with comprehensive metadata includin
 </tr>
 <tr>
   <td>`linearTvCpm` <br /><span class="type-text">number</span></td>
-  <td>Linear TV cost per thousand impressions (cross-screen proposals only, <var>null</var> otherwise).</td>
+  <td>Linear TV CPM (cross-screen proposals only, <var>null</var> otherwise).</td>
 </tr>
 <tr>
   <td>`planId` <br /><span class="type-text">integer</span></td>
@@ -1796,7 +1796,7 @@ The forecasting service generates up to three strategies for a ready plan, and c
 </tr>
 <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
-  <td>Cost per thousand impressions.</td>
+  <td>CPM.</td>
 </tr>
 <tr>
   <td>`creatives` <br /><span class="type-text">array of integers</span></td>
@@ -1917,7 +1917,7 @@ Get the details of a single Political strategy by ID.
 </tr>
 <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
-  <td>Cost per thousand impressions.</td>
+  <td>CPM.</td>
 </tr>
 <tr>
   <td>`creatives` <br /><span class="type-text">array of integers</span></td>
@@ -2370,15 +2370,15 @@ Update a proposal's name, date range, and campaign budgeting details, and soft-d
 </tr>
 <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
-  <td>Cost per thousand impressions.</td>
+  <td>CPM.</td>
 </tr>
 <tr>
   <td>`minCpm` <br /><span class="type-text">number</span></td>
-  <td>Minimum cost per thousand impressions.</td>
+  <td>Minimum CPM.</td>
 </tr>
 <tr>
   <td>`maxCpm` <br /><span class="type-text">number</span></td>
-  <td>Maximum cost per thousand impressions.</td>
+  <td>Maximum CPM.</td>
 </tr>
 <tr>
   <td>`minImpressions` <br /><span class="type-text">integer</span></td>
@@ -2446,15 +2446,15 @@ Update a proposal's name, date range, and campaign budgeting details, and soft-d
   </tr>
   <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
-  <td>Cost per thousand impressions.</td>
+  <td>CPM.</td>
   </tr>
   <tr>
   <td>`minCpm` <br /><span class="type-text">number</span></td>
-  <td>Minimum cost per thousand impressions.</td>
+  <td>Minimum CPM.</td>
   </tr>
   <tr>
   <td>`maxCpm` <br /><span class="type-text">number</span></td>
-  <td>Maximum cost per thousand impressions.</td>
+  <td>Maximum CPM.</td>
   </tr>
   <tr>
   <td>`minTargetedImpressions` <br /><span class="type-text">integer</span></td>
@@ -3396,7 +3396,7 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
 </tr>
 <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
-  <td>Cost per thousand impressions.</td>
+  <td>CPM.</td>
 </tr>
 <tr>
   <td>`creatives` <br /><span class="type-text">array of integers</span></td>
