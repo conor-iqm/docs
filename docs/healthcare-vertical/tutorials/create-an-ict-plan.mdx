@@ -45,12 +45,6 @@ An ICT plan goes through these steps:
 1. Publish the IO, campaigns, and audiences
 1. Check the result
 
-:::caution[Known issues]
-
-With a small NPI list, [Step 3](#step-3-generate-campaigns) can return campaigns whose <var>budget</var> is below their <var>minBudget</var>, or whose <var>reach</var> is below their <var>minReach</var>. Saving the plan in [Step 4](#step-4-create-the-plan) checks that each value is within its range, so raise each of these values to its minimum before you save. The Step 4 request sample shows the adjusted campaigns.
-
-:::
-
 ### More resources
   * [Planner API](/healthcare-vertical/planner) guidelines, including [HCP and ICT plans](/healthcare-vertical/planner#hcp-and-ict-plans)
   * [Healthcare Professional (HCP) Planner](/healthcare-vertical/tutorials/create-an-hcp-proposal) tutorial
@@ -961,7 +955,9 @@ Each campaign's <var>dataCpm</var> is the average data cost of its selected data
 <div class="endpoint-container">
   <div class="child1">
 
-Send the generate campaigns response (from Step 3) with <var>ictReachCacheId</var> set to the <var>id</var> from Step 2. 
+Send the generate campaigns response (from Step 3) with <var>ictReachCacheId</var> set to the <var>id</var> from Step 2.
+
+Each campaign's <var>budget</var> and <var>reach</var> must be within its own minimum and maximum. If a generated value is below its minimum, set it to the minimum before you save, and set the plan <var>budget</var> to the new total of the campaign budgets. The request sample shows the adjusted values.
 
 <var>/proposal/add</var> saves a ready plan and requires <var>ictReachCacheId</var>; <var>/proposal/draft</var> saves a draft plan, where it's optional.
 

@@ -28,15 +28,6 @@ A Custom Voter audience (CVA) combines voter segments into a single audience for
 
 To target a CVA, send the full CVA in the plan's <var>cva</var> object: <var>id</var>, <var>equation</var>, <var>stateIds</var>, <var>segmentIds</var>, and <var>reach</var>. All five fields are required.
 
-:::caution[Known issues]
-
-These steps work around current API behavior:
-
-  * **The plan needs the full CVA.** IQM stores the CVA's equation, states, segments, and reach with its ID, but a plan that sends only the CVA <var>id</var> is rejected. Send all five fields in [Step 4](#step-4-create-a-ready-plan-with-the-cva).
-  * **State IDs use two spellings.** [Step 2](#step-2-get-the-audience-reach) takes snake_case <var>state_ids</var>, while [Step 3](#step-3-create-cva-details) takes camelCase <var>stateIds</var>.
-
-:::
-
 ### More resources
   * [Planner API](/political-vertical/planner) guidelines
   * [Audience API](/political-vertical/audience-segments) guidelines
