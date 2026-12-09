@@ -58,7 +58,7 @@ Select the Organization to build the plan in before you start.
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>I want to build a Healthcare Professional (HCP) plan with IQM's Planner. List the Organizations and Workspaces I can access and select my Healthcare Workspace.</td>
+  <td>I want to build a Healthcare Professional (HCP) plan with IQM's Planner. Select my Healthcare Workspace.</td>
   <td><ImageLightbox
       thumb={Hcp1}
       full={Hcp1}
@@ -79,7 +79,7 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>Generate the proposed campaigns for this plan. Show me the plan totals (min/max budget, impressions, and reach) and a table of the proposed campaigns with name, creative type, NPI type, media CPM, data CPM, budget, reach, and impressions. Keep the full response; we'll save it as the plan next.<ul><li>Name: MCP HCP 02</li><li>Objective: HCP Planning (objectiveId 4)</li><li>Flight: November 1, 2026 to November 30, 2026, US/Eastern (timezoneId 29), converted to epoch milliseconds</li><li>Budget type: Budget</li><li>Frequency cap: 3 per day</li><li>NPI types: HCP (3) and NP/PA (4)</li><li>One filter-based audience block: all specialties, United States with no state, city, or ZIP code filters, data partners 7 (priority 1) and 8 (priority 2), both selected</li><li>Plan-level targeting: creative types image and video, device types 20300001 and 20300004, TV auto buying off</li><li>Split strategy: by creative type and by NPI type</li></ul></td>
+  <td>Generate an HCP plan called MCP HCP 02 for physicians and nurse practitioners/physician assistants across the United States. It runs for all of February 2027, Eastern time, with a frequency cap of 3 per day. Target mobile and tablet with image and video ads on all channels and inventory, use Healthlink and Data360 as the data partners, and split the campaigns by creative type and NPI type. Show me the plan totals and a table of the proposed campaigns.</td>
   <td><ImageLightbox
       thumb={Hcp2}
       full={Hcp2}
@@ -87,10 +87,10 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
       size={200}
       radius={8}
     /></td>
-  <td>Nothing is saved in this step. MCP converts the flight to epoch milliseconds and returns one proposed campaign per creative type and NPI type. IQM names the campaigns from the split, for example <var>Campaign_Video_HCP_Matched_Audience</var>. The HCP Planner also needs channel and inventory targeting; when the prompt doesn't include them, MCP sends them as all selected.</td>
+  <td>Nothing is saved in this step. MCP looks up the IDs for the objective, timezone, NPI types, devices, and data partners, and converts the flight to epoch milliseconds. An HCP plan needs channel and inventory targeting, so name it in the prompt: "all channels and inventory" selects every channel, exchange, and IAB category. With no budget in the prompt, IQM sizes the plan from its forecast reach. IQM returns one proposed campaign per creative type and NPI type, and names them from the split, for example <var>Campaign_Video_HCP_Matched_Audience</var>.</td>
 </tr>
 <tr>
-  <td>Save this as a ready HCP plan, sending the full response from the generate step plus objectiveId 4 as the request body, without changing the campaigns. Show me the plan ID that comes back.</td>
+  <td>Save it as a ready plan and give me the plan ID.</td>
   <td><ImageLightbox
       thumb={Hcp3}
       full={Hcp3}
@@ -98,10 +98,10 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
       size={200}
       radius={8}
     /></td>
-  <td>The save request is the full generate response, sent unchanged, plus the plan's <var>objectiveId</var>. Saving rounds budgets to cents and keeps the plan totals as sent. The returned ID is the plan ID for every later step.</td>
+  <td>MCP sends the full generate response, unchanged, plus the plan's <var>objectiveId</var>. Saving rounds budgets to cents and keeps the plan totals as sent. The returned ID is the plan ID for every later step.</td>
 </tr>
 <tr>
-  <td>Get the details of that plan. Show me its statusId (it should be Ready, 6), its ioId, and a summary of the saved campaigns.</td>
+  <td>Show me the plan's status and a summary of its saved campaigns.</td>
   <td><ImageLightbox
       thumb={Hcp4}
       full={Hcp4}
@@ -122,7 +122,7 @@ Update the saved plan, then publish it to create an IO and draft campaigns.
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>Edit the plan to change the frequency cap to 5 per week.</td>
+  <td>Change the frequency cap to 5 per week.</td>
   <td><ImageLightbox
       thumb={Hcp5}
       full={Hcp5}
@@ -130,10 +130,10 @@ Update the saved plan, then publish it to create an IO and draft campaigns.
       size={200}
       radius={8}
     /></td>
-  <td>MCP sends the full plan back with its current <var>statusId</var>, adds back <var>minBudget</var> and <var>minImpressions</var>, and sets the inventory group to <var>null</var>. Every campaign uses the plan's frequency cap, so only the plan-level value needs to change.</td>
+  <td>MCP sends the full plan back with its current <var>statusId</var>, adds the <var>minBudget</var> and <var>minImpressions</var> from the generate step, and sets the inventory group to <var>null</var>. Every campaign uses the plan's frequency cap, so only the plan-level value needs to change.</td>
 </tr>
 <tr>
-  <td>Publish this plan to create an IO and campaigns.</td>
+  <td>Publish the plan.</td>
   <td><ImageLightbox
       thumb={Hcp6}
       full={Hcp6}
@@ -154,7 +154,7 @@ Download the plan as a spreadsheet or PDF to share.
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>Download the plan as an Excel file (fileTypeId 1).</td>
+  <td>Download the plan as an Excel file.</td>
   <td><ImageLightbox
       thumb={Hcp7}
       full={Hcp7}
@@ -162,7 +162,7 @@ Download the plan as a spreadsheet or PDF to share.
       size={200}
       radius={8}
     /></td>
-  <td>HCP plans can be downloaded as Excel (<var>1</var>) or PDF (<var>3</var>) files. Use the <b>Download</b> button to save the file. If the Workspace selection has lapsed, MCP selects the Workspace again and retries.</td>
+  <td>HCP plans can be downloaded as Excel or PDF files. Use the <b>Download</b> button to save the file. If the Workspace selection has lapsed, MCP selects the Workspace again and retries.</td>
 </tr>
 </table>
 
