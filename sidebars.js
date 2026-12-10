@@ -5984,7 +5984,7 @@ const sidebars = {
       items: [
         {
           type: 'category',
-          label: 'Political Planner',
+          label: 'Create a Political proposal',
           className: 'sidebarItem',
           link: {
             type: 'doc',
@@ -6004,108 +6004,186 @@ const sidebars = {
               className: 'sidebarItemQS'
             },
             {
-              type: 'category',
-              label: 'Create a Political proposal',
-              className: 'sidebarItemQS',
-              items: [
-                {
-                  type: `link`,
-                  label: 'Step 1: Create a ready plan',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-1-create-a-ready-plan`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: "Step 2: Get the plan's strategies",
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-2-get-the-plans-strategies`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 3: Activate a strategy into a proposal',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-3-activate-a-strategy-into-a-proposal`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 4: Check proposal details',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-4-check-proposal-details`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 5: Generate an IO and campaigns',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-5-generate-an-io-and-campaigns`,
-                  className: 'sidebarItemQS'
-                }
-              ]
-            },
-            {
-              type: 'category',
-              label: 'Voter TV+ proposals',
-              className: 'sidebarItemQS',
-              items: [
-                {
-                  type: `link`,
-                  label: 'Step 1: Get a reach saturation graph',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-1-get-a-reach-saturation-graph`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 2: Create a Voter TV+ plan',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-2-create-a-voter-tv-plan`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 3: Activate a Voter TV+ plan',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-3-activate-a-voter-tv-plan`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 4: Split a Voter TV+ proposal',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-4-split-a-voter-tv-proposal`,
-                  className: 'sidebarItemQS'
-                }
-              ]
-            },
-            {
-              type: 'category',
-              label: 'Target a Custom Voter audience',
-              className: 'sidebarItemQS',
-              items: [
-                {
-                  type: `link`,
-                  label: 'Step 1: Find segment IDs',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-1-find-segment-ids`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 2: Get the audience reach',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-2-get-the-audience-reach`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Step 3: Create CVA details',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#step-3-create-cva-details`,
-                  className: 'sidebarItemQS'
-                },
-                {
-                  type: `link`,
-                  label: 'Add the CVA to a plan',
-                  href: `/political-vertical/tutorials/create-a-political-proposal#add-the-cva-to-a-plan`,
-                  className: 'sidebarItemQS'
-                }
-              ]
+              type: `link`,
+              label: 'Step 1: Create a ready plan',
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-1-create-a-ready-plan`,
+              className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Restore an expired proposal',
-              href: `/political-vertical/tutorials/create-a-political-proposal#restore-an-expired-proposal`,
+              label: "Step 2: Get the plan's strategies",
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-2-get-the-plans-strategies`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Activate a strategy into a proposal',
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-3-activate-a-strategy-into-a-proposal`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Check proposal details',
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-4-check-proposal-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 5: Generate an IO and campaigns',
+              href: `/political-vertical/tutorials/create-a-political-proposal#step-5-generate-an-io-and-campaigns`,
+              className: 'sidebarItemQS'
+            }
+          ]
+        },
+        {
+          type: 'category',
+          label: 'Create a Voter TV+ proposal',
+          className: 'sidebarItem',
+          link: {
+            type: 'doc',
+            id: 'political-vertical/tutorials/create-a-voter-tv-plus-proposal'
+          },
+          items: [
+            {
+              type: `link`,
+              label: 'About Voter TV+ proposals',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#about-voter-tv-proposals`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Before you begin',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#before-you-begin`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 1: Get a reach saturation graph',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-1-get-a-reach-saturation-graph`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 2: Create a Voter TV+ plan',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-2-create-a-voter-tv-plan`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Activate a Voter TV+ plan',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-3-activate-a-voter-tv-plan`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Split a Voter TV+ proposal',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-4-split-a-voter-tv-proposal`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 5: Check proposal details',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-5-check-proposal-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 6: Generate an IO and campaigns',
+              href: `/political-vertical/tutorials/create-a-voter-tv-plus-proposal#step-6-generate-an-io-and-campaigns`,
+              className: 'sidebarItemQS'
+            }
+          ]
+        },
+        {
+          type: 'category',
+          label: 'Target a Custom Voter audience',
+          className: 'sidebarItem',
+          link: {
+            type: 'doc',
+            id: 'political-vertical/tutorials/target-a-custom-voter-audience'
+          },
+          items: [
+            {
+              type: `link`,
+              label: 'About Custom Voter audiences',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#about-custom-voter-audiences`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Before you begin',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#before-you-begin`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 1: Find segment IDs',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#step-1-find-segment-ids`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 2: Get the audience reach',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#step-2-get-the-audience-reach`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Create CVA details',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#step-3-create-cva-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Create a ready plan with the CVA',
+              href: `/political-vertical/tutorials/target-a-custom-voter-audience#step-4-create-a-ready-plan-with-the-cva`,
+              className: 'sidebarItemQS'
+            }
+          ]
+        },
+        {
+          type: 'category',
+          label: 'Restore an expired proposal',
+          className: 'sidebarItem',
+          link: {
+            type: 'doc',
+            id: 'political-vertical/tutorials/restore-an-expired-proposal'
+          },
+          items: [
+            {
+              type: `link`,
+              label: 'About expired proposals',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#about-expired-proposals`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Before you begin',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#before-you-begin`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 1: Find expired proposals',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#step-1-find-expired-proposals`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 2: Restore the proposal',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#step-2-restore-the-proposal`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Check proposal details',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#step-3-check-proposal-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Generate an IO and campaigns',
+              href: `/political-vertical/tutorials/restore-an-expired-proposal#step-4-generate-an-io-and-campaigns`,
               className: 'sidebarItemQS'
             }
           ]
@@ -7101,44 +7179,109 @@ const sidebars = {
             },
             {
               type: `link`,
-              label: 'Step 1: Plan the audience and targeting',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-1-plan-the-audience-and-targeting`,
+              label: 'Key concepts',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#key-concepts`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 2: Generate campaigns',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-2-generate-campaigns`,
+              label: 'Step 1: Generate campaigns',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-1-generate-campaigns`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 3: Create a plan',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-3-create-a-plan`,
+              label: 'Step 2: Create a plan',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-2-create-a-plan`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 4: Get plan details',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-4-get-plan-details`,
+              label: 'Step 3: Get plan details',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-3-get-plan-details`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 5: Edit the plan',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-5-edit-the-plan`,
+              label: 'Step 4: Edit the plan',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-4-edit-the-plan`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 6: Publish the IO and campaigns',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-6-publish-the-io-and-campaigns`,
+              label: 'Step 5: Publish the IO and campaigns',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-5-publish-the-io-and-campaigns`,
               className: 'sidebarItemQS'
             },
             {
               type: `link`,
-              label: 'Step 7: Download the plan',
-              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-7-download-the-plan`,
+              label: 'Step 6: Download the plan',
+              href: `/healthcare-vertical/tutorials/create-an-hcp-proposal#step-6-download-the-plan`,
+              className: 'sidebarItemQS'
+            }
+          ]
+        },
+        {
+          type: 'category',
+          label: 'Integrated Care Team (ICT) Planner',
+          className: 'sidebarItem',
+          link: {
+            type: 'doc',
+            id: 'healthcare-vertical/tutorials/create-an-ict-plan'
+          },
+          items: [
+            {
+              type: `link`,
+              label: 'About ICT plans',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#about-ict-plans`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Before you begin',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#before-you-begin`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Key concepts',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#key-concepts`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 1: Upload the NPI list',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-1-upload-the-npi-list`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 2: Get ICT reach details',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-2-get-ict-reach-details`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 3: Generate campaigns',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-3-generate-campaigns`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 4: Create the plan',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-4-create-the-plan`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 5: Publish the IO, campaigns, and audiences',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-5-publish-the-io-campaigns-and-audiences`,
+              className: 'sidebarItemQS'
+            },
+            {
+              type: `link`,
+              label: 'Step 6: Check the result',
+              href: `/healthcare-vertical/tutorials/create-an-ict-plan#step-6-check-the-result`,
               className: 'sidebarItemQS'
             }
           ]
@@ -7802,6 +7945,12 @@ const sidebars = {
               items: [
                   {
                     type: 'link',
+                    label: 'HCP and ICT plans',
+                    href: '/healthcare-vertical/planner/#hcp-and-ict-plans',
+                    className: 'sidebarItem',
+                  },
+                  {
+                    type: 'link',
                     label: 'HCP planner resource properties',
                     href: '/healthcare-vertical/planner/#hcp-planner-resource-properties',
                     className: 'sidebarItem',
@@ -7814,22 +7963,22 @@ const sidebars = {
                   },
                   {
                     type: 'link',
-                    label: 'HCP planner details by ID',
-                    href: '/healthcare-vertical/planner/#hcp-planner-details-by-id',
+                    label: 'HCP plan details by ID',
+                    href: '/healthcare-vertical/planner/#hcp-plan-details-by-id',
                     customProps: { method: 'GET' },
                     className: 'sidebarItem',
                   },    
                   {
                     type: 'link',
-                    label: 'Get list of HCP planners',
-                    href: '/healthcare-vertical/planner/#get-list-of-hcp-planners',
+                    label: 'Get list of HCP plans',
+                    href: '/healthcare-vertical/planner/#get-list-of-hcp-plans',
                     customProps: { method: 'GET' },
                     className: 'sidebarItem',
                   },
                   {
                     type: 'link',
-                    label: 'Download HCP planner',
-                    href: '/healthcare-vertical/planner/#download-hcp-planner',
+                    label: 'Download HCP plan',
+                    href: '/healthcare-vertical/planner/#download-hcp-plan',
                     customProps: { method: 'POST' },
                     className: 'sidebarItem',
                   }
@@ -7842,29 +7991,29 @@ const sidebars = {
               items: [
                   {
                     type: 'link',
-                    label: 'Create HCP planner',
-                    href: '/healthcare-vertical/planner/#create-hcp-planner',
+                    label: 'Create HCP plan',
+                    href: '/healthcare-vertical/planner/#create-hcp-plan',
                     customProps: { method: 'POST' },
                     className: 'sidebarItem',
                   },    
                   {
                     type: 'link',
-                    label: 'Update HCP planner',
-                    href: '/healthcare-vertical/planner/#update-hcp-planner',
+                    label: 'Update HCP plan',
+                    href: '/healthcare-vertical/planner/#update-hcp-plan',
                     customProps: { method: 'PUT' },
                     className: 'sidebarItem',
                   },
                   {
                     type: 'link',
-                    label: 'Delete HCP planner',
-                    href: '/healthcare-vertical/planner/#delete-hcp-planner',
+                    label: 'Delete HCP plans',
+                    href: '/healthcare-vertical/planner/#delete-hcp-plans',
                     customProps: { method: 'DEL' },
                     className: 'sidebarItem',
                   },
                   {
                     type: 'link',
-                    label: 'Validate planner name',
-                    href: '/healthcare-vertical/planner/#validate-planner-name',
+                    label: 'Validate plan name',
+                    href: '/healthcare-vertical/planner/#validate-plan-name',
                     customProps: { method: 'POST' },
                     className: 'sidebarItem',
                   },
@@ -7880,6 +8029,13 @@ const sidebars = {
                     label: 'Delete NPI list file',
                     href: '/healthcare-vertical/planner/#delete-npi-list-file',
                     customProps: { method: 'DEL' },
+                    className: 'sidebarItem',
+                  },
+                  {
+                    type: 'link',
+                    label: 'Get ICT reach details',
+                    href: '/healthcare-vertical/planner/#get-ict-reach-details',
+                    customProps: { method: 'POST' },
                     className: 'sidebarItem',
                   },
                   {
@@ -7947,15 +8103,15 @@ const sidebars = {
                   },
                   {
                     type: 'link',
-                    label: 'Get geography segments',
-                    href: '/healthcare-vertical/planner/#get-geography-segments',
+                    label: 'Get plan objectives',
+                    href: '/healthcare-vertical/planner/#get-plan-objectives',
                     customProps: { method: 'GET' },
                     className: 'sidebarItem',
                   },
                   {
                     type: 'link',
-                    label: 'Get data partners list',
-                    href: '/healthcare-vertical/planner/#get-data-partners-list',
+                    label: 'Get geography segments',
+                    href: '/healthcare-vertical/planner/#get-geography-segments',
                     customProps: { method: 'GET' },
                     className: 'sidebarItem',
                   },

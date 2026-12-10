@@ -932,6 +932,9 @@ td:nth-child(2) {
 
 .targetingRuleTable {
   margin-top: 0 !important;
+  /* Infima sets tables to display: block, which draws the border on the full-width block while
+     the columns stop at their own widths. */
+  display: table;
   width: 100%;
   max-width: 1500px;
   table-layout: fixed;
@@ -959,12 +962,36 @@ td:nth-child(2) {
 
 .targetingRuleTable td:nth-child(2),
 .targetingRuleTable th:nth-child(2) {
-  width: 50%;
+  width: 225px;
 }
 
 .targetingRuleTable td:nth-child(3),
 .targetingRuleTable th:nth-child(3) {
   width: 30%;
+}
+
+.targetingRuleTable td:nth-child(4),
+.targetingRuleTable th:nth-child(4) {
+  width: 100px;
+}
+
+/* In a three-column table the last column takes the remaining width, so the 300px column stays
+   300px (with a fixed layout, leftover width is otherwise spread across every sized column). */
+.targetingRuleTable td:nth-child(3):last-child,
+.targetingRuleTable th:nth-child(3):last-child {
+  width: auto;
+}
+
+/* Tables whose second column holds a short ID (the HCP audience block methods table): keep the ID
+   column narrow and let the last column take the remaining width. */
+.targetingRuleTable.narrowIdColumn td:nth-child(2),
+.targetingRuleTable.narrowIdColumn th:nth-child(2) {
+  width: 4rem;
+}
+
+.targetingRuleTable.narrowIdColumn td:last-child,
+.targetingRuleTable.narrowIdColumn th:last-child {
+  width: auto;
 }
 
 .objectPropertiesDetails {
