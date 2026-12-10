@@ -5,11 +5,11 @@ title: MCP HCP Planner Tutorial
 import ExternalLink from '@site/static/img/external-link2.svg';
 import ImageLightbox from '@site/src/components/ImageLightBox';
 import Hcp1 from '@site/static/img/MCP/Tutorials/mcp-hcp-1.png';
-import Hcp2 from '@site/static/img/MCP/Tutorials/mcp-hcp-2.png';
-import Hcp3 from '@site/static/img/MCP/Tutorials/mcp-hcp-3.png';
-import Hcp4 from '@site/static/img/MCP/Tutorials/mcp-hcp-4.png';
-import Hcp5 from '@site/static/img/MCP/Tutorials/mcp-hcp-5.png';
-import Hcp6 from '@site/static/img/MCP/Tutorials/mcp-hcp-6.png';
+import Hcp2 from '@site/static/img/MCP/Tutorials/mcp-hcp-02.png';
+import Hcp3 from '@site/static/img/MCP/Tutorials/mcp-hcp-03.png';
+import Hcp4 from '@site/static/img/MCP/Tutorials/mcp-hcp-04.png';
+import Hcp5 from '@site/static/img/MCP/Tutorials/mcp-hcp-05.png';
+import Hcp6 from '@site/static/img/MCP/Tutorials/mcp-hcp-06.png';
 import Hcp7 from '@site/static/img/MCP/Tutorials/mcp-hcp-7.png';
 
 # MCP Healthcare Professional (HCP) Planner tutorial
@@ -79,7 +79,7 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>Generate an HCP plan called MCP HCP 02 for physicians and nurse practitioners/physician assistants across the United States. It runs for all of February 2027, Eastern time, with a frequency cap of 3 per day. Target mobile and tablet with image and video ads on all channels and inventory, use Healthlink and Data360 as the data partners, and split the campaigns by creative type and NPI type. Show me the plan totals and a table of the proposed campaigns.</td>
+  <td>Generate an HCP plan called MCP HCP 03 for physicians and nurse practitioners/physician assistants across the United States. <p />It runs for all of February 2027, Eastern time, with a frequency cap of 3 per day. <p />Target mobile and tablet with image and video ads on all channels and inventory, use Healthlink and Data360 as the data partners, and split the campaigns by creative type and NPI type. <p />Show me the plan totals and a table of the proposed campaigns.</td>
   <td><ImageLightbox
       thumb={Hcp2}
       full={Hcp2}
@@ -87,7 +87,7 @@ Generate the plan's proposed campaigns, save them as a ready plan, and check the
       size={200}
       radius={8}
     /></td>
-  <td>Nothing is saved in this step. MCP looks up the IDs for the objective, timezone, NPI types, devices, and data partners, and converts the flight to epoch milliseconds. An HCP plan needs channel and inventory targeting, so name it in the prompt: "all channels and inventory" selects every channel, exchange, and IAB category. With no budget in the prompt, IQM sizes the plan from its forecast reach. IQM returns one proposed campaign per creative type and NPI type, and names them from the split, for example <var>Campaign_Video_HCP_Matched_Audience</var>.</td>
+  <td>Nothing is saved in this step. MCP looks up the IDs for the objective, timezone, NPI types, devices, and data partners, and converts the flight to epoch milliseconds. <p />An HCP plan needs channel and inventory targeting, so name it in the prompt: "all channels and inventory" selects every channel, exchange, and IAB category. <p />With no budget in the prompt, IQM sizes the plan from its forecast reach. IQM returns one proposed campaign per creative type and NPI type, and names them from the split, for example <var>Campaign_Video_HCP_Matched_Audience</var>.</td>
 </tr>
 <tr>
   <td>Save it as a ready plan and give me the plan ID.</td>
