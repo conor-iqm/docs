@@ -1,0 +1,160 @@
+import { planObjectives } from '@site/src/data/enums/planObjectives';
+
+<table>
+<tr>
+<th>Request schema</th>
+<th></th>
+</tr>
+<tr>
+<td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+<td>Plan name, up to 255 characters.</td>
+</tr>
+<tr>
+<td>`objectiveId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+<td>[Plan objective ID](/political-vertical/planner#get-plan-objectives). <br />Use <var>1</var> or <var>2</var> for this tutorial. Voter TV+ (<var>3</var>) plans are created from a reach saturation graph instead. <br /><EnumWidget values={planObjectives} /></td>
+</tr>
+<tr>
+<td>`totalBudget` <br /><span class="type-text">number</span> <span class="required-text">required</span></td>
+<td>Total plan budget.</td>
+</tr>
+<tr>
+<td>`details` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+<td>Flight dates, frequency cap, and margin.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`details` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+      <td>Unix epoch start date in milliseconds; can't be in the past.</td>
+    </tr>
+    <tr>
+      <td>`endDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+      <td>Unix epoch end date in milliseconds; must be at least 30 minutes after <var>startDate</var>.</td>
+    </tr>
+    <tr>
+      <td>`frequencyCap` <br /><span class="type-text">integer</span></td>
+      <td>Frequency cap, <var>1</var> to <var>999</var>.</td>
+    </tr>
+    <tr>
+      <td>`marginValue` <br /><span class="type-text">integer</span></td>
+      <td>Margin applied on top of the base CPM, as a percentage from <var>0</var> to <var>100</var> (not a currency amount). Defaults to the Customer's margin.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+<td>`targeting` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+<td>Plan targeting.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`targeting` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`whiteListedLocation` <br /><span class="type-text">object</span></td>
+      <td>Locations to target.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`whiteListedLocation` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`country` <br /><span class="type-text">integer</span></td>
+          <td>[Country ID](/guidelines/master-api#get-country-segment) to target.</td>
+        </tr>
+        <tr>
+          <td>`states` <br /><span class="type-text">array of integers</span></td>
+          <td>[State IDs](/guidelines/master-api#get-state-segment) to target.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+      <td>`device` <br /><span class="type-text">object</span></td>
+      <td>Devices to target.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`device` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`deviceTypeIds` <br /><span class="type-text">array of integers</span></td>
+          <td>[Device type IDs](/guidelines/master-api#get-device-type) to target.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+      <td>`creative` <br /><span class="type-text">object</span></td>
+      <td>Creative types to target.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`creative` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`creativeTypeIds` <br /><span class="type-text">array of integers</span></td>
+          <td>[Creative type IDs](/guidelines/creative-api#get-creative-types-list) to target.</td>
+        </tr>
+        <tr>
+          <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
+          <td>Whether TV auto buying is enabled.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+<td>`cva` <br /><span class="type-text">object</span></td>
+<td>Custom Voter audience (CVA) to target. All five properties are required.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`cva` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+      <td>ID returned when the CVA was created.</td>
+    </tr>
+    <tr>
+      <td>`equation` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+      <td>Segment equation sent when the CVA was created.</td>
+    </tr>
+    <tr>
+      <td>`stateIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+      <td>State IDs sent when the CVA was created.</td>
+    </tr>
+    <tr>
+      <td>`segmentIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+      <td>Numeric segment IDs of the segments in the equation.</td>
+    </tr>
+    <tr>
+      <td>`reach` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+      <td>Audience reach sent when the CVA was created.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+</table>

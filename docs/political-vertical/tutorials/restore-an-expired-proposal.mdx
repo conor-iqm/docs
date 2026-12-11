@@ -1,0 +1,231 @@
+---
+title: Restore an expired proposal
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ExternalLink from '@site/static/img/external-link2.svg';
+import CopyUrl from '@site/src/components/CopyUrl';
+import { proposalStatus } from '@site/src/data/enums/proposalStatus';
+import BeforeYouBegin from '@site/docs/_partials/planner-api/political-tutorial-before-you-begin.mdx';
+import TutorialLogin from '@site/docs/_partials/planner-api/political-tutorial-login.mdx';
+import CheckProposalDetails from '@site/docs/_partials/planner-api/political-check-proposal-details.mdx';
+import GenerateIo from '@site/docs/_partials/planner-api/political-generate-io.mdx';
+
+# Restore an expired proposal
+
+Find an expired Political proposal, restore it with new flight dates, and convert it into an insertion order (IO) and campaigns with this tutorial using IQM's Planner API.
+
+The following endpoints are used to find and restore expired proposals, and generate an IO with campaigns:
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/ua/oauth/token" operationId="getOauthToken" />
+<br /><CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/political/proposals" operationId="getPoliticalProposalListing" />
+<br /><CopyUrl method="PATCH" url="https://api.iqm.com/api/v3/plan/political/proposals/restore" operationId="restoreProposals" />
+<br /><CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/political/proposal/{proposalId}" operationId="getPoliticalProposalDetailsById" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/political/proposals/{proposalId}/io" operationId="generatePoliticalIOCampaigns" />
+
+## About expired proposals
+
+A Political proposal that isn't converted into an IO becomes <var>Expired</var> (<var>3</var>) after its end date passes. To generate an IO from an expired proposal, restore it with new flight dates. A restored proposal returns to <var>Ready</var> (<var>6</var>) status, and you can then generate an IO and campaigns from it.
+
+### More resources
+  * [Planner API](/political-vertical/planner) guidelines
+  * [Create a Political proposal](/political-vertical/tutorials/create-a-political-proposal) tutorial
+  * [Create a Voter TV+ proposal](/political-vertical/tutorials/create-a-voter-tv-plus-proposal) tutorial
+  * [Target a Custom Voter audience](/political-vertical/tutorials/target-a-custom-voter-audience) tutorial
+  * [Political Planner overview<ExternalLink />](https://help.iqm.com/en/articles/15265995-political-planner-overview) Help Center article
+
+## Before you begin
+
+<BeforeYouBegin />
+
+<TutorialLogin />
+
+## Restore an expired proposal using the IQM API
+
+This tutorial covers the following steps:
+
+1. Find expired proposals
+1. Restore the proposal
+1. Check proposal details
+1. Generate an IO and campaigns
+
+### Step 1: Find expired proposals
+
+<CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/political/proposals" operationId="getPoliticalProposalListing" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+List your Political proposals with <var>statusIds</var> set to <var>3</var> (<var>Expired</var>). Save the <var>id</var> of each proposal you want to restore in Step 2.
+
+| Query parameters  |  |
+| ----  | --- |
+| `statusIds` <br /><span class="type-text">string</span> | Comma-separated [status IDs](/guidelines/planner-api/#proposal-status-list). Use <var>3</var> for expired proposals. <br /><EnumWidget values={proposalStatus} /> |
+| `searchField` <br /><span class="type-text">string</span> | Search by proposal name, ID, or created by user name. |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-id</var>. <br />Supported values: <var>id</var>, <var>name</var>, <var>createdOn</var>, <var>createdBy</var>, <var>startDate</var>, <var>endDate</var>, <var>reach</var>, <var>impressions</var>, <var>cpm</var>, <var>budget</var>, <var>frequency</var>. |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>.  |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.  |
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Response properties</summary>
+
+<table className="objectProperties">
+  <tr>
+    <td>`id` <br /><span class="type-text">integer</span></td>
+    <td>Proposal ID.</td>
+  </tr>
+  <tr>
+    <td>`name` <br /><span class="type-text">string</span></td>
+    <td>Proposal name.</td>
+  </tr>
+  <tr>
+    <td>`statusId` <br /><span class="type-text">integer</span></td>
+    <td>[Proposal status ID](/guidelines/planner-api/#proposal-status-list). <br /><EnumWidget values={proposalStatus} /></td>
+  </tr>
+  <tr>
+    <td>`startDate` <br /><span class="type-text">integer</span></td>
+    <td>Unix epoch start date, in milliseconds.</td>
+  </tr>
+  <tr>
+    <td>`endDate` <br /><span class="type-text">integer</span></td>
+    <td>Unix epoch end date, in milliseconds.</td>
+  </tr>
+  <tr>
+    <td>`budget` <br /><span class="type-text">number</span></td>
+    <td>Proposal budget.</td>
+  </tr>
+  <tr>
+    <td>`planId` <br /><span class="type-text">integer</span></td>
+    <td>ID of the plan the proposal was created from.</td>
+  </tr>
+</table>
+
+</details>
+
+</div><div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```curl title="Request sample"
+curl -X GET 'https://api.iqm.com/api/v3/plan/political/proposals?statusIds=3&sortBy=-endDate' \
+  -H 'Authorization: Bearer <access token>' \
+  -H 'X-IAA-OW-ID: <your owId>'
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "data": [
+      {
+        "id": 7,
+        "name": "Ohio GOTV Reach Plan",
+        "statusId": 3,
+        "ioId": null,
+        "createdOn": 1764000000000,
+        "createdByUserId": 5001,
+        "createdBy": "John Smith",
+        "userAvatarUrl": "https://example.com/avatars/john-smith.png",
+        "startDate": 1764565200000,
+        "endDate": 1767157200000,
+        "timezoneId": 29,
+        "reach": 1000,
+        "impressions": 16984,
+        "cpm": 22.54,
+        "budget": 382.8,
+        "frequency": 1,
+        "strategyTypeId": 1,
+        "linearTvReach": null,
+        "linearTvImpressions": null,
+        "linearTvBudget": null,
+        "linearTvCpm": null,
+        "planId": 123,
+        "planObjectiveId": 1,
+        "campaignGeneratable": true
+      }
+    ],
+    "totalRecords": 45,
+    "filteredRecords": 1,
+    "recordsAggregation": {
+      "totalBudget": 382.8
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+</div></div>
+
+### Step 2: Restore the proposal
+
+<CopyUrl method="PATCH" url="https://api.iqm.com/api/v3/plan/political/proposals/restore" operationId="restoreProposals" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Pass the IDs of the expired proposals from Step 1 with new flight dates to restore them. Restored proposals return to <var>Ready</var> (<var>6</var>) status.
+
+The new flight can be a different length from the original; unlike generating an IO, restoring doesn't require the duration to stay the same. Only proposals in <var>Expired</var> (<var>3</var>) status can be restored.
+
+| Request schema |  |
+| ---- | --- |
+| `proposalIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | IDs of expired proposals to restore, from Step 1. |
+| `startTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | New Unix epoch start time in milliseconds; can't be in the past. |
+| `endTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | New Unix epoch end time in milliseconds; must be at least 30 minutes after <var>startTime</var>. |
+
+</div><div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```json title="Request sample"
+{
+  "proposalIds": [7],
+  "startTime": 1803877200000,
+  "endTime": 1806469200000
+}
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "message": "Proposals restored successfully"
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "One or more proposals are not in expired status",
+      "field": "proposalIds"
+    }
+  ]
+}
+```
+
+</details>
+
+</TabItem>
+</Tabs>
+
+</div></div>
+
+### Step 3: Check proposal details
+
+<CheckProposalDetails proposalSource="Step 1" nextStep="Step 4" />
+
+### Step 4: Generate an IO and campaigns
+
+<GenerateIo proposalSource="Step 1" checkStep="Step 3" checkHref="#step-3-check-proposal-details" />

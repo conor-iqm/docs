@@ -1,0 +1,1271 @@
+---
+title: Integrated Care Team (ICT) Planner
+hide_table_of_contents: true
+---
+
+import ExternalLink from '@site/static/img/external-link2.svg';
+import CopyUrl from '@site/src/components/CopyUrl';
+import Caret from '@site/static/img/caret.svg';
+import { npiTypes } from '@site/src/data/enums/npiTypes';
+import { hcpDataPartners } from '@site/src/data/enums/hcpDataPartners';
+import { budgetTypes } from '@site/src/data/enums/budgetTypes';
+import { frequencyCapTypes } from '@site/src/data/enums/frequencyCapTypes';
+import { splitStrategies } from '@site/src/data/enums/splitStrategies';
+import { trafficTypes } from '@site/src/data/enums/trafficTypes';
+import { creativeTypes } from '@site/src/data/enums/creativeTypes';
+import { deviceType } from '@site/src/data/enums/deviceType';
+import ApiHeaders from '@site/docs/_partials/common/api-headers.mdx';
+import OAuthLogin from '@site/docs/_partials/common/oauth-login.mdx';
+import PlanLevelTargeting from '@site/docs/_partials/planner-api/hcp-plan-level-targeting.mdx';
+
+# Integrated Care Team (ICT) Planner
+
+Use the Integrated Care Team (ICT) Planner to build, save, and publish an ICT plan as an insertion order (IO), campaigns, and audiences with IQM's Planner API.
+
+The following endpoints are used to estimate reach, generate campaigns, save a plan, and publish it:
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/npi-files" operationId="uploadNpiList" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/ict/reach-details" operationId="getIctReachDetails" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/generate-campaigns" operationId="generateHCPProposedCampaigns" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/proposal/add" operationId="createHcpProposal" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/campaigns/publish" operationId="publishHcpCampaigns" />
+
+## About ICT plans
+
+An ICT plan reaches the care team around a list of healthcare professionals. You upload a list of NPIs as the input audience, and the plan adds extension audiences: the NP/PAs and RNs who work alongside them. Each audience is matched through its own data partners.
+
+ICT plans are Healthcare Professional (HCP) Planner plans with <var>objectiveId</var> set to <var>5</var>. They use the same Planner API endpoints as HCP plans, plus [Get ICT reach details](/healthcare-vertical/planner#get-ict-reach-details), and add the ICT fields described in this tutorial.
+
+An ICT plan goes through these steps:
+
+1. Upload the NPI list
+1. Estimate reach
+1. Generate campaigns
+1. Save the plan
+1. Publish the IO, campaigns, and audiences
+1. Check the result
+
+### More resources
+  * [Planner API](/healthcare-vertical/planner) guidelines, including [HCP and ICT plans](/healthcare-vertical/planner#hcp-and-ict-plans)
+  * [Healthcare Professional (HCP) Planner](/healthcare-vertical/tutorials/create-an-hcp-proposal) tutorial
+
+## Before you begin
+
+To create and publish an ICT plan, the following are required:
+
+  * An account on the IQM platform in a Healthcare Workspace
+    * See the [Getting started](/getting-started/before-you-begin) section to create an account and request a Client ID and Client Secret.
+    * The Planner API is available only to Workspaces in the Healthcare vertical.
+  * An Advertiser Organization
+    * Publishing and downloading a plan are available only to Advertiser Organizations.
+  * A CSV or XLSX file of NPIs to target
+
+All Planner times are Unix epoch **milliseconds**, not seconds.
+
+### Log in
+
+<OAuthLogin />
+
+### Authentication
+
+Use the following header parameters for all requests after logging in:
+
+  <div class="smallTable">
+
+<ApiHeaders />
+
+</div>
+
+## Key concepts
+
+An ICT plan has a single audience block, which uses the upload NPI list method (<var>audienceSelectionMethodId</var>: <var>2</var>).
+
+### Input audience
+
+The input audience is the NPI list you upload.
+
+* <var>npiTypeIds</var> sets the NPI types of the input audience. Get values from the [NPI type list](/healthcare-vertical/planner#npi-type-list) with <var>objectiveId=5</var>. <EnumWidget values={npiTypes.filter((v) => v.id !== 5)} />
+* <var>dataPartners</var> on the block sets the data partners for the input audience. Each selected data partner must support every input NPI type. <EnumWidget values={hcpDataPartners.filter((v) => v.id !== 13)} />
+* Don't send <var>speciality</var>; the ICT block has no specialty.
+* <var>locations</var> sets the locations to target. <var>locations.countryId</var> must be <var>30100001</var> (United States).
+
+### Extension audiences
+
+<var>extensionAudiences</var> on the block adds the care team. Each extension audience has an NPI type (<var>audienceSubtypeId</var>) and its own <var>dataPartners</var>. Each NPI type can appear once. Send the same NPI types in the plan's <var>extensionNpiTypeIds</var>.
+
+<table className='targetingRuleTable'>
+<tr>
+<th>Extension audience</th>
+<th><var>audienceSubtypeId</var></th>
+<th>Data partners</th>
+</tr>
+<tr>
+  <td>NP/PA</td>
+  <td><var>4</var></td>
+  <td><var>7</var>, <var>8</var>, <var>11</var>, <var>12</var></td>
+</tr>
+<tr>
+  <td>RN</td>
+  <td><var>5</var></td>
+  <td><var>7</var>, <var>8</var>, <var>11</var>, <var>12</var>, and Audience Synergy (<var>13</var>)</td>
+</tr>
+</table>
+
+### Audience limit
+
+Publishing creates one audience for each input NPI type and selected input data partner, plus one for each selected extension audience data partner. A plan can create at most 20 audiences.
+
+For example, 2 input NPI types with 2 data partners create 4 audiences, and 2 extension audiences with 2 data partners each create 4 more, for 8 in total.
+
+### Plan-level targeting
+
+<PlanLevelTargeting />
+
+### Split strategy and the targeting consistency rule
+
+<var>splitStrategy</var> decides how the plan is divided into campaigns. Each entry names a [split dimension](/healthcare-vertical/planner#get-split-strategy-list) and its <var>selectedValueIds</var>. The split controls how targeted values are grouped into campaigns, not which values are targeted:
+
+  * Each selected value gets its own campaign slice.
+  * Targeted values that aren't selected are grouped into one slice.
+  * Campaigns are created for every combination of slices across dimensions.
+
+A split strategy must include the creative type and NPI type dimensions. In an ICT plan, the NPI type and data partner dimensions cover the extension audiences too: the NPI types are <var>npiTypeIds</var> plus each extension audience's <var>audienceSubtypeId</var>, and the data partners are those of the input audience and of every extension audience.
+
+```json title="Split by creative type and by every NPI type, including the extension audiences"
+"splitStrategy": [
+  { "splitDimensionTypeId": 1, "selectedValueIds": [11, 14] },
+  { "splitDimensionTypeId": 2, "selectedValueIds": [3, 4, 5] }
+]
+```
+
+The values in each split dimension must agree with the plan's targeting when you create, edit, or publish the plan. Generating campaigns (Step 3) doesn't apply this rule, so check your split against the table below before you create the plan in Step 4.
+
+<table className="targetingRuleTable">
+<tr>
+<th>Split dimension</th>
+<th><var>splitDimensionTypeId</var></th>
+<th><var>selectedValueIds</var> must agree with</th>
+<th>Rule</th>
+<th>Campaign targeting field</th>
+</tr>
+<tr>
+  <td>Creative type</td>
+  <td><var>1</var></td>
+  <td>Plan-level <var>creativeTypeIds</var></td>
+  <td>Exact match</td>
+  <td><var>creativeTypeId</var></td>
+</tr>
+<tr>
+  <td>NPI type</td>
+  <td><var>2</var></td>
+  <td><var>npiTypeIds</var> and the extension audiences' <var>audienceSubtypeId</var> values</td>
+  <td>Subset</td>
+  <td><var>npiTypeId</var></td>
+</tr>
+<tr>
+  <td>Data partner</td>
+  <td><var>3</var></td>
+  <td>Data partner IDs of the input audience and the extension audiences</td>
+  <td>Subset</td>
+  <td><var>dataPartnerIds</var></td>
+</tr>
+<tr>
+  <td>Device type</td>
+  <td><var>4</var></td>
+  <td>Plan-level <var>deviceTypeIds</var></td>
+  <td>Subset</td>
+  <td><var>deviceTypeIds</var></td>
+</tr>
+<tr>
+  <td>Audience type</td>
+  <td><var>5</var></td>
+  <td>Audience type of the audience block, set from its selection method</td>
+  <td>Subset</td>
+  <td><var>audienceTypeIds</var></td>
+</tr>
+</table>
+
+When "select all" is used for creative types or devices, compare against the full list: creative types <var>11</var>, <var>13</var>, <var>14</var>, <var>15</var>, and <var>17</var>; devices <var>20300001</var> to <var>20300004</var>.
+
+## Create an ICT plan using the IQM API
+
+This tutorial covers the following steps:
+
+1. Upload the NPI list
+1. Get ICT reach details
+1. Generate campaigns
+1. Create the plan
+1. Publish the IO, campaigns, and audiences
+1. Check the result
+
+### Step 1: Upload the NPI list
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/npi-files" operationId="uploadNpiList" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Upload a CSV or XLSX file of the NPIs to target, sent as multipart form data. The file must have a single column named <var>npi</var> (case-insensitive).
+
+The response <var>fileId</var> is the <var>storagePathId</var> of the audience block in the following steps.
+
+| Query parameter | |
+| --- | --- |
+| `planId` <br /><span class="type-text">integer</span> | Plan ID, only when replacing the file of an existing plan. Leave it out for a new plan. |
+
+| Form data | |
+| --- | --- |
+| `file` <br /><span class="type-text">file</span> <span class="required-text">required</span> | CSV or XLSX file with a single <var>npi</var> column. |
+
+<p /><details className="objectPropertiesDetails" style={{ maxWidth: "600px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Response properties</summary>
+
+<table className="objectProperties">
+<tr>
+  <td>`fileId` <br /><span class="type-text">integer</span></td>
+  <td>Uploaded file ID. Send it as the audience block's <var>storagePathId</var>.</td>
+</tr>
+<tr>
+  <td>`fileName` <br /><span class="type-text">string</span></td>
+  <td>File name.</td>
+</tr>
+<tr>
+  <td>`fileType` <br /><span class="type-text">string</span></td>
+  <td>File MIME type, for example, <var>text/csv</var>.</td>
+</tr>
+<tr>
+  <td>`sizeBytes` <br /><span class="type-text">integer</span></td>
+  <td>File size in bytes.</td>
+</tr>
+<tr>
+  <td>`preview` <br /><span class="type-text">object</span></td>
+  <td>Parsed file summary: number of <var>rows</var> and <var>columns</var>.</td>
+</tr>
+</table>
+</details>
+
+</div>
+<div class="child2">
+
+```bash title="Request sample"
+curl -X POST "https://api.iqm.com/api/v3/plan/hcp/npi-files" \
+  -H "Authorization: Bearer <token>" \
+  -H "X-IAA-OW-ID: <owId>" \
+  # highlight-next-line
+  -F "file=@ict_npi_list.csv"
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    //highlight-next-line
+    "fileId": 3597,
+    "fileName": "ict_npi_list.csv",
+    "fileType": "text/csv",
+    "sizeBytes": 2127,
+    "preview": {
+      "columns": 1,
+      "rows": 193
+    }
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "This file’s NPI(s) contain non-numeric characters. Update the file and try again, or choose another file.",
+      "field": "npi"
+    }
+  ]
+}
+```
+
+</details>
+
+</div></div>
+
+### Step 2: Get ICT reach details
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/ict/reach-details" operationId="getIctReachDetails" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Estimate the reach of the input and extension audiences.
+
+The response shows the total reach of each group, the reach of each data partner combination, and the audiences that the plan generates, including whether each one has enough reach to be generated.
+
+Keep the response <var>id</var>: it's the plan's <var>ictReachCacheId</var> in Step 4. If you change the NPI list, NPI types, or data partners, get the reach details again and use the new <var>id</var>.
+
+<table>
+<tr>
+<th>Request schema</th>
+<th></th>
+</tr>
+<tr>
+  <td>`planName` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+  <td>Plan name, used to name the generated audiences.</td>
+</tr>
+<tr>
+  <td>`npiTypeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+  <td>NPI types of the input audience. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
+</tr>
+<tr>
+  <td>`audienceBlock` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+  <td>The ICT audience block described in [Key concepts](#key-concepts).</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`audienceBlock` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`audienceSelectionMethodId` <br /><span class="type-text">integer</span></td>
+      <td><var>2</var> (upload NPI list).</td>
+    </tr>
+    <tr>
+      <td>`storagePathId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+      <td><var>fileId</var> from Step 1.</td>
+    </tr>
+    <tr>
+      <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
+      <td>Data partners for the input audience. Each selected data partner must support every input NPI type. <br /><EnumWidget values={hcpDataPartners.filter((v) => v.id !== 13)} /></td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`dataPartners` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`id` <br /><span class="type-text">integer</span></td>
+          <td>Data partner ID.</td>
+        </tr>
+        <tr>
+          <td>`priority` <br /><span class="type-text">integer</span></td>
+          <td>Order of preference, starting at <var>1</var>.</td>
+        </tr>
+        <tr>
+          <td>`selected` <br /><span class="type-text">boolean</span></td>
+          <td>Set to <var>true</var> to use this data partner.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+      <td>`extensionAudiences` <br /><span class="type-text">array of objects</span></td>
+      <td>Extension audiences to estimate, each with an <var>audienceSubtypeId</var> (<var>4</var> NP/PA or <var>5</var> RN) and its own <var>dataPartners</var>, in the same format as above. Each NPI type can appear once.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+</table>
+
+</div>
+<div class="child2">
+
+```json title="Request sample"
+{
+  "planName": "Q4 Cardiology Care Teams",
+  "npiTypeIds": [3, 4],
+  "audienceBlock": {
+    "audienceSelectionMethodId": 2,
+    //highlight-next-line
+    "storagePathId": 3597,
+    "dataPartners": [
+      { "id": 7, "priority": 1, "selected": true },
+      { "id": 8, "priority": 2, "selected": true }
+    ],
+    "extensionAudiences": [
+      {
+        "audienceSubtypeId": 4,
+        "dataPartners": [
+          { "id": 7, "priority": 1, "selected": true },
+          { "id": 8, "priority": 2, "selected": true }
+        ]
+      },
+      {
+        "audienceSubtypeId": 5,
+        "dataPartners": [
+          { "id": 8, "priority": 1, "selected": true },
+          { "id": 13, "priority": 2, "selected": true }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```json title="Response 200 (abbreviated)"
+{
+  "success": true,
+  "data": {
+    //highlight-next-line
+    "id": "44d91aca-134b-4d17-b5a0-359baef22766",
+    "overview": [
+      { "type": "input", "reach": 82, "audienceCount": 4, "npiTypeReach": [ ... ] },
+      { "type": "extension", "reach": 230, "audienceCount": 4, "npiTypeReach": [ ... ] }
+    ],
+    "reachDistribution": [ ... ],
+    "audienceDetails": [ ... ]
+  }
+}
+```
+
+</div></div>
+
+### Step 3: Generate campaigns
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/generate-campaigns" operationId="generateHCPProposedCampaigns" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Send the plan details described in [Key concepts](#key-concepts) with <var>objectiveId</var> set to <var>5</var>, the ICT audience block, and <var>extensionNpiTypeIds</var>, without campaigns.
+
+IQM builds the proposed campaigns from the split strategy, forecasts their reach, and calculates each campaign's CPM, impressions, and budget range, along with the plan's totals. Nothing is saved.
+
+Use the response <var>data</var> as the request body for Step 4. You can change budgets and impressions within each campaign's minimum and maximum before saving.
+
+Campaigns are built for the input audience and for each extension audience: a campaign's <var>npiTypeId</var> can be an extension NPI type, with that extension audience's data partners, and every ICT campaign targets the ICT audience type (<var>11</var>).
+
+Each campaign's <var>dataCpm</var> is the average data cost of its selected data partners, and its <var>mediaCpm</var> depends on its creative type.
+
+<table>
+<tr>
+<th>Request schema</th>
+<th></th>
+</tr>
+<tr>
+  <td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+  <td>Plan name, 3 to 100 characters; must be unique in the Workspace.</td>
+</tr>
+<tr>
+  <td>`startTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Unix epoch start time in milliseconds. Use a future date.</td>
+</tr>
+<tr>
+  <td>`endTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Unix epoch end time in milliseconds; must be at least 30 minutes after <var>startTime</var>.</td>
+</tr>
+<tr>
+  <td>`timezoneId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>[Timezone ID](/guidelines/master-api#get-timezones).</td>
+</tr>
+<tr>
+  <td>`budgetTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Budget type ID. <br /><EnumWidget values={budgetTypes} /></td>
+</tr>
+<tr>
+  <td>`frequencyCap` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Frequency cap, <var>1</var> to <var>99</var>.</td>
+</tr>
+<tr>
+  <td>`frequencyCapTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>[Frequency cap type ID](/guidelines/campaign-api#get-frequency-cap-types). <br /><EnumWidget values={frequencyCapTypes} /></td>
+</tr>
+<tr>
+  <td>`objectiveId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td><var>5</var> (ICT planning).</td>
+</tr>
+<tr>
+  <td>`npiTypeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+  <td>NPI types of the input audience. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 5)} /></td>
+</tr>
+<tr>
+  <td>`extensionNpiTypeIds` <br /><span class="type-text">array of integers</span></td>
+  <td>NPI types of the extension audiences: the same values as their <var>audienceSubtypeId</var>. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 3)} /></td>
+</tr>
+<tr>
+  <td>`audienceBlocks` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
+  <td>One upload NPI list block.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`audienceBlocks` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`audienceSelectionMethodId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+      <td><var>2</var> (upload NPI list).</td>
+    </tr>
+    <tr>
+      <td>`storagePathId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+      <td><var>fileId</var> from Step 1.</td>
+    </tr>
+    <tr>
+      <td>`locations` <br /><span class="type-text">object</span></td>
+      <td>Locations to target.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`locations` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`countryId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+          <td>[Country ID](/guidelines/master-api#get-country-segment); must be <var>30100001</var> (United States).</td>
+        </tr>
+        <tr>
+          <td>`whiteListedStateIds` <br /><span class="type-text">array of integers</span></td>
+          <td>[State IDs](/guidelines/master-api#get-state-segment) to target.</td>
+        </tr>
+        <tr>
+          <td>`blackListedStateIds` <br /><span class="type-text">array of integers</span></td>
+          <td>[State IDs](/guidelines/master-api#get-state-segment) to exclude.</td>
+        </tr>
+        <tr>
+          <td>`whiteListedCityIds` <br /><span class="type-text">array of integers</span></td>
+          <td>[City IDs](/guidelines/master-api#get-city-segment) to target.</td>
+        </tr>
+        <tr>
+          <td>`blackListedCityIds` <br /><span class="type-text">array of integers</span></td>
+          <td>[City IDs](/guidelines/master-api#get-city-segment) to exclude.</td>
+        </tr>
+        <tr>
+          <td>`whiteListedZipcodes` <br /><span class="type-text">array of strings</span></td>
+          <td>ZIP codes to target.</td>
+        </tr>
+        <tr>
+          <td>`blackListedZipcodes` <br /><span class="type-text">array of strings</span></td>
+          <td>ZIP codes to exclude. Targeted and excluded locations can't overlap.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+      <td>`dataPartners` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
+      <td>Data partners for the input audience. At least one must be selected, and each selected data partner must support every input NPI type.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`dataPartners` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+          <td>Data partner ID. <br /><EnumWidget values={hcpDataPartners.filter((v) => v.id !== 13)} /></td>
+        </tr>
+        <tr>
+          <td>`selected` <br /><span class="type-text">boolean</span> <span class="required-text">required</span></td>
+          <td>Set to <var>true</var> to use this data partner.</td>
+        </tr>
+        <tr>
+          <td>`priority` <br /><span class="type-text">integer</span></td>
+          <td>Order of preference, starting at <var>1</var>; can't be higher than the number of data partners in the list.</td>
+        </tr>
+        <tr>
+          <td>`reach` <br /><span class="type-text">integer</span></td>
+          <td>Data partner reach.</td>
+        </tr>
+        <tr>
+          <td>`incrementalReach` <br /><span class="type-text">integer</span></td>
+          <td>Reach this data partner adds on top of higher-priority data partners; <var>0</var> to <var>reach</var>.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+      <td>`extensionAudiences` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
+      <td>Extension audiences, each with its own data partners. Each NPI type can appear once.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`extensionAudiences` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`audienceSubtypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+          <td>NPI type of the extension audience. <br /><EnumWidget values={npiTypes.filter((v) => v.id !== 3)} /></td>
+        </tr>
+        <tr>
+          <td>`dataPartners` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
+          <td>Data partners for this extension audience, each with <var>id</var>, <var>selected</var>, and <var>priority</var>. At least one must be selected. Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only. <br /><EnumWidget values={hcpDataPartners} /></td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+  <td>`planLevelTargeting` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+  <td>Creative type, device, channel, and inventory targeting for the whole plan.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`planLevelTargeting` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`creativeTypes` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+      <td>Creative types to target.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`creativeTypes` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`allCreativeTypesSelected` <br /><span class="type-text">boolean</span> <span class="required-text">required</span></td>
+          <td>Set to <var>true</var> to target all creative types, with an empty <var>creativeTypeIds</var> list. Set to <var>false</var> to target only the listed creative types.</td>
+        </tr>
+        <tr>
+          <td>`creativeTypeIds` <br /><span class="type-text">array of integers</span></td>
+          <td>[Creative type IDs](/guidelines/creative-api#get-creative-types-list) to target. Must be empty when <var>allCreativeTypesSelected</var> is <var>true</var>. <br /><EnumWidget values={creativeTypes.filter((v) => v.id !== 0)} /></td>
+        </tr>
+        <tr>
+          <td>`isTvAutoBuying` <br /><span class="type-text">boolean</span></td>
+          <td>Whether TV auto buying is enabled; requires video creatives (<var>14</var>).</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+      <td>`devices` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+      <td>Devices to target.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`devices` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`allDeviceTypesSelected` <br /><span class="type-text">boolean</span> <span class="required-text">required</span></td>
+          <td>Set to <var>true</var> to target all device types, with an empty <var>deviceTypeIds</var> list. Set to <var>false</var> to target only the listed device types.</td>
+        </tr>
+        <tr>
+          <td>`deviceTypeIds` <br /><span class="type-text">array of integers</span></td>
+          <td>[Device type IDs](/guidelines/master-api#get-device-type) to target. Must be empty when <var>allDeviceTypesSelected</var> is <var>true</var>. <br /><EnumWidget values={deviceType.filter((v) => v.id !== 20399999)} /></td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+      <td>`channels` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+      <td>Channels to target.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`channels` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`allChannelTypesSelected` <br /><span class="type-text">boolean</span> <span class="required-text">required</span></td>
+          <td>Set to <var>true</var> to target all channels, with an empty <var>channelTypeIds</var> list.</td>
+        </tr>
+        <tr>
+          <td>`channelTypeIds` <br /><span class="type-text">array of integers</span></td>
+          <td>[Channel type IDs](/guidelines/master-api#get-traffic-types) to target. Must be empty when <var>allChannelTypesSelected</var> is <var>true</var>. <br /><EnumWidget values={trafficTypes} /></td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+      <td>`inventory` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+      <td>Inventory to target.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`inventory` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`openExchanges` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+          <td>Open Exchange inventory to target.</td>
+        </tr>
+        <tr>
+        <td colSpan="2">
+          <details className="objectPropertiesDetails">
+          <summary>`openExchanges` object properties</summary>
+          <table className="objectProperties">
+            <tr>
+              <td>`allExchangesSelected` <br /><span class="type-text">boolean</span> <span class="required-text">required</span></td>
+              <td>Set to <var>true</var> to target all exchanges, with an empty <var>exchangeIds</var> list.</td>
+            </tr>
+            <tr>
+              <td>`exchangeIds` <br /><span class="type-text">array of integers</span></td>
+              <td>Exchange IDs to target.</td>
+            </tr>
+            <tr>
+              <td>`allIabCategoriesSelected` <br /><span class="type-text">boolean</span> <span class="required-text">required</span></td>
+              <td>Set to <var>true</var> to target all IAB categories, with an empty <var>iabCategoryIds</var> list.</td>
+            </tr>
+            <tr>
+              <td>`iabCategoryIds` <br /><span class="type-text">array of integers</span></td>
+              <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories) to target.</td>
+            </tr>
+          </table>
+          </details>
+        </td>
+        <td></td>
+        </tr>
+        <tr>
+          <td>`inventoryGroup` <br /><span class="type-text">object</span></td>
+          <td>Inventory groups to target. Send <var>null</var> or leave it out when you don't target inventory groups.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+  <td>`splitStrategy` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
+  <td>Split dimensions used to divide the plan into campaigns. Must include the creative type and NPI type dimensions.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`splitStrategy` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`splitDimensionTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+      <td>Split dimension ID. Each dimension can appear once. <br /><EnumWidget values={splitStrategies} /></td>
+    </tr>
+    <tr>
+      <td>`selectedValueIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+      <td>Values that each get their own campaign slice. NPI type and data partner values include the extension audiences'. Creating, editing, and publishing check them against the plan's targeting; generating campaigns doesn't.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+</table>
+
+</div>
+<div class="child2">
+
+```json title="Request sample"
+{
+  "name": "Q4 Cardiology Care Teams",
+  "startTime": 1798779600000,
+  "endTime": 1801371599000,
+  "timezoneId": 29,
+  "budgetTypeId": 1,
+  "frequencyCap": 3,
+  "frequencyCapTypeId": 1,
+  //highlight-next-line
+  "objectiveId": 5,
+  "npiTypeIds": [3, 4],
+  //highlight-next-line
+  "extensionNpiTypeIds": [4, 5],
+  "audienceBlocks": [
+    {
+      "audienceSelectionMethodId": 2,
+      //highlight-next-line
+      "storagePathId": 3597,
+      "locations": {
+        "countryId": 30100001,
+        "whiteListedStateIds": [],
+        "blackListedStateIds": [],
+        "whiteListedCityIds": [],
+        "blackListedCityIds": [],
+        "whiteListedZipcodes": [],
+        "blackListedZipcodes": []
+      },
+      "dataPartners": [
+        { "id": 7, "selected": true, "priority": 1 },
+        { "id": 8, "selected": true, "priority": 2 }
+      ],
+      //highlight-start
+      "extensionAudiences": [
+        {
+          "audienceSubtypeId": 4,
+          "dataPartners": [
+            { "id": 7, "selected": true, "priority": 1 },
+            { "id": 8, "selected": true, "priority": 2 }
+          ]
+        },
+        {
+          "audienceSubtypeId": 5,
+          "dataPartners": [
+            { "id": 8, "selected": true, "priority": 1 },
+            { "id": 13, "selected": true, "priority": 2 }
+          ]
+        }
+      ]
+      //highlight-end
+    }
+  ],
+  "planLevelTargeting": {
+    "devices": {
+      "deviceTypeIds": [20300001, 20300004],
+      "allDeviceTypesSelected": false
+    },
+    "creativeTypes": {
+      "creativeTypeIds": [11, 14],
+      "allCreativeTypesSelected": false,
+      "isTvAutoBuying": false
+    },
+    "channels": {
+      "channelTypeIds": [],
+      "allChannelTypesSelected": true
+    },
+    "inventory": {
+      "openExchanges": {
+        "exchangeIds": [],
+        "allExchangesSelected": true,
+        "iabCategoryIds": [],
+        "allIabCategoriesSelected": true
+      },
+      "inventoryGroup": null
+    }
+  },
+  "splitStrategy": [
+    { "splitDimensionTypeId": 1, "selectedValueIds": [11, 14] },
+    //highlight-next-line
+    { "splitDimensionTypeId": 2, "selectedValueIds": [3, 4, 5] }
+  ]
+}
+```
+
+```json title="Response 200 (abbreviated)"
+{
+  "success": true,
+  "data": {
+    "audienceBlocks": [ ... ],
+    "budget": 176.75,
+    "budgetTypeId": 1,
+    "campaigns": [
+      {
+        "name": "Campaign_Video_NP/PA_ICT_Audience",
+        "startTime": 1798779600000,
+        "endTime": 1801371599000,
+        "frequencyCap": 3,
+        "frequencyCapTypeId": 1,
+        "minMediaCpm": 1.2,
+        "mediaCpm": 18,
+        "maxMediaCpm": 1000,
+        "dataCpm": 12.5,
+        "minBudget": 30.5,
+        "budget": 79.61,
+        "maxBudget": 79.61,
+        "minReach": 10,
+        "reach": 30,
+        "maxReach": 30,
+        "minImpressions": 1000,
+        "impressions": 2610,
+        "maxImpressions": 2610,
+        "strategy": "Video + NP/PA + ICT Audience",
+        "isAbm": false,
+        "targeting": {
+          "audienceTypeIds": [11],
+          "creativeTypeId": 14,
+          "dataPartnerIds": [7, 8],
+          "deviceTypeIds": [20300001, 20300004],
+          "npiTypeId": 4
+        },
+        "abm": false
+      },
+      {
+        "name": "Campaign_Video_RN_ICT_Audience",
+        "startTime": 1798779600000,
+        "endTime": 1801371599000,
+        "frequencyCap": 3,
+        "frequencyCapTypeId": 1,
+        "minMediaCpm": 1.2,
+        "mediaCpm": 18,
+        "maxMediaCpm": 1000,
+        "dataCpm": 15,
+        "minBudget": 33,
+        "budget": 37.32,
+        "maxBudget": 37.32,
+        "minReach": 10,
+        "reach": 13,
+        "maxReach": 13,
+        "minImpressions": 1000,
+        "impressions": 1131,
+        "maxImpressions": 1131,
+        "strategy": "Video + RN + ICT Audience",
+        "isAbm": false,
+        "targeting": {
+          "audienceTypeIds": [11],
+          "creativeTypeId": 14,
+          //highlight-next-line
+          "dataPartnerIds": [8, 13],
+          "deviceTypeIds": [20300001, 20300004],
+          //highlight-next-line
+          "npiTypeId": 5
+        },
+        "abm": false
+      },
+      ...
+    ],
+    "createdAt": 0,
+    "endTime": 1801371599000,
+    "extensionNpiTypeIds": [4, 5],
+    "frequencyCap": 3,
+    "frequencyCapTypeId": 1,
+    "impressions": 6351,
+    "maxBudget": 205.43,
+    "maxImpressions": 7308,
+    "minBudget": 152,
+    "minImpressions": 5567,
+    "name": "Q4 Cardiology Care Teams",
+    "npiTypeIds": [3, 4],
+    "objectiveId": 5,
+    "owId": 204995,
+    "planLevelTargeting": { ... },
+    "reach": 74,
+    "splitStrategy": [ ... ],
+    "startTime": 1798779600000,
+    "timezoneId": 29,
+    "updatedAt": 0
+  }
+}
+```
+
+</div></div>
+
+### Step 4: Create the plan
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/proposal/add" operationId="createHcpProposal" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/proposal/draft" operationId="addHcpDraftProposal" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Send the generate campaigns response (from Step 3) with <var>ictReachCacheId</var> set to the <var>id</var> from Step 2.
+
+Each campaign's <var>budget</var> and <var>reach</var> must be within its own minimum and maximum. If a generated value is below its minimum, set it to the minimum before you save, and set the plan <var>budget</var> to the new total of the campaign budgets. The request sample shows the adjusted values.
+
+<var>/proposal/add</var> saves a ready plan and requires <var>ictReachCacheId</var>; <var>/proposal/draft</var> saves a draft plan, where it's optional.
+
+The response <var>id</var> is the plan ID. Use it to get the plan with [HCP plan details by ID](/healthcare-vertical/planner#hcp-plan-details-by-id), change it with [Update HCP plan](/healthcare-vertical/planner#update-hcp-plan), or download it with [Download HCP plan](/healthcare-vertical/planner#download-hcp-plan). An edited plan stays an ICT plan, and a new <var>ictReachCacheId</var> replaces its reach estimate.
+
+</div>
+<div class="child2">
+
+```json title="Request sample (abbreviated)"
+{
+  "name": "Q4 Cardiology Care Teams",
+  "startTime": 1798779600000,
+  "endTime": 1801371599000,
+  "timezoneId": 29,
+  "budgetTypeId": 1,
+  "minBudget": 152,
+  //highlight-next-line
+  "budget": 205.43,
+  "maxBudget": 205.43,
+  "reach": 74,
+  "minImpressions": 5567,
+  "impressions": 6351,
+  "maxImpressions": 7308,
+  "frequencyCap": 3,
+  "frequencyCapTypeId": 1,
+  "objectiveId": 5,
+  "npiTypeIds": [3, 4],
+  "extensionNpiTypeIds": [4, 5],
+  //highlight-next-line
+  "ictReachCacheId": "44d91aca-134b-4d17-b5a0-359baef22766",
+  "audienceBlocks": [ ... ],
+  "planLevelTargeting": { ... },
+  "splitStrategy": [ ... ],
+  "campaigns": [
+    ...,
+    {
+      "name": "Campaign_Image_NP/PA_ICT_Audience",
+      ...
+      "minBudget": 18.5,
+      //highlight-next-line
+      "budget": 18.5,
+      "maxBudget": 18.5,
+      ...
+    },
+    {
+      "name": "Campaign_Video_HCP_ICT_Audience",
+      ...
+      "minBudget": 30.5,
+      //highlight-next-line
+      "budget": 30.5,
+      "maxBudget": 30.5,
+      ...
+    },
+    {
+      "name": "Campaign_Image_RN_ICT_Audience",
+      ...
+      "minBudget": 21,
+      //highlight-next-line
+      "budget": 21,
+      "maxBudget": 21,
+      "minReach": 10,
+      //highlight-next-line
+      "reach": 10,
+      "maxReach": 10,
+      ...
+    },
+    {
+      "name": "Campaign_Image_HCP_ICT_Audience",
+      ...
+      "minBudget": 18.5,
+      //highlight-next-line
+      "budget": 18.5,
+      "maxBudget": 18.5,
+      "minReach": 10,
+      //highlight-next-line
+      "reach": 10,
+      "maxReach": 10,
+      ...
+    }
+  ]
+}
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "message": "Q4 Cardiology Care Teams generated successfully",
+    "id": 8658
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (campaign budget below its minimum)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "The Budget for Campaign_Image_NP/PA_ICT_Audience must be between 18.5 - 18.5."
+    }
+  ]
+}
+```
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "ictReachCacheId is required for ICT plans.",
+      "field": "ictReachCacheId"
+    }
+  ]
+}
+```
+</details>
+
+</div></div>
+
+### Step 5: Publish the IO, campaigns, and audiences
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/hcp/campaigns/publish" operationId="publishHcpCampaigns" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Publish the plan to create its audiences, IO, and campaigns.
+
+Send the full plan (from Step 4) with its <var>id</var> and current <var>statusId</var>. Publishing saves the request body first, with the same checks as an edit, so <var>statusId</var> must be the plan's current status.
+
+Publishing creates the plan's audiences from the NPI list and the extension audiences, and the campaigns target them. The campaigns are created as drafts: they don't run until creatives are attached and the campaigns are approved.
+
+To publish, the plan needs:
+
+* One upload NPI list block with a <var>storagePathId</var>
+* At least one selected data partner for the input audience
+* At least one extension audience, each with a selected data partner
+* At most 20 audiences in total
+
+The request returns immediately and the plan moves to <var>Processing</var> (<var>5</var>) while the audiences, IO, and campaigns are created in the background. When publishing finishes, the plan moves to <var>IO Created</var> (<var>7</var>) and its <var>ioId</var> is set. If publishing fails, the plan moves to <var>Failed</var> (<var>4</var>) and you can publish it again.
+
+| Request schema |  |
+| ---- | --- |
+| `id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 4. |
+| `statusId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | The plan's current status ID: <var>6</var> (Ready) for a plan created with <var>/proposal/add</var>. |
+
+
+</div>
+<div class="child2">
+
+```json title="Request sample (abbreviated)"
+{
+  //highlight-start
+  "id": 8658,
+  "statusId": 6,
+  //highlight-end
+  "name": "Q4 Cardiology Care Teams",
+  "startTime": 1798779600000,
+  "endTime": 1801371599000,
+  "timezoneId": 29,
+  "budgetTypeId": 1,
+  "minBudget": 152,
+  "budget": 205.43,
+  "maxBudget": 205.43,
+  "minImpressions": 5567,
+  "impressions": 6351,
+  "maxImpressions": 7308,
+  "frequencyCap": 3,
+  "frequencyCapTypeId": 1,
+  "objectiveId": 5,
+  "npiTypeIds": [3, 4],
+  "extensionNpiTypeIds": [4, 5],
+  "ictReachCacheId": "44d91aca-134b-4d17-b5a0-359baef22766",
+  "audienceBlocks": [ ... ],
+  "planLevelTargeting": { ... },
+  "splitStrategy": [ ... ],
+  "campaigns": [ ... ]
+}
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "message": "Campaign generation is in progress"
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "At least one extension audience is required to publish campaigns of an ICT plan.",
+      "field": "extensionAudiences"
+    }
+  ]
+}
+```
+
+</details>
+
+</div></div>
+
+### Step 6: Check the result
+
+<CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/hcp/plans/{planId}" operationId="getHcpPlanById" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Get the plan to see whether publishing has finished. Publishing usually takes under a minute, but can take longer.
+
+Publishing has finished successfully when:
+
+* <var>statusId</var> is <var>7</var> (IO Created)
+* <var>ioId</var> is greater than <var>0</var>: the ID of the IO that was created
+* Every campaign's <var>campaignId</var> is greater than <var>0</var>: the IDs of the draft campaigns
+
+While <var>statusId</var> is <var>5</var> (Processing), publishing is still running. If it's <var>4</var> (Failed), publish the plan again with Step 5.
+
+The response is the saved plan, with the same fields as the Step 4 request plus the fields IQM sets: <var>id</var>, <var>statusId</var>, <var>owId</var>, <var>createdAt</var>, <var>updatedAt</var>, <var>ioId</var>, and each campaign's <var>id</var> and <var>campaignId</var>. ICT plans also return <var>extensionNpiTypeIds</var>, <var>ictReachCacheId</var>, and the block's <var>extensionAudiences</var>; the ICT block has no <var>speciality</var>.
+
+See the full [Planner resource properties](/healthcare-vertical/planner#hcp-planner-resource-properties).
+
+| Path parameter |  |
+| ---- | --- |
+| `planId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Plan ID from Step 4. |
+
+
+
+</div>
+<div class="child2">
+
+```json title="Response 200 (abbreviated)"
+{
+  "success": true,
+  "data": {
+    "id": 8658,
+    "name": "Q4 Cardiology Care Teams",
+    //highlight-next-line
+    "statusId": 7,
+    "objectiveId": 5,
+    "npiTypeIds": [3, 4],
+    "extensionNpiTypeIds": [4, 5],
+    "ictReachCacheId": "44d91aca-134b-4d17-b5a0-359baef22766",
+    "audienceBlocks": [ ... ],
+    "planLevelTargeting": { ... },
+    "splitStrategy": [ ... ],
+    "campaigns": [
+      {
+        "id": 70879,
+        "name": "Campaign_Video_NP/PA_ICT_Audience",
+        "strategy": "Video + NP/PA + ICT Audience",
+        "targeting": {
+          "audienceTypeIds": [11],
+          "creativeTypeId": 14,
+          "dataPartnerIds": [7, 8],
+          "deviceTypeIds": [20300001, 20300004],
+          "npiTypeId": 4
+        },
+        //highlight-next-line
+        "campaignId": 643313
+      },
+      {
+        "id": 70880,
+        "name": "Campaign_Video_RN_ICT_Audience",
+        "strategy": "Video + RN + ICT Audience",
+        "targeting": {
+          "audienceTypeIds": [11],
+          "creativeTypeId": 14,
+          "dataPartnerIds": [8, 13],
+          "deviceTypeIds": [20300001, 20300004],
+          "npiTypeId": 5
+        },
+        //highlight-next-line
+        "campaignId": 643309
+      },
+      ...
+    ],
+    //highlight-next-line
+    "ioId": 30967
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid Plan Id",
+      "field": "planId"
+    }
+  ]
+}
+```
+
+</details>
+
+</div></div>

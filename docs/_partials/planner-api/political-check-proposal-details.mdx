@@ -1,0 +1,210 @@
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CopyUrl from '@site/src/components/CopyUrl';
+import Caret from '@site/static/img/caret.svg';
+import { proposalStatus } from '@site/src/data/enums/proposalStatus';
+
+<CopyUrl method="GET" url="https://api.iqm.com/api/v3/plan/political/proposal/{proposalId}" operationId="getPoliticalProposalDetailsById" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Use the proposal ID from {props.proposalSource} to review the proposal and its proposed campaigns before generating an IO. The <var>statusId</var> must be <var>Ready</var> (<var>6</var>) or <var>Failed</var> (<var>4</var>) to continue to {props.nextStep}.
+
+To change the proposal's budget, dates, or campaigns first, see [Edit proposal](/political-vertical/planner#edit-proposal).
+
+The response properties below are the ones this tutorial uses. For every field, including the Voter TV+ and linear TV fields, see the full [Political Planner resource properties](/political-vertical/planner#political-planner-resource-properties).
+
+| Path parameters |  |
+| ---- | --- |
+| `proposalId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Proposal ID from {props.proposalSource}. |
+
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Response properties</summary>
+
+<table className="objectProperties">
+  <tr>
+    <td>`id` <br /><span class="type-text">integer</span></td>
+    <td>Proposal ID.</td>
+  </tr>
+  <tr>
+    <td>`name` <br /><span class="type-text">string</span></td>
+    <td>Proposal name.</td>
+  </tr>
+  <tr>
+    <td>`planId` <br /><span class="type-text">integer</span></td>
+    <td>ID of the plan the proposal was created from.</td>
+  </tr>
+  <tr>
+    <td>`statusId` <br /><span class="type-text">integer</span></td>
+    <td>[Proposal status ID](/guidelines/planner-api#proposal-status-list). <br /><EnumWidget values={proposalStatus} /></td>
+  </tr>
+  <tr>
+    <td>`ioId` <br /><span class="type-text">integer</span></td>
+    <td>[IO ID](/guidelines/campaign-api#get-insertion-order-details) generated from the proposal, once it's converted.</td>
+  </tr>
+  <tr>
+    <td>`startTime` <br /><span class="type-text">integer</span></td>
+    <td>Unix epoch start time in milliseconds.</td>
+  </tr>
+  <tr>
+    <td>`endTime` <br /><span class="type-text">integer</span></td>
+    <td>Unix epoch end time in milliseconds.</td>
+  </tr>
+  <tr>
+    <td>`budget` <br /><span class="type-text">number</span></td>
+    <td>Proposal budget.</td>
+  </tr>
+  <tr>
+    <td>`campaignGeneratable` <br /><span class="type-text">boolean</span></td>
+    <td>Whether an IO and campaigns can be generated from the proposal. <var>false</var> once the proposal is converted.</td>
+  </tr>
+  <tr>
+    <td>`proposedCampaigns` <br /><span class="type-text">array of objects</span></td>
+    <td>Campaigns that are created when the IO is generated.</td>
+  </tr>
+  <tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`proposedCampaigns` object properties</summary>
+    <table className="objectProperties">
+      <tr>
+        <td>`id` <br /><span class="type-text">integer</span></td>
+        <td>Proposed campaign ID.</td>
+      </tr>
+      <tr>
+        <td>`name` <br /><span class="type-text">string</span></td>
+        <td>Campaign name.</td>
+      </tr>
+      <tr>
+        <td>`strategy` <br /><span class="type-text">string</span></td>
+        <td>Targeting dimensions the campaign was split by, for example <var>creative_device_channel</var>. For Voter TV+ proposals, the campaign's media, for example <var>VTV + Video</var> or <var>Video</var>.</td>
+      </tr>
+      <tr>
+        <td>`creativeTypeId` <br /><span class="type-text">integer</span></td>
+        <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list).</td>
+      </tr>
+      <tr>
+        <td>`startTime` <br /><span class="type-text">integer</span></td>
+        <td>Unix epoch start time in milliseconds.</td>
+      </tr>
+      <tr>
+        <td>`endTime` <br /><span class="type-text">integer</span></td>
+        <td>Unix epoch end time in milliseconds.</td>
+      </tr>
+      <tr>
+        <td>`budget` <br /><span class="type-text">number</span></td>
+        <td>Campaign budget.</td>
+      </tr>
+    </table>
+    </details>
+  </td>
+  <td></td>
+  </tr>
+</table>
+
+</details>
+
+</div><div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "id": 7,
+    "name": "Ohio GOTV Reach Plan",
+    "planId": 123,
+    "planName": "Ohio GOTV Reach Plan",
+    "objectiveId": 1,
+    "startTime": 1803877200000,
+    "endTime": 1806469200000,
+    "owId": 202500,
+    "statusId": 6,
+    "ioId": null,
+    "minReach": null,
+    "reach": 1000,
+    "maxReach": 1000,
+    "minImpressions": null,
+    "impressions": 16984,
+    "maxImpressions": 16984,
+    "minBudget": null,
+    "budget": 382.8,
+    "maxBudget": 382.8,
+    "minCpm": null,
+    "cpm": null,
+    "maxCpm": null,
+    "frequencyCap": 1,
+    "timeZoneId": 29,
+    "timeZoneName": "US/Eastern",
+    "campaignGeneratable": true,
+    "linearTvReach": null,
+    "linearTvMaxReach": null,
+    "linearTvImpressions": null,
+    "linearTvMaxImpressions": null,
+    "linearTvBudget": null,
+    "linearTvMaxBudget": null,
+    "linearTvCpm": null,
+    "crossScreenGraphResponse": null,
+    "targeting": null,
+    "proposedCampaigns": [
+      {
+        "id": 369366,
+        "name": "Campaign_Creative_Video_Device_tablet_mobile_Channel_App_Web",
+        "type": null,
+        "strategy": "creative_device_channel",
+        "creativeTypeId": 14,
+        "startTime": 1803877200000,
+        "endTime": 1806469200000,
+        "duration": 30,
+        "modelType": "CPM",
+        "frequencyCap": 1,
+        "minTargetedReach": null,
+        "targetedReach": 181,
+        "maxTargetedReach": 181,
+        "minTargetedImpressions": null,
+        "targetedImpressions": 5447,
+        "maxTargetedImpressions": 5447,
+        "minCpm": null,
+        "cpm": 22.54,
+        "maxCpm": 22.54,
+        "minBudget": null,
+        "budget": 122.78192729191736,
+        "maxBudget": 122.78192729191736
+      },
+      {
+        "id": 369367,
+        "name": "Campaign_Creative_Video_Device_mobile_Channel_App_Web",
+        "type": null,
+        "strategy": "creative_device_channel",
+        "creativeTypeId": 14,
+        "startTime": 1803877200000,
+        "endTime": 1806469200000,
+        "duration": 30,
+        "modelType": "CPM",
+        "frequencyCap": 1,
+        "minTargetedReach": null,
+        "targetedReach": 166,
+        "maxTargetedReach": 166,
+        "minTargetedImpressions": null,
+        "targetedImpressions": 4991,
+        "maxTargetedImpressions": 4991,
+        "minCpm": null,
+        "cpm": 22.52,
+        "maxCpm": 22.52,
+        "minBudget": null,
+        "budget": 112.41915913875692,
+        "maxBudget": 112.41915913875692
+      }
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+</div></div>

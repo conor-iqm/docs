@@ -1,0 +1,445 @@
+---
+title: Target a Custom Voter audience
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ExternalLink from '@site/static/img/external-link2.svg';
+import ForecastingNote from '@site/docs/_partials/planner-api/political-forecasting-note.mdx';
+import CopyUrl from '@site/src/components/CopyUrl';
+import TutorialLogin from '@site/docs/_partials/planner-api/political-tutorial-login.mdx';
+import ReadyPlanSchema from '@site/docs/_partials/planner-api/political-ready-plan-schema.mdx';
+
+# Target a Custom Voter audience
+
+Combine voter segments into a Custom Voter audience (CVA) and create a Political plan that targets it with this in-depth tutorial using IQM's Audience and Planner APIs.
+
+The following endpoints are used to find segments, get the audience reach, create the CVA, and create a plan with it:
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/ua/oauth/token" operationId="getOauthToken" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/audience/cva/segments" operationId="getSegmentDetails" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/cva/get-reach" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/political/cva-details" operationId="createCvaDetails" />
+<br /><CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/political/plans/ready" operationId="createReadyPlan" />
+
+## About Custom Voter audiences
+
+A Custom Voter audience (CVA) combines voter segments (based on locations, districts, demographics, party registration, and more) into a single audience for a Political plan. A CVA is defined by an equation of segment taxonomy IDs and the states the segments belong to, and is stored with its reach.
+
+### More resources
+  * [Planner API](/political-vertical/planner) guidelines
+  * [Audience API](/political-vertical/audience-segments) guidelines
+  * [Create a Political proposal](/political-vertical/tutorials/create-a-political-proposal) tutorial
+  * [Create a Voter TV+ proposal](/political-vertical/tutorials/create-a-voter-tv-plus-proposal) tutorial
+  * [Restore an expired proposal](/political-vertical/tutorials/restore-an-expired-proposal) tutorial
+  * [Political Planner overview<ExternalLink />](https://help.iqm.com/en/articles/15265995-political-planner-overview) Help Center article
+
+## Before you begin
+
+To follow this tutorial, the following are required:
+
+  * An account on the IQM platform in a Political Workspace
+    * See the [Getting started](/getting-started/before-you-begin) section to create an account and request a Client ID and Client Secret.
+    * Send Planner API requests from a Workspace in the Political vertical.
+
+<TutorialLogin />
+
+## Target a Custom Voter audience using the IQM API
+
+This tutorial covers the following steps:
+
+1. Find segment IDs
+1. Get the audience reach
+1. Create CVA details
+1. Create a ready plan with the CVA
+
+### Step 1: Find segment IDs
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/audience/cva/segments" operationId="getSegmentDetails" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Look up the segments you want to combine. Each leaf segment has a <var>taxonomyId</var>, such as <var>IQMCVACA069112</var>, which is the token used in the CVA equation, and a numeric <var>segmentId</var>, which goes in the <var>segmentIds</var> of the plan's <var>cva</var> object in Step 4. Save both.
+
+To browse the segment catalog instead of looking up known taxonomy IDs, see [Get Custom Voter audience segment details](/political-vertical/audience-segments#get-custom-voter-audience-segment-details).
+
+| Request schema |  |
+| ---- | --- |
+| `taxonomyIds` <br /><span class="type-text">array of strings</span> | Taxonomy IDs of the segments to look up. |
+| `validateTaxonomyIds` <br /><span class="type-text">boolean</span> | Whether to validate that every taxonomy ID exists (default: <var>false</var>). |
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Response properties</summary>
+
+<table className="objectProperties">
+  <tr>
+    <td>`totalRecords` <br /><span class="type-text">integer</span></td>
+    <td>Total number of segments in the catalog, not the number of matches.</td>
+  </tr>
+  <tr>
+    <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
+    <td>Number of segments that match the request.</td>
+  </tr>
+  <tr>
+    <td>`cvaSegmentData` <br /><span class="type-text">array of objects</span></td>
+    <td>Matching segments.</td>
+  </tr>
+  <tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`cvaSegmentData` object properties</summary>
+    <table className="objectProperties">
+      <tr>
+        <td>`segmentId` <br /><span class="type-text">integer</span></td>
+        <td>Segment ID; use it in the plan's <var>segmentIds</var> in Step 4.</td>
+      </tr>
+      <tr>
+        <td>`taxonomyId` <br /><span class="type-text">string</span></td>
+        <td>Taxonomy ID; use it in the CVA <var>equation</var>.</td>
+      </tr>
+      <tr>
+        <td>`taxonomyValue` <br /><span class="type-text">string</span></td>
+        <td>Segment name.</td>
+      </tr>
+      <tr>
+        <td>`description` <br /><span class="type-text">string</span></td>
+        <td>Segment description; can be empty.</td>
+      </tr>
+      <tr>
+        <td>`isLeaf` <br /><span class="type-text">boolean</span></td>
+        <td>Whether the segment is a leaf segment. Only leaf segments can be used in an equation.</td>
+      </tr>
+      <tr>
+        <td>`reach` <br /><span class="type-text">integer</span></td>
+        <td>Number of voters in the segment. <var>0</var> for category segments that aren't leaves.</td>
+      </tr>
+      <tr>
+        <td>`pathKey` <br /><span class="type-text">string</span></td>
+        <td>Segment's full path in the catalog, for example <var>California (CA) &gt; Vote History &gt; General 2024 &gt; Yes</var>.</td>
+      </tr>
+      <tr>
+        <td>`parentSegmentId` <br /><span class="type-text">integer</span></td>
+        <td>Segment ID of the parent category.</td>
+      </tr>
+    </table>
+    </details>
+  </td>
+  <td></td>
+  </tr>
+</table>
+
+</details>
+
+</div><div class="child2">
+
+```json title="Request sample"
+{
+  "taxonomyIds": ["IQMCVACA069112", "IQMCVACA080323", "IQMCVACA101616"],
+  "validateTaxonomyIds": true
+}
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "cvaSegmentData": [
+      {
+        "segmentId": 71347,
+        "taxonomyValue": "1 adult Male",
+        "description": "",
+        "taxonomyId": "IQMCVACA069112",
+        "isLeaf": true,
+        "reach": 2887320,
+        "pathKey": "California (CA) > Demographics > Parental Status > 1 adult Male",
+        "parentSegmentId": 143
+      },
+      {
+        "segmentId": 82607,
+        "taxonomyValue": "Adelanto",
+        "description": "",
+        "taxonomyId": "IQMCVACA080323",
+        "isLeaf": true,
+        "reach": 17883,
+        "pathKey": "California (CA) > Geographics > City > Adelanto",
+        "parentSegmentId": 242
+      },
+      {
+        "segmentId": 106927,
+        "taxonomyValue": "Yes",
+        "description": "",
+        "taxonomyId": "IQMCVACA101616",
+        "isLeaf": true,
+        "reach": 15745636,
+        "pathKey": "California (CA) > Vote History > General 2024 > Yes",
+        "parentSegmentId": 106382
+      }
+    ],
+    "totalRecords": 104873,
+    "filteredRecords": 3
+  }
+}
+```
+
+</div></div>
+
+### Step 2: Get the audience reach
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/cva/get-reach" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Get the number of voters that match the equation. Use <var>segment_num_voters</var> from the response as the CVA's <var>reach</var> in the next step; IQM stores the reach you send and passes it to the forecasting service without recalculating it.
+
+Send the states your segments belong to in <var>state_ids</var>; voters are counted only in those states.
+
+| Request schema |  |
+| ---- | --- |
+| `equation` <br /><span class="type-text">string</span> <span class="required-text">required</span> | CVA equation; see [Step 3](#step-3-create-cva-details) for the syntax. |
+| `state_ids` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [State IDs](/political-vertical/audience-segments#get-available-states-for-custom-voter-audiences) of the segments. |
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Response properties</summary>
+
+<table className="objectProperties">
+  <tr>
+    <td>`segment_num_voters` <br /><span class="type-text">integer</span></td>
+    <td>Number of voters that match the equation; use it as the CVA's <var>reach</var>.</td>
+  </tr>
+  <tr>
+    <td>`total_num_voters` <br /><span class="type-text">integer</span></td>
+    <td>Total number of voters in the selected states.</td>
+  </tr>
+  <tr>
+    <td>`map_metrics` <br /><span class="type-text">object</span></td>
+    <td>Voter counts by party, keyed by location ID. Can include keys that aren't state IDs.</td>
+  </tr>
+</table>
+
+</details>
+
+</div><div class="child2">
+
+```json title="Request sample"
+{
+  "equation": "((IQMCVACA069112|(IQMCVACA080323))&(IQMCVACA101616))",
+  "state_ids": [30200005]
+}
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "segment_num_voters": 1629051,
+    "total_num_voters": 23165810,
+    "map_metrics": {
+      "30200005": {
+        "Republican": 411051,
+        "Democrat": 740376,
+        "Other": 469429
+      },
+      "30403807": {
+        "Republican": 2129,
+        "Democrat": 4012,
+        "Other": 2054
+      }
+    }
+  }
+}
+```
+
+</div></div>
+
+### Step 3: Create CVA details
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/political/cva-details" operationId="createCvaDetails" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Define the CVA with an equation of the taxonomy IDs from Step 1, and the reach from Step 2.
+
+Equation syntax:
+  * Wrap each taxonomy ID in parentheses
+  * Join taxonomy IDs with <var>|</var> to combine them (OR), or with <var>&</var> to intersect them (AND)
+  * Use one of the two operators within each group of parentheses; groups can be joined with either
+  * Put <var>!</var> before a taxonomy ID to exclude that segment
+
+For example, <var>((IQMCVACA069112|(IQMCVACA080323))&(IQMCVACA101616))</var> targets voters in either of the first two segments who are also in the third.
+
+Every taxonomy ID in the equation must exist, and the parentheses must be balanced.
+
+| Request schema |  |
+| ---- | --- |
+| `equation` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Segment equation. |
+| `stateIds` <br /><span class="type-text">array of integers</span> | [State IDs](/political-vertical/audience-segments#get-available-states-for-custom-voter-audiences) to limit the audience to. |
+| `reach` <br /><span class="type-text">integer</span> | Audience reach: <var>segment_num_voters</var> from Step 2. This value is stored and passed to the forecasting service as provided; it isn't calculated. |
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Response properties</summary>
+
+<table className="objectProperties">
+  <tr>
+    <td>`id` <br /><span class="type-text">integer</span></td>
+    <td>CVA ID; pass it as the <var>id</var> in the plan's <var>cva</var> object in Step 4.</td>
+  </tr>
+</table>
+
+</details>
+
+</div><div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```json title="Request sample"
+{
+  "equation": "((IQMCVACA069112|(IQMCVACA080323))&(IQMCVACA101616))",
+  "stateIds": [30200005],
+  "reach": 1629051
+}
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "id": 12345
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid CVA details provided"
+    }
+  ]
+}
+```
+
+</details>
+
+</TabItem>
+</Tabs>
+
+</div></div>
+
+### Step 4: Create a ready plan with the CVA
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/plan/political/plans/ready" operationId="createReadyPlan" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Create a ready plan with a budget, flight dates, and targeting, and pass the full CVA in the <var>cva</var> object: the <var>id</var> from Step 3, the <var>equation</var> and <var>stateIds</var> you sent in Step 3, the <var>segmentIds</var> from Step 1, and the <var>reach</var> from Step 2. All five fields are required. To keep the forecast consistent, target the CVA's states in the plan's location Allowlist (<var>whiteListedLocation</var>) as well.
+
+When a ready plan is created, IQM sends its details to the forecasting service, which generates the plan's strategies for the CVA. Save the <var>planId</var> from the response.
+
+See [Political Planner resource properties](/political-vertical/planner#political-planner-resource-properties) for the full list of fields and their descriptions.
+
+<ForecastingNote />
+
+<ReadyPlanSchema />
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
+  <summary style={{ fontSize: "16px" }}>Response properties</summary>
+
+<table className="objectProperties">
+  <tr>
+    <td>`planId` <br /><span class="type-text">integer</span></td>
+    <td>ID of the created plan.</td>
+  </tr>
+</table>
+
+</details>
+
+</div><div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```json title="Request sample"
+{
+  "name": "California CVA Reach Plan",
+  "objectiveId": 1,
+  "totalBudget": 50000,
+  "details": {
+    "startDate": 1803877200000,
+    "endDate": 1806469200000,
+    "frequencyCap": 3
+  },
+  "targeting": {
+    "whiteListedLocation": {
+      "country": 30100001,
+      "states": [30200005]
+    },
+    "device": {
+      "deviceTypeIds": [20300001, 20300004]
+    },
+    "creative": {
+      "creativeTypeIds": [11, 14],
+      "isTvAutoBuying": false
+    }
+  },
+  //highlight-start
+  "cva": {
+    "id": 12345,
+    "equation": "((IQMCVACA069112|(IQMCVACA080323))&(IQMCVACA101616))",
+    "stateIds": [30200005],
+    "segmentIds": [71347, 82607, 106927],
+    "reach": 1629051
+  }
+  //highlight-end
+}
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "planId": 125
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Exception while calling DSI strategies API"
+    }
+  ]
+}
+```
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "No strategies meet your criteria. Edit the plan to explore more options."
+    }
+  ]
+}
+```
+
+</details>
+
+</TabItem>
+</Tabs>
+
+</div></div>

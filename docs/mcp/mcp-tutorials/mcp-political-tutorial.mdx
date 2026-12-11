@@ -25,7 +25,7 @@ Use IQM Model Context Protocol (MCP) to interact with the Political Planner in t
 
 This tutorial guides you through using IQM MCP to create a Political plan, compare its strategies, activate a proposal, and generate an insertion order (IO) and draft campaigns. It also covers Voter TV+ plans, which forecast reach across linear TV and connected TV (CTV).
 
-The Planner MCP supports a limited set of features of the Planner API. For a comprehensive list of supported features and best practices for using the Political Planner, refer to the [Political Planner](/political-vertical/tutorials/create-a-political-proposal) tutorial and the [Planner API](/political-vertical/planner) guidelines.
+The Planner MCP supports a limited set of features of the Planner API. For a comprehensive list of supported features and best practices for using the Political Planner, refer to the [Political Planner tutorials](/political-vertical/tutorials) and the [Planner API](/political-vertical/planner) guidelines.
 
 ## Before you begin
 
@@ -36,7 +36,7 @@ To create a Political proposal and generate an IO, the following are required:
 1. IQM MCP connected to your AI assistant
    * See [MCP getting started](/mcp/mcp-getting-started).
 1. Access to a Political Workspace
-   * Political Planner requests from a Workspace outside the Political vertical are rejected.
+   * Political Planner requests work only in a Workspace in the Political vertical.
 1. A Political Advertiser profile
    * Required to generate an IO. See [Get list of Advertiser profiles and details](/guidelines/workspace-api#get-list-of-advertiser-profiles-and-details).
 
@@ -58,7 +58,7 @@ Voter TV+ plans start from a reach saturation graph instead, and are activated w
 1. Generate the IO and campaigns
 
 ### More resources
-  * [Political Planner](/political-vertical/tutorials/create-a-political-proposal) tutorial
+  * [Political Planner tutorials](/political-vertical/tutorials)
   * [Planner API](/political-vertical/planner) guidelines
   * [Political Planner overview<ExternalLink />](https://help.iqm.com/en/articles/15265995-political-planner-overview) Help Center article
 
@@ -71,7 +71,7 @@ Select the Organization to build the proposal in before you start.
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>I want to build a Political proposal with IQM's Planner. First, list the Organizations and Workspaces I can access and select my Political Workspace.</td>
+  <td>I want to build a Political proposal with IQM's Planner. Select my Political Workspace.</td>
   <td><ImageLightbox
       thumb={Pp1}
       full={Pp1}
@@ -92,7 +92,7 @@ Create a ready plan, compare the strategies IQM generates for it, and activate o
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>We'll use SDK Test Customer.<br />Create a ready Political plan with these settings:<ul><li>Name: MCP Political Planner 01</li><li>Objective: Reach forecasting</li><li>Total budget: $50,000</li><li>Flight: November 3, 2026 to November 30, 2026</li><li>Frequency cap: 3</li><li>Targeting: device types 20300001 and 20300004, creative types image (11) and video (14), TV auto buying off</li></ul></td>
+  <td>We'll use SDK Test Customer.<br />Create a reach forecasting Political plan called MCP Political Planner 01 with a $50,000 budget, running February 1 to 28, 2027, with a frequency cap of 3. Target mobile and tablet with image and video ads.</td>
   <td><ImageLightbox
       thumb={Pp2}
       full={Pp2}
@@ -100,10 +100,10 @@ Create a ready plan, compare the strategies IQM generates for it, and activate o
       size={200}
       radius={8}
     /></td>
-  <td>MCP looks up the objective ID, uses US/Eastern when no timezone is given, and converts the flight to epoch milliseconds. The start date can't be in the past. A plan without location targeting targets the whole United States. If the targeting is too narrow, the plan is rejected with <var>No strategies meet your criteria</var> and nothing is created.</td>
+  <td>MCP looks up the IDs for the objective, devices, and creative types, and converts the flight to epoch milliseconds. The plan uses your Organization's timezone. The start date can't be in the past. A plan without location targeting targets the whole United States. The targeting must be broad enough for IQM to generate at least one strategy.</td>
 </tr>
 <tr>
-  <td>List the strategies generated for that plan. Put them in a table comparing name, strategy type, campaign count, budget, reach, impressions, and CPM, and recommend which one to activate for maximum reach.</td>
+  <td>Compare the strategies IQM generated for that plan in a table, and recommend one for maximum reach.</td>
   <td><ImageLightbox
       thumb={Pp3}
       full={Pp3}
@@ -114,7 +114,7 @@ Create a ready plan, compare the strategies IQM generates for it, and activate o
   <td>IQM generates up to three strategies for a ready plan: Maximum Reach, Balanced, and Most Economical. Broad targeting like this example's can produce a single strategy that spends only a small part of the budget. Add location targeting or audiences to get strategies that use more of it.</td>
 </tr>
 <tr>
-  <td>Activate the Maximum Reach strategy into a proposal.</td>
+  <td>Activate that strategy.</td>
   <td><ImageLightbox
       thumb={Pp4}
       full={Pp4}
@@ -125,7 +125,7 @@ Create a ready plan, compare the strategies IQM generates for it, and activate o
   <td>Activating a strategy creates a proposal and its proposed campaigns. It doesn't create any campaigns in the DSP.</td>
 </tr>
 <tr>
-  <td>Get the details for that proposal. Confirm its status is Ready (6) and that campaignGeneratable is true, then list the proposed campaigns with their name, creative type, budget, CPM, targeted reach, and targeted impressions.</td>
+  <td>Show me the proposal's status and its proposed campaigns.</td>
   <td><ImageLightbox
       thumb={Pp5}
       full={Pp5}
@@ -146,7 +146,7 @@ Turn the proposal into an IO and draft campaigns.
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>Generate an IO and campaigns from that proposal. Use the Political Advertiser profile in this Workspace and the proposal's current start time. Leave out the end time so the duration is kept.</td>
+  <td>Generate an IO and campaigns from the proposal using my Advertiser profile.</td>
   <td><ImageLightbox
       thumb={Pp6}
       full={Pp6}
@@ -154,13 +154,13 @@ Turn the proposal into an IO and draft campaigns.
       size={200}
       radius={8}
     /></td>
-  <td>MCP finds the Political Advertiser profile in the Workspace. If there's more than one, name the profile to use. This step can't be undone: it creates a real IO and draft campaigns. The proposal becomes <var>Converted</var> (<var>1</var>), its <var>ioId</var> is set, and <var>campaignGeneratable</var> becomes <var>false</var>.</td>
+  <td>MCP finds the Advertiser profile in the Workspace. If there's more than one, name the profile to use. This step can't be undone: it creates a real IO and draft campaigns. The proposal becomes <var>Converted</var> (<var>1</var>), its <var>ioId</var> is set, and <var>campaignGeneratable</var> becomes <var>false</var>.</td>
 </tr>
 </table>
 
 ## Voter TV+ proposals
 
-Voter TV+ (objective <var>3</var>) plans forecast reach across linear TV and CTV. A Voter TV+ plan must have a flight of 7 to 31 days and a budget of at least <var>100</var>, and can't target Power Segment audiences.
+Voter TV+ (objective <var>3</var>) plans forecast reach across linear TV and CTV. A Voter TV+ plan must have a flight of 7 to 31 days and a budget of more than <var>100</var>, and can't target Power Segment audiences.
 
 ### Get a reach saturation graph
 
@@ -171,7 +171,7 @@ Forecast reach for the plan's budget and targeting before you create it.
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>I want to build a Voter TV+ (cross-screen) Political plan. Get a reach saturation graph with these settings:<ul><li>Name: Voter TV+ Plan</li><li>Objective: Voter TV+ (objectiveId 3)</li><li>Total budget: $100,000</li><li>Flight: November 3, 2026 to November 16, 2026, US/Eastern (timezone 29), converted to epoch milliseconds</li><li>Frequency cap: 3</li><li>Targeting: state of California (30200005)</li></ul>Use the default overview values. Show me the graphId, the overview values, and the audience overlap numbers: population, total reach, linear TV reach, CTV reach, overlap, and CTV incremental reach.</td>
+  <td>Now build a Voter TV+ plan called Voter TV+ Plan: $100,000 from February 1 to 14, 2027, with a frequency cap of 3, targeting these California counties: Mendocino, Shasta, San Francisco, Los Angeles, Monterey, Orange, and San Diego. Get the reach saturation graph and show me the audience overlap numbers.</td>
   <td><ImageLightbox
       thumb={Pp7}
       full={Pp7}
@@ -179,10 +179,10 @@ Forecast reach for the plan's budget and targeting before you create it.
       size={200}
       radius={8}
     /></td>
-  <td>Nothing is saved in this step. The first graph request calls an external data service and can take more than 60 seconds. The response's <var>graphId</var> and overview values are needed to create the plan.</td>
+  <td>Nothing is saved in this step. MCP looks up the objective and county IDs. Set the plan's locations here, in the graph request, so the plan, its forecast, and any later split use the same targeting. The first graph request calls an external data service and can take more than 60 seconds. The response's <var>graphId</var> and overview values are needed to create the plan.</td>
 </tr>
 <tr>
-  <td>Recalculate the same graph with the same graphId, but change the linear TV share to 30% so 70% of the budget goes to CTV. Compare the new audience overlap numbers with the previous ones.</td>
+  <td>Recalculate it with 30% of the budget on linear TV and compare the results.</td>
   <td><ImageLightbox
       thumb={Pp8}
       full={Pp8}
@@ -203,7 +203,7 @@ Create the plan from the graph, then activate it into a proposal.
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>Create a ready plan from that graph. Use the same name, objective (3), budget, flight dates, frequency cap, and targeting as the graph request, plus the graphId and the overview values from the graph you just calculated. Show me the request body and the planId that comes back.</td>
+  <td>Create the plan from that graph.</td>
   <td><ImageLightbox
       thumb={Pp9}
       full={Pp9}
@@ -211,10 +211,10 @@ Create the plan from the graph, then activate it into a proposal.
       size={200}
       radius={8}
     /></td>
-  <td>The plan uses the overview values from the last graph you calculated. Use the same targeting as the graph request so the plan matches its forecast. Voter TV+ plans always target video on CTV devices, so IQM replaces any device or creative targeting you send.</td>
+  <td>MCP creates the plan with the graph's targeting and the overview values from the last graph you calculated, so the plan matches its forecast. Voter TV+ plans always target video on CTV devices, so IQM replaces any device or creative targeting you send.</td>
 </tr>
 <tr>
-  <td>Voter TV+ plans don't generate strategies, so activate the plan directly: activate a proposal using the planId. Then get the proposal's details and list the proposed campaigns, showing which are linear TV and which are CTV, with their budgets, CPM, and targeted impressions. Confirm the status is Ready (6).</td>
+  <td>Activate a proposal from the plan, and list its linear TV and CTV campaigns.</td>
   <td><ImageLightbox
       thumb={Pp10}
       full={Pp10}
@@ -235,7 +235,7 @@ Split the proposal's CTV campaign into one campaign per location (optional).
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>Add the following counties to target and then split this proposal's CTV campaigns into one campaign per county: Mendocino, Shasta, San Francisco, Los Angeles, Monterey, Orange, San Diego</td>
+  <td>Split the CTV campaigns by county.</td>
   <td><ImageLightbox
       thumb={Pp11}
       full={Pp11}
@@ -243,7 +243,7 @@ Split the proposal's CTV campaign into one campaign per location (optional).
       size={200}
       radius={8}
     /></td>
-  <td>To change the targeting, MCP recalculates the graph for the counties, updates the plan, and activates a new proposal from it. The counties replace the state, so the plan targets only these counties. MCP then splits the new proposal's CTV campaign into one campaign per county, named <var>&lt;plan name&gt;_Video + Loc_1</var> and so on, with the CTV budget divided between them. The linear TV campaign doesn't change.</td>
+  <td>MCP looks up the targeting type for counties and splits the proposal's CTV campaign into one campaign per county, named <var>&lt;plan name&gt;_Video + Loc_1</var> and so on, with the CTV budget divided between them. The linear TV campaign doesn't change.</td>
 </tr>
 </table>
 
@@ -256,7 +256,7 @@ Turn the split proposal into an IO and draft campaigns.
 <th>Response example</th>
 <th>Notes</th>
 <tr>
-  <td>Generate an IO and campaigns from this proposal. Use the same Political Advertiser profile as before and the proposal's current start time, and leave out the end time. Then check the proposal again. Has it moved to Converted (1), and what is the ioId? Only the CTV proposed campaigns should have become campaigns, so confirm that no linear TV campaigns were created.</td>
+  <td>Generate an IO and campaigns from this proposal, and confirm which campaigns were created.</td>
   <td><ImageLightbox
       thumb={Pp12}
       full={Pp12}
@@ -276,6 +276,21 @@ The table below lists the tools that MCP uses in this tutorial, with links to th
 <th>Tool name</th>
 <th>Description</th>
 <th>Documentation</th>
+<tr>
+  <td><code>getPlanObjectiveTypes</code></td>
+  <td>Get the plan objectives for your Workspace's vertical</td>
+  <td>[Get plan objectives](/political-vertical/planner#get-plan-objectives)</td>
+</tr>
+<tr>
+  <td><code>getDeviceSegmentType</code></td>
+  <td>Get the list of device types</td>
+  <td>[Get device type](/guidelines/master-api#get-device-type)</td>
+</tr>
+<tr>
+  <td><code>getCountySegmentDetails</code></td>
+  <td>Get the list of counties, to look up county IDs by name</td>
+  <td>[Get county segment](/guidelines/master-api#get-county-segment)</td>
+</tr>
 <tr>
   <td><code>createReadyPlan</code></td>
   <td>Create a Political plan in ready status</td>
@@ -320,6 +335,11 @@ The table below lists the tools that MCP uses in this tutorial, with links to th
   <td><code>getCrossScreenGraph</code></td>
   <td>Get a reach saturation graph for a Voter TV+ plan</td>
   <td>[Get reach saturation graph](/political-vertical/planner#get-reach-saturation-graph)</td>
+</tr>
+<tr>
+  <td><code>getTargetingTypes</code></td>
+  <td>Get the targeting type IDs used to split a proposal</td>
+  <td>[Get targeting types](/political-vertical/planner#get-targeting-types)</td>
 </tr>
 <tr>
   <td><code>splitProposal</code></td>
