@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "MCP Planner API Specification",
-    "version": "4.0.0",
+    "version": "4.0.1",
     "description": "MCP Planner API Specification",
     "contact": {
       "name": "IQM Support",
@@ -13110,108 +13110,6 @@
         }
       }
     },
-    "/api/v3/plan/political/static/plan-objective": {
-      "get": {
-        "tags": [
-          "MCP"
-        ],
-        "summary": "API to fetch plan objective types",
-        "description": "This API retrieves the plan objective types available for political planners.",
-        "operationId": "getPlanObjectiveTypes_1",
-        "parameters": [
-          {
-            "name": "X-IAA-OW-ID",
-            "in": "header",
-            "description": "Organization Workspace Id Header",
-            "schema": {
-              "type": "string"
-            },
-            "example": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful retrieval of plan objective types",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaticResponse"
-                },
-                "examples": {
-                  "Success response": {
-                    "description": "Success response",
-                    "value": {
-                      "success": true,
-                      "data": [
-                        {
-                          "id": 1,
-                          "name": "reach forecasting",
-                          "order": 1,
-                          "displayName": "Reach Forecasting"
-                        },
-                        {
-                          "id": 2,
-                          "name": "budget estimation",
-                          "order": 2,
-                          "displayName": "Budget Estimation"
-                        },
-                        {
-                          "id": 3,
-                          "name": "voter_tv+",
-                          "order": 3,
-                          "displayName": "Voter TV+"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Requesting plan objective types for non-political vertical",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonResponse"
-                },
-                "examples": {
-                  "Forbidden vertical response": {
-                    "description": "Forbidden vertical response",
-                    "value": {
-                      "success": false,
-                      "errorObjects": [
-                        {
-                          "error": "Request for forbidden vertical"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonResponse"
-                },
-                "example": {
-                  "success": false,
-                  "errorObjects": [
-                    {
-                      "error": "server encountered an error !"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v3/plan/political/static/demographics": {
       "get": {
         "tags": [
@@ -15234,114 +15132,6 @@
           },
           "403": {
             "description": "Requesting geography segments for non healthcare vertical",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonResponse"
-                },
-                "examples": {
-                  "Forbidden vertical response": {
-                    "description": "Forbidden vertical response",
-                    "value": {
-                      "success": false,
-                      "errorObjects": [
-                        {
-                          "error": "Request for forbidden vertical"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommonResponse"
-                },
-                "example": {
-                  "success": false,
-                  "errorObjects": [
-                    {
-                      "error": "server encountered an error !"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v3/plan/hcp/static/data-partners": {
-      "get": {
-        "tags": [
-          "MCP"
-        ],
-        "summary": "API to fetch data partners for HCP planner",
-        "description": "This API retrieves the data partners available for HCP planners.",
-        "operationId": "getDataPartnersForHcpPlanner",
-        "parameters": [
-          {
-            "name": "X-IAA-OW-ID",
-            "in": "header",
-            "description": "Organization Workspace Id Header",
-            "schema": {
-              "type": "string"
-            },
-            "example": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful retrieval of a list of data partners",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataPartnersResponse"
-                },
-                "examples": {
-                  "Success response": {
-                    "description": "Success response",
-                    "value": {
-                      "success": true,
-                      "data": [
-                        {
-                          "id": 7,
-                          "name": "hl_npi_id",
-                          "order": 6,
-                          "displayName": "Healthlink ID",
-                          "dataCost": 10,
-                          "logoUrl": "https://advp0had0vuj7rad3niaw1eus2-stage.s3.us-east-1.amazonaws.com/data_partner/hld.png"
-                        },
-                        {
-                          "id": 8,
-                          "name": "data360_npi_id",
-                          "order": 7,
-                          "displayName": "Data360 ID",
-                          "dataCost": 15,
-                          "logoUrl": "https://advp0had0vuj7rad3niaw1eus2-stage.s3.us-east-1.amazonaws.com/data_partner/D360.png"
-                        },
-                        {
-                          "id": 10,
-                          "name": "iqvia_npi_id",
-                          "order": 9,
-                          "displayName": "IQVIA ID",
-                          "dataCost": 25,
-                          "logoUrl": "https://advp0had0vuj7rad3niaw1eus2-stage.s3.us-east-1.amazonaws.com/data_partner/iqvia.png"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Requesting audience data partners non healthcare vertical",
             "content": {
               "application/json": {
                 "schema": {
@@ -17859,7 +17649,7 @@
           },
           "dataPartners": {
             "type": "array",
-            "description": "Data partners for the block, each identified by its data partner ID (id), from getDataPartnersForHcpPlanner. Send this for filter-based (1), NPI upload (2) and account based (4) blocks. At least one partner must have selected set to true (422 \"At least one data partner must be selected\"); account based blocks accept only partners that support ABM, currently Healthlink (7) and RevOptimal (12) (422 \"For ABM Block method, only valid data partner must be selected\"). priority must not exceed the number of partners sent, and incrementalReach must be between 0 and reach (422 otherwise). These values are saved with the block.\n",
+            "description": "Data partners for the block, each identified by its data partner ID (id), from audience getAudienceDataPartners (audienceTypeId 1, audienceSubtypeIds 3 for HCP, active true). Send this for filter-based (1), NPI upload (2) and account based (4) blocks. At least one partner must have selected set to true (422 \"At least one data partner must be selected\"); account based blocks accept only partners that support ABM, currently Healthlink (7) and RevOptimal (12) (422 \"For ABM Block method, only valid data partner must be selected\"). priority must not exceed the number of partners sent, and incrementalReach must be between 0 and reach (422 otherwise). These values are saved with the block.\n",
             "items": {
               "$ref": "#/components/schemas/IncrementalReachMetricsVO"
             }
@@ -23038,62 +22828,6 @@
           }
         },
         "description": "Response object for plan details, containing plan details along with targeting, CVA, and budgeting information"
-      },
-      "DataPartnersResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "errorObjects": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ErrorObject"
-            }
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DataPartnersResponseVO"
-            }
-          }
-        }
-      },
-      "DataPartnersResponseVO": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Unique identifier for the static item.",
-            "format": "int32"
-          },
-          "name": {
-            "type": "string",
-            "description": "The name of the static item (e.g., status, type).",
-            "nullable": true
-          },
-          "order": {
-            "type": "integer",
-            "description": "The order or position of the item in the list, Useful for sorting purposes.",
-            "format": "int32"
-          },
-          "displayName": {
-            "type": "string",
-            "description": "A user-friendly label or display name for the static item, Typically used for UI representation."
-          },
-          "dataCost": {
-            "type": "number",
-            "description": "Cost associated with the data partner",
-            "format": "double",
-            "example": 1500
-          },
-          "logoUrl": {
-            "type": "string",
-            "description": "Logo URL of the data partner",
-            "example": "https://example.com/logo.png"
-          }
-        },
-        "description": "Data partners response object for HCP planner"
       },
       "HcpPlannerListingResponseVO": {
         "type": "object",
