@@ -387,7 +387,7 @@ See the [Create Bid Model bundle](/guidelines/bid-model-api/#create-bid-model-bu
               </tr>
                 <tr>
               <td>`priority` <br /><span class="type-text">integer</span></td>
-              <td>Assigned priority: [ <var>1</var> .. <var>10</var> ]. Required when <var>spendRatioTypeId</var> is <var>1</var> (Flexible). Omit it when <var>spendRatioTypeId</var> is <var>2</var> (Strict).</td>
+              <td>Assigned priority: [ <var>1</var> .. <var>10</var> ]. Required when <var>spendRatioTypeId</var> is <var>1</var> (Flexible), and for the Publisher Category (<var>5</var>) and Audience (<var>14</var>) dimensions. Omit it when <var>spendRatioTypeId</var> is <var>2</var> (Strict).</td>
               </tr>
                 <tr>
               <td>`bidMultiplier` <br /><span class="type-text">number</span> <span class="required-text">required</span></td>
@@ -395,11 +395,11 @@ See the [Create Bid Model bundle](/guidelines/bid-model-api/#create-bid-model-bu
               </tr>
               <tr>
               <td>`spendRatio` <br /><span class="type-text">integer</span></td>
-              <td>Spend Ratio: [ <var>0</var> .. <var>100</var> ]. Required for every dimension except Publisher Category and Audience, which don't support spend ratios. Omit it for those.</td>
+              <td>Spend Ratio: [ <var>1</var> .. <var>100</var> ]. Required for every dimension except Publisher Category (<var>5</var>) and Audience (<var>14</var>), which don't support spend ratios. Omit it for those.</td>
               </tr>
               <tr>
               <td>`spendRatioTypeId` <br /><span class="type-text">integer</span></td>
-              <td>Spend Ratio type ID. Flexible: <var>1</var>. Strict: <var>2</var>. Required for every dimension except Publisher Category and Audience, which don't support spend ratios. Omit it for those.</td>
+              <td>Spend Ratio type ID. Flexible: <var>1</var>. Strict: <var>2</var>. Required for every dimension except Publisher Category (<var>5</var>) and Audience (<var>14</var>), which don't support spend ratios. Omit it for those.</td>
               </tr>
                    <tr>
               <td>`bundleName`<br /><span class="type-text">string</span> <span class="required-text">required</span></td>
