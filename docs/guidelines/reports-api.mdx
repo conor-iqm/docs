@@ -234,11 +234,11 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
       </tr>
       <tr>
         <td>`eventEndDate` <br /><span class="type-text">integer</span></td>
-        <td> Unix epoch timestamp of report schedule event end date, in milliseconds.</td>
+        <td>[Required if <var>deliveryFrequency</var> is not "once"] Unix epoch timestamp of report schedule event end date, in milliseconds.</td>
       </tr>
       <tr>
         <td>`deliveryDay` <br /><span class="type-text">string</span></td>
-        <td>[Required, if <var>deliveryFrequency</var> is not "once"] Delivery day to specify the day-time when the report should be sent. <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>2</var>,<var>3</var>, ... <var>29</var>].</td>
+        <td>[Required if <var>deliveryFrequency</var> is weekly or monthly] Delivery day to specify the day-time when the report should be sent (not case-sensitive). <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>1</var>, <var>2</var>, ... <var>28</var>].</td>
       </tr>
       </table></details>
       </td>
@@ -271,8 +271,8 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
       {
         "id": 1,
         "reportName": "Campaign by Gender by Device type",
-        "startDate": 1650177200,
-        "endDate": 1666938296,
+        "startDate": 1650177200000,
+        "endDate": 1666938296000,
         "dimensions": "[{\"filter\":\"campaign\",\"value\":[123,234,345,456]},{\"filter\":\"gender\",\"value\":[10200002]},{\"filter\":\"device_type\",\"value\":[20300001,20300003]}]",
         "customerIds": null,
         "customerDetails": null,
@@ -292,8 +292,8 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
       {
         "id": 2,
         "reportName": "Campaigns by Zip Codes with filters",
-        "startDate": 1660521600,
-        "endDate": 1668470399,
+        "startDate": 1660521600000,
+        "endDate": 1668470399000,
         "dimensions": "[{\"filter\": \"campaign\"}, {\"value\": [123, 234, 345, 456], \"filter\": \"zip5\"}]",
         "customerIds": null,
         "customerDetails": null,
@@ -303,8 +303,8 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
       {
         "id": 3,
         "reportName": "Creatives by Income Ranges and Operating System with filters",
-        "startDate": 1660521600,
-        "endDate": 1668470399,
+        "startDate": 1660521600000,
+        "endDate": 1668470399000,
         "timezoneId": 11,
         "dimensions": "[{\"filter\": \"creative\"}, {\"value\": [10300002, 10300003], \"filter\": \"income_group\"}, {\"value\": [20200001, 20200002, 20200003], \"filter\": \"os\"}]",
         "customerIds": [
@@ -414,11 +414,11 @@ Get report data by report ID.
       </tr>
       <tr>
         <td>`eventEndDate` <br /><span class="type-text">integer</span></td>
-        <td> Unix epoch timestamp of report schedule event end date, in milliseconds.</td>
+        <td>[Required if <var>deliveryFrequency</var> is not "once"] Unix epoch timestamp of report schedule event end date, in milliseconds.</td>
       </tr>
       <tr>
         <td>`deliveryDay` <br /><span class="type-text">string</span></td>
-        <td>[Required, if <var>deliveryFrequency</var> is not "once"] Delivery day to specify the day-time when the report should be sent. <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>2</var>,<var>3</var>, ... <var>29</var>].</td>
+        <td>[Required if <var>deliveryFrequency</var> is weekly or monthly] Delivery day to specify the day-time when the report should be sent (not case-sensitive). <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>1</var>, <var>2</var>, ... <var>28</var>].</td>
       </tr>
       </table></details>
       </td>
@@ -439,8 +439,8 @@ Get report data by report ID.
   "data": {
     "id": 123,
     "reportName": "Campaign by Gender by Device type",
-    "startDate": 1650177000,
-    "endDate": 1666938000,
+    "startDate": 1650177000000,
+    "endDate": 1666938000000,
     "dimensions": "[{\"filter\":\"campaign\"},{\"filter\":\"gender\",\"value\":[10200002]},{\"filter\":\"device_type\",\"value\":[20300001,20300003]}]",
     "columns": [
       "maxBid",
@@ -459,7 +459,7 @@ Get report data by report ID.
         "demoUser1@gmail.com",
         "demoUser2@iqm.com"
       ],
-      "eventEndDate": 1671148799,
+      "eventEndDate": 1671148799999,
       "deliveryDay": "Friday",
       "runningTotalEnabled": 0,
       "earliestCampaignStartDate": 0
@@ -571,6 +571,8 @@ See the quickstart guide on [Creating a report](/quickstart-guides/reporting-api
 
 Save a new report definition. This doesn't run the report; use the returned report ID with [Execute a report](#execute-a-report) or [Get URL for report download](#get-url-for-report-download).
 
+Send these required fields: <var>reportName</var> (up to 255 characters), <var>dimensions</var>, <var>columns</var>, <var>startDate</var>, <var>endDate</var>, <var>timezoneId</var>, <var>requestType</var>, and <var>reportAggregated</var>. Dimension and column keys must match the keys from [Get dimensions and metrics details](#get-dimensions-and-metrics-details).
+
 To schedule email delivery, create the report, then use [Schedule a report](#schedule-a-report).
 
 :::warning[NOTE]
@@ -659,21 +661,22 @@ The date range for a report cannot exceed one year.
 
 | Request schema|  |
 | ---- | --- |
-| `id` <br /><span class="type-text">integer</span> | Executes report by [report ID](#get-a-list-of-reports). |
-| `dimensions` <br /><span class="type-text">string</span> | Dimensions to filter by in serialized JSON format. |
-| `columns` <br /><span class="type-text">array of strings</span> | Metrics for the report, from the dimensions and metrics details API. Dimensions go in <var>dimensions</var>, not here. |
+| `id` <br /><span class="type-text">integer</span> | Executes report by [report ID](#get-a-list-of-reports). With <var>id</var>, the saved report definition is used, and only <var>pageNo</var>, <var>noOfEntries</var>, <var>sortBy</var>, <var>searchField</var>, <var>filters</var>, and <var>resultType</var> are read from the request. |
+| `dimensions` <br /><span class="type-text">string</span> | Dimensions to filter by in serialized JSON format. Required unless <var>id</var> is supplied. |
+| `columns` <br /><span class="type-text">array of strings</span> | Metrics for the report, from the dimensions and metrics details API. Dimensions go in <var>dimensions</var>, not here. Required unless <var>id</var> is supplied. |
 | `customerIds` <br /><span class="type-text">array of integers</span> | [Customer IDs](/guidelines/workspace-api#get-multi-level-customers-list) to report. |
 | `filters` <br /><span class="type-text">object</span> | Supports <var>campaignIds</var>, <var>creativeTypeIds</var>, and <var>campaignStatuses</var> arrays. <var>campaignStatuses</var> only applies when the report includes a campaign dimension. |
 | `searchField` <br /><span class="type-text">string</span> | Filter rows by dimension value name or ID (partial match), e.g. campaign name. |
-| `requestType` <br /><span class="type-text">integer</span> | [Report request type ID](#get-report-request-types). <br /><EnumWidget values={reportRequestTypes} />
-| `reportAggregated` <br /><span class="type-text">string</span> | Identifies whether the report is aggregated or disaggregated. <br /><EnumWidget values={reportAggregated} /> |
-| `startDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of start date for report, in milliseconds. |
-| `endDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of end date for report, in milliseconds. |
-| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones). |
-| `timezoneName` <br /><span class="type-text">string</span> | Timezone name, e.g. <var>US/Eastern</var>. Required unless `id` is provided. |
+| `requestType` <br /><span class="type-text">integer</span> | [Report request type ID](#get-report-request-types). Required unless <var>id</var> is supplied. <br /><EnumWidget values={reportRequestTypes} />
+| `reportAggregated` <br /><span class="type-text">string</span> | Identifies whether the report is aggregated or disaggregated. Required unless <var>id</var> is supplied. <br /><EnumWidget values={reportAggregated} /> |
+| `startDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of start date for report, in milliseconds. Required unless <var>id</var> is supplied. |
+| `endDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of end date for report, in milliseconds. Required unless <var>id</var> is supplied. |
+| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones). Required unless <var>id</var> is supplied. |
+| `timezoneName` <br /><span class="type-text">string</span> | Timezone name, e.g. <var>US/Eastern</var>. Required unless <var>id</var> is supplied. |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-impressions</var>.
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>. |
+| `resultType` <br /><span class="type-text">string</span> | Part of the result to return: <var>data</var> (rows only) or <var>total</var> (totals row only). Omit it to return both. |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -699,7 +702,7 @@ The date range for a report cannot exceed one year.
   </tr>
   <tr>
   <td>`data` <br /><span class="type-text">array of objects</span></td>
-  <td>Report rows for the requested page, one per dimension combination, sorted by <var>sortBy</var>. Omitted when no rows match.</td>
+  <td>Report rows for the requested page, one per dimension combination, sorted by <var>sortBy</var>. Only rows with impressions are included. Omitted when no rows match.</td>
   </tr>
   <tr>
   <td>`totalRecords` <br /><span class="type-text">integer</span></td>

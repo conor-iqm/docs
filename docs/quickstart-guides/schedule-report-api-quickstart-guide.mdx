@@ -140,7 +140,7 @@ For further information see [Create report](/guidelines/reports-api#create-repor
 
 | Request schema |  |
 |---|---|
-| `reportName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Name of the report. |
+| `reportName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Name of the report, up to 255 characters. |
 | `startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp of start date, in milliseconds. |
 | `endDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp of end date, in milliseconds. The range can be at most 365 days. |
 | `dimensions` <br /><span class="type-text">string</span> <span class="required-text">required</span> | JSON-encoded array of dimensions, for example <var>[\{"filter":"campaign"\}]</var>. Add a <var>value</var> array to a dimension to filter by its IDs. |
@@ -148,7 +148,6 @@ For further information see [Create report](/guidelines/reports-api#create-repor
 | `requestType` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | <var>1</var>: daily, <var>2</var>: aggregated, <var>3</var>: weekly, <var>4</var>: monthly. |
 | `reportAggregated` <br /><span class="type-text">string</span> <span class="required-text">required</span> | <var>"0"</var> or <var>"1"</var>. See [Execute a report](/guidelines/reports-api#execute-a-report). |
 | `timezoneId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Timezone ID](/guidelines/master-api#get-timezones). |
-| `timezoneName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Timezone name, for example <var>US/Eastern</var>. |
 
 </div><div class="child2">
 
@@ -169,8 +168,7 @@ For further information see [Create report](/guidelines/reports-api#create-repor
   ],
   "requestType": 1,
   "reportAggregated": "0",
-  "timezoneId": 29,
-  "timezoneName": "US/Eastern"
+  "timezoneId": 29
 }
 ```
 
