@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "MCP Audience API Specification",
-    "version": "5.1.0",
+    "version": "5.2.0",
     "description": "MCP Audience API Specification",
     "contact": {
       "name": "IQM Support",
@@ -15620,9 +15620,9 @@
           },
           "radius": {
             "type": "number",
-            "description": "Radius of the custom location in meters",
+            "description": "Radius of the circle around `latitude` and `longitude`, in the unit named by `unit`. Send it in miles with `unit` set to `mile`: 0.5 for half a mile, 0.1 for about 528 feet. Do not convert it to meters or feet.",
             "format": "double",
-            "example": 1000
+            "example": 0.5
           },
           "address": {
             "type": "string",
@@ -15680,22 +15680,25 @@
           "cid": {
             "type": "string",
             "description": "Country abbreviation",
-            "example": "123"
+            "example": "US"
           },
           "sid": {
             "type": "string",
             "description": "State abbreviation",
-            "example": "2"
+            "example": "PA"
           },
           "type": {
             "type": "string",
-            "description": "Type of the custom area",
-            "example": "Residential"
+            "description": "Shape of the custom area. Send `circle`, with `latitude`, `longitude`, `radius` and `unit`, for a radius around a point. `square` and `custom` shapes are drawn in the Audiences app and defined by `polypath`.",
+            "example": "circle"
           },
           "unit": {
             "type": "string",
-            "description": "Unit of measurement for the custom area",
-            "example": "Square Feet"
+            "description": "Distance unit of `radius`. Always send `mile`, converting other distances to miles first. The Audiences app reads every radius as miles.",
+            "example": "mile",
+            "enum": [
+              "mile"
+            ]
           },
           "cdId": {
             "type": "integer",
@@ -18730,9 +18733,9 @@
           },
           "radius": {
             "type": "number",
-            "description": "Radius of the custom location in meters",
+            "description": "Radius of the circle around `latitude` and `longitude`, in miles.",
             "format": "double",
-            "example": 1000
+            "example": 0.5
           },
           "address": {
             "type": "string",
