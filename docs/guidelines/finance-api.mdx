@@ -142,7 +142,7 @@ Get Customer margin details by margin type.
 
 | Query parameters | |
 | ---- | --- |
-| `marginTypeIds` <br /><span class="type-text">string</span> | Margin type ID.<br /><var>1</var>: Gross margin. |
+| `marginTypeIds` <br /><span class="type-text">string</span> | Comma-separated margin type IDs. All margin types are returned when omitted.<br /><var>1</var>: Gross margin.<br /><var>2</var>: Bid shading margin. |
 | `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -151,7 +151,7 @@ Get Customer margin details by margin type.
 <table className="objectProperties">
 <tr>
 <td>`marginTypeId` <br /><span class="type-text">integer</span></td>
-<td>Margin type ID.<br /><var>1</var>: Gross margin.</td>
+<td>Margin type ID.<br /><var>1</var>: Gross margin.<br /><var>2</var>: Bid shading margin.</td>
 </tr>
 <tr>
   <td>`marginType` <br /><span class="type-text">string</span></td>
@@ -208,18 +208,15 @@ Get Customer margin details by margin type.
 <div class="endpoint-container">
   <div class="child1">
 
-Update a Customer's margin settings. 
+Set a Customer's default gross or bid shading margin, and optionally campaign-level margins. Campaigns that follow the Customer default get the new value. This doesn't change your Organization Workspace's default margin for newly onboarded Customers.
 
 | Request schema |  |
 | ----  | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `marginTypeId` <br /><span class="type-text">integer</span> | Margin type ID.<br /><var>1</var>: Gross margin. |
-| `marginValue` <br /><span class="type-text">integer</span> | The value set for the requested margin type for the Customer. |
-| `campaignId` <br /><span class="type-text">integer</span> | Campaign ID. |
-| `email` <br /><span class="type-text">string</span> | Email address. |
-| `username` <br /><span class="type-text">string</span> | Username. |
-| `workspaceMargin` <br /><span class="type-text">integer</span> | Workspace margin value. |
-| `organizationMargin` <br /><span class="type-text">integer</span> | Organization margin value. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID. |
+| `marginTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Margin type ID.<br /><var>1</var>: Gross margin.<br /><var>2</var>: Bid shading margin. |
+| `marginValue` <br /><span class="type-text">integer</span> | Customer default margin for the margin type: [ <var>0</var> .. <var>99</var> ]. |
+| `campaignMargins` <br /><span class="type-text">array of objects</span> | Campaigns to give their own margin. Each object has `campaignId` (integer) and `campaignMargin` (integer, [ <var>0</var> .. <var>99</var> ]). |
+| `resetCampaignIds` <br /><span class="type-text">array of integers</span> | Campaign IDs to return to the Customer default margin. |
 
 </div><div class="child2">
 
@@ -230,9 +227,70 @@ Update a Customer's margin settings.
 {
     "owId": 202318,
     "marginTypeId": 1,
-    "marginValue": 15
+    "marginValue": 20,
+    "resetCampaignIds": [210415, 210416],
+    "campaignMargins": [
+        {
+            "campaignId": 207859,
+            "campaignMargin": 12
+        },
+        {
+            "campaignId": 207672,
+            "campaignMargin": 15
+        }
+    ]
 }
 ```
+
+```json title="Response 200"
+{
+    "success": true,
+    "data": "Customer default margin and campaign wise margin updated."
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 400"
+{
+    "success": false,
+    "errorObjects": [
+        {
+            "error": "Margin value must be between 0 and 99",
+            "field": "marginValue"
+        },
+        {
+            "error": "must be between 0 and 99",
+            "field": "campaignMargins[0].campaignMargin"
+        }
+    ]
+}
+```
+
+```json title="Response 403"
+{
+    "success": false,
+    "errorObjects": [
+        {
+            "error": "User is not allowed to access provided customer details"
+        }
+    ]
+}
+```
+
+```json title="Response 422"
+{
+    "success": false,
+    "errorObjects": [
+        {
+            "error": "Invalid Margin Type"
+        }
+    ]
+}
+```
+
+</details>
 
 </TabItem>
 </Tabs>
