@@ -595,15 +595,13 @@ Attach a data partner to a Geofarmed audience or a Contextual audience.
 <div class="endpoint-container">
   <div class="child1">
 
-Delete an audience. This endpoint first checks two validations before deleting an audience:
-  1. User's access to audience IDs
-  2. Whether audience IDs are attached to any campaigns. 
+Delete one or more audiences. An audience is deleted only when it belongs to your Organization, or when you belong to the organization that owns the Audiences application. Audiences used in campaigns aren't deleted, except Pre-bid audiences, which can be deleted even when used in campaigns.
 
-If the user is not authorized to delete an audience, or the audience IDs are attached to a campaign, the request returns an error.
+Each audience ID is processed separately: the response lists the deleted IDs in `successfulAudienceIds` and the rest in `failedAudienceIds`.
 
 | Query parameters | |
 | --- | --- |
-| `audienceIds` <br /><span class="type-text">array of integers</span> | [Audience IDs](/guidelines/audience-api/#audience-details-list). |
+| `audienceIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | Comma-separated [audience IDs](/guidelines/audience-api/#audience-details-list). |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -644,12 +642,13 @@ If the user is not authorized to delete an audience, or the audience IDs are att
 
 ```json title="Response 400"
 {
-  "statusCode": 400,
-  "responseObject": {
-    "errorMsg": "Request body either not provided or not valid.",
-    "errorCode": 400,
-    "description": "uri=/api/v2/audience/delete"
-  }
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Missing required parameter: 'audienceIds'. Type: Set",
+      "field": "audienceIds"
+    }
+  ]
 }
 ```
 

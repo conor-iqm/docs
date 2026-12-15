@@ -204,12 +204,12 @@ Create an ABM audience.
 <div class="endpoint-container">
   <div class="child1">
 
-Extract ABM Healthcare data filters from an uploaded file. The file is uploaded as multipart/form-data in the <var>abmFilterFile</var> form data field, and filter column mappings and file type are sent as query parameters.
+Extract ABM Healthcare data filters from an uploaded file. Send the request as multipart/form-data with three parts: `abmFilterFile`, `fileType`, and `columns`.
 
 | Request schema | |
 | --- | --- |
-| `fileType` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Type of the file being uploaded: CSV (<var>1</var>), Excel (<var>2</var>). |
-| `columns` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Serialized JSON mapping of file column headers to filter field names.
+| `fileType` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Type of the file being uploaded: Excel/XLSX (<var>1</var>), CSV (<var>2</var>). |
+| `columns` <br /><span class="type-text">string</span> <span class="required-text">required</span> | JSON string mapping file column headers to ABM column type IDs. |
 | `abmFilterFile` <br /><span class="type-text">multipart/form-data</span> <span class="required-text">required</span> | File containing the ABM audience data to be filtered. |
 | `audienceSubtypeId` <br /><span class="type-text">integer</span> | Optional [audience subtype ID](/guidelines/audience-api/#audience-subtype-list) used to further refine audience columns (e.g., HCP under Healthcare vertical). <br /><EnumWidget values={audienceSubtypes} /> |
 | `dataPartnerId` <br /><span class="type-text">integer</span> | Optional [data partner ID](/guidelines/audience-api/#data-partners-list-for-matched-audience) to further filter columns based on partner-specific configurations (e.g., Healthlink, RevOptimal). <br /><EnumWidget values={dataPartners} /> |
@@ -218,14 +218,14 @@ Extract ABM Healthcare data filters from an uploaded file. The file is uploaded 
 <summary><var>columns</var> sample object</summary>
 ```json
 {
-  "Title-name": "Title",
-  "Account-type-name": "Account Type",
-  "Account-Sub-Type-Name": "Account Sub-Type",
-  "Health-System-Name": "Health System Name",
-  "Account-Name": "Account Name",
-  "Speciality-Name": "Speciality",
-  "City-Name": "City",
-  "State-Name": "State"
+  "Title-name": 26,
+  "Account-type-name": 24,
+  "Account-Sub-Type-Name": 25,
+  "Health-System-Name": 22,
+  "Account-Name": 23,
+  "Speciality-Name": 27,
+  "City-Name": 11,
+  "State-Name": 8
 }
 ```
 </details>

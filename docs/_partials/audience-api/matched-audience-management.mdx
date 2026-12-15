@@ -184,7 +184,7 @@ curl -X POST https://api.iqm.com/api/v3/audience/matched \
 <div class="endpoint-container">
   <div class="child1">
 
-Update the data cost of a Matched audience. Only Matched audiences can be updated, and users without full access must have access to the audience's Organization.
+Update the data cost of a Matched audience. Only Workspace or Super organization users can use this endpoint. Only Matched audiences can be updated, and users without full access must have access to the audience's Organization.
 
 To approve or reject a Matched audience, use [Approve or reject Matched audience](#approve-or-reject-matched-audience).
 
@@ -194,7 +194,7 @@ To approve or reject a Matched audience, use [Approve or reject Matched audience
 
 | Request schema | |
 | --- | --- |
-| `dataCost` <br /><span class="type-text">number</span> | Data cost, returned as <var>cpm</var> in audience details. If omitted, the current data cost is kept. |
+| `dataCost` <br /><span class="type-text">number</span> <span class="required-text">required</span> | Data cost, returned as <var>cpm</var> in audience details. |
 
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
@@ -231,7 +231,30 @@ To approve or reject a Matched audience, use [Approve or reject Matched audience
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>More responses</summary>
 
-```json title="Response 422"
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "User is not allowed to access this API. Only Workspace or Super users can access this API."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (no data cost)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "dataCost is required when audienceStatusId is not provided.",
+      "field": "dataCost"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (not a Matched audience)"
 {
   "success": false,
   "errorObjects": [
