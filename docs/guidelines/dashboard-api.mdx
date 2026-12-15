@@ -448,8 +448,8 @@ See [Optimization & delivery overview<ExternalLink />](https://help.iqm.com/en/a
 
 ### Get campaign AI-Based Optimization activity
 
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/das/goal-ai/optimization-activity/campaign/{campaign_id}" operationId="getGoalAIOptimizationActivities" />
-<br /><CopyUrl method="GET" url="https://api.iqm.com/api/v3/das/goal-ai/optimization-activity/campaign/{campaign_id}/download" operationId="getGoalAIOptimizationActivitiesDownload" />
+<CopyUrl method="GET" url="https://api.iqm.com/api/v3/das/goal-ai/optimization-activity/campaign/{campaignId}" operationId="getGoalAIOptimizationActivities" />
+<br /><CopyUrl method="GET" url="https://api.iqm.com/api/v3/das/goal-ai/optimization-activity/campaign/{campaignId}/download" operationId="getGoalAIOptimizationActivitiesDownload" />
 
 <div class="endpoint-container">
   <div class="child1">
@@ -460,15 +460,15 @@ See [Optimization & delivery overview<ExternalLink />](https://help.iqm.com/en/a
 
 | Path parameters  |  |
 | ----  | --- |
-| `campaign_id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | campaign ID. |
+| `campaignId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Campaign ID. |
 
 | Query parameters  |  |
 | ----  | --- |
-| `dayEpoch` <br /><span class="type-text">integer</span> <span class="required-text">required</span>| Epoch day to filter activities. |
-| `searchField` <br /><span class="type-text">string</span> <span class="required-text">required</span>| Filter results by search field. |
-| `pageNo`  <br /><span class="type-text">integer</span>  <span class="required-text">required</span>| Page number of retrieved data, default value: <var>1</var>. |
-| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span>| Number of entries returned per page, default: <var>50</var>. |
-| `fileType` <br /><span class="type-text">string</span> <span class="required-text">required</span>| File type for download, values: <var>csv</var> (only for download endpoint). |                                           
+| `dayEpoch` <br /><span class="type-text">integer</span> <span class="required-text">required</span>| Unix epoch timestamp, in seconds. Returns activities for the calendar day that contains it, in the campaign's time zone. |
+| `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
+| `pageNo`  <br /><span class="type-text">integer</span> | Page number of retrieved data, default value: <var>1</var>. Not used by the download endpoint. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>. Not used by the download endpoint. |
+| `fileType` <br /><span class="type-text">string</span> | File type for download (download endpoint only). Only <var>csv</var> is supported, default: <var>csv</var>. |                                           
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
