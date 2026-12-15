@@ -168,14 +168,17 @@ Get Pre-bid audience details by ID.
 <div class="endpoint-container">
   <div class="child1">
 
-Search Pre-bid audiences by specified parameters. 
+Search Pre-bid audiences by specified parameters. Provide at least one of <var>searchField</var>, <var>prebidSegmentIds</var> or <var>audienceIds</var>.
 
 | Request schema | |
 | --- | --- |
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `prebidSegmentIds` <br /><span class="type-text">array of integers</span> | Pre-bid segment ID list.
-| `customerOwId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID.
-| `showinActiveSegments` <br /><span class="type-text">boolean</span> | Include inactive segments in results: <var>true</var> to include inactive segments; <var>false</var> to exclude inactive segments (default: <var>false</var>).
+| `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
+| `prebidSegmentIds` <br /><span class="type-text">array of integers</span> | Pre-bid segment ID list. |
+| `audienceIds` <br /><span class="type-text">array of integers</span> | Pre-bid audience IDs whose segments to fetch. All must be Pre-bid audiences of your Organization Workspace, or of `customerOwId` if provided. |
+| `customerOwId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. Required for Workspace and Super users. |
+| `showInActiveSegments` <br /><span class="type-text">boolean</span> | Include inactive segments in results: <var>true</var> to include inactive segments; <var>false</var> to exclude inactive segments (default: <var>false</var>). |
+| `showInActiveSeatMapping` <br /><span class="type-text">boolean</span> | Include segments whose mapping with the Advertiser's seat is deactivated, so segments already attached to an audience or campaign can still be shown. Applies only to seat-mapped segment families such as ABS (default: <var>false</var>). |
+| `creativeTypeId` <br /><span class="type-text">integer</span> | [Creative type ID](/guidelines/creative-api#get-creative-types-list) used to resolve the dynamic CPM of segments for a selected creative. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -247,7 +250,8 @@ Search Pre-bid audiences by specified parameters.
     157
   ],
   "searchField": "risk",
-  "showInActiveSegments": true
+  "showInActiveSegments": true,
+  "showInActiveSeatMapping": true
 }
 ```
 </CodeOption>
@@ -300,6 +304,77 @@ Search Pre-bid audiences by specified parameters.
   ]
 }
 ```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 403 (audience not accessible)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Audience is not accessible for the given user."
+    }
+  ]
+}
+```
+
+```json title="Response 403 (segments not available)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "One or more of the provided prebid segments are not available for this organization"
+    }
+  ]
+}
+```
+
+```json title="Response 403 (customerOwId missing)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Customer owId is mandatory for fetching details using workspace user"
+    }
+  ]
+}
+```
+
+```json title="Response 403 (customer not accessible)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "User is not allowed to access provided customer details"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (no search criteria)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid input. Please provide either a search field, prebid segment IDs or audience IDs to search."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid creativeTypeId)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid input, 99 is not a valid creativeTypeId"
+    }
+  ]
+}
+```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -386,7 +461,7 @@ The IQM platform supports one creative type per campaign. Pre-bid segments inclu
 <div class="endpoint-container">
   <div class="child1">
 
-Update a Pre-bid audience. 
+Update a Pre-bid audience. Only audiences of your Organization Workspace can be updated.
 
 | Path parameter | |
 | --- | --- |
@@ -439,6 +514,57 @@ Update a Pre-bid audience.
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 403 (audience not accessible)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Audience is not accessible for the given user."
+    }
+  ]
+}
+```
+
+```json title="Response 403 (ABS segment not available)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Selected ABS segment is not available.",
+      "field": "prebidSegmentIds"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid audience ID)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid prebid Audience Id"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (more than one ABS segment)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Only one ABS segment is allowed per audience.",
+      "field": "prebidSegmentIds"
+    }
+  ]
+}
+```
+
+</details>
+
 </TabItem>
 </Tabs>
 
@@ -457,7 +583,7 @@ Get the pre-bid provider child segment details.
 
 | Query parameter | |
 | --- | --- |
-| `showinActiveSegments` <br /><span class="type-text">boolean</span> | Include inactive segments in results: <var>true</var> to include inactive segments; <var>false</var> to exclude inactive segments (default: <var>false</var>). |
+| `showInActiveSegments` <br /><span class="type-text">boolean</span> | Include inactive segments in results: <var>true</var> to include inactive segments; <var>false</var> to exclude inactive segments (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
