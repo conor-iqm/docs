@@ -1252,7 +1252,7 @@ Delete a report and its scheduling data by ID.
 <div class="endpoint-container">
   <div class="child1">
 
-Update fields of a saved report. Only the fields you send are changed.
+Update fields of a saved report. The report must belong to your organization, and it isn't run. Only the fields you send are changed; omitted fields keep their saved values. Dates follow the same rules as [Create report](#create-report): epoch milliseconds, end after start, at most 365 days apart. If you send only one date, it's checked against the saved value of the other.
 
 | Path parameter | |
 | ---- | --- |
@@ -1264,15 +1264,15 @@ Update fields of a saved report. Only the fields you send are changed.
 <table className="objectProperties">
 <tr>
 <td>`customerIds` <br /><span class="type-text">array of integers</span></td>
-<td>[Customer IDs](/guidelines/workspace-api#get-multi-level-customers-list) to add to report. Parameter only available to update by Workspace users or users with Customers.</td>
+<td>[Customer IDs](/guidelines/workspace-api#get-multi-level-customers-list) assigned to you. Replaces the saved list; send <var>[]</var> to select all Customers currently assigned to you. Workspace users only: Advertiser users must not send it.</td>
 </tr>
 <tr>
   <td>`startDate` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of start date for report.</td>
+  <td>Unix epoch timestamp of start date for report, in milliseconds.</td>
 </tr>
 <tr>
   <td>`endDate` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of end date for report.</td>
+  <td>Unix epoch timestamp of end date for report, in milliseconds.</td>
 </tr>
 <tr>
   <td>`reportName` <br /><span class="type-text">string</span></td>
@@ -1280,11 +1280,7 @@ Update fields of a saved report. Only the fields you send are changed.
 </tr>
 <tr>
   <td>`timezoneId` <br /><span class="type-text">integer</span></td>
-  <td>[Timezone ID](/guidelines/master-api#get-timezones).</td>
-</tr>
-<tr>
-  <td>`timezoneName` <br /><span class="type-text">string</span></td>
-  <td>Timezone name.</td>
+  <td>[Timezone ID](/guidelines/master-api#get-timezones). Also updates the timezone of the report's email schedule, if it has one.</td>
 </tr>
 <tr>
   <td>`dimensions` <br /><span class="type-text">string</span></td>
@@ -1342,7 +1338,6 @@ Update fields of a saved report. Only the fields you send are changed.
    ],
    "requestType":2,
    "reportAggregated":"0",
-   "timezoneName":"US/Eastern",
    "timezoneId":29
 }
 ```
