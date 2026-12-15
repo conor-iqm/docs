@@ -1202,11 +1202,13 @@ Trigger CampaignPulse execution for a single campaign and return the latest Camp
 <div class="endpoint-container">
   <div class="child1">
 
-Trigger an asynchronous CampaignPulse severity check for the specified campaign IDs. Validates campaign ownership and status, then invokes the diagnosis run. 
+Trigger an asynchronous CampaignPulse severity check. Campaigns are resolved against your Organization Workspace's campaigns, and against the insertion order's campaigns when <var>ioId</var> is sent. Campaign status isn't checked. The request body is optional.
+
+The response doesn't include results. When the run finishes, get them with [Get CampaignPulse diagnosis results](#get-campaignpulse-diagnosis-results) or [Get CampaignPulse severity counts](#get-campaignpulse-severity-counts).
 
 | Request schema | |
 | --- | --- |
-| `campaignIds` <br /><span class="type-text">array of integers</span> | Campaign IDs to check. <br />If omitted, all running campaigns for the insertion order (or Organization Workspace) are checked. |
+| `campaignIds` <br /><span class="type-text">array of integers</span> | Campaign IDs to check. <br />If omitted, all campaigns of the insertion order (or of your Organization Workspace) are checked. |
 | `ioId` <br /><span class="type-text">integer</span> | Insertion order ID to filter campaigns by. <br />If omitted, <var>campaignIds</var> alone determines the campaigns checked. |
 
 </div>
@@ -1230,24 +1232,14 @@ Trigger an asynchronous CampaignPulse severity check for the specified campaign 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
 <summary style={{ fontSize: "16px" }}>More responses</summary>
 
-```json title="Response 422 (Empty campaign IDs)"
+```json title="Response 422"
 {
   "success": false,
-  "error": "campaignIds is required and cannot be empty"
-}
-```
-
-```json title="Response 422 (Non-running campaigns)"
-{
-  "success": false,
-  "error": "CampaignIds are not in running status - [334740, 334741]"
-}
-```
-
-```json title="Response 422 (Invalid campaign IDs)"
-{
-  "success": false,
-  "error": "CampaignIds are not valid"
+  "errorObjects": [
+    {
+      "error": "No valid campaign IDs resolved"
+    }
+  ]
 }
 ```
 
