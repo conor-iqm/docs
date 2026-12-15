@@ -1,4 +1,5 @@
 import CopyUrl from '@site/src/components/CopyUrl';
+import CodeDropdown, { CodeOption } from '@site/src/components/CodeDropdown';
 import Caret from '@site/static/img/caret.svg'
 import { creativeTypes } from '@site/src/data/enums/creativeTypes';
 import { frequencyCapTypes } from '@site/src/data/enums/frequencyCapTypes';
@@ -1309,6 +1310,8 @@ The response <var>id</var> is the plan ID used in later requests.
 </div>
 <div class="child2">
 
+<CodeDropdown label="Request examples">
+  <CodeOption label="HCP plan">
 ```json title="Request sample"
 {
   "name": "Q4 Cardiology Awareness",
@@ -1412,11 +1415,9 @@ The response <var>id</var> is the plan ID used in later requests.
   ]
 }
 ```
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>ICT plan request sample</summary>
-
-```json title="Request sample (ICT, abbreviated)"
+  </CodeOption>
+  <CodeOption label="ICT plan (abbreviated)">
+```json title="Request sample"
 {
   "name": "Q4 Cardiology Care Teams",
   "startTime": 1793505600000,
@@ -1478,7 +1479,8 @@ The response <var>id</var> is the plan ID used in later requests.
 }
 ```
 
-</details>
+  </CodeOption>
+</CodeDropdown>
 
 ```json title="Response 200"
 {
