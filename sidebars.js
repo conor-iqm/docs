@@ -3666,13 +3666,6 @@ const sidebars = {
           items: [
             {
               type: 'link',
-              label: 'Campaign inventory targeting',
-              href: '/guidelines/inventory-api#campaign-inventory-targeting',
-              customProps: { method: 'POST' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
               label: 'Download CSV inventory list',
               href: '/guidelines/inventory-api#download-csv-inventory-list',
               customProps: { method: 'POST' },
@@ -3996,7 +3989,7 @@ const sidebars = {
             {
               type: 'link',
               label: 'Add Contextual inventories to group',
-              href: '/guidelines/inventory-api#add-contextual-inventories-to-group',
+              href: '/guidelines/inventory-api#add-contextual-inventories-to-inventory-groups',
               customProps: { method: 'POST' },
               className: 'sidebarItem'
             },

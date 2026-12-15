@@ -534,61 +534,7 @@ Get list of inventory group types.
 
 ## Inventory management
 
-Optimize inventories for specific campaigns, or download detailed inventory files.
-
-### Campaign inventory targeting
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v2/inv/inventories/includeExclude" operationId="includeExcludeInventory" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Include or exclude inventories for campaign targeting. 
-
-| Request schema |  |
-| ---- | --- |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns) to target for optimization. |
-| `ids` <br /><span class="type-text">string</span>| Comma separated strings of [inventory IDs](#get-list-of-inventories) to include in or exclude from specified campaign. |
-| `isExcluded` <br /><span class="type-text">integer</span> | Include in campaign: <var>0</var>.<br /> Exclude from campaign: <var>1</var>. |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
-  <summary style={{ fontSize: "16px" }}>Response properties</summary>
-
-<table className="objectProperties">
-  <tr>
-  <td>`message` <br /><span class="type-text">string</span></td>
-  <td>Success message.</td>
-  </tr>
-  </table></details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Request sample"
-{
-    "campaignId": 168622,
-    "ids": "1,2,3,4",
-    "isExcluded": 0
-}
-```
-
-```json title="Response 200"
-{
-    "statusCode": 200,
-    "responseObject": {
-        "message": "Inventories Included."
-    }
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
+Download detailed inventory files.
 
 ### Download CSV inventory list
 
@@ -1042,11 +988,10 @@ Retrieve a paginated list of Contextual inventories.
 <div class="endpoint-container">
   <div class="child1">
 
-Create new Contextual inventories by providing a group name with associated keywords and/or URLs.
+Add keywords and URLs as Contextual inventories for your Organization Workspace. No inventory group is created.
 
 | Request schema |  |
 | ---- | --- |
-| `groupName` <br /><span class="type-text">string</span> | Name for the Contextual inventory group. |
 | `keywords` <br /><span class="type-text">array of strings</span> | List of keywords to associate. |
 | `urls` <br /><span class="type-text">array of strings</span> | List of URLs to associate. |
 
@@ -1067,7 +1012,6 @@ Create new Contextual inventories by providing a group name with associated keyw
 
 ```json title="Request sample"
 {
-    "groupName": "Sports Contextual",
     "keywords": ["basketball", "football"],
     "urls": ["https://espn.com", "https://sports.yahoo.com"]
 }
@@ -1076,7 +1020,7 @@ Create new Contextual inventories by providing a group name with associated keyw
 ```json title="Response 200"
 {
     "success": true,
-    "data": "Contextual inventories added successfully."
+    "data": "Contextual Inventories added successfully."
 }
 ```
 
@@ -1143,7 +1087,7 @@ Permanently delete Contextual inventories from the user's global Contextual inve
 <div class="endpoint-container">
   <div class="child1">
 
-Associate Contextual inventories with one or more inventory groups. The authenticated user must be authorized to access all provided group IDs.
+Associate Contextual inventories with one or more inventory groups. Your organization must own every group in `groupIds`: inventory groups shared with your organization are read-only.
 
 | Request schema |  |
 | ---- | --- |
@@ -4642,7 +4586,7 @@ Choose apps with <var>bunchIds</var>. Search filters such as <var>keywords</var>
 <div class="endpoint-container">
   <div class="child1">
 
-Add or remove inventories (Open Exchange, private deals, Contextual, CTV) to a group or multiple groups.
+Add or remove inventories (Open Exchange, private deals, Contextual, CTV) to a group or multiple groups. Your organization must own the groups: inventory groups shared with your organization are read-only.
 
 Inventories can be added/removed by filtering for results, inputting <var>dealIds</var>, contextual details, <var>inventoryIds</var>, or CTV <var>bunchIds</var>.
 
@@ -5641,56 +5585,6 @@ Delete multiple existing inventory groups at once by group IDs.
 
 ---
 
-### Add Contextual inventories to group
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/inv/contextual/inventories/group/add" operationId="addMappingsToContextualInventoryGroups" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Add Contextual inventories to one or more inventory groups.
-
-| Request schema |  |
-| ---- | --- |
-| `groupIds` <br /><span class="type-text">array of integers</span> | Group IDs to add Contextual inventories to (required). |
-| `contextualIds` <br /><span class="type-text">array of integers</span> | Contextual inventory IDs to add (required). |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
-  <summary style={{ fontSize: "16px" }}>Response properties</summary>
-
-<table className="objectProperties">
-  <tr>
-  <td>`data` <br /><span class="type-text">string</span></td>
-  <td>Success message.</td>
-  </tr>
-  </table></details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Request body"
-{
-    "groupIds": [1, 2, 3],
-    "contextualIds": [101, 102]
-}
-```
-
-```json title="Response 200"
-{
-    "success": true,
-    "data": "Contextual Inventories added to group successfully."
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
 ### Remove Contextual inventories from group
 
 <CopyUrl method="DELETE" url="https://api.iqm.com/api/v3/inv/contextual/inventories/group/remove" operationId="removeMappingsFromInventoryGroup" />
@@ -5698,7 +5592,7 @@ Add Contextual inventories to one or more inventory groups.
 <div class="endpoint-container">
   <div class="child1">
 
-Remove Contextual inventories from an inventory group.
+Remove Contextual inventories from an inventory group. Your organization must own the group: inventory groups shared with your organization are read-only.
 
 | Request schema |  |
 | ---- | --- |
