@@ -1278,7 +1278,7 @@ Download an HCP plan file. For ICT plans, the PDF also shows the input and exten
 
 Create an HCP plan from the [Generate campaigns plan](#generate-campaigns-plan) response. Send the generate campaigns response <var>data</var> unchanged, apart from any budgets and impressions you adjust within their ranges.
 
-<var>/proposal/add</var> saves the plan in <var>Ready</var> (<var>6</var>) status. <var>/proposal/draft</var> saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign range checks, the minimum and maximum fields, and the 250-campaign limit; audience blocks are optional for a draft. Each campaign sent to either endpoint needs <var>startTime</var>, <var>endTime</var>, <var>reach</var>, <var>impressions</var>, and <var>targeting</var>.
+<var>/proposal/add</var> saves the plan in <var>Ready</var> (<var>6</var>) status. <var>/proposal/draft</var> saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign range checks, the minimum and maximum fields, and the 250-campaign limit; audience blocks are optional for a draft.
 
 Set <var>objectiveId</var> to <var>4</var> for an HCP plan or <var>5</var> for an ICT plan. An ICT plan also needs:
 
