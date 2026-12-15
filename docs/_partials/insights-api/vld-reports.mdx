@@ -409,11 +409,14 @@ A campaign must meet the following eligibility criteria to generate VLD Insights
 
 Calculates the cost for the impressions for the VLD Insights report based on impressions and the mark up charged on the Organization. This returns an estimate only; it doesn't create a report or charge the account.
 
+For a new report, send <var>campaignId</var>, <var>vldStartDate</var>, and <var>vldEndDate</var>. The campaign must be running, paused, or expired. The date range must fall within the campaign's flight and end a few days before today, because report data is delayed. To regenerate an existing report (for example, a failed one), send only <var>vldId</var>.
+
 | Request schema |  |
 | ---- | --- |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
-| `vldStartDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of start date, in milliseconds. |
-| `vldEndDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of end date, in milliseconds.
+| `campaignId` <br /><span class="type-text">integer</span> | [<span class="required-text">Required</span> for a new report] [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
+| `vldStartDate` <br /><span class="type-text">integer</span> | [<span class="required-text">Required</span> for a new report] Unix epoch timestamp of start date, in milliseconds. |
+| `vldEndDate` <br /><span class="type-text">integer</span> | [<span class="required-text">Required</span> for a new report] Unix epoch timestamp of end date, in milliseconds. |
+| `vldId` <br /><span class="type-text">integer</span> | ID of an existing VLD Insights report to regenerate. When set, send no other fields. |
 
 <a href="#vld-insights-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
 
