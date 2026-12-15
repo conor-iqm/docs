@@ -120,6 +120,14 @@ Read more about these requirements in our [Help Center<ExternalLink />](https://
   <td>Cost of SLS Insights report that is already generated.</td>
 </tr>
 <tr>
+  <td>`effectiveSlsRate` <br /><span class="type-text">number</span></td>
+  <td>Advertiser's SLS Insights rate per 1,000 impressions (CPM), after markup.</td>
+</tr>
+<tr>
+  <td>`slsReportCreatable` <br /><span class="type-text">boolean</span></td>
+  <td>Whether the report can be generated. When <var>false</var>, <var>message</var> gives the reason.</td>
+</tr>
+<tr>
   <td>`pdfFileSize` <br /><span class="type-text">integer</span></td>
   <td>PDF file size in bytes.</td>
 </tr>
@@ -275,8 +283,8 @@ Refer to our Help Center article for more details: [SLS Insights Report Overview
     2,
     3
   ],
-  "slsStartDate": 1722311000,
-  "slsEndDate": 1722315000,
+  "slsStartDate": 1722312000000,
+  "slsEndDate": 1722916799000,
   "slsName": "Dummy SLS Name",
   "slsLookbackDuration": 3,
   "conceptGroupId": 202335,
@@ -297,14 +305,14 @@ Refer to our Help Center article for more details: [SLS Insights Report Overview
 {
   "success": true,
   "data": {
-    "slsReportCreated": true,
+    "slsReportCreatable": true,
     "campaignIds": [
       1,
       2,
       3
     ],
-    "slsStartDate": 1722311000,
-    "slsEndDate": 1722315000,
+    "slsStartDate": 1722312000000,
+    "slsEndDate": 1722916799000,
     "slsChargeableImps": 1000,
     "slsChargedImps": 100,
     "slsChargeableCost": 1000,
@@ -375,8 +383,8 @@ Refer to our Help Center article for more details: [SLS Insights Report Overview
     2,
     3
   ],
-  "slsStartDate": 1722311000,
-  "slsEndDate": 1722315000,
+  "slsStartDate": 1722312000000,
+  "slsEndDate": 1722916799000,
   "slsName": "Dummy SLS Name",
   "slsLookbackDuration": 3,
   "conceptGroupId": 202335,
@@ -397,18 +405,19 @@ Refer to our Help Center article for more details: [SLS Insights Report Overview
 {
   "success": true,
   "data": {
-    "slsReportCreated": true,
+    "slsReportCreatable": true,
     "campaignIds": [
       1,
       2,
       3
     ],
-    "slsStartDate": 1722311000,
-    "slsEndDate": 1722315000,
-    "slsChargeableImps": 1000,
-    "slsChargedImps": 100,
-    "slsChargeableCost": 1000,
-    "slsChargedCost": 100,
+    "slsStartDate": 1722312000000,
+    "slsEndDate": 1722916799000,
+    "slsChargeableImps": 10000,
+    "slsChargedImps": 1000,
+    "slsChargeableCost": 30.0,
+    "slsChargedCost": 3.0,
+    "effectiveSlsRate": 3.0,
     "slsName": "Dummy SLS Name",
     "slsLookbackDuration": 3,
     "conceptGroupId": 202335,
