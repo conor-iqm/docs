@@ -76,7 +76,7 @@ Get a list of ICT audience groups, with the audiences of each group nested under
   </tr>
   <tr>
   <td>`audienceRematchEligible` <br /><span class="type-text">boolean</span></td>
-  <td>Whether the group's input audiences are eligible for [rematch](#rematch-ict-audience-group).</td>
+  <td>Whether the group is eligible for [rematch](#rematch-ict-audience-group): <var>true</var> only when every input audience of the group is eligible, including input audiences that don't match the request filters.</td>
   </tr>
   <tr>
   <td>`lastRematchStatusId` <br /><span class="type-text">integer</span></td>
@@ -443,7 +443,8 @@ Only the group name changes; the names of the audiences in the group stay the sa
 
 Rematch every audience of an ICT audience group, input and extension. Healthcare workspaces only.
 
-* A group is eligible only when every input audience, except Patient audiences, is Ready or Failed. Otherwise the request is rejected.
+* A group is eligible only when every input audience of the group, Patient audiences included, is eligible for rematch. Otherwise the request is rejected.
+* An input audience is eligible when it's Ready and was created or last rematched at least 90 days ago, or when it Failed for a reason other than a validation error.
 * A Failed audience goes back to Processing; a Ready audience stays Ready while it's rematched.
 * The rematch runs in the background.
 

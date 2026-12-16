@@ -25,7 +25,6 @@ import MatchedAudienceStatic from '@site/docs/_partials/audience-api/matched-aud
 import PrebidAudiences from '@site/docs/_partials/audience-api/audience-prebid.mdx';
 import StaticAudiences from '@site/docs/_partials/audience-api/static-audience.mdx';
 import CampaignAudience from '@site/docs/_partials/audience-api/campaign-audience.mdx';
-import { dataPartners } from '@site/src/data/enums/dataPartners';
 import { audienceStatuses } from '@site/src/data/enums/audienceStatuses';
 import ApiHeaders from '@site/docs/_partials/common/api-headers.mdx';
 
@@ -558,12 +557,20 @@ An audience must meet the following eligibility criteria to generate Audience In
 <div class="endpoint-container">
   <div class="child1">
 
-Attach a data partner to a Geofarmed audience or a Contextual audience. 
+Attach a data partner to a Geofarmed audience or a Contextual audience. Only Advertiser users can attach a data partner.
+
+The audience must:
+
+* Be a Geofarmed or Contextual audience
+* Have the Data Fetched status
+* Belong to your Organization Workspace
+
+The data partner must be one of the audience's <var>dataPartnerMetrics</var>, returned by [Geofarmed audience details](#geofarmed-audience-details) or [Contextual audience details](#contextual-audience-details), and its reach must meet the minimum reach set in the system configuration.
 
 | Request schema ||
 | --- | --- |
-| `audienceId` <br /><span class="type-text">integer</span> | [Audience ID](/guidelines/audience-api/#audience-details-list). |
-| `dataPartnerId` <br /><span class="type-text">integer</span> | [Data partner ID](#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /> |
+| `audienceId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | ID of a Geofarmed or Contextual audience in Data Fetched status. |
+| `dataPartnerId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Data partner ID: the `id` of one of the audience's `dataPartnerMetrics`. |
 
 
 </div><div class="child2">
@@ -584,6 +591,55 @@ Attach a data partner to a Geofarmed audience or a Contextual audience.
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "User is not allowed to access this API. Only Advertiser users can access this API."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (incorrect audience type)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Only Geo-farmed and Contextual audiences support this operation."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid audience status)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid audience status. Audience status must be 'Data Fetched' to attach a data partner."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (reach below minimum)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Data partner reach is below the minimum required threshold."
+    }
+  ]
+}
+```
+
+</details>
+
 </div></div>
 
 ---
@@ -595,15 +651,13 @@ Attach a data partner to a Geofarmed audience or a Contextual audience.
 <div class="endpoint-container">
   <div class="child1">
 
-Delete an audience. This endpoint first checks two validations before deleting an audience:
-  1. User's access to audience IDs
-  2. Whether audience IDs are attached to any campaigns. 
+Delete one or more audiences. An audience is deleted only when it belongs to your Organization, or when you belong to the organization that owns the Audiences application. Audiences used in campaigns aren't deleted, except Pre-bid audiences, which can be deleted even when used in campaigns.
 
-If the user is not authorized to delete an audience, or the audience IDs are attached to a campaign, the request returns an error.
+Each audience ID is processed separately: the response lists the deleted IDs in `successfulAudienceIds` and the rest in `failedAudienceIds`.
 
 | Query parameters | |
 | --- | --- |
-| `audienceIds` <br /><span class="type-text">array of integers</span> | [Audience IDs](/guidelines/audience-api/#audience-details-list). |
+| `audienceIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | Comma-separated [audience IDs](/guidelines/audience-api/#audience-details-list). |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -644,12 +698,13 @@ If the user is not authorized to delete an audience, or the audience IDs are att
 
 ```json title="Response 400"
 {
-  "statusCode": 400,
-  "responseObject": {
-    "errorMsg": "Request body either not provided or not valid.",
-    "errorCode": 400,
-    "description": "uri=/api/v2/audience/delete"
-  }
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Missing required parameter: 'audienceIds'. Type: Set",
+      "field": "audienceIds"
+    }
+  ]
 }
 ```
 

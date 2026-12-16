@@ -380,11 +380,15 @@ Validate the report name for generation of AQ Insights reports. Checks if the na
 
 Compute the cost and impressions for AQ Insights report generation based on the campaign and date range. This returns an estimate only; it doesn't create a report or charge the account.
 
+For a new report, send all request fields except <var>aqsId</var>. The campaign must be running, paused, or expired. The date range must fall within the campaign's flight and end a few days before today, because report data is delayed. 
+
+To regenerate an existing report (for example, a failed one), send only <var>aqsId</var>, with no dates.
+
 | Request schema |  |
 | ---- | --- |
 | `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
-| `aqsId` <br /><span class="type-text">integer</span> | AQ Insights report ID (for regeneration). |
-| `aqsName` <br /><span class="type-text">string</span> | AQ Insights report name. |
+| `aqsId` <br /><span class="type-text">integer</span> | AQ Insights report ID to regenerate. When set, don't send dates. |
+| `aqsName` <br /><span class="type-text">string</span> | AQ Insights report name. Must not already be used by another AQ Insights report. |
 | `aqsStartDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of start date, in milliseconds. |
 | `aqsEndDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of end date, in milliseconds. |
 | `aqsReportTypeId` <br /><span class="type-text">integer</span> | [AQ Insights report type ID](#get-aq-insights-report-types). |

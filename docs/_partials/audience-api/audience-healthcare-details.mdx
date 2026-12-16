@@ -2,7 +2,6 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import CopyUrl from '@site/src/components/CopyUrl';
 import { audienceSubtypes } from '@site/src/data/enums/audienceSubtypes';
-import { dataPartners } from '@site/src/data/enums/dataPartners';
 
 ## Healthcare data details
 
@@ -17,12 +16,14 @@ Get a list of Healthcare titles.
 
 | Query parameters | |
 | --- | --- |
-| `dataProviderIds` <br /><span class="type-text">array of integers</span> | [Data provider IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /> |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>0</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | List of [audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the Healthcare titles. Comma-separated string of IDs is also allowed. <br /><EnumWidget values={audienceSubtypes} />
-| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs. Default: <var>false</var>.
+| `dataProviderIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | ABM data provider IDs: active data partners from the [data partners list](/guidelines/audience-api/#data-partners-list-for-matched-audience) with <var>audienceTypeId</var> <var>9</var> (Account Based Audience) and <var>active</var> <var>true</var>. Comma-separated string of IDs is also allowed. |
+| `titleIds` <br /><span class="type-text">array of integers</span> | Healthcare title IDs to filter by. Comma-separated string of IDs is also allowed. |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number, starting at <var>1</var>. <var>-1</var> returns every row in a single page (default: <var>1</var>). |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page (default: <var>50</var>). |
+| `searchField` <br /><span class="type-text">string</span> | Case-insensitive substring match on the display name. |
+| `sortBy` <br /><span class="type-text">string</span> | Comma-separated sort fields, each prefixed with <var>-</var> for descending or <var>+</var> for ascending order. Allowed fields: <var>reach</var>, <var>order</var> (default: <var>+order</var>). |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | List of [audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the Healthcare titles. Comma-separated string of IDs is also allowed. <br /><EnumWidget values={audienceSubtypes} /> |
+| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -83,6 +84,33 @@ Get a list of Healthcare titles.
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (invalid data provider IDs)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid data provider ID/s given. Please pass valid data provider ID/s."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid page number)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid page number. Page number must be -1 or greater than 0."
+    }
+  ]
+}
+```
+
+</details>
+
 </TabItem>
 </Tabs>
 
@@ -101,12 +129,15 @@ Get a list of Healthcare specialties.
 
 | Query parameters | |
 | --- | --- |
-| `dataProviderIds` <br /><span class="type-text">array of integers</span> | [Data provider IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /> |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>0</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | List of [audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the Healthcare specialties. Comma-separated string of IDs is also allowed. <br /><EnumWidget values={audienceSubtypes} />
-| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs. Default: <var>false</var>.
+| `dataProviderIds` <br /><span class="type-text">array of integers</span> | ABM data provider IDs: active data partners from the [data partners list](/guidelines/audience-api/#data-partners-list-for-matched-audience) with <var>audienceTypeId</var> <var>9</var> (Account Based Audience) and <var>active</var> <var>true</var>. Comma-separated string of IDs is also allowed. Send `audienceTypeId` with this field. |
+| `audienceTypeId` <br /><span class="type-text">integer</span> | [Audience type ID](/guidelines/audience-api/#audience-type-list). Required when `dataProviderIds` is sent: use <var>9</var> (Account Based Audience). |
+| `specialityIds` <br /><span class="type-text">array of integers</span> | Healthcare specialty IDs to filter by. Comma-separated string of IDs is also allowed. |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number, starting at <var>1</var>. <var>-1</var> returns every row in a single page (default: <var>1</var>). |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page (default: <var>50</var>). |
+| `searchField` <br /><span class="type-text">string</span> | Case-insensitive substring match on the display name. |
+| `sortBy` <br /><span class="type-text">string</span> | Comma-separated sort fields, each prefixed with <var>-</var> for descending or <var>+</var> for ascending order. Allowed fields: <var>reach</var>, <var>order</var> (default: <var>+order</var>). |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | List of [audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the Healthcare specialties. Comma-separated string of IDs is also allowed. <br /><EnumWidget values={audienceSubtypes} /> |
+| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -185,12 +216,14 @@ Get a list of Healthcare systems.
 
 | Query parameters | |
 | --- | --- |
-| `dataProviderIds` <br /><span class="type-text">array of integers</span> | [Data provider IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /> |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>0</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | List of [audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the Healthcare systems. Comma-separated string of IDs is also allowed. <br /><EnumWidget values={audienceSubtypes} />
-| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs. Default: <var>false</var>.
+| `dataProviderIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | ABM data provider IDs: active data partners from the [data partners list](/guidelines/audience-api/#data-partners-list-for-matched-audience) with <var>audienceTypeId</var> <var>9</var> (Account Based Audience) and <var>active</var> <var>true</var>. Comma-separated string of IDs is also allowed. |
+| `healthcareSystemIds` <br /><span class="type-text">array of integers</span> | Healthcare system IDs to filter by. Comma-separated string of IDs is also allowed. |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number, starting at <var>1</var>. <var>-1</var> returns every row in a single page (default: <var>1</var>). |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page (default: <var>50</var>). |
+| `searchField` <br /><span class="type-text">string</span> | Case-insensitive substring match on the display name. |
+| `sortBy` <br /><span class="type-text">string</span> | Comma-separated sort fields, each prefixed with <var>-</var> for descending or <var>+</var> for ascending order. Allowed fields: <var>reach</var>, <var>order</var> (default: <var>+order</var>). |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | List of [audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the Healthcare systems. Comma-separated string of IDs is also allowed. <br /><EnumWidget values={audienceSubtypes} /> |
+| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -251,6 +284,33 @@ Get a list of Healthcare systems.
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (invalid data provider IDs)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid data provider ID/s given. Please pass valid data provider ID/s."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid page number)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid page number. Page number must be -1 or greater than 0."
+    }
+  ]
+}
+```
+
+</details>
+
 </TabItem>
 </Tabs>
 
@@ -267,23 +327,24 @@ Get a list of Healthcare systems.
 
 Get a Healthcare data list by specified filters. 
 
-| Query parameters | |
+| Request schema | |
 | --- | --- |
-| `dataProviderIds` <br /><span class="type-text">array of integers</span> | [Data provider IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /> |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>0</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `healthCareSystemIds` <br /><span class="type-text">array of integers </span> | [Healthcare system IDs](#healthcare-systems-list).
-| `accountNameIds` <br /><span class="type-text">array of integers </span> | [Healthcare account name IDs](#healthcare-account-names).
-| `accountTypeIds` <br /><span class="type-text">array of integers </span> | [Healthcare account type IDs](#healthcare-account-types). 
-| `accountSubTypeIds` <br /><span class="type-text">array of integers </span> | [Healthcare account subtype IDs](#healthcare-account-subtypes).
-| `countryIds` <br /><span class="type-text">array of integers </span> | [Country IDs](/guidelines/master-api#get-country-segment). 
-| `stateIds` <br /><span class="type-text">array of integers </span> | [State IDs](/guidelines/master-api#get-state-segment).
-| `cityIds` <br /><span class="type-text">array of integers </span> | [City IDs](/guidelines/master-api#get-city-segment).
-| `titleIds` <br /><span class="type-text">array of integers </span> | [Healthcare title IDs](#healthcare-titles-list).
-| `specialityIds` <br /><span class="type-text">array of integers </span> | [Healthcare specialty IDs](#healthcare-specialties-list). 
-| `ids` <br /><span class="type-text">array of integers </span> | IDs.
-| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the records. <br /><EnumWidget values={audienceSubtypes} />
-| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs. Default: <var>false</var>.
+| `pageNo` <br /><span class="type-text">integer</span> | Page number, starting at <var>1</var>. <var>-1</var> returns every row in a single page (default: <var>1</var>). |
+| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, for example <var>50</var>. |
+| `selectAll` <br /><span class="type-text">boolean</span> | <var>true</var> to use every row that matches the filters, with `ids` empty; <var>false</var> to use only the rows in `ids`, which must not be empty (default: <var>true</var>). |
+| `dataProviderIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | ABM data provider IDs: active data partners from the [data partners list](/guidelines/audience-api/#data-partners-list-for-matched-audience) with <var>audienceTypeId</var> <var>9</var> (Account Based Audience) and <var>active</var> <var>true</var>. |
+| `healthCareSystemIds` <br /><span class="type-text">array of integers</span> | [Healthcare system IDs](#healthcare-systems-list). |
+| `accountIds` <br /><span class="type-text">array of integers</span> | [Healthcare account IDs](#healthcare-account-names). |
+| `accountTypeIds` <br /><span class="type-text">array of integers</span> | [Healthcare account type IDs](#healthcare-account-types). |
+| `accountSubTypeIds` <br /><span class="type-text">array of integers</span> | [Healthcare account subtype IDs](#healthcare-account-subtypes). |
+| `countryIds` <br /><span class="type-text">array of integers</span> | [Country IDs](/guidelines/master-api#get-country-segment). |
+| `stateIds` <br /><span class="type-text">array of integers</span> | [State IDs](/guidelines/master-api#get-state-segment). |
+| `cityIds` <br /><span class="type-text">array of integers</span> | [City IDs](/guidelines/master-api#get-city-segment). |
+| `titleIds` <br /><span class="type-text">array of integers</span> | [Healthcare title IDs](#healthcare-titles-list). |
+| `specialityIds` <br /><span class="type-text">array of integers</span> | [Healthcare specialty IDs](#healthcare-specialties-list). |
+| `ids` <br /><span class="type-text">array of integers</span> | Healthcare data mapping row IDs: the `id` of rows from this list. Use only with `selectAll` <var>false</var>. |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the records. <br /><EnumWidget values={audienceSubtypes} /> |
+| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -375,7 +436,7 @@ Get a Healthcare data list by specified filters.
 </tr>
 <tr>
   <td>`dataProviderId` <br /><span class="type-text">integer</span></td>
-  <td>[Data provider ID](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /></td>
+  <td>ABM data provider ID.</td>
 </tr>
 <tr>
   <td>`dataProviderName` <br /><span class="type-text">string</span></td>
@@ -392,8 +453,9 @@ Get a Healthcare data list by specified filters.
 
 ```json title="Request sample"
 {
+  "selectAll": true,
   "dataProviderIds": [
-    1
+    12
   ],
   "healthCareSystemIds": [
     40100004,
@@ -429,11 +491,6 @@ Get a Healthcare data list by specified filters.
   "specialityIds": [
     40500014,
     40500086
-  ],
-  "ids": [
-    1,
-    2,
-    3
   ],
   "pageNo": 1,
   "noOfEntries": 2,
@@ -506,6 +563,33 @@ Get a Healthcare data list by specified filters.
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (invalid data provider IDs)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid data provider ID/s given. Please pass valid data provider ID/s."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid page number)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid page number. Page number must be -1 or greater than 0."
+    }
+  ]
+}
+```
+
+</details>
+
 </TabItem>
 </Tabs>
 
@@ -522,23 +606,22 @@ Get a Healthcare data list by specified filters.
 
 Get Healthcare statistics details. 
 
-| Query parameters | |
+| Request schema | |
 | --- | --- |
-| `dataProviderIds` <br /><span class="type-text">array of integers</span> | [Data provider IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /> |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>0</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `healthCareSystemIds` <br /><span class="type-text">array of integers </span> | Healthcare system IDs. 
-| `accountNameIds` <br /><span class="type-text">array of integers </span> | Account name IDs. 
-| `accountTypeIds` <br /><span class="type-text">array of integers </span> | [Healthcare account type IDs](#healthcare-account-types). 
-| `accountSubTypeIds` <br /><span class="type-text">array of integers </span> | Account subtype IDs. 
-| `countryIds` <br /><span class="type-text">array of integers </span> | [Country IDs](/guidelines/master-api#get-country-segment). 
-| `stateIds` <br /><span class="type-text">array of integers </span> | [State IDs](/guidelines/master-api#get-state-segment).
-| `cityIds` <br /><span class="type-text">array of integers </span> | [City IDs](/guidelines/master-api#get-city-segment). 
-| `titleIds` <br /><span class="type-text">array of integers </span> | Title IDs. 
-| `specialityIds` <br /><span class="type-text">array of integers </span> | [Healthcare specialty IDs](#healthcare-specialties-list). 
-| `ids` <br /><span class="type-text">array of integers </span> | IDs.
-| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the records. <br /><EnumWidget values={audienceSubtypes} />
-| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs. Default: <var>false</var>.
+| `selectAll` <br /><span class="type-text">boolean</span> | <var>true</var> to use every row that matches the filters, with `ids` empty; <var>false</var> to use only the rows in `ids`, which must not be empty (default: <var>true</var>). |
+| `dataProviderIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | ABM data provider IDs: active data partners from the [data partners list](/guidelines/audience-api/#data-partners-list-for-matched-audience) with <var>audienceTypeId</var> <var>9</var> (Account Based Audience) and <var>active</var> <var>true</var>. |
+| `healthCareSystemIds` <br /><span class="type-text">array of integers</span> | [Healthcare system IDs](#healthcare-systems-list). |
+| `accountIds` <br /><span class="type-text">array of integers</span> | [Healthcare account IDs](#healthcare-account-names). |
+| `accountTypeIds` <br /><span class="type-text">array of integers</span> | [Healthcare account type IDs](#healthcare-account-types). |
+| `accountSubTypeIds` <br /><span class="type-text">array of integers</span> | [Healthcare account subtype IDs](#healthcare-account-subtypes). |
+| `countryIds` <br /><span class="type-text">array of integers</span> | [Country IDs](/guidelines/master-api#get-country-segment). |
+| `stateIds` <br /><span class="type-text">array of integers</span> | [State IDs](/guidelines/master-api#get-state-segment). |
+| `cityIds` <br /><span class="type-text">array of integers</span> | [City IDs](/guidelines/master-api#get-city-segment). |
+| `titleIds` <br /><span class="type-text">array of integers</span> | [Healthcare title IDs](#healthcare-titles-list). |
+| `specialityIds` <br /><span class="type-text">array of integers</span> | [Healthcare specialty IDs](#healthcare-specialties-list). |
+| `ids` <br /><span class="type-text">array of integers</span> | Healthcare data mapping row IDs: the `id` of rows from [Healthcare data](#healthcare-data). Use only with `selectAll` <var>false</var>. |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the records. <br /><EnumWidget values={audienceSubtypes} /> |
+| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -575,53 +658,18 @@ Get Healthcare statistics details.
 
 ```json title="Request sample"
 {
+  "selectAll": true,
   "dataProviderIds": [
-    1
+    12
   ],
-  "healthCareSystemIds": [
-    40100004,
-    40100007
+  "audienceSubtypeIds": [3],
+  "titleIds": [
+    40500099
   ],
   "accountIds": [
     40208104,
     40628423
-  ],
-  "accountTypeIds": [
-    40300003
-  ],
-  "accountSubTypeIds": [
-    40400001,
-    40400010
-  ],
-  "countryIds": [
-    30100001
-  ],
-  "stateIds": [
-    30200028,
-    30200043
-  ],
-  "cityIds": [
-    30430356,
-    30447825,
-    30447952,
-    30448122
-  ],
-  "titleIds": [
-    40500099
-  ],
-  "specialityIds": [
-    40500014,
-    40500086
-  ],
-  "ids": [
-    1,
-    2,
-    3
-  ],
-  "pageNo": 1,
-  "noOfEntries": 2,
-  "audienceSubtypeIds": [3],
-  "includeGenericAudience": false
+  ]
 }
 ```
 
@@ -637,6 +685,22 @@ Get Healthcare statistics details.
   }
 }
 ```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid data provider ID/s given. Please pass valid data provider ID/s."
+    }
+  ]
+}
+```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -654,16 +718,18 @@ Get Healthcare statistics details.
 
 Get a list of Healthcare account types.
 
-| Query parameters | |
+| Request schema | |
 | --- | --- |
-| `dataProviderIds` <br /><span class="type-text">array of integers</span> | [Data provider IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /> |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>0</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `healthCareSystemIds` <br /><span class="type-text">array of integers </span> | Healthcare system IDs. 
-| `accountNameIds` <br /><span class="type-text">array of integers </span> | Account name IDs. 
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the records. <br /><EnumWidget values={audienceSubtypes} />
-| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs. Default: <var>false</var>.
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number, starting at <var>1</var>. <var>-1</var> returns every row in a single page. |
+| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, for example <var>50</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Case-insensitive substring match on the display name. |
+| `sortBy` <br /><span class="type-text">string</span> | Comma-separated sort fields, each prefixed with <var>-</var> for descending or <var>+</var> for ascending order. Allowed fields: <var>reach</var>, <var>order</var> (default: <var>+order</var>). |
+| `dataProviderIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | ABM data provider IDs: active data partners from the [data partners list](/guidelines/audience-api/#data-partners-list-for-matched-audience) with <var>audienceTypeId</var> <var>9</var> (Account Based Audience) and <var>active</var> <var>true</var>. |
+| `healthcareSystemIds` <br /><span class="type-text">array of integers</span> | [Healthcare system IDs](#healthcare-systems-list). |
+| `accountIds` <br /><span class="type-text">array of integers</span> | [Healthcare account IDs](#healthcare-account-names). |
+| `accountTypeIds` <br /><span class="type-text">array of integers</span> | [Healthcare account type IDs](#healthcare-account-types). |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the records. <br /><EnumWidget values={audienceSubtypes} /> |
+| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -700,14 +766,14 @@ Get a list of Healthcare account types.
   "noOfEntries": 20,
   "searchField": "Sample Text",
   "dataProviderIds": [
-    1
+    12
   ],
   "healthcareSystemIds": [
     1,
     2,
     3
   ],
-  "accountNameIds": [
+  "accountIds": [
     4,
     5,
     6
@@ -741,6 +807,33 @@ Get a list of Healthcare account types.
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (invalid data provider IDs)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid data provider ID/s given. Please pass valid data provider ID/s."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid page number)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid page number. Page number must be -1 or greater than 0."
+    }
+  ]
+}
+```
+
+</details>
+
 </TabItem>
 </Tabs>
 
@@ -757,17 +850,19 @@ Get a list of Healthcare account types.
 
 Get a list of Healthcare account subtypes. 
 
-| Query parameters | |
+| Request schema | |
 | --- | --- |
-| `dataProviderIds` <br /><span class="type-text">array of integers</span> | [Data provider IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /> |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>0</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `healthCareSystemIds` <br /><span class="type-text">array of integers </span> | Healthcare system IDs. 
-| `accountNameIds` <br /><span class="type-text">array of integers </span> | Account name IDs. 
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `accountTypeIds` <br /><span class="type-text">array of integers </span> | [Healthcare account type IDs](#healthcare-account-types).
-| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the records. <br /><EnumWidget values={audienceSubtypes} />
-| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs. Default: <var>false</var>.
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number, starting at <var>1</var>. <var>-1</var> returns every row in a single page. |
+| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, for example <var>50</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Case-insensitive substring match on the display name. |
+| `sortBy` <br /><span class="type-text">string</span> | Sort field, prefixed with <var>-</var> for descending or <var>+</var> for ascending order. Allowed field: <var>order</var> (default: <var>+order</var>). |
+| `dataProviderIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | ABM data provider IDs: active data partners from the [data partners list](/guidelines/audience-api/#data-partners-list-for-matched-audience) with <var>audienceTypeId</var> <var>9</var> (Account Based Audience) and <var>active</var> <var>true</var>. |
+| `healthcareSystemIds` <br /><span class="type-text">array of integers</span> | [Healthcare system IDs](#healthcare-systems-list). |
+| `accountIds` <br /><span class="type-text">array of integers</span> | [Healthcare account IDs](#healthcare-account-names). |
+| `accountTypeIds` <br /><span class="type-text">array of integers</span> | [Healthcare account type IDs](#healthcare-account-types). |
+| `accountSubTypeIds` <br /><span class="type-text">array of integers</span> | [Healthcare account subtype IDs](#healthcare-account-subtypes). |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the records. <br /><EnumWidget values={audienceSubtypes} /> |
+| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -804,14 +899,14 @@ Get a list of Healthcare account subtypes.
   "noOfEntries": 20,
   "searchField": "Sample Text",
   "dataProviderIds": [
-    1
+    12
   ],
   "healthcareSystemIds": [
     1,
     2,
     3
   ],
-  "accountNameIds": [
+  "accountIds": [
     4,
     5,
     6
@@ -850,6 +945,33 @@ Get a list of Healthcare account subtypes.
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (invalid data provider IDs)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid data provider ID/s given. Please pass valid data provider ID/s."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid page number)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid page number. Page number must be -1 or greater than 0."
+    }
+  ]
+}
+```
+
+</details>
+
 </TabItem>
 </Tabs>
 
@@ -866,13 +988,17 @@ Get a list of Healthcare account subtypes.
 
 Get a list of Healthcare account names. 
 
-| Query parameters | |
+| Request schema | |
 | --- | --- |
-| `dataProviderIds` <br /><span class="type-text">array of integers</span> | [Data provider IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /> |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>0</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `healthCareSystemIds` <br /><span class="type-text">array of integers </span> | Healthcare system IDs. 
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number, starting at <var>1</var>. <var>-1</var> returns every row in a single page. |
+| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, for example <var>50</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Case-insensitive substring match on the display name. |
+| `sortBy` <br /><span class="type-text">string</span> | Comma-separated sort fields, each prefixed with <var>-</var> for descending or <var>+</var> for ascending order. Allowed fields: <var>reach</var>, <var>order</var> (default: <var>+order</var>). |
+| `dataProviderIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | ABM data provider IDs: active data partners from the [data partners list](/guidelines/audience-api/#data-partners-list-for-matched-audience) with <var>audienceTypeId</var> <var>9</var> (Account Based Audience) and <var>active</var> <var>true</var>. |
+| `healthcareSystemIds` <br /><span class="type-text">array of integers</span> | [Healthcare system IDs](#healthcare-systems-list). |
+| `accountIds` <br /><span class="type-text">array of integers</span> | [Healthcare account IDs](#healthcare-account-names). |
+| `audienceSubtypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list) to filter the records. <br /><EnumWidget values={audienceSubtypes} /> |
+| `includeGenericAudience` <br /><span class="type-text">boolean</span> | When <var>true</var>, includes records with no audience subtype alongside any matched subtype IDs (default: <var>false</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -905,7 +1031,7 @@ Get a list of Healthcare account names.
   "noOfEntries": 20,
   "searchField": "Sample text",
   "dataProviderIds": [
-    1
+    12
   ],
   "healthcareSystemIds": [
     1,
@@ -936,6 +1062,33 @@ Get a list of Healthcare account names.
   }
 }
 ```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (invalid data provider IDs)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid data provider ID/s given. Please pass valid data provider ID/s."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid page number)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid page number. Page number must be -1 or greater than 0."
+    }
+  ]
+}
+```
+
+</details>
 
 </TabItem>
 </Tabs>

@@ -69,7 +69,7 @@ Use the following endpoints to get details for inventories, filtered by query pa
 </tr>
 <tr>
   <td>`creativeSizes` <br /><span class="type-text">string</span></td>
-  <td>Filter by [creative size ID](/guidelines/master-api#get-creative-sizes).</td>
+  <td>Filter by [creative size IDs](/guidelines/master-api#get-creative-sizes).</td>
 </tr>
 <tr>
   <td>`creativeTypes` <br /><span class="type-text">string</span></td>
@@ -223,6 +223,22 @@ An inventory <var>id</var> can be used to perform various actions in [Inventory 
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "For input string: \"574x323\""
+    }
+  ]
+}
+```
+
+</details>
+
 </TabItem>
 </Tabs>
 
@@ -367,6 +383,22 @@ Get distributions of inventory available for the user across country and other p
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "For input string: \"574x323\""
+    }
+  ]
+}
+```
+
+</details>
+
 </TabItem>
 </Tabs>
 
@@ -434,6 +466,17 @@ Get count of unique inventories, unique publishers, total number of impressions,
   "errorObjects": [
     {
       "error": "User is not allowed to access provided Inventory group."
+    }
+  ]
+}
+```
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "For input string: \"574x323\""
     }
   ]
 }
@@ -534,61 +577,7 @@ Get list of inventory group types.
 
 ## Inventory management
 
-Optimize inventories for specific campaigns, or download detailed inventory files.
-
-### Campaign inventory targeting
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v2/inv/inventories/includeExclude" operationId="includeExcludeInventory" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Include or exclude inventories for campaign targeting. 
-
-| Request schema |  |
-| ---- | --- |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns) to target for optimization. |
-| `ids` <br /><span class="type-text">string</span>| Comma separated strings of [inventory IDs](#get-list-of-inventories) to include in or exclude from specified campaign. |
-| `isExcluded` <br /><span class="type-text">integer</span> | Include in campaign: <var>0</var>.<br /> Exclude from campaign: <var>1</var>. |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
-  <summary style={{ fontSize: "16px" }}>Response properties</summary>
-
-<table className="objectProperties">
-  <tr>
-  <td>`message` <br /><span class="type-text">string</span></td>
-  <td>Success message.</td>
-  </tr>
-  </table></details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Request sample"
-{
-    "campaignId": 168622,
-    "ids": "1,2,3,4",
-    "isExcluded": 0
-}
-```
-
-```json title="Response 200"
-{
-    "statusCode": 200,
-    "responseObject": {
-        "message": "Inventories Included."
-    }
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
+Download detailed inventory files.
 
 ### Download CSV inventory list
 
@@ -597,22 +586,26 @@ Include or exclude inventories for campaign targeting.
 <div class="endpoint-container">
   <div class="child1">
 
-Get a CSV inventory list based on desired filters. 
+Get a CSV inventory list based on desired filters, or based on the domains and bundles in an uploaded CSV file. To search by file, set <var>isCsvSearch</var> to <var>true</var> and send the file in <var>multipartFile</var> as multipart/form-data.
 
 | Query parameters |  |
 | ---- | --- |
-| `keywords` <br /><span class="type-text">string</span> | Filters by list of keywords. |
+| `keywords` <br /><span class="type-text">string</span> | Filters by list of keywords. Use only when <var>isCsvSearch</var> is <var>false</var>. |
 | `countries` <br /><span class="type-text">string</span>| Filter by [country ID](/guidelines/master-api#get-country-segment). |
 | `categories` <br /><span class="type-text">string</span> | Filter by [IAB category ID](/guidelines/master-api#get-publisher-ad-categories). |
 | `inventoryTypes` <br /><span class="type-text">string</span> | Filter by [inventory group type](#get-inventory-group-types). |
-| `creativeSizes` <br /><span class="type-text">string</span> | Filters by [creative Size IDs](/guidelines/master-api#get-creative-sizes). |
+| `creativeSizes` <br /><span class="type-text">string</span> | Filters by [creative size IDs](/guidelines/master-api#get-creative-sizes), as comma-separated numeric IDs such as <var>1,2</var>. |
 | `creativeDurations` <br /><span class="type-text">string</span> | Filters by [creative duration ID](/guidelines/master-api#get-creative-sizes). | 
 | `trafficTypes` <br /><span class="type-text">string</span> | Filters by [traffic type ID](/guidelines/master-api#get-traffic-types). <br /><EnumWidget values={trafficTypes} /> | 
 | `deviceTypes` <br /><span class="type-text">string</span>| Filters by [device type ID](/guidelines/master-api#get-device-type). <br /><EnumWidget values={deviceType} /> |
 | `exchanges` <br /><span class="type-text">string</span> | Filters by [exchange IDs](/guidelines/master-api#get-exchanges). | 
 | `videoPlayerSizes` <br /><span class="type-text">string</span> | Filters by [video player size ID](/guidelines/master-api#get-video-player-size-parameters). |
-| `isCsvSearch` <br /><span class="type-text">boolean</span> | <var>true</var> if CSV file uploaded for query, otherwise <var>false</var>. |
-| `fileType` <br /><span class="type-text">string</span> | File type to download: <var>csv</var> or <var>xlsx</var>. |
+| `isCsvSearch` <br /><span class="type-text">boolean</span> <span class="required-text">required</span> | <var>true</var> to build the list from the domains and bundles in <var>multipartFile</var>; the filter parameters are ignored and <var>keywords</var> must be empty. <var>false</var> to build the list from the filter parameters. |
+| `fileType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | File type to download: <var>csv</var> or <var>xlsx</var>. |
+
+| Request schema |  |
+| ---- | --- |
+| `multipartFile` <br /><span class="type-text">file</span> | CSV file with a <var>Domains</var> column, a <var>Bundles</var> column, or both (no other columns), and up to 4,000 rows. Required when <var>isCsvSearch</var> is <var>true</var>; ignored otherwise. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -629,10 +622,19 @@ Get a CSV inventory list based on desired filters.
 <Tabs>
 <TabItem value="JSON" label="JSON" default>
 
-```json title="Request sample"
-{
-  "multipartFile": "string"
-}
+```http title="Request sample (CSV search)"
+POST /api/v3/inv/inventories/open-exchange/download?isCsvSearch=true&fileType=csv HTTP/1.1
+Host: api.iqm.com
+Authorization: Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24
+X-IAA-OW-ID: 1
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="multipartFile"; filename="inventories.csv"
+Content-Type: text/csv
+
+[Binary CSV file data]
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
 ```
 
 ```json title="Response 200"
@@ -641,6 +643,77 @@ Get a CSV inventory list based on desired filters.
   "data": "https://iqm-ephemeral-2aca615e13f8-stage.s3.amazonaws.com/inventory/download/csv/Yash%20org%202_1720435555550.csv?response-expires-Amz-Credential"
 }
 ```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422 (invalid fileType)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid file type provided"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (not a CSV file)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Only CSV is currently supported to search inventories."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid CSV format)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Provided CSV file is not valid as per allowed format."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (too many rows)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Maximum allowed CSV rows are 4000."
+    }
+  ]
+}
+```
+
+```json title="Response 422 (non-numeric creativeSizes)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "For input string: \"574x323\""
+    }
+  ]
+}
+```
+
+```json title="Response 422 (keywords with CSV search)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Only one of keyword search or CSV search is supported, not both."
+    }
+  ]
+}
+```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -1042,11 +1115,10 @@ Retrieve a paginated list of Contextual inventories.
 <div class="endpoint-container">
   <div class="child1">
 
-Create new Contextual inventories by providing a group name with associated keywords and/or URLs.
+Add keywords and URLs as Contextual inventories for your Organization Workspace. No inventory group is created.
 
 | Request schema |  |
 | ---- | --- |
-| `groupName` <br /><span class="type-text">string</span> | Name for the Contextual inventory group. |
 | `keywords` <br /><span class="type-text">array of strings</span> | List of keywords to associate. |
 | `urls` <br /><span class="type-text">array of strings</span> | List of URLs to associate. |
 
@@ -1067,7 +1139,6 @@ Create new Contextual inventories by providing a group name with associated keyw
 
 ```json title="Request sample"
 {
-    "groupName": "Sports Contextual",
     "keywords": ["basketball", "football"],
     "urls": ["https://espn.com", "https://sports.yahoo.com"]
 }
@@ -1076,7 +1147,7 @@ Create new Contextual inventories by providing a group name with associated keyw
 ```json title="Response 200"
 {
     "success": true,
-    "data": "Contextual inventories added successfully."
+    "data": "Contextual Inventories added successfully."
 }
 ```
 
@@ -1143,7 +1214,7 @@ Permanently delete Contextual inventories from the user's global Contextual inve
 <div class="endpoint-container">
   <div class="child1">
 
-Associate Contextual inventories with one or more inventory groups. The authenticated user must be authorized to access all provided group IDs.
+Associate Contextual inventories with one or more inventory groups. Your organization must own every group in `groupIds`: inventory groups shared with your organization are read-only.
 
 | Request schema |  |
 | ---- | --- |
@@ -1469,22 +1540,21 @@ Add a comment to a blocked inventory item.
 <div class="endpoint-container">
   <div class="child1">
 
-Block inventories by uploading a CSV file containing inventory IDs. The CSV file should have domains and bundles as columns.
+Block inventories by uploading a CSV file of domains and bundles. Send the request as multipart/form-data, with the file in <var>blocklistFile</var> and <var>fileTypeId</var> as a query parameter.
 
 Prefix a domain with <var>\*.</var> (e.g. <var>\*.example.com</var>) to block that domain and all of its subdomains as a single wildcard entry, instead of blocking one domain at a time. The value after <var>\*.</var> must be the domain's registrable root (<var>\*.example.com</var> is valid, but <var>\*.blog.example.com</var> is not, since <var>blog.example.com</var> isn't itself a root domain). 
 
-Wildcard entries appear in [Get list of blocked inventories](#get-list-of-blocked-inventories) with <var>invGroupSubType</var> set, and count toward the same <var>message</var>/<var>Error</var> totals below as regular domain and bundle rows.
+Wildcard entries appear in [Get list of blocked inventories](#get-list-of-blocked-inventories) with <var>invGroupSubType</var> set, and count toward the same <var>message</var>/<var>error</var> totals below as regular domain and bundle rows.
 
 CSV columns must be named exactly <var>Domains</var> and <var>Bundles</var>, no more than these two columns are allowed. Leave a column empty to block by only the other. See the example below.
 
 | Query parameters |  |
 | ---- | --- |
-| `blocklistFile` <br /><span class="type-text">file</span> | CSV file containing inventory IDs to block. |
-| `fileTypeId` <br /><span class="type-text">integer</span> | File type ID: <var>1</var> for CSV. |
+| `fileTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | File type ID: <var>1</var> for CSV. |
 
 | Request schema |  |
 | ---- | --- |
-| `blocklistFile` <br /><span class="type-text">file</span> | CSV file containing inventory IDs to block. |
+| `blocklistFile` <br /><span class="type-text">file</span> <span class="required-text">required</span> | CSV file, with a <var>.csv</var> extension, listing the domains and bundles to block. |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -1507,15 +1577,15 @@ example.org,com.another.app
 <table className="objectProperties">
   <tr>
   <td>`message` <br /><span class="type-text">string</span></td>
-  <td>Success message with the number of inventories blocked. Present only when every row in the file was valid.</td>
+  <td>Success message with the number of inventories blocked.</td>
   </tr>
   <tr>
-  <td>`Error` <br /><span class="type-text">string</span></td>
-  <td>Error message with the number of rows that could not be uploaded. Present instead of <var>message</var> when one or more rows in the file are invalid -- the request still returns <var>200</var>.</td>
+  <td>`error` <br /><span class="type-text">string</span></td>
+  <td>Message with the number of rows that could not be uploaded. Present alongside <var>message</var> when one or more rows in the file are invalid; the request still returns <var>200</var>.</td>
   </tr>
   <tr>
   <td>`errorFileUrl` <br /><span class="type-text">string</span></td>
-  <td>Download URL for a file listing the invalid rows. Present alongside <var>Error</var>.</td>
+  <td>Download URL for a file listing the invalid rows. Present alongside <var>error</var>.</td>
   </tr>
   </table></details>
 
@@ -1525,11 +1595,19 @@ example.org,com.another.app
 <Tabs>
 <TabItem value="JSON" label="JSON" default>
 
-```json title="Request sample"
-{
-  "blocklistFile": "string",
-  "fileTypeId": 1
-}
+```http title="Request sample"
+POST /api/v3/inv/blocked-inventories/block-file?fileTypeId=1 HTTP/1.1
+Host: api.iqm.com
+Authorization: Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24
+X-IAA-OW-ID: 1
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="blocklistFile"; filename="blocklist.csv"
+Content-Type: text/csv
+
+[Binary CSV file data]
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
 ```
 
 ```json title="Response 200 (all rows valid)"
@@ -1545,7 +1623,8 @@ example.org,com.another.app
 {
     "success": true,
     "data": {
-        "Error": "2 Entries could not be uploaded. Download the error file and retry",
+        "message": "3 inventories blocked successfully",
+        "error": "2 Entries could not be uploaded. Download the error file and retry",
         "errorFileUrl": "https://iqm-ephemeral-2aca615e13f8-stage.s3.amazonaws.com/inventory/block-file/errors/invalid_rows_1720435555550.csv?response-expires-Amz-Credential"
     }
 }
@@ -4642,7 +4721,7 @@ Choose apps with <var>bunchIds</var>. Search filters such as <var>keywords</var>
 <div class="endpoint-container">
   <div class="child1">
 
-Add or remove inventories (Open Exchange, private deals, Contextual, CTV) to a group or multiple groups.
+Add or remove inventories (Open Exchange, private deals, Contextual, CTV) to a group or multiple groups. Your organization must own the groups: inventory groups shared with your organization are read-only.
 
 Inventories can be added/removed by filtering for results, inputting <var>dealIds</var>, contextual details, <var>inventoryIds</var>, or CTV <var>bunchIds</var>.
 
@@ -4658,7 +4737,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     </tr>
     <tr>
     <td>`groupId` <br /><span class="type-text">integer</span></td>
-    <td>[Group ID](#get-list-of-inventory-groups) to remove mappings from (<var>removeMappings</var> only).</td>
+    <td>[Group ID](#get-list-of-inventory-groups) to remove mappings from, as a positive integer. Required for <var>removeMappings</var>; not used by <var>addMappings</var>.</td>
     </tr>
     <tr>
     <td>`keywords` <br /><span class="type-text">array of strings</span></td>
@@ -4720,7 +4799,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     </tr>
     <tr>
     <td>`groupId` <br /><span class="type-text">integer</span></td>
-    <td>[Group ID](#get-list-of-inventory-groups) to remove mappings from (<var>removeMappings</var> only).</td>
+    <td>[Group ID](#get-list-of-inventory-groups) to remove mappings from, as a positive integer. Required for <var>removeMappings</var>; not used by <var>addMappings</var>.</td>
     </tr>
     <tr>
     <td>`dealIds` <br /><span class="type-text">array of integers</span></td>
@@ -4772,7 +4851,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     </tr>
     <tr>
     <td>`groupId` <br /><span class="type-text">integer</span></td>
-    <td>[Group ID](#get-list-of-inventory-groups) to remove mappings from (<var>removeMappings</var> only).</td>
+    <td>[Group ID](#get-list-of-inventory-groups) to remove mappings from, as a positive integer. Required for <var>removeMappings</var>; not used by <var>addMappings</var>.</td>
     </tr>
     <tr>
     <td>`inventoryIds` <br /><span class="type-text">array of integers</span></td>
@@ -4798,7 +4877,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     </tr>
     <tr>
     <td>`groupId` <br /><span class="type-text">integer</span></td>
-    <td>[Group ID](#get-list-of-inventory-groups) to remove mappings from (<var>removeMappings</var> only).</td>
+    <td>[Group ID](#get-list-of-inventory-groups) to remove mappings from, as a positive integer. Required for <var>removeMappings</var>; not used by <var>addMappings</var>.</td>
     </tr>
     <tr>
     <td>`bunchIds` <br /><span class="type-text">array of integers</span></td>
@@ -5641,56 +5720,6 @@ Delete multiple existing inventory groups at once by group IDs.
 
 ---
 
-### Add Contextual inventories to group
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/inv/contextual/inventories/group/add" operationId="addMappingsToContextualInventoryGroups" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Add Contextual inventories to one or more inventory groups.
-
-| Request schema |  |
-| ---- | --- |
-| `groupIds` <br /><span class="type-text">array of integers</span> | Group IDs to add Contextual inventories to (required). |
-| `contextualIds` <br /><span class="type-text">array of integers</span> | Contextual inventory IDs to add (required). |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
-  <summary style={{ fontSize: "16px" }}>Response properties</summary>
-
-<table className="objectProperties">
-  <tr>
-  <td>`data` <br /><span class="type-text">string</span></td>
-  <td>Success message.</td>
-  </tr>
-  </table></details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Request body"
-{
-    "groupIds": [1, 2, 3],
-    "contextualIds": [101, 102]
-}
-```
-
-```json title="Response 200"
-{
-    "success": true,
-    "data": "Contextual Inventories added to group successfully."
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
 ### Remove Contextual inventories from group
 
 <CopyUrl method="DELETE" url="https://api.iqm.com/api/v3/inv/contextual/inventories/group/remove" operationId="removeMappingsFromInventoryGroup" />
@@ -5698,7 +5727,7 @@ Add Contextual inventories to one or more inventory groups.
 <div class="endpoint-container">
   <div class="child1">
 
-Remove Contextual inventories from an inventory group.
+Remove Contextual inventories from an inventory group. Your organization must own the group: inventory groups shared with your organization are read-only.
 
 | Request schema |  |
 | ---- | --- |

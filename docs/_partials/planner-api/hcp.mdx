@@ -1,4 +1,5 @@
 import CopyUrl from '@site/src/components/CopyUrl';
+import CodeDropdown, { CodeOption } from '@site/src/components/CodeDropdown';
 import Caret from '@site/static/img/caret.svg'
 import { creativeTypes } from '@site/src/data/enums/creativeTypes';
 import { frequencyCapTypes } from '@site/src/data/enums/frequencyCapTypes';
@@ -326,7 +327,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
   </tr>
   <tr>
   <td>`storagePathId` <br /><span class="type-text">integer</span></td>
-  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list).</td>
+  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list). The file must belong to your Workspace.</td>
   </tr>
   <tr>
   <td>`storagePath` <br /><span class="type-text">string</span></td>
@@ -530,7 +531,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
   </tr>
   <tr>
   <td>`selectedValueIds` <br /><span class="type-text">array of integers</span></td>
-  <td>Values that each get their own campaigns. Targeted values that aren't selected are still targeted, grouped into one campaign. To stop targeting a value, remove it from the plan-level targeting, such as <var>npiTypeIds</var>. For creative type, must exactly match the plan-level creative types; for other dimensions, must be a subset of the matching targeting.</td>
+  <td>Values that each get their own campaigns. Required by [Generate campaigns plan](#generate-campaigns-plan); can be an empty array. Targeted values that aren't selected are still targeted, grouped into one campaign. To stop targeting a value, remove it from the plan-level targeting, such as <var>npiTypeIds</var>. For creative type, must exactly match the plan-level creative types; for other dimensions, must be a subset of the matching targeting.</td>
   </tr>
   </table></details>
 </td>
@@ -538,7 +539,7 @@ Both types use the same endpoints and are determined by the <var>objectiveId</va
 </tr>
 <tr>
   <td>`campaigns` <br /><span class="type-text">array of objects</span></td>
-  <td>Proposed campaigns, up to 250. Required for Ready plans, with every minimum and maximum field. Each campaign's media CPM, reach, and budget (or impressions, when <var>budgetTypeId</var> is <var>2</var>) must be within its own range.</td>
+  <td>Proposed campaigns, up to 250. Each campaign sent needs <var>startTime</var>, <var>endTime</var>, <var>reach</var>, <var>impressions</var>, and <var>targeting</var>, in Draft plans too. Required for Ready plans, with every minimum and maximum field. Each campaign's media CPM, reach, and budget (or impressions, when <var>budgetTypeId</var> is <var>2</var>) must be within its own range.</td>
 </tr>
 <tr><td colSpan="2">
   <details className="objectPropertiesDetails">
@@ -1277,7 +1278,7 @@ Download an HCP plan file. For ICT plans, the PDF also shows the input and exten
 
 Create an HCP plan from the [Generate campaigns plan](#generate-campaigns-plan) response. Send the generate campaigns response <var>data</var> unchanged, apart from any budgets and impressions you adjust within their ranges.
 
-<var>/proposal/add</var> saves the plan in <var>Ready</var> (<var>6</var>) status. <var>/proposal/draft</var> saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign checks; audience blocks are optional for a draft.
+<var>/proposal/add</var> saves the plan in <var>Ready</var> (<var>6</var>) status. <var>/proposal/draft</var> saves it in <var>Draft</var> (<var>2</var>) status and skips the budget and campaign range checks, the minimum and maximum fields, and the 250-campaign limit; audience blocks are optional for a draft.
 
 Set <var>objectiveId</var> to <var>4</var> for an HCP plan or <var>5</var> for an ICT plan. An ICT plan also needs:
 
@@ -1309,6 +1310,8 @@ The response <var>id</var> is the plan ID used in later requests.
 </div>
 <div class="child2">
 
+<CodeDropdown label="Request examples">
+  <CodeOption label="HCP plan">
 ```json title="Request sample"
 {
   "name": "Q4 Cardiology Awareness",
@@ -1412,11 +1415,9 @@ The response <var>id</var> is the plan ID used in later requests.
   ]
 }
 ```
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>ICT plan request sample</summary>
-
-```json title="Request sample (ICT, abbreviated)"
+  </CodeOption>
+  <CodeOption label="ICT plan (abbreviated)">
+```json title="Request sample"
 {
   "name": "Q4 Cardiology Care Teams",
   "startTime": 1793505600000,
@@ -1478,7 +1479,8 @@ The response <var>id</var> is the plan ID used in later requests.
 }
 ```
 
-</details>
+  </CodeOption>
+</CodeDropdown>
 
 ```json title="Response 200"
 {
@@ -1534,7 +1536,7 @@ The response <var>id</var> is the plan ID used in later requests.
   "errorObjects": [
     {
       "error": "Storage path not found",
-      "field": "storagePath"
+      "field": "storagePathId"
     }
   ]
 }
@@ -1638,7 +1640,7 @@ To edit a plan, get it with [HCP plan details by ID](#hcp-plan-details-by-id), c
 </tr>
 <tr>
   <td>`campaigns` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
-  <td>Proposed campaigns. Each edit re-creates the campaigns with new <var>id</var> values. Each campaign's <var>frequencyCap</var> and <var>frequencyCapTypeId</var> are ignored; the plan's values apply.</td>
+  <td>Proposed campaigns. Each campaign needs <var>startTime</var>, <var>endTime</var>, <var>reach</var>, <var>impressions</var>, and <var>targeting</var>, in Draft plans too. Each edit re-creates the campaigns with new <var>id</var> values. Each campaign's <var>frequencyCap</var> and <var>frequencyCapTypeId</var> are ignored; the plan's values apply.</td>
 </tr>
 </table>
 
@@ -1842,15 +1844,15 @@ Check if an HCP plan name is available for use within the Workspace. This endpoi
 <div class="endpoint-container">
   <div class="child1">
 
-Upload a CSV or XLSX file of NPIs for an audience block that uses the Upload NPI list selection method. The file must have a single column named <var>npi</var> (case-insensitive). Use the returned <var>fileId</var> as the block's <var>storagePathId</var>.
+Upload a CSV or XLSX file of NPIs for an audience block that uses the Upload NPI list selection method. The file must have a single column named <var>npi</var> (case-insensitive) and at least one NPI row below the header. Use the returned <var>fileId</var> as the block's <var>storagePathId</var>.
 
 | Query parameter | |
 | --- | --- |
-| `planId` <br /><span class="type-text">integer</span> | [HCP plan ID](#get-list-of-hcp-plans), when replacing a file while editing an existing plan. |
+| `planId` <br /><span class="type-text">integer</span> | [HCP plan ID](#get-list-of-hcp-plans), when replacing a file while editing an existing plan. The plan must be an existing HCP plan in your Workspace. |
 
 | Form data | |
 | --- | --- |
-| `file` <br /><span class="type-text">file</span> <span class="required-text">required</span> | CSV or XLSX file with a single <var>npi</var> column. |
+| `file` <br /><span class="type-text">file</span> <span class="required-text">required</span> | CSV or XLSX file with a single <var>npi</var> column and at least one NPI row. |
 
 <p /><details className="objectPropertiesDetails" style={{ maxWidth: "600px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1905,7 +1907,21 @@ curl -X POST "https://api.iqm.com/api/v3/plan/hcp/npi-files" \
 }
 ```
 
-```json title="Response 422"
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Plan with plan id 101 does not exist"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (invalid NPI values)"
 {
   "success": false,
   "errorObjects": [
@@ -1916,6 +1932,20 @@ curl -X POST "https://api.iqm.com/api/v3/plan/hcp/npi-files" \
   ]
 }
 ```
+
+```json title="Response 422 (plan not found)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Invalid Plan Id",
+      "field": "planId"
+    }
+  ]
+}
+```
+
+</details>
 
 </div></div>
 
@@ -2494,7 +2524,7 @@ Use this endpoint to visualize how different targeting dimensions are distribute
   </tr>
   <tr>
   <td>`storagePathId` <br /><span class="type-text">integer</span></td>
-  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list).</td>
+  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list). The file must belong to your Workspace.</td>
   </tr>
   <tr>
   <td>`storagePath` <br /><span class="type-text">string</span></td>
@@ -2865,6 +2895,69 @@ Use this endpoint to visualize how different targeting dimensions are distribute
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Request for forbidden vertical"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (missing data partners)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Data Partner Ids required",
+      "field": "dataPartners"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (NPI file not found)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Storage path not found",
+      "field": "storagePathId"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (NPI file of another Workspace)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "The provided storagePathId does not belong to the requesting organization workspace.",
+      "field": "storagePathId"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (targeting chart data not available)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Unable to fetch targeting chart data for the given targeting"
+    }
+  ]
+}
+```
+
+</details>
+
 </div></div>
 
 ---
@@ -3072,7 +3165,7 @@ Use this endpoint to get an audience composition analysis for a single targeting
   </tr>
   <tr>
   <td>`storagePathId` <br /><span class="type-text">integer</span></td>
-  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list).</td>
+  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list). The file must belong to your Workspace.</td>
   </tr>
   <tr>
   <td>`storagePath` <br /><span class="type-text">string</span></td>
@@ -3648,7 +3741,7 @@ Use this endpoint to preview the size and composition of each audience block bef
   </tr>
   <tr>
   <td>`storagePathId` <br /><span class="type-text">integer</span></td>
-  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list).</td>
+  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list). The file must belong to your Workspace.</td>
   </tr>
   <tr>
   <td>`storagePath` <br /><span class="type-text">string</span></td>
@@ -4150,7 +4243,7 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
   </tr>
   <tr>
   <td>`storagePathId` <br /><span class="type-text">integer</span></td>
-  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list).</td>
+  <td>Upload NPI list blocks only: <var>fileId</var> from [Upload NPI list](#upload-npi-list). The file must belong to your Workspace.</td>
   </tr>
   <tr>
   <td>`storagePath` <br /><span class="type-text">string</span></td>

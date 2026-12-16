@@ -393,7 +393,7 @@ Get details on total spent by dimension for a campaign.
 <div class="endpoint-container">
   <div class="child1">
 
-Get a list of modeled entities and their associated modeling data for the provided campaign ID. 
+Get a list of modeled entities and their associated modeling data for the provided campaign ID. The list includes only entities that already have Bid Model settings applied, so it's empty for a dimension that hasn't been modeled. To find entities to model, use [Get metrics report for a given campaign and dimension](#get-metrics-report-for-a-given-campaign-and-dimension).
 
 A Bid Model data <var>id</var> can be used in various [Bid Model settings management](#bid-model-settings-management) endpoints to update or delete Bid Model settings.
 
@@ -428,7 +428,7 @@ A Bid Model data <var>id</var> can be used in various [Bid Model settings manage
     <tr><td>`id` <br /><span class="type-text">integer</span></td><td>Creative ID.</td></tr>
     <tr><td>`name` <br /><span class="type-text">string</span></td><td>Creative name.</td></tr>
     <tr><td>`isExcluded` <br /><span class="type-text">integer</span></td><td>Whether the entity is excluded via Allowlist/Blocklist.</td></tr>
-    <tr><td>`modelled` <br /><span class="type-text">boolean</span></td><td>Whether the entity has Bid Model settings applied.</td></tr>
+    <tr><td>`modelled` <br /><span class="type-text">boolean</span></td><td>Whether the entity has Bid Model settings applied. Every entity in this list is modeled, but this field is set only for Exchange entities and for entities in a Bundle; it's <var>false</var> for other entities.</td></tr>
     <tr><td>`targeted` <br /><span class="type-text">boolean</span></td><td>Whether the entity is targeted by the campaign.</td></tr>
     <tr><td>`bundleId` <br /><span class="type-text">integer</span></td><td>[Bundle ID](#get-list-of-bid-model-bundles) the entity belongs to, if any.</td></tr>
     <tr><td>`creativeStatus` <br /><span class="type-text">string</span></td><td>Creative status, e.g. <var>Running</var>, <var>Deleted</var>.</td></tr>
@@ -506,7 +506,7 @@ A Bid Model data <var>id</var> can be used in various [Bid Model settings manage
     <tr><td>`id` <br /><span class="type-text">integer</span></td><td>Audience ID.</td></tr>
     <tr><td>`name` <br /><span class="type-text">string</span></td><td>Audience name.</td></tr>
     <tr><td>`isExcluded` <br /><span class="type-text">integer</span></td><td>Whether the entity is excluded via Allowlist/Blocklist.</td></tr>
-    <tr><td>`modelled` <br /><span class="type-text">boolean</span></td><td>Whether the entity has Bid Model settings applied. Only ever <var>true</var> for an ID-Based audience.</td></tr>
+    <tr><td>`modelled` <br /><span class="type-text">boolean</span></td><td>Whether the entity has Bid Model settings applied. Every entity in this list is modeled, but this field is set only for entities in a Bundle; it's <var>false</var> for other entities. Only ever <var>true</var> for an ID-Based audience.</td></tr>
     <tr><td>`targeted` <br /><span class="type-text">boolean</span></td><td>Whether the entity is targeted by the campaign.</td></tr>
     <tr><td>`bundleId` <br /><span class="type-text">integer</span></td><td>[Bundle ID](#get-list-of-bid-model-bundles) the entity belongs to, if any.</td></tr>
     <tr><td>`audienceStatus` <br /><span class="type-text">string</span></td><td>Audience status, e.g. <var>Ready</var>, <var>Processing</var>.</td></tr>
@@ -1003,11 +1003,11 @@ See the request examples in the right-hand code block to see how to structure re
               <br /><var>1</var>: Individual entity. 
               <br /><var>2</var>: Bundle entity. 
               <br /><var>3</var>: Other entity.
-              <br />When you add modelled entities, include exactly one Other entity (<var>entityId</var> <var>-1</var>).</td>
+              <br />A dimension has exactly one Other entity (<var>entityId</var> <var>-1</var>). Include it only when you ADD the first modelled entities for a dimension, and omit it when you ADD more. To change it, UPDATE it by its <var>bidModelDataId</var>.</td>
               </tr>
                 <tr>
               <td>`priority` <br /><span class="type-text">integer</span></td>
-              <td>Assigned priority: [ <var>1</var> .. <var>10</var> ]. Required when <var>spendRatioTypeId</var> is <var>1</var> (Flexible). Omit it when <var>spendRatioTypeId</var> is <var>2</var> (Strict).</td>
+              <td>Assigned priority: [ <var>1</var> .. <var>10</var> ]. Required when <var>spendRatioTypeId</var> is <var>1</var> (Flexible), and for the Publisher Category (<var>5</var>) and Audience (<var>14</var>) dimensions. Omit it when <var>spendRatioTypeId</var> is <var>2</var> (Strict).</td>
               </tr>
                 <tr>
               <td>`bidMultiplier` <br /><span class="type-text">number</span> <span class="required-text">required</span></td>
@@ -1015,11 +1015,11 @@ See the request examples in the right-hand code block to see how to structure re
               </tr>
               <tr>
               <td>`spendRatio` <br /><span class="type-text">integer</span></td>
-              <td>Spend Ratio: [ <var>0</var> .. <var>100</var> ]. Required for every dimension except Publisher Category and Audience, which don't support spend ratios. Omit it for those.</td>
+              <td>Spend Ratio: [ <var>1</var> .. <var>100</var> ] for <var>ADD</var>, [ <var>0</var> .. <var>100</var> ] for <var>UPDATE</var>. Required for <var>ADD</var> in every dimension except Publisher Category (<var>5</var>) and Audience (<var>14</var>), which don't support spend ratios. Omit it for those. Send it together with <var>spendRatioTypeId</var>.</td>
               </tr>
               <tr>
               <td>`spendRatioTypeId` <br /><span class="type-text">integer</span></td>
-              <td>Spend Ratio type ID. Flexible: <var>1</var>. Strict: <var>2</var>. Required for every dimension except Publisher Category and Audience, which don't support spend ratios. Omit it for those.</td>
+              <td>Spend Ratio type ID. Flexible: <var>1</var>. Strict: <var>2</var>. Required for <var>ADD</var> in every dimension except Publisher Category (<var>5</var>) and Audience (<var>14</var>), which don't support spend ratios. Omit it for those. Send it together with <var>spendRatio</var>.</td>
               </tr>
                    <tr>
               <td>`bundleName`<br /><span class="type-text">string</span> <span class="required-text">required</span></td>
@@ -1067,8 +1067,8 @@ See the request examples in the right-hand code block to see how to structure re
         <td></td>
       </tr>
 <tr>
-  <td>`baseBid` <br /><span class="type-text">integer</span></td>
-  <td>Base bid amount.</td>
+  <td>`baseBid` <br /><span class="type-text">number</span></td>
+  <td>Base bid amount. Must be greater than <var>0</var> and between the campaign's min and max bid. If omitted, the saved base bid is kept; if none is saved, the campaign's min bid is used when it's greater than <var>0</var>. The base bid is cleared when no entities remain modelled in any of the campaign's dimensions.</td>
 </tr>
 </table>
 
@@ -1163,7 +1163,8 @@ See the request examples in the right-hand code block to see how to structure re
         {
           "bidModelDataId": 52,
           "priority": 1,
-          "spendRatio": 100
+          "spendRatio": 100,
+          "spendRatioTypeId": 1
         },
         {
           "bidModelDataId": 53,
@@ -1277,7 +1278,8 @@ See the request examples in the right-hand code block to see how to structure re
         {
           "bidModelDataId": 52,
           "priority": 1,
-          "spendRatio": 100
+          "spendRatio": 100,
+          "spendRatioTypeId": 1
         },
         {
           "bidModelDataId": 53,
@@ -1313,7 +1315,8 @@ See the request examples in the right-hand code block to see how to structure re
         {
           "bidModelDataId": 52,
           "priority": 1,
-          "spendRatio": 100
+          "spendRatio": 100,
+          "spendRatioTypeId": 1
         },
         {
           "bidModelDataId": 53,
@@ -1472,12 +1475,23 @@ See the request examples in the right-hand code block to see how to structure re
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>More responses</summary>
 
-```json title="Response 422"
+```json title="Response 422 (no Other entity)"
 {
   "success": false,
   "errorObjects": [
     {
       "error": "At least one 'Other' entity is required if there are modelled entities"
+    }
+  ]
+}
+```
+
+```json title="Response 422 (second Other entity)"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Only one 'Other' entity allowed"
     }
   ]
 }
@@ -2019,7 +2033,7 @@ Assigning Priority to campaigns allows you to establish a sequential order of bi
 <div class="endpoint-container">
   <div class="child1">
 
-Create a Bid Model metrics report for the specified campaign and dimension IDs. The report can be filtered, sorted, and paginated.
+Create a Bid Model metrics report for the specified campaign and dimension IDs. The report can be filtered, sorted, and paginated. It lists every entity that served in the date range, whether or not it's modeled.
 
 <table>
 <th>Request schema</th>
@@ -2032,7 +2046,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 <td>Unix epoch timestamp of campaign end date, in milliseconds.</td>
 </tr>
 <tr>
-<td>`timeZoneId` <br /><span class="type-text">integer</span></td>
+<td>`timezoneId` <br /><span class="type-text">integer</span></td>
 <td>[Timezone ID](/guidelines/master-api/#get-timezones).</td>
 </tr>
 <tr>
@@ -2051,6 +2065,14 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 <td>`bundleIds` <br /><span class="type-text">array of integer</span></td>
 <td>Bundle IDs.</td>
 </tr>
+<tr>
+<td>`searchKeywords` <br /><span class="type-text">array of strings</span></td>
+<td>Keywords matched against entity names and IDs. An entity is returned if it exactly matches any keyword, ignoring case. Unlike <var>searchField</var>, partial matches aren't returned.</td>
+</tr>
+<tr>
+<td>`inventoryTypes` <br /><span class="type-text">array of strings</span></td>
+<td>Open Exchange inventory types to include: <var>Site</var>, <var>Android App</var>, <var>IOS App</var>, <var>Other App</var>.</td>
+</tr>
 </table>
 
 </div>
@@ -2063,7 +2085,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 {
   "startDate": 1751001600000,
   "endDate": 1753593599000,
-  "timeZoneId": 29,
+  "timezoneId": 29,
   "pageNo": 1
 }
 ```
@@ -2074,7 +2096,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 {
   "startDate": 1751001600000,
   "endDate": 1753593599000,
-  "timeZoneId": 29,
+  "timezoneId": 29,
   "pageNo": 1,
   "sortBy": "+impressions"
 }
@@ -2086,7 +2108,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 {
   "startDate": 1751001600000,
   "endDate": 1753593599000,
-  "timeZoneId": 29,
+  "timezoneId": 29,
   "pageNo": 1,
   "sortBy": "+impressions",
   "searchField": ".com"
@@ -2099,7 +2121,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 {
   "startDate": 1751001600000,
   "endDate": 1753593599000,
-  "timeZoneId": 29,
+  "timezoneId": 29,
   "pageNo": 1,
   "sortBy": "+impressions",
   "searchField": ".com",
@@ -2113,7 +2135,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 {
   "startDate": 1750651200000,
   "endDate": 1752724799000,
-  "timeZoneId": 29,
+  "timezoneId": 29,
   "sortBy": "+impressions",
   "pageNo": 1,
   "searchKeywords": [
@@ -2619,7 +2641,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 <td>Unix epoch timestamp of campaign end date, in milliseconds.</td>
 </tr>
 <tr>
-<td>`timeZoneId` <br /><span class="type-text">integer</span></td>
+<td>`timezoneId` <br /><span class="type-text">integer</span></td>
 <td>[Timezone ID](/guidelines/master-api/#get-timezones).</td>
 </tr>
 <tr>
@@ -2679,7 +2701,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 {
   "startDate": 1749873600000,
   "endDate": 1752551999000,
-  "timeZoneId": 29,
+  "timezoneId": 29,
   "sortBy": "+impressions",
   "pageNo": 1,
   "performanceFilters": {
@@ -2700,7 +2722,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 {
   "startDate": 1749873600000,
   "endDate": 1752551999000,
-  "timeZoneId": 29,
+  "timezoneId": 29,
   "sortBy": "+impressions",
   "pageNo": 1,
   "performanceFilters": {
@@ -2744,7 +2766,7 @@ Create a downloadable Bid Model metrics report for the specified campaign and di
 <td>Unix epoch timestamp of campaign end date, in milliseconds.</td>
 </tr>
 <tr>
-<td>`timeZoneId` <br /><span class="type-text">integer</span></td>
+<td>`timezoneId` <br /><span class="type-text">integer</span></td>
 <td>[Timezone ID](/guidelines/master-api/#get-timezones).</td>
 </tr>
 <tr>
@@ -2804,7 +2826,7 @@ Create a downloadable Bid Model metrics report for the specified campaign and di
 {
   "startDate": 1751001600000,
   "endDate": 1753593599000,
-  "timeZoneId": 29,
+  "timezoneId": 29,
   "pageNo": 1,
   "sortBy": "-impressions",
   "download": {
@@ -2923,7 +2945,7 @@ Create a downloadable Bid Model metrics report for the specified campaign and di
 {
   "startDate": 1751001600000,
   "endDate": 1753593599000,
-  "timeZoneId": 29,
+  "timezoneId": 29,
   "pageNo": 1,
   "sortBy": "-impressions",
   "download": {
