@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "MCP Conversion API Specification",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "description": "MCP Conversion API Specification",
     "contact": {
       "name": "IQM Support",
@@ -39,18 +39,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -175,6 +163,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -195,18 +193,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -357,6 +343,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -378,18 +374,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
           }
         ],
         "requestBody": {
@@ -403,7 +387,7 @@
                   "description": "RequestBody for Adding Postback Conversion",
                   "value": {
                     "name": "testing postback",
-                    "partnerTypeId": "1",
+                    "partnerTypeId": 1,
                     "impressionUrl": "https://imp.control.kochava.com/track/impression?campaign_id=kodragons-blade-1svu3szpd4b2be3253705&network_id=3603",
                     "clickUrl": "https://control.kochava.com/v1/cpi/click?campaign_id?campaign_id=kodragons-blade-1svu3szpd4b2be3253705&network_id=3603"
                   }
@@ -426,7 +410,6 @@
                   "data": {
                     "id": 3215,
                     "name": "testing postback",
-                    "partnerName": null,
                     "status": "Active",
                     "type": "Postback",
                     "created": 1687460629,
@@ -439,8 +422,8 @@
                     "attributedViewThroughConversions": 0,
                     "attributedClickThroughConversions": 0,
                     "pixelFinancialMetric": null,
-                    "postbackPartnerLogoURL": "http://partnerUrl/partnerName",
-                    "partnerUrl": "http://partnerUrl/partnerName"
+                    "postbackPartnerName": null,
+                    "postbackPartnerLogoUrl": "http://partnerUrl/partnerName"
                   }
                 }
               }
@@ -481,6 +464,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -501,18 +494,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -587,6 +568,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -608,18 +599,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
           }
         ],
         "requestBody": {
@@ -633,7 +612,7 @@
                   "description": "RequestBody for Adding Pixel Conversion",
                   "value": {
                     "name": "PixelConversion",
-                    "attributionId": "1",
+                    "attributionId": 1,
                     "customFields": [
                       "field_1",
                       "field_2",
@@ -685,13 +664,12 @@
                     "createdByUowId": 108658,
                     "modifiedByUowId": 108658,
                     "pixelFinancialMetric": "name",
-                    "postbackPartnerLogoURL": null,
                     "uuid": "a574ca49cc244c3bb3089491a11aae43",
                     "attributedConversions": 0,
-                    "partnerUrl": null,
                     "attributedViewThroughConversions": 0,
                     "attributedClickThroughConversions": 0,
-                    "pixelConversionScript": "<script src='https://pxl.stage.iqm.com/i/pixel/8f3165d0-b714-440e-bc1d-621127fa5fad?cv={CONVERSION_VALUE}' async></script>"
+                    "pixelConversionScript": "<script src='https://pxl.stage.iqm.com/i/pixel/8f3165d0-b714-440e-bc1d-621127fa5fad?cv={CONVERSION_VALUE}' async></script>",
+                    "postbackPartnerLogoUrl": null
                   }
                 }
               }
@@ -732,6 +710,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -752,18 +740,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -792,7 +768,9 @@
                     "value": {
                       "success": true,
                       "data": {
-                        "conversionIdsList": 3925,
+                        "conversionIdsList": [
+                          3925
+                        ],
                         "validAddCampaignIdsList": [
                           253396,
                           256374
@@ -849,6 +827,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -869,18 +857,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -998,6 +974,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -1018,18 +1004,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -1144,6 +1118,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -1164,18 +1148,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -1251,6 +1223,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -1271,18 +1253,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -1384,6 +1354,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -1405,7 +1385,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 101
           },
           {
             "name": "typeId",
@@ -1416,7 +1397,8 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            }
+            },
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1425,18 +1407,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -1562,6 +1532,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -1583,7 +1563,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "purchase"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1592,18 +1573,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -1665,6 +1634,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -1686,7 +1665,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "purchase"
           },
           {
             "name": "partnerTypeIds",
@@ -1696,7 +1676,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1705,18 +1686,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -1803,6 +1772,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -1823,18 +1802,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -1914,6 +1881,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -1935,7 +1912,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "purchase"
           },
           {
             "name": "conversionTypeIds",
@@ -1945,7 +1923,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1954,18 +1933,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -2038,6 +2005,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -2059,7 +2036,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "purchase"
           },
           {
             "name": "statusIds",
@@ -2069,7 +2047,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2078,18 +2057,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -2162,6 +2129,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -2183,7 +2160,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "purchase"
           },
           {
             "name": "piggybackTypeIds",
@@ -2193,7 +2171,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2202,18 +2181,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -2286,6 +2253,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -2307,7 +2284,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "purchase"
           },
           {
             "name": "attributionTypeIds",
@@ -2317,7 +2295,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2326,18 +2305,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -2420,6 +2387,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -2441,7 +2418,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "purchase"
           },
           {
             "name": "limit",
@@ -2452,7 +2430,8 @@
               "type": "integer",
               "format": "int32",
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "pageNo",
@@ -2463,17 +2442,19 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "sortBy",
             "in": "query",
-            "description": "Sort the result set by specific field. For ascending use plus(+) sign(ascii value '%2B') and for descending use minus(-) sign. ",
+            "description": "Sort the result set by specific field. For ascending use plus(+) sign(ascii value '%2B') and for descending use minus(-) sign. Supported fields: created, name, id, totalConversions, attributedConversions, attributedViewThroughConversions, attributedClickThroughConversions.",
             "required": false,
             "schema": {
               "type": "string",
               "default": "-created"
-            }
+            },
+            "example": "-created"
           },
           {
             "name": "conversionIds",
@@ -2483,7 +2464,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "101,102"
           },
           {
             "name": "typeIds",
@@ -2493,7 +2475,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "statusIds",
@@ -2503,7 +2486,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "postbackPartnerIds",
@@ -2513,7 +2497,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2522,18 +2507,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -2595,6 +2568,24 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Invalid sortBy value."
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -2609,6 +2600,16 @@
                       "error": "server encountered an error !"
                     }
                   ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
                 }
               }
             }
@@ -2632,7 +2633,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2641,18 +2643,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -2724,6 +2714,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -2744,7 +2744,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "101,102"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2753,18 +2754,6 @@
             "schema": {
               "type": "string",
               "example": "1"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "required": true,
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             }
           }
         ],
@@ -2849,6 +2838,16 @@
                       "error": "server encountered an error !"
                     }
                   ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
                 }
               }
             }
