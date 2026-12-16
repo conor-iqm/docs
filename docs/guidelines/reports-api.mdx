@@ -234,11 +234,11 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
       </tr>
       <tr>
         <td>`eventEndDate` <br /><span class="type-text">integer</span></td>
-        <td>[Required if <var>deliveryFrequency</var> is not "once"] Unix epoch timestamp of report schedule event end date, in milliseconds.</td>
+        <td>Unix epoch timestamp of report schedule event end date, in milliseconds.</td>
       </tr>
       <tr>
         <td>`deliveryDay` <br /><span class="type-text">string</span></td>
-        <td>[Required if <var>deliveryFrequency</var> is weekly or monthly] Delivery day to specify the day-time when the report should be sent (not case-sensitive). <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>1</var>, <var>2</var>, ... <var>28</var>].</td>
+        <td>Delivery day to specify the day-time when the report should be sent (not case-sensitive). <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>1</var>, <var>2</var>, ... <var>28</var>].</td>
       </tr>
       </table></details>
       </td>
@@ -414,11 +414,11 @@ Get report data by report ID.
       </tr>
       <tr>
         <td>`eventEndDate` <br /><span class="type-text">integer</span></td>
-        <td>[Required if <var>deliveryFrequency</var> is not "once"] Unix epoch timestamp of report schedule event end date, in milliseconds.</td>
+        <td>Unix epoch timestamp of report schedule event end date, in milliseconds.</td>
       </tr>
       <tr>
         <td>`deliveryDay` <br /><span class="type-text">string</span></td>
-        <td>[Required if <var>deliveryFrequency</var> is weekly or monthly] Delivery day to specify the day-time when the report should be sent (not case-sensitive). <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>1</var>, <var>2</var>, ... <var>28</var>].</td>
+        <td>Delivery day to specify the day-time when the report should be sent (not case-sensitive). <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>1</var>, <var>2</var>, ... <var>28</var>].</td>
       </tr>
       </table></details>
       </td>
@@ -662,17 +662,17 @@ The date range for a report cannot exceed one year.
 | Request schema|  |
 | ---- | --- |
 | `id` <br /><span class="type-text">integer</span> | Executes report by [report ID](#get-a-list-of-reports). With <var>id</var>, the saved report definition is used, and only <var>pageNo</var>, <var>noOfEntries</var>, <var>sortBy</var>, <var>searchField</var>, <var>filters</var>, and <var>resultType</var> are read from the request. |
-| `dimensions` <br /><span class="type-text">string</span> | Dimensions to filter by in serialized JSON format. Required unless <var>id</var> is supplied. |
-| `columns` <br /><span class="type-text">array of strings</span> | Metrics for the report, from the dimensions and metrics details API. Dimensions go in <var>dimensions</var>, not here. Required unless <var>id</var> is supplied. |
+| `dimensions` <br /><span class="type-text">string</span> | Dimensions to filter by in serialized JSON format. |
+| `columns` <br /><span class="type-text">array of strings</span> | Metrics for the report, from the dimensions and metrics details API. Dimensions go in <var>dimensions</var>, not here. |
 | `customerIds` <br /><span class="type-text">array of integers</span> | [Customer IDs](/guidelines/workspace-api#get-multi-level-customers-list) to report. |
 | `filters` <br /><span class="type-text">object</span> | Supports <var>campaignIds</var>, <var>creativeTypeIds</var>, and <var>campaignStatuses</var> arrays. <var>campaignStatuses</var> only applies when the report includes a campaign dimension. |
 | `searchField` <br /><span class="type-text">string</span> | Filter rows by dimension value name or ID (partial match), e.g. campaign name. |
-| `requestType` <br /><span class="type-text">integer</span> | [Report request type ID](#get-report-request-types). Required unless <var>id</var> is supplied. <br /><EnumWidget values={reportRequestTypes} />
-| `reportAggregated` <br /><span class="type-text">string</span> | Identifies whether the report is aggregated or disaggregated. Required unless <var>id</var> is supplied. <br /><EnumWidget values={reportAggregated} /> |
-| `startDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of start date for report, in milliseconds. Required unless <var>id</var> is supplied. |
-| `endDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of end date for report, in milliseconds. Required unless <var>id</var> is supplied. |
-| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones). Required unless <var>id</var> is supplied. |
-| `timezoneName` <br /><span class="type-text">string</span> | Timezone name, e.g. <var>US/Eastern</var>. Required unless <var>id</var> is supplied. |
+| `requestType` <br /><span class="type-text">integer</span> | [Report request type ID](#get-report-request-types). <br /><EnumWidget values={reportRequestTypes} />
+| `reportAggregated` <br /><span class="type-text">string</span> | Identifies whether the report is aggregated or disaggregated. <br /><EnumWidget values={reportAggregated} /> |
+| `startDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of start date for report, in milliseconds. |
+| `endDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of end date for report, in milliseconds. |
+| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones). |
+| `timezoneName` <br /><span class="type-text">string</span> | Timezone name, e.g. <var>US/Eastern</var>. |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-impressions</var>.
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>. |

@@ -355,18 +355,20 @@ SLS Insights reports support three report types: "Pre vs Post Analysis," "Expose
 
 Refer to our Help Center article for more details: [SLS Insights Report Overview - SLS Insights Reporting Methods<ExternalLink />](https://help.iqm.com/en/articles/10858871-script-lift-study-sls-insights-report-overview#h_46df1075f1).
 
-For a new report, send every field marked as required. To regenerate an existing report (for example, a failed one), send only <var>slsId</var>.
+For a new report, send all request fields except <var>slsId</var>.
+
+To regenerate an existing report (for example, a failed one), send only <var>slsId</var>.
 
 | Request schema | | 
 | --- | --- |
-| `ioId` <br /><span class="type-text">integer</span> | [<span class="required-text">Required</span> for a new report] [Insertion order ID](/guidelines/campaign-api#get-insertion-order-details).
-| `campaignIds` <br /><span class="type-text">array of integers</span> | [<span class="required-text">Required</span> for a new report] [Campaign IDs](/guidelines/campaign-api#get-list-of-campaigns).
-| `slsStartDate` <br /><span class="type-text">integer</span> | [<span class="required-text">Required</span> for a new report] Unix epoch timestamp of start date, in milliseconds.
-| `slsEndDate` <br /><span class="type-text">integer</span> | [<span class="required-text">Required</span> for a new report] Unix epoch timestamp of end date, in milliseconds.
-| `slsName` <br /><span class="type-text">string</span> | [<span class="required-text">Required</span> for a new report] SLS name, 3–100 characters. Must be unique.
-| `slsLookbackDuration` <br /><span class="type-text">integer</span> | [<span class="required-text">Required</span> for a new report] SLS lookback duration, in months (1–6).
-| `conceptGroupId` <br /><span class="type-text">string</span> | [<span class="required-text">Required</span> for a new report] Concept group ID.
-| `reportTypes` <br /><span class="type-text">array of integers</span> | [<span class="required-text">Required</span> for a new report] Report type IDs. <br /><var>1</var>: Pre vs Post Analysis. <br /><var>2</var>: Exposed vs Underexposed Analysis. <br /><var>3</var>: Competitive Analysis.
+| `ioId` <br /><span class="type-text">integer</span> | [Insertion order ID](/guidelines/campaign-api#get-insertion-order-details).
+| `campaignIds` <br /><span class="type-text">array of integers</span> | [Campaign IDs](/guidelines/campaign-api#get-list-of-campaigns).
+| `slsStartDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of start date, in milliseconds.
+| `slsEndDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of end date, in milliseconds.
+| `slsName` <br /><span class="type-text">string</span> | SLS name, 3–100 characters. Must be unique.
+| `slsLookbackDuration` <br /><span class="type-text">integer</span> | SLS lookback duration, in months (1–6).
+| `conceptGroupId` <br /><span class="type-text">string</span> | Concept group ID.
+| `reportTypes` <br /><span class="type-text">array of integers</span> | Report type IDs. <br /><var>1</var>: Pre vs Post Analysis. <br /><var>2</var>: Exposed vs Underexposed Analysis. <br /><var>3</var>: Competitive Analysis.
 | `competitorConceptGroupIds` <br /><span class="type-text">array of strings</span> | [<span class="required-text">Required</span> if <var>reportTypes</var> contains <var>3</var>] Competitor concept group IDs: 1–3 unique IDs, not including <var>conceptGroupId</var>. Leave it empty if <var>reportTypes</var> doesn't contain <var>3</var>.
 | `slsId` <br /><span class="type-text">integer</span> | ID of an existing SLS Insights report to regenerate. When set, send no other fields.
 

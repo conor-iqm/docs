@@ -114,14 +114,16 @@ Compute the cost and impressions for creation of PLD, ICT, or NLD Insights repor
 
 The computation calculates the chargeable impressions and cost based on the markup charged to the Organization. This returns an estimate only; it doesn't create a report or charge the account.
 
-For a new report, send <var>category</var>, <var>campaignIds</var>, <var>startDate</var>, and <var>endDate</var>. All campaigns must belong to one insertion order and be running, paused, or expired. The date range must fall within the campaigns' flight and end a few days before today, because report data is delayed. To price the regeneration of an existing report, send only <var>reportId</var>.
+For a new report, send all request fields except <var>reportId</var>. All campaigns must belong to one insertion order and be running, paused, or expired. The date range must fall within the campaigns' flight and end a few days before today, because report data is delayed.
+
+To price the regeneration of an existing report (for example, a failed one), send only <var>reportId</var>.
 
 | Request schema |  |
 | ---- | --- |
-| `category` <br /><span class="type-text">string</span> | [<span class="required-text">Required</span> for a new report] Insights type category: <var>pld</var>, <var>ict</var>, or <var>nld</var>. With <var>reportId</var>, it's optional and must match the report's type. |
-| `campaignIds` <br /><span class="type-text">array of integers</span> | [<span class="required-text">Required</span> for a new report] [Campaign IDs](/guidelines/campaign-api#get-list-of-campaigns) for which to compute the report. |
-| `startDate` <br /><span class="type-text">integer</span> | [<span class="required-text">Required</span> for a new report] Unix epoch timestamp of report start date, in milliseconds. Don't send it with <var>reportId</var>. |
-| `endDate` <br /><span class="type-text">integer</span> | [<span class="required-text">Required</span> for a new report] Unix epoch timestamp of report end date, in milliseconds. Don't send it with <var>reportId</var>. |
+| `category` <br /><span class="type-text">string</span> | Insights type category: <var>pld</var>, <var>ict</var>, or <var>nld</var>. With <var>reportId</var>, it's optional and must match the report's type. |
+| `campaignIds` <br /><span class="type-text">array of integers</span> | [Campaign IDs](/guidelines/campaign-api#get-list-of-campaigns) for which to compute the report. |
+| `startDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of report start date, in milliseconds. Don't send it with <var>reportId</var>. |
+| `endDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of report end date, in milliseconds. Don't send it with <var>reportId</var>. |
 | `reportId` <br /><span class="type-text">integer</span> | ID of an existing report (for example, a failed one) to price its regeneration. When set, don't send <var>startDate</var> or <var>endDate</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
