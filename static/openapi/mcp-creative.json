@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "OpenAPI definition",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "description": "MCP Creative API Specification",
     "contact": {
       "name": "IQM Support",
@@ -32,16 +32,6 @@
         "description": "This API creates creatives of various types via multipart/form-data. The metadata is sent as a JSON string in the 'creativeRequest' form field, and files (when creativeSourceType is 'FILE') are uploaded in the 'creativeFiles' form field. Supports batch creation of multiple creatives in a single request, with partial success/failure handling.\n\nThe 'creativeRequest' JSON is a map where each key is a unique reference ID (e.g. 'I001') and each value is an object with these fields:\n\nCommon fields: creativeName (String, required), platformCreativeTypeId (Integer, required: 11=Image, 13=HTML, 14=Video, 15=Native, 17=Audio), creativeSourceType (String enum, required: FILE | URL | HTML | HTML5 | VAST_URL | VAST_XML | DAAST_URL | DAAST_XML), creativeSource (String, required), clickUrl (String, required for non-VAST/DAAST types), externalCreativeId (String, optional), subMediaType (String, required for Native: 'image' or 'video').\n\nType-specific nested objects:\n- imageDetails: {creativeWidth, creativeHeight, pixelUrl} — for platformCreativeTypeId=11\n- htmlDetails: {creativeWidth, creativeHeight} — for platformCreativeTypeId=13\n- videoDetails: {creativeWidth, creativeHeight, duration, customTracking:{startUrl, firstQuartileURL, midPointURL, thirdQuartileURL, completeURL, impressionURL}} — for platformCreativeTypeId=14\n- audioDetails: {duration, logoSource, logoHeight, logoWidth, customTracking:{...}} — for platformCreativeTypeId=17\n- nativeDetails: {title, description, cta:{id, ctaText, defaultCta}, brandName, brandIconSourceUrl, brandIconHeight, brandIconWidth, thumbnailSourceUrl, thumbnailHeight, thumbnailWidth} — for platformCreativeTypeId=15, combined with imageDetails (subMediaType='image') or videoDetails (subMediaType='video').\n\n**URL validation rules (for creativeSource, logoSource, brandIconSourceUrl, thumbnailSourceUrl):**\n- Only `http` and `https` schemes are allowed. `file://`, `ftp://`, and other protocols are rejected.\n- HTTP redirects are followed (max 5 hops) with each redirect destination validated against the same rules.\n- File size must be greater than 0 bytes.\n- File extension is determined from the URL path only; query parameters are not considered for extension validation.",
         "operationId": "createCreatives",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -602,19 +592,9 @@
           "MCP"
         ],
         "summary": "To fetch creative detail list",
-        "description": "This API will provide list of creatives with details",
+        "description": "This API will provide list of creatives with details. The `sortBy` field accepts comma separated values from `creativeId`, `creativeName`, `externalCreativeId`, `createdAt`, `modifiedAt`, each optionally prefixed with `+` (ascending) or `-` (descending); a value without a prefix is sorted descending. Any other value is rejected with 422. The default is `-creativeId`.",
         "operationId": "getCreatives",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -868,6 +848,62 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid sortBy value": {
+                    "description": "Invalid sortBy value",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid sortBy value"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid creative status id": {
+                    "description": "Invalid creative status id",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid creative status id passed"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid platform creative type id": {
+                    "description": "Invalid platform creative type id",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid platform creative type id passed"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid date range": {
+                    "description": "Invalid date range",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Start Date must be earlier than or equal to the End Date"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -898,16 +934,6 @@
         "description": "Create a new creative group and add the provided creatives to the group (mapping table).",
         "operationId": "createCreativeGroup",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1077,16 +1103,6 @@
             "explode": false
           },
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -1176,16 +1192,6 @@
         "description": "API to add or remove creatives from creative groups. The input includes creative IDs, group IDs, and an action type ('add' or 'remove'). For the 'add' action, the API will add the specified creatives to the provided groups. Creatives already present in the groups will be ignored. For the 'remove' action, the API will remove the specified creatives from the provided groups. If any of the creatives are not present in the groups, an exception will be thrown.",
         "operationId": "modifyCreativesInGroups",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1385,19 +1391,9 @@
           "MCP"
         ],
         "summary": "To fetch creative group list",
-        "description": "This API will provide list of creative groups",
+        "description": "This API will provide list of creative groups. The `sortBy` field accepts comma separated values from `creativeGroupId`, `creativeGroupName`, `creativesCount`, `createdAt`, each optionally prefixed with `+` (ascending) or `-` (descending); a value without a prefix is sorted descending. Any other value is rejected with 422. The default is `-creativeGroupId`.",
         "operationId": "getCreativeGroupList",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1542,6 +1538,62 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid sortBy value": {
+                    "description": "Invalid sortBy value",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid sortBy value"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid creative status id": {
+                    "description": "Invalid creative status id",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid creative status id passed"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid platform creative type id": {
+                    "description": "Invalid platform creative type id",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid platform creative type id passed"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid date range": {
+                    "description": "Invalid date range",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Start Date must be earlier than or equal to the End Date"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1579,17 +1631,9 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "ID of the creative group to duplicate",
+            "example": 1234
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1704,17 +1748,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 713627
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1876,7 +1911,7 @@
           "MCP"
         ],
         "summary": "Update creative details",
-        "description": " This API endpoint allows authorized users to update the details of an existing creative. \n The creative's attributes can be modified by advertisers, workspaces, or super users. \n The creative can be updated with a name, external creative ID, rejection reason, and remarks.  \n Additionally, ownership and edit permissions are validated to ensure the request is authorized.\n",
+        "description": " This API endpoint allows authorized users to update the details of an existing creative. \n The creative's attributes can be modified by advertisers, workspaces, or super users. \n The creative can be updated with a name, external creative ID, and remarks.  \n Additionally, ownership and edit permissions are validated to ensure the request is authorized.\n",
         "operationId": "updateCreative",
         "parameters": [
           {
@@ -1887,17 +1922,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 713627
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1932,7 +1958,6 @@
                   "value": {
                     "creativeName": "New creative name",
                     "externalCreativeId": "3rd party id",
-                    "creativeRejectionReason": "rejection",
                     "creativeRemarks": "remarks"
                   }
                 }
@@ -2014,16 +2039,6 @@
         "description": " This API endpoint allows authorized users to update the status of an existing creative. \n Updating a creative's status to \"deleted\" is how to remove a creative from the system. \n The creative's attributes can be modified by advertisers, workspaces, or super users. \n Additionally, ownership and edit permissions are validated to ensure the request is authorized.\n\n Status IDs: 1 pending, 2 running, 3 paused, 4 deleted, 5 rejected. Allowed changes:\n\n - Delete (4): from running, pending, paused or rejected. Creatives used in a bid model cannot be deleted.\n - Restore to pending (1): from deleted.\n - Pause (3): from running.\n - Run (2): from paused, or from pending (approval).\n - Reject (5): from pending or running. creativeRejectionReason is required (400 without it).\n\n Approving (pending to running) and rejecting need approval access: an app-owner organization and a user  with approval permission (otherwise 403). Creatives in different statuses can be updated together only when  deleting or rejecting. Other invalid changes return 422.\n",
         "operationId": "updateCreativeStatus",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2208,7 +2223,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 713627
           },
           {
             "name": "includeModelingInfo",
@@ -2217,17 +2233,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": true
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2402,17 +2409,6 @@
         "operationId": "createCampaignCreativeTargeting",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id",
@@ -2573,7 +2569,7 @@
           "creativeStatusIds": {
             "uniqueItems": true,
             "type": "array",
-            "description": "Set of creative status IDs to filter by",
+            "description": "Set of creative status IDs to filter by. Valid values: 0 (All), 1 (Pending), 2 (Running), 3 (Paused), 4 (Deleted), 5 (Rejected), 6 (Disabled), 7 (Failed). Any other value is rejected with 422.",
             "example": [
               1,
               2,
@@ -2581,14 +2577,14 @@
             ],
             "items": {
               "type": "integer",
-              "description": "Set of creative status IDs to filter by",
+              "description": "Set of creative status IDs to filter by. Valid values: 0 (All), 1 (Pending), 2 (Running), 3 (Paused), 4 (Deleted), 5 (Rejected), 6 (Disabled), 7 (Failed). Any other value is rejected with 422.",
               "format": "int32"
             }
           },
           "platformCreativeTypeIds": {
             "uniqueItems": true,
             "type": "array",
-            "description": "Set of platform creative type IDs to filter by",
+            "description": "Set of platform creative type IDs to filter by. Valid values: 0 (All), 11 (Image), 13 (HTML), 14 (Video), 15 (Native), 17 (Audio). Any other value is rejected with 422.",
             "example": [
               11,
               14,
@@ -2596,7 +2592,7 @@
             ],
             "items": {
               "type": "integer",
-              "description": "Set of platform creative type IDs to filter by",
+              "description": "Set of platform creative type IDs to filter by. Valid values: 0 (All), 11 (Image), 13 (HTML), 14 (Video), 15 (Native), 17 (Audio). Any other value is rejected with 422.",
               "format": "int32"
             }
           },
@@ -3270,21 +3266,21 @@
           "platformCreativeTypeIds": {
             "uniqueItems": true,
             "type": "array",
-            "description": "Platform creative type IDs",
+            "description": "Platform creative type IDs. Valid values: 0 (All), 11 (Image), 13 (HTML), 14 (Video), 15 (Native), 17 (Audio). Any other value is rejected with 422.",
             "example": [
               11,
               13
             ],
             "items": {
               "type": "integer",
-              "description": "Platform creative type IDs",
+              "description": "Platform creative type IDs. Valid values: 0 (All), 11 (Image), 13 (HTML), 14 (Video), 15 (Native), 17 (Audio). Any other value is rejected with 422.",
               "format": "int32"
             }
           },
           "creativeStatusIds": {
             "uniqueItems": true,
             "type": "array",
-            "description": "Creative status IDs",
+            "description": "Creative status IDs. Valid values: 0 (All), 1 (Pending), 2 (Running), 3 (Paused), 4 (Deleted), 5 (Rejected), 6 (Disabled), 7 (Failed). Any other value is rejected with 422.",
             "example": [
               1,
               2,
@@ -3292,7 +3288,7 @@
             ],
             "items": {
               "type": "integer",
-              "description": "Creative status IDs",
+              "description": "Creative status IDs. Valid values: 0 (All), 1 (Pending), 2 (Running), 3 (Paused), 4 (Deleted), 5 (Rejected), 6 (Disabled), 7 (Failed). Any other value is rejected with 422.",
               "format": "int32"
             }
           },
@@ -3719,7 +3715,7 @@
             "maxLength": 255,
             "minLength": 0,
             "type": "string",
-            "description": "Reason for creative rejection, if applicable",
+            "description": "Reason for rejecting the creatives, at most 255 characters. Required when creativeStatusId is 5 (rejected); not saved for other statuses.",
             "example": "rejection"
           }
         }

@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "MCP Insights API Specification",
-    "version": "3.1.0",
+    "version": "4.0.0",
     "description": "MCP Insights API Specification",
     "contact": {
       "name": "IQM Support",
@@ -32,16 +32,6 @@
         "description": "Insights report cost routing: Use this to get the expected charges, estimated cost, or price quote for generating an insights report (ICT, PLD, NLD, VLD, SLS, AQS) for specific campaigns and a date range, before generating it. It returns the cost that would be charged (chargeable cost), chargeable vs. already-charged impressions, the effective insight rate per 1,000 impressions, and whether the account has enough funds. Read-only: it does not create a report or charge anything. For the organization's configured insight fee rate card (rate per report type, not tied to campaigns), use the finance insight fees operation instead.\n\nThis operation covers VLD (Voter Level Data) reports, which are available to political advertisers and are priced for a single campaign. For ICT, PLD or NLD reports use computeInsightsReports; for SLS or AQS reports use their type-specific computation endpoints.\n\nChargeable impressions are the impressions served by the campaign in the date range that have not already been paid for by an earlier VLD report. The chargeable cost is `vldChargeableImps` x `effectiveVldRate` / 1000. Impressions already covered by an earlier report are returned as `vldChargedImps` / `vldChargedCost` and are not billed again.\n\nThe request works in two modes:\n- New report: provide `campaignId`, `vldStartDate` and `vldEndDate`. The campaign must belong to the caller's advertiser and be running, paused or expired, and the date range must fall within the campaign's flight and end a few days before today (report data is delayed).\n- Regeneration of an existing report (for example a failed one): provide `vldId` only. Do not send dates.\n\nWhen `vldReportCreatable` is false, `message` explains why: an identical report already exists (its `vldId`, `vldName` and `vldStatus` are returned), a report for the same campaign with an overlapping date range is still processing, the campaign served no impressions in the range, or funds are insufficient (`fundsAvailable` is false).\n",
         "operationId": "getChargeableImpressionsDataForVLDReports",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -140,6 +130,102 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request cannot be processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid request": {
+                    "description": "Invalid request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Require campaign ID with date range or VLD ID"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid regeneration request": {
+                    "description": "Invalid regeneration request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid request for VLD reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign": {
+                    "description": "Ineligible campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign is ineligible for generation of VLD reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Campaign of another advertiser": {
+                    "description": "Campaign of another advertiser",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Incorrect campaignId provided"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign status": {
+                    "description": "Ineligible campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign Status is ineligible for generation of VLD reports "
+                        }
+                      ]
+                    }
+                  },
+                  "Date range out of bounds": {
+                    "description": "Date range out of bounds",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "VLD Reports must be within defined date range"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -170,16 +256,6 @@
         "description": "This API appropriately calculates the cost for the impressions for the Voter Level Data Reports based on the impressions and the mark up charged on the organisation and then creates the VLD Reports.",
         "operationId": "generateVLDReports",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -277,6 +353,102 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request cannot be processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid request": {
+                    "description": "Invalid request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Require campaign ID with date range or VLD ID"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid regeneration request": {
+                    "description": "Invalid regeneration request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid request for VLD reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign": {
+                    "description": "Ineligible campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign is ineligible for generation of VLD reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Campaign of another advertiser": {
+                    "description": "Campaign of another advertiser",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Incorrect campaignId provided"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign status": {
+                    "description": "Ineligible campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign Status is ineligible for generation of VLD reports "
+                        }
+                      ]
+                    }
+                  },
+                  "Date range out of bounds": {
+                    "description": "Date range out of bounds",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "VLD Reports must be within defined date range"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -312,17 +484,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "101,102"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -404,16 +567,6 @@
         "description": "This API handles the process of sending an email with a VLD (Voter Level Data) report.",
         "operationId": "sendMailForVlDReport",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -526,16 +679,6 @@
         "description": "Downloads the Audience Quality Score (VLD) report.\nOnly reports with a 'ready' status are eligible for download.\nThe API validates the report status, file type, and user permissions before generating a pre-signed download URL.\n",
         "operationId": "getVLDReportDownloadUrl",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -669,7 +812,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "weekly"
           },
           {
             "name": "pageNo",
@@ -679,7 +823,8 @@
             "schema": {
               "type": "integer",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "noOfEntries",
@@ -689,7 +834,8 @@
             "schema": {
               "type": "integer",
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "frequencyIds",
@@ -699,7 +845,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": "2,3"
           },
           {
             "name": "statusIds",
@@ -709,36 +856,34 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 1
           },
           {
             "name": "sortBy",
             "in": "query",
-            "description": "The field by which to sort the templates.",
+            "description": "The field by which to sort the templates. Prefix a field with '-' for descending order; multiple fields can be comma-separated. Allowed fields - templateId, name, ioName, createdOn, startDate, status, campaignCount, reportCount, frequency, nextRunPreviewUtc.",
             "required": false,
             "schema": {
               "type": "string",
               "default": "-templateId"
-            }
+            },
+            "example": "-templateId"
           },
           {
             "name": "category",
             "in": "query",
-            "description": "A string representing the insight type category to filter templates (e.g., 'pld', 'ict', 'nld').",
+            "description": "A string representing the insight type category to filter templates (case-insensitive).",
             "required": true,
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
               "type": "string",
-              "example": "{{bearer_token}}"
+              "enum": [
+                "pld",
+                "ict",
+                "nld"
+              ]
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "pld"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -860,16 +1005,6 @@
         "description": "<pre>\nCreates a report template for the given campaigns and scheduling configuration for a particular insight report type provided.\nIt currently supports PLD, ICT and NLD.\n\nThe request defines:\n- template name\n- associated campaignIds\n- frequency and frequencyDetails (daily / weekly / monthly / custom)\n- template start/end dates\n- aggregation flag\n- recipient emails\n- template status (ACTIVE / INACTIVE)\n- category of reports\n\nWhen the template is ACTIVE, the platform will use the configured schedule to trigger periodic report generation.\n</pre>\n",
         "operationId": "createTemplate",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1236,16 +1371,6 @@
         "operationId": "validateTemplateName",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -1416,7 +1541,9 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "description": "Case-insensitive substring match on report name or report id.",
+            "example": "summer"
           },
           {
             "name": "pageNo",
@@ -1426,7 +1553,9 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "description": "Page number. Default 1.",
+            "example": 1
           },
           {
             "name": "noOfEntries",
@@ -1436,7 +1565,9 @@
               "type": "integer",
               "format": "int32",
               "default": 200
-            }
+            },
+            "description": "Number of records per page. Default 200.",
+            "example": 20
           },
           {
             "name": "sortBy",
@@ -1445,17 +1576,9 @@
             "schema": {
               "type": "string",
               "default": "reportId"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Comma-separated list of fields to sort by; prefix a field with '-' for descending order. Allowed fields - reportId, reportName, statusName, statusId, campaignCount, ioName, ioId, startDate, endDate, reportCreatedOn",
+            "example": "-reportId"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1540,6 +1663,47 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid sortBy value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid sortBy": {
+                    "description": "Invalid sortBy",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid sort by value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1568,16 +1732,6 @@
         "description": "This API appropriately calculates the cost for the impressions for the ScriptLift Studies Reports based on the impressions and the mark up charged on the organisation and then creates the SLS Reports.",
         "operationId": "generateSLSReports",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1741,6 +1895,147 @@
               }
             }
           },
+          "400": {
+            "description": "Request cannot be processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid request": {
+                    "description": "Invalid request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Require campaign ID with date range or SLS ID"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid regeneration request": {
+                    "description": "Invalid regeneration request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid request for SLS reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Report name already used": {
+                    "description": "Report name already used",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "The name 'Q3 lift study' is already used by another report, kindly update the name"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign": {
+                    "description": "Ineligible campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign is ineligible for generation of SLS reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Campaign of another advertiser": {
+                    "description": "Campaign of another advertiser",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Incorrect campaignId provided"
+                        }
+                      ]
+                    }
+                  },
+                  "Campaigns of different IOs": {
+                    "description": "Campaigns of different IOs",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaigns provided are of different IOs"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign status": {
+                    "description": "Ineligible campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign Status is ineligible for generation of SLS reports "
+                        }
+                      ]
+                    }
+                  },
+                  "Date range out of bounds": {
+                    "description": "Date range out of bounds",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "SLS Reports must be within defined date range"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid report name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid report name": {
+                    "description": "Invalid report name",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Please provide name with at least 3 characters and maximum of 100 characters"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1776,17 +2071,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "101,102"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1883,16 +2169,6 @@
         "operationId": "sendMailForSlsReport",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -1957,6 +2233,93 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid report id": {
+                    "description": "Invalid report id",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Please provide valid insights id value."
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid number of recipients": {
+                    "description": "Invalid number of recipients",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "The number of email ids must be between 1 and 15.",
+                          "field": "emailIds"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request cannot be processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Unsupported file type": {
+                    "description": "Unsupported file type",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Unsupported file type provided"
+                        }
+                      ]
+                    }
+                  },
+                  "Report not ready": {
+                    "description": "Report not ready",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "The provided SLS ID: 50 is not in the ready state."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1987,16 +2350,6 @@
         "description": "Downloads the Audience Quality Score (SLS) report.\nOnly reports with a 'ready' status are eligible for download.\nThe API validates the report status, file type, and user permissions before generating a pre-signed download URL.\n",
         "operationId": "getSLSReportDownloadUrl",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2145,16 +2498,6 @@
         "description": "Insights report cost routing: Use this to get the expected charges, estimated cost, or price quote for generating an insights report (ICT, PLD, NLD, VLD, SLS, AQS) for specific campaigns and a date range, before generating it. It returns the cost that would be charged (chargeable cost), chargeable vs. already-charged impressions, the effective insight rate per 1,000 impressions, and whether the account has enough funds. Read-only: it does not create a report or charge anything. For the organization's configured insight fee rate card (rate per report type, not tied to campaigns), use the finance insight fees operation instead.\n\nThis operation covers SLS (Script Lift Study) reports, which are available to healthcare advertisers. For ICT, PLD or NLD reports use computeInsightsReports; for VLD or AQS reports use their type-specific computation endpoints.\n\nChargeable impressions are the impressions served by the selected campaigns in the date range that have not already been paid for by an earlier SLS report. The chargeable cost is `slsChargeableImps` x `effectiveSlsRate` / 1000. Impressions already covered by an earlier report are returned as `slsChargedImps` / `slsChargedCost` and are not billed again.\n\nThe request works in two modes:\n- New report: provide `ioId`, `campaignIds`, `slsStartDate`, `slsEndDate`, `slsName`, `slsLookbackDuration`, `conceptGroupId` and `reportTypes` (plus `competitorConceptGroupIds` when `reportTypes` includes 3, competitive analysis). All campaigns must belong to the caller's advertiser and to the same insertion order, must be running, paused or expired, and the date range must fall within the campaigns' flight and end a few days before today (report data is delayed). `slsName` must not already be used by another SLS report.\n- Regeneration of an existing report (for example a failed one): provide `slsId` only and no other fields.\n\nWhen `slsReportCreatable` is false, `message` explains why: an identical report already exists (its `slsId`, `slsName` and `slsStatus` are returned), a report for overlapping campaigns and dates is still processing, the campaigns served no impressions in the range, or funds are insufficient (`fundsAvailable` is false).\n",
         "operationId": "getChargeableImpressionsDataForSLSReports",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2319,6 +2662,124 @@
               }
             }
           },
+          "400": {
+            "description": "Request cannot be processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid request": {
+                    "description": "Invalid request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Require campaign ID with date range or SLS ID"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid regeneration request": {
+                    "description": "Invalid regeneration request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid request for SLS reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Report name already used": {
+                    "description": "Report name already used",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "The name 'Q3 lift study' is already used by another report, kindly update the name"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign": {
+                    "description": "Ineligible campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign is ineligible for generation of SLS reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Campaign of another advertiser": {
+                    "description": "Campaign of another advertiser",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Incorrect campaignId provided"
+                        }
+                      ]
+                    }
+                  },
+                  "Campaigns of different IOs": {
+                    "description": "Campaigns of different IOs",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaigns provided are of different IOs"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign status": {
+                    "description": "Ineligible campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign Status is ineligible for generation of SLS reports "
+                        }
+                      ]
+                    }
+                  },
+                  "Date range out of bounds": {
+                    "description": "Date range out of bounds",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "SLS Reports must be within defined date range"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -2349,16 +2810,6 @@
         "description": "Sends an insights email with a report attachment. All parameters are sent as multipart/form-data form fields. The file field is optional and only needed for PDF reports with a custom logo.",
         "operationId": "sendInsightsEmail",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2417,7 +2868,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -2469,16 +2920,6 @@
         "description": "This API handles the process of sending an email with an attached insights report.",
         "operationId": "sendMailForReport",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2566,7 +3007,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -2652,16 +3093,6 @@
         "description": "Downloads the Insights report for the ID provided.\nOnly reports with a 'ready' status are eligible for download.\nThe API validates the report status, file type, and user permissions before generating a pre-signed download URL.\n",
         "operationId": "getReportDownloadUrl",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2843,17 +3274,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1234
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2948,7 +3370,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -3006,17 +3428,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3074,7 +3487,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -3126,16 +3539,6 @@
         "description": "Returns a pre-signed download URL for the requested insights report. When uploading a custom logo for PDF reports, send the request as multipart/form-data; otherwise a request with only query parameters is sufficient.",
         "operationId": "downloadInsights",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3196,7 +3599,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -3248,16 +3651,6 @@
         "description": "Insights report cost routing: Use this to get the expected charges, estimated cost, or price quote for generating an insights report (ICT, PLD, NLD, VLD, SLS, AQS) for specific campaigns and a date range, before generating it. It returns the cost that would be charged (chargeable cost), chargeable vs. already-charged impressions, the effective insight rate per 1,000 impressions, and whether the account has enough funds. Read-only: it does not create a report or charge anything. For the organization's configured insight fee rate card (rate per report type, not tied to campaigns), use the finance insight fees operation instead.\n\nThis operation covers ICT (Integrated Care Team), PLD (Practitioner Level Data) and NLD (Nurse Level Data) reports; set `category` to choose the report type. For VLD, SLS or AQS reports use their type-specific computation operations instead.\n\nChargeable impressions are the impressions served by the selected campaigns in the date range that have not already been paid for by an earlier report of the same type. The chargeable cost is `chargeableImps` x `effectiveRate` / 1000. Impressions already covered by an earlier report are returned as `chargedImps` / `chargedCost` and are not billed again.\n\nThe request works in two modes:\n- New report: provide `category`, `campaignIds`, `startDate` and `endDate`. All campaigns must belong to the caller's advertiser and to the same insertion order, must be running, paused or expired, and the date range must fall within the campaigns' flight and end a few days before today (report data is delayed). A per-type maximum number of campaigns applies.\n- Regeneration of an existing report (for example a failed one): provide `reportId` only. Do not send dates. If `category` is also sent it must match the report's type.\n\nThe report type must be enabled for the advertiser. When `reportCreatable` is false, `message` explains why: an identical report already exists (its `id`, `name` and `status` are returned), a report for overlapping campaigns and dates is still processing, the campaigns served no impressions in the range, or funds are insufficient (`fundsAvailable` is false).\n\nTypical flow: call this operation to show the expected charge and confirm `reportCreatable`, then generate the report.\n",
         "operationId": "computeInsightsReports",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3334,10 +3727,10 @@
                           11011
                         ],
                         "reportCreatable": true,
-                        "chargeableImps": 100,
-                        "chargedImps": 25,
-                        "chargeableCost": 345.23,
-                        "chargedCost": 45.21,
+                        "chargeableImps": 100000,
+                        "chargedImps": 25000,
+                        "chargeableCost": 345,
+                        "chargedCost": 86.25,
                         "fundsAvailable": true,
                         "effectiveRate": 3.45,
                         "templateId": 111
@@ -3401,7 +3794,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -3464,16 +3857,6 @@
         "description": "This API creates insights for the given audience id(s).\n",
         "operationId": "createInsightsDetails",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3547,7 +3930,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -3606,7 +3989,9 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "description": "Case-insensitive substring match on report name, report id, campaign id or campaign name.",
+            "example": "summer"
           },
           {
             "name": "pageNo",
@@ -3616,7 +4001,9 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "description": "Page number. Default 1.",
+            "example": 1
           },
           {
             "name": "noOfEntries",
@@ -3626,7 +4013,9 @@
               "type": "integer",
               "format": "int32",
               "default": 200
-            }
+            },
+            "description": "Number of records per page. Default 200.",
+            "example": 20
           },
           {
             "name": "sortBy",
@@ -3635,17 +4024,9 @@
             "schema": {
               "type": "string",
               "default": "reportId"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Comma-separated list of fields to sort by; prefix a field with '-' for descending order. Allowed fields - reportId, reportName, statusName, statusId, campaignName, campaignId, ioName, ioId, endDate, startDate, reportCreatedOn",
+            "example": "-reportId"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3723,6 +4104,47 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid sortBy value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid sortBy": {
+                    "description": "Invalid sortBy",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid sort by value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -3751,16 +4173,6 @@
         "description": "This API appropriately calculates the cost for the impressions for the Audience Quality Score Reports based on the impressions and the mark up charged on the organisation and then creates the AQS Reports.",
         "operationId": "generateAQReports",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3867,6 +4279,136 @@
               }
             }
           },
+          "400": {
+            "description": "Report name is already used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Report name already used": {
+                    "description": "Report name already used",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "The name 'Q3 audience quality' is already used by another report, kindly update the name"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request cannot be processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid request": {
+                    "description": "Invalid request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Require campaign ID with date range or AQ ID"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid regeneration request": {
+                    "description": "Invalid regeneration request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid request for AQ reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid report name": {
+                    "description": "Invalid report name",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Please provide name with at least 3 characters and maximum of 100 characters"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign": {
+                    "description": "Ineligible campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign is ineligible for generation of AQ reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Campaign of another advertiser": {
+                    "description": "Campaign of another advertiser",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Incorrect campaignId provided"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign status": {
+                    "description": "Ineligible campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign Status is ineligible for generation of AQ reports "
+                        }
+                      ]
+                    }
+                  },
+                  "Date range out of bounds": {
+                    "description": "Date range out of bounds",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "AQ Reports must be within defined date range"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -3902,17 +4444,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "101,102"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4009,16 +4542,6 @@
         "operationId": "emailAqsReport",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -4060,6 +4583,70 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid report id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid report id": {
+                    "description": "Invalid report id",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Please provide valid insights id value."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Report is not in ready state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Report not ready": {
+                    "description": "Report not ready",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "The provided AQ ID: 50 is not in the ready state."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -4090,16 +4677,6 @@
         "description": "Downloads the Audience Quality Score (AQS) report.\nOnly reports with a 'ready' status are eligible for download.\nThe API validates the report status, file type, and user permissions before generating a pre-signed download URL.\n",
         "operationId": "getAQSReportDownloadUrl",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -4246,16 +4823,6 @@
         "operationId": "computeReports",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -4372,6 +4939,136 @@
               }
             }
           },
+          "400": {
+            "description": "Report name is already used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Report name already used": {
+                    "description": "Report name already used",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "The name 'Q3 audience quality' is already used by another report, kindly update the name"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request cannot be processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid request": {
+                    "description": "Invalid request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Require campaign ID with date range or AQ ID"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid regeneration request": {
+                    "description": "Invalid regeneration request",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid request for AQ reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid report name": {
+                    "description": "Invalid report name",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Please provide name with at least 3 characters and maximum of 100 characters"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign": {
+                    "description": "Ineligible campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign is ineligible for generation of AQ reports"
+                        }
+                      ]
+                    }
+                  },
+                  "Campaign of another advertiser": {
+                    "description": "Campaign of another advertiser",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Incorrect campaignId provided"
+                        }
+                      ]
+                    }
+                  },
+                  "Ineligible campaign status": {
+                    "description": "Ineligible campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign Status is ineligible for generation of AQ reports "
+                        }
+                      ]
+                    }
+                  },
+                  "Date range out of bounds": {
+                    "description": "Date range out of bounds",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "AQ Reports must be within defined date range"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -4409,17 +5106,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1234
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4474,6 +5162,47 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Template not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid report id": {
+                    "description": "Invalid report id",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Please provide valid insights id value."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -4509,17 +5238,9 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Id of the template to update.",
+            "example": 1234
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4711,16 +5432,6 @@
         "operationId": "getStatusWiseCampaignsForVLDReports",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -4835,7 +5546,9 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "description": "Case-insensitive substring match on report name, report id, campaign id or campaign name.",
+            "example": "summer"
           },
           {
             "name": "pageNo",
@@ -4845,7 +5558,9 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "description": "Page number. Default 1.",
+            "example": 1
           },
           {
             "name": "noOfEntries",
@@ -4855,7 +5570,9 @@
               "type": "integer",
               "format": "int32",
               "default": 200
-            }
+            },
+            "description": "Number of records per page. Default 200.",
+            "example": 20
           },
           {
             "name": "sortBy",
@@ -4864,17 +5581,9 @@
             "schema": {
               "type": "string",
               "default": "reportId"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Comma-separated list of fields to sort by; prefix a field with '-' for descending order. Allowed fields - reportId, reportName, statusName, statusId, campaignName, campaignId, ioName, ioId, endDate, startDate, reportCreatedOn",
+            "example": "-reportId"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4938,6 +5647,47 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid sortBy value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid sortBy": {
+                    "description": "Invalid sortBy",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid sort by value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -4975,7 +5725,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1234
           },
           {
             "name": "searchField",
@@ -4984,7 +5735,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "weekly"
           },
           {
             "name": "pageNo",
@@ -4994,7 +5746,8 @@
             "schema": {
               "type": "integer",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "noOfEntries",
@@ -5004,17 +5757,19 @@
             "schema": {
               "type": "integer",
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "sortBy",
             "in": "query",
-            "description": "The field by which to sort the reports.",
+            "description": "The field by which to sort the reports. Prefix a field with '-' for descending order; multiple fields can be comma-separated. Allowed fields - reportId, name, generatedAt, requestedStartDate, requestedEndDate, statusId, frequencyId.",
             "required": false,
             "schema": {
               "type": "string",
               "default": "reportId"
-            }
+            },
+            "example": "-reportId"
           },
           {
             "name": "statusIds",
@@ -5024,7 +5779,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 3
           },
           {
             "name": "frequencyIds",
@@ -5034,17 +5790,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "2,3"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -5167,16 +5914,6 @@
         "operationId": "getTemplateStatuses",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -5246,16 +5983,6 @@
         "description": "Returns static metadata required for the scheduling, including frequency types, sub-modes and shared reference lists (dayOfWeek, dayOfMonthType).",
         "operationId": "getFrequencyMetadata",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -5532,16 +6259,6 @@
         "operationId": "getReportStatuses",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -5623,16 +6340,6 @@
         "description": "This API returns all Power Segment Insights category types with their names, display names and display orders.",
         "operationId": "getPsiCategoryTypes",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -5722,16 +6429,6 @@
         "operationId": "getInsightsType",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -5797,16 +6494,6 @@
         "description": "This API will provide the values of insights status.\n\nValues of insights status : `Processing`,`Ready`,`Failed` ",
         "operationId": "getInsightsStatus",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -5890,20 +6577,18 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
               "type": "string",
-              "example": "{{bearer_token}}"
-            }
+              "enum": [
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8"
+              ]
+            },
+            "description": "Insights type ID of the report: 3 = VLD, 4 = PLD, 5 = SLS, 6 = AQ, 7 = ICT, 8 = NLD",
+            "example": 4
           },
           {
             "name": "X-IAA-OW-ID",
@@ -5997,6 +6682,24 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -6010,16 +6713,6 @@
         "description": "This API will fetch available AQS report types. Returns a list of report types that can be generated. Only users from Advertiser organizations are authorized to access this API.",
         "operationId": "getAQSReportTypes",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -6100,17 +6793,9 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Name of the SLS report to validate; must be 3 to 100 characters and not already used by another report in the organization.",
+            "example": "SLS Report Q1"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6156,7 +6841,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -6208,16 +6893,6 @@
         "description": "This API will provide a status-wise list of eligible campaignIDs so that they could be used for generation of SLS reports",
         "operationId": "getStatusWiseCampaignsForSLSReports",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -6278,6 +6953,40 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Not an advertiser": {
+                    "description": "Not an advertiser",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Only Advertisers can view eligible campaignId list for SLS reports"
+                        }
+                      ]
+                    }
+                  },
+                  "SLS reports disabled": {
+                    "description": "SLS reports disabled",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Organization is restricted to access the SLS reports"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -6315,7 +7024,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 1234
           },
           {
             "name": "triggerTimeEpoch",
@@ -6324,17 +7034,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1767225600000
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6352,7 +7053,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReportIntervalVO"
+                  "$ref": "#/components/schemas/ReportIntervalResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "startDateEpoch": 1759276800000,
+                    "endDateEpoch": 1759881599000,
+                    "nextRunDateEpoch": 1759968000000
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Report interval cannot be derived for the template",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Start or end date missing": {
+                    "description": "Start or end date missing",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Start and end date required for one time report"
+                        }
+                      ]
+                    }
+                  },
+                  "Template start date missing": {
+                    "description": "Template start date missing",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Template start date cannot be null for template id 12"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -6387,16 +7130,6 @@
         "description": "This API will provide insights count.It gives the data in form of key value pair where `key` represents `type_id` which is the type of insights and `value` represents the count of insights against the type_id. type_id should be as referenced in [get-insights-type](?path=/Insights%20API/getInsightsType) |\n",
         "operationId": "getInsightsTypeWiseCount",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -6463,7 +7196,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "audience"
           },
           {
             "name": "pageSize",
@@ -6474,7 +7208,8 @@
               "type": "integer",
               "format": "int32",
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "pageNo",
@@ -6485,7 +7220,8 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "sortBy",
@@ -6495,17 +7231,8 @@
             "schema": {
               "type": "string",
               "default": "-id"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "-id"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6600,17 +7327,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "PLD"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6767,7 +7485,8 @@
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "example": 1767225600000
           },
           {
             "name": "dateRangeEnd",
@@ -6777,7 +7496,8 @@
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "example": 1769904000000
           },
           {
             "name": "campaignId",
@@ -6786,17 +7506,9 @@
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Id of the campaign to fetch bidding insights for.",
+            "example": 451351
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6981,7 +7693,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "audience"
           },
           {
             "name": "pageSize",
@@ -6992,7 +7705,8 @@
               "type": "integer",
               "format": "int32",
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "pageNo",
@@ -7003,7 +7717,8 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "sortBy",
@@ -7013,17 +7728,8 @@
             "schema": {
               "type": "string",
               "default": "-id"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "-id"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -7128,17 +7834,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "AQS Report Q1"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -7184,7 +7881,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -7236,16 +7933,6 @@
         "description": "This API will provide a status-wise list of eligible campaignIDs so that they could be used for generation of AQS reports",
         "operationId": "getStatusWiseCampaignsForReports",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -7306,6 +7993,24 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -7343,17 +8048,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "101,102"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -7496,17 +8192,8 @@
                 "type": "integer",
                 "format": "int32"
               }
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "101,102"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -7543,7 +8230,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -7650,8 +8337,11 @@
         "properties": {
           "insightsTypeId": {
             "type": "integer",
-            "description": "Unique identifier of the insights type",
-            "format": "int32"
+            "description": "Unique identifier of the insights type. Only 1 (Audiences) is accepted",
+            "format": "int32",
+            "enum": [
+              1
+            ]
           },
           "sourceIds": {
             "type": "array",
@@ -7824,25 +8514,25 @@
             "type": "integer",
             "description": "Impressions billed for the report: impressions served by the campaign in the date range that no earlier VLD report has already paid for.",
             "format": "int64",
-            "example": 1000
+            "example": 10000
           },
           "vldChargedImps": {
             "type": "integer",
             "description": "Impressions in the date range already paid for by an earlier VLD report. These are not billed again.",
             "format": "int64",
-            "example": 950
+            "example": 1000
           },
           "vldChargeableCost": {
             "type": "number",
             "description": "Charge for the report: vldChargeableImps x effectiveVldRate / 1000. This is the amount generating the report charges.",
             "format": "double",
-            "example": 150.75
+            "example": 30
           },
           "vldChargedCost": {
             "type": "number",
-            "description": "Cost already paid for vldChargedImps by earlier VLD reports, shown for reference and not charged again.",
+            "description": "Reference cost for vldChargedImps: vldChargedImps x effectiveVldRate / 1000, calculated at the advertiser's current rate, so it can differ from what the earlier VLD reports charged. Not charged again.",
             "format": "double",
-            "example": 140.5
+            "example": 3
           },
           "fundsAvailable": {
             "type": "boolean",
@@ -7925,7 +8615,13 @@
             "type": "integer",
             "description": "File type ID for the report attachment (1=XLSX, 2=CSV, 3=PDF, 4=ZIP)",
             "format": "int32",
-            "example": 1
+            "example": 1,
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
           },
           "emailIds": {
             "maxItems": 15,
@@ -7979,7 +8675,13 @@
             "type": "integer",
             "description": "File type ID for the report download (1=XLSX, 2=CSV, 3=PDF, 4=ZIP)",
             "format": "int32",
-            "example": 1
+            "example": 1,
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
           },
           "reportId": {
             "type": "integer",
@@ -8452,25 +9154,25 @@
             "type": "integer",
             "description": "Impressions billed for the report: impressions served by the campaigns in the date range that no earlier SLS report has already paid for.",
             "format": "int64",
-            "example": 1000
+            "example": 10000
           },
           "slsChargedImps": {
             "type": "integer",
             "description": "Impressions in the date range already paid for by an earlier SLS report. These are not billed again.",
             "format": "int64",
-            "example": 950
+            "example": 1000
           },
           "slsChargeableCost": {
             "type": "number",
             "description": "Charge for the report: slsChargeableImps x effectiveSlsRate / 1000. This is the amount generating the report charges.",
             "format": "double",
-            "example": 150.75
+            "example": 30
           },
           "slsChargedCost": {
             "type": "number",
-            "description": "Cost already paid for slsChargedImps by earlier SLS reports, shown for reference and not charged again. When the advertiser's insight rate is discounted to zero (the report is free), this holds the undiscounted price, for display as a struck-through price.",
+            "description": "Reference cost for slsChargedImps: slsChargedImps x effectiveSlsRate / 1000, calculated at the advertiser's current rate, so it can differ from what the earlier SLS reports charged. Not charged again. When the advertiser's effective rate is 0 (the report is free), it is instead the report's price at the default rate, for display as a struck-through price: for each campaign, its chargeable impressions (or its charged impressions when it has no chargeable impressions) x default rate / 1000, summed across the campaigns.",
             "format": "double",
-            "example": 140.5
+            "example": 3
           },
           "fundsAvailable": {
             "type": "boolean",
@@ -8843,25 +9545,25 @@
             "type": "integer",
             "description": "Impressions that generating the report will bill: impressions served by the campaigns in the date range that no earlier report of the same type has already paid for.",
             "format": "int64",
-            "example": 100
+            "example": 100000
           },
           "chargedImps": {
             "type": "integer",
             "description": "Impressions in the date range already paid for by an earlier report of the same type. These are not billed again.",
             "format": "int64",
-            "example": 25
+            "example": 25000
           },
           "chargeableCost": {
             "type": "number",
             "description": "Expected charge for the report: chargeableImps x effectiveRate / 1000. This is the amount generating the report will charge.",
             "format": "double",
-            "example": 345.23
+            "example": 345
           },
           "chargedCost": {
             "type": "number",
-            "description": "Cost already paid for chargedImps by earlier reports, shown for reference and not charged again. When the advertiser's insight rate is discounted to zero (the report is free), this holds the undiscounted price, for display as a struck-through price.",
+            "description": "Reference cost for chargedImps: chargedImps x effectiveRate / 1000, calculated at the advertiser's current rate, so it can differ from what the earlier reports charged. Not charged again. When the advertiser's effective rate is 0 (the report is free), it is instead the report's price at the default rate, for display as a struck-through price: for each campaign, its chargeable impressions (or its charged impressions when it has no chargeable impressions) x default rate / 1000, summed across the campaigns.",
             "format": "double",
-            "example": 45.21
+            "example": 86.25
           },
           "fundsAvailable": {
             "type": "boolean",
@@ -9152,13 +9854,13 @@
             "type": "number",
             "description": "Charge for the report: aqsChargeableImps x effectiveAqsRate / 1000. This is the amount generating the report charges.",
             "format": "double",
-            "example": 25.5
+            "example": 450
           },
           "aqsChargedCost": {
             "type": "number",
-            "description": "Cost already paid for aqsChargedImps by earlier AQS reports, shown for reference and not charged again. When the advertiser's insight rate is discounted to zero (the report is free), this holds the undiscounted price, for display as a struck-through price.",
+            "description": "Reference cost for aqsChargedImps: aqsChargedImps x effectiveAqsRate / 1000, calculated at the advertiser's current rate, so it can differ from what the earlier AQS reports charged. Not charged again. When the advertiser's effective rate is 0 (the report is free), it is instead the report's price at the default rate, for display as a struck-through price: for each campaign, its chargeable impressions (or its charged impressions when it has no chargeable impressions) x default rate / 1000, summed across the campaigns.",
             "format": "double",
-            "example": 20
+            "example": 360
           },
           "fundsAvailable": {
             "type": "boolean",
@@ -10906,6 +11608,31 @@
             "$ref": "#/components/schemas/CommonResponseMessage"
           }
         }
+      },
+      "ReportIntervalResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "errorObjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorObject"
+            }
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReportIntervalVO"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Paste the raw token here (no need to prefix with 'Bearer '); it will be attached automatically as the Authorization header on every request made from this Swagger UI.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

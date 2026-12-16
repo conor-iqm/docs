@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "MCP Dashboard API Specification",
-    "version": "3.0.0",
+    "version": "4.0.0",
     "description": "IQM Dashboard API tools for ready-made performance views and operational monitoring. Use this specification for IQM dashboard management, delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. For custom, saved, or scheduled report definitions, use the Reports API instead.",
     "contact": {
       "name": "IQM Support",
@@ -40,7 +40,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -50,16 +51,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "requestBody": {
@@ -267,16 +258,6 @@
         "operationId": "dashboard-report-metrics-timeline",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -464,16 +445,6 @@
         "operationId": "dashboard-report-metrics-comparison",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -575,7 +546,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MetricsComparisonResponse"
+                  "$ref": "#/components/schemas/MetricsComparisonResponseEnvelope"
                 },
                 "examples": {
                   "Successful response with non‑zero metrics": {
@@ -658,6 +629,95 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Missing filters": {
+                    "description": "Missing filters",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "filters object is required"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid campaign status": {
+                    "description": "Invalid campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid campaign status value"
+                        }
+                      ]
+                    }
+                  },
+                  "Missing dimension": {
+                    "description": "Missing dimension",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "dimension is required"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid dimension": {
+                    "description": "Invalid dimension",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid dimension: UNKNOWN"
+                        }
+                      ]
+                    }
+                  },
+                  "Missing time range": {
+                    "description": "Missing time range",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "startTimeEpochMillis and endTimeEpochMillis are required"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid time range": {
+                    "description": "Invalid time range",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "endTimeEpochMillis cannot be before startTimeEpochMillis."
+                        }
+                      ]
+                    }
+                  },
+                  "Range too long": {
+                    "description": "Range too long",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "The duration between startTimeEpochMillis and endTimeEpochMillis cannot exceed 1 year."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -688,16 +748,6 @@
         "description": "Dashboard routing: Use this IQM Dashboard API tool for ready-made IQM performance views and operational monitoring, including delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. Fetches aggregated campaign performance metrics grouped by workspace owner (owId). Only Super IQM users are authorised. When owIds is empty the API auto-populates all customer owIds of the logged-in super user. Supports AGGREGATED, AGGREGATED_LIST, and AGGREGATED_TOTAL request types.\n\nstartTimeEpochMillis, endTimeEpochMillis, and filters are required, and the requested date range must not exceed 365 days, or the API returns a 422 Unprocessable Entity response. requestType is optional and defaults to AGGREGATED when omitted.\n",
         "operationId": "v4-dashboard-get-report-by-workspace",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -817,7 +867,6 @@
                         "totalRecords": 4,
                         "filteredRecords": 4,
                         "recordsTotal": {
-                          "filteredRecordsTotal": 4,
                           "impressions": 105709,
                           "clicks": 99,
                           "mediaSpent": 1534.25,
@@ -916,7 +965,6 @@
                         "totalRecords": 0,
                         "filteredRecords": 0,
                         "recordsTotal": {
-                          "filteredRecordsTotal": 4,
                           "impressions": 105709,
                           "clicks": 99,
                           "mediaSpent": 1534.25,
@@ -1087,16 +1135,6 @@
         "description": "Dashboard routing: Use this IQM Dashboard API tool for ready-made IQM performance views and operational monitoring, including delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. Downloads a workspace-level campaign performance report in the specified file format based on the provided filters.\n\n**When to use this API:**\n- Use this endpoint to export workspace-level campaign performance data for offline analysis or reporting.\n- The API returns a pre-signed URL that is valid for a limited time to download the generated file.\n\n**Supported file formats:**\n- `xlsx` - Microsoft Excel format\n- `csv` - Comma-separated values format\n\n**Pagination:**\n- This endpoint does **not** support pagination parameters. All matching records based on the applied filters are included in the downloaded file.\n- Sorting is supported via the `sort` object with `field` (column name) and `order` (`ASC` or `DESC`).\n\n**Response URL:**\n- On success, the response contains a pre-signed download URL in `data.url`.\n- The URL is a temporary, pre-signed cloud storage link (e.g., AWS S3) that expires after a limited period.\n- The client should initiate the file download promptly after receiving the URL.\n\n**Date range:**\n- `startTimeEpochMillis`, `endTimeEpochMillis`, and `filters` are required.\n- The requested date range must not exceed 365 days, or the API returns a 422 Unprocessable Entity response.\n",
         "operationId": "dashboard-report-by-workspace-download",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1392,16 +1430,6 @@
         "operationId": "v4-dashboard-report-by-io",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -1537,7 +1565,6 @@
                         "totalRecords": 2,
                         "filteredRecords": 2,
                         "recordsTotal": {
-                          "filteredRecordsTotal": 2,
                           "impressions": 248500,
                           "clicks": 7455,
                           "spent": 4312.75,
@@ -1723,7 +1750,6 @@
                         "totalRecords": 0,
                         "filteredRecords": 0,
                         "recordsTotal": {
-                          "filteredRecordsTotal": 26,
                           "impressions": 248500,
                           "clicks": 7455,
                           "spent": 4312.75,
@@ -1917,16 +1943,6 @@
         "description": "Dashboard routing: Use this IQM Dashboard API tool for ready-made IQM performance views and operational monitoring, including delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. This API generates and uploads an IO level performance report file (xlsx/csv) based on the given filters and columns, and returns a pre-signed S3 download URL.\n\nstartTimeEpochMillis, endTimeEpochMillis, and filters are required, and the requested date range must not exceed 365 days, or the API returns a 422 Unprocessable Entity response.\n",
         "operationId": "v4-dashboard-report-by-io-download",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2225,16 +2241,6 @@
         "description": "Dashboard routing: Use this IQM Dashboard API tool for ready-made IQM performance views and operational monitoring, including delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. This API fetches campaign performance aggregated metrics grouped by exchange as per the given filters in the request body. Only Super IQM users are authorised to access exchange-level reports. It supports pagination and sorting on supported columns.\n\nstartTimeEpochMillis, endTimeEpochMillis, and filters are required, and the requested date range must not exceed 365 days, or the API returns a 422 Unprocessable Entity response. requestType is optional and defaults to AGGREGATED when omitted.\n",
         "operationId": "v4-dashboard-get-report-by-exchange",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2536,16 +2542,6 @@
         "operationId": "v4-dashboard-download-report-by-exchange",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -2725,16 +2721,6 @@
         "description": "Dashboard routing: Use this IQM Dashboard API tool for ready-made IQM performance views and operational monitoring, including delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. Fetches aggregated campaign performance metrics grouped by advertiser owId. Accessible by workspace owners and Super IQM users. Last-level advertisers (who have no sub-customers) receive a 403 Forbidden response. When owIds is empty the API auto-populates all child (advertiser-level) owIds of the logged-in user. Workspace-level owIds supplied in the request are silently dropped — only advertiser (leaf) owIds are used for aggregation. Supports AGGREGATED, AGGREGATED_LIST, and AGGREGATED_TOTAL request types.\n\nstartTimeEpochMillis, endTimeEpochMillis, and filters are required, and the requested date range must not exceed 365 days, or the API returns a 422 Unprocessable Entity response. requestType is optional and defaults to AGGREGATED when omitted.\n",
         "operationId": "v4-dashboard-get-report-by-customer",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3131,16 +3117,6 @@
         "operationId": "dashboard-report-by-customer-download",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -3420,16 +3396,6 @@
         "description": "Dashboard routing: Use this IQM Dashboard API tool for ready-made IQM performance views and operational monitoring, including delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. This API fetches campaign performance aggregated metrics for each campaign as per the given filters in the request body. It supports pagination and sorting on supported columns.\n\nstartTimeEpochMillis, endTimeEpochMillis, and filters are required, and the requested date range must not exceed 365 days, or the API returns a 422 Unprocessable Entity response. requestType is optional and defaults to AGGREGATED when omitted.\n",
         "operationId": "dashboard-report-by-campaign-v2",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -4392,16 +4358,6 @@
         "operationId": "dashboard-report-by-campaign-download",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -4816,16 +4772,6 @@
         "operationId": "report-open-exchange-inventories-deviation-slabs",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -5023,16 +4969,6 @@
         "operationId": "dashboard-metric-details",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -5165,16 +5101,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "requestBody": {
@@ -5338,7 +5264,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -5348,16 +5275,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "responses": {
@@ -5447,19 +5364,9 @@
           "MCP"
         ],
         "summary": "Run campaign pulse severity check now",
-        "description": "Dashboard routing: Use this IQM Dashboard API tool for ready-made IQM performance views and operational monitoring, including delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. Starts campaign pulse severity diagnostics for the given campaign IDs in the background (asynchronous AWS Lambda), after validating campaign ownership and status. The response doesn't include the results. When the run finishes, read each campaign's latest results with getAiInsightsDetails (campaignId), or severity counts for several campaigns with getAiInsightsSeverityDetails (campaignIds). To run one campaign and get its results in the same call, use dashboard-campaign-pulse-run-single.",
+        "description": "Dashboard routing: Use this IQM Dashboard API tool for ready-made IQM performance views and operational monitoring, including delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. Starts campaign pulse severity diagnostics for the given campaign IDs in the background (asynchronous AWS Lambda). The campaigns are first resolved against the workspace's campaigns (and the IO's, when ioId is sent); campaign status is not checked. If no campaigns resolve, the request is rejected with 422 \"No valid campaign IDs resolved\" and nothing runs. The response doesn't include the results. When the run finishes, read each campaign's latest results with getAiInsightsDetails (campaignId), or severity counts for several campaigns with getAiInsightsSeverityDetails (campaignIds). To run one campaign and get its results in the same call, use dashboard-campaign-pulse-run-single.",
         "operationId": "run-campaign-pulse-severity-check",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -5548,29 +5455,19 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity - Invalid request (e.g., empty campaignIds, invalid campaign status).",
+            "description": "Unprocessable Entity - none of the requested campaigns belong to the workspace (or to the IO, when ioId is sent).",
             "content": {
               "application/json": {
                 "examples": {
-                  "Empty campaign IDs error": {
-                    "description": "Empty campaign IDs error",
+                  "No valid campaign IDs": {
+                    "description": "No valid campaign IDs",
                     "value": {
                       "success": false,
-                      "error": "campaignIds is required and cannot be empty"
-                    }
-                  },
-                  "Non-running campaigns error": {
-                    "description": "Non-running campaigns error",
-                    "value": {
-                      "success": false,
-                      "error": "CampaignIds are not in running status - [334740, 334741]"
-                    }
-                  },
-                  "Invalid campaign IDs error": {
-                    "description": "Invalid campaign IDs error",
-                    "value": {
-                      "success": false,
-                      "error": "CampaignIds are not valid"
+                      "errorObjects": [
+                        {
+                          "error": "No valid campaign IDs resolved"
+                        }
+                      ]
                     }
                   }
                 }
@@ -5607,16 +5504,6 @@
         "description": "Dashboard routing: Use this IQM Dashboard API tool for ready-made IQM performance views and operational monitoring, including delivery, pacing, spend, impressions, clicks, CTR, trends, comparisons, diagnostics, and exports. Returns the static campaign pulse category metadata list with display name and order.",
         "operationId": "dashboard-ai-insights-categories",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -5716,17 +5603,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 276417
           },
           {
             "name": "X-IAA-OW-ID",
@@ -5793,6 +5671,62 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid campaign": {
+                    "description": "Invalid campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Missing or invalid campaign ID"
+                        }
+                      ]
+                    }
+                  },
+                  "Unauthorized campaign": {
+                    "description": "Unauthorized campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Unauthorized access to campaign data"
+                        }
+                      ]
+                    }
+                  },
+                  "AI goal not set": {
+                    "description": "AI goal not set",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "AI Goal not set for the campaign"
+                        }
+                      ]
+                    }
+                  },
+                  "Unsupported campaign status": {
+                    "description": "Unsupported campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign status not supported for AI optimization report"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -5831,17 +5765,19 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 276417
           },
           {
             "name": "dayEpoch",
             "in": "query",
-            "description": "The day to fetch activities for, as epoch time in seconds",
+            "description": "Epoch time in seconds; activities of the calendar day (in the campaign time zone) containing it are fetched",
             "required": true,
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "example": 1751001600
           },
           {
             "name": "searchField",
@@ -5850,39 +5786,32 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "budget"
           },
           {
             "name": "pageNo",
             "in": "query",
-            "description": "Page number for pagination. Default 1.",
+            "description": "Page number for pagination (default 1)",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "noOfEntries",
             "in": "query",
-            "description": "Number of entries per page. Default 50.",
+            "description": "Number of entries per page (default 50)",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 50
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 50
           },
           {
             "name": "X-IAA-OW-ID",
@@ -5956,6 +5885,62 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid campaign": {
+                    "description": "Invalid campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Missing or invalid campaign ID"
+                        }
+                      ]
+                    }
+                  },
+                  "Unauthorized campaign": {
+                    "description": "Unauthorized campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Unauthorized access to campaign data"
+                        }
+                      ]
+                    }
+                  },
+                  "AI goal not set": {
+                    "description": "AI goal not set",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "AI Goal not set for the campaign"
+                        }
+                      ]
+                    }
+                  },
+                  "Unsupported campaign status": {
+                    "description": "Unsupported campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign status not supported for AI optimization report"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -5994,17 +5979,19 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 276417
           },
           {
             "name": "dayEpoch",
             "in": "query",
-            "description": "The day to fetch activities for, as epoch time in seconds",
+            "description": "Epoch time in seconds; activities of the calendar day (in the campaign time zone) containing it are fetched",
             "required": true,
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "example": 1751001600
           },
           {
             "name": "searchField",
@@ -6013,27 +6000,21 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "budget"
           },
           {
             "name": "fileType",
             "in": "query",
-            "description": "File type for download - currently supported file type is 'csv'. Default csv.",
+            "description": "File type for download. Only 'csv' is supported (case-insensitive), and it is the default when omitted.",
             "required": false,
             "schema": {
               "type": "string",
-              "default": "csv"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
+              "enum": [
+                "csv"
+              ]
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "csv"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6082,6 +6063,73 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid campaign": {
+                    "description": "Invalid campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Missing or invalid campaign ID"
+                        }
+                      ]
+                    }
+                  },
+                  "Unauthorized campaign": {
+                    "description": "Unauthorized campaign",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Unauthorized access to campaign data"
+                        }
+                      ]
+                    }
+                  },
+                  "AI goal not set": {
+                    "description": "AI goal not set",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "AI Goal not set for the campaign"
+                        }
+                      ]
+                    }
+                  },
+                  "Unsupported campaign status": {
+                    "description": "Unsupported campaign status",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Campaign status not supported for AI optimization report"
+                        }
+                      ]
+                    }
+                  },
+                  "Unsupported file type": {
+                    "description": "Unsupported file type",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Unsupported file type for download. Only CSV is supported."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -6120,16 +6168,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "responses": {
@@ -6376,17 +6414,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 276417
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6494,17 +6523,8 @@
                 "type": "integer",
                 "format": "int32"
               }
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "276417,276418"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6600,17 +6620,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 276417
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6789,7 +6800,14 @@
           "dimension": {
             "type": "string",
             "description": "Aggregation dimension controlling which entity IDs the query groups by",
-            "example": "CAMPAIGN"
+            "example": "CAMPAIGN",
+            "enum": [
+              "CAMPAIGN",
+              "IO",
+              "CUSTOMER",
+              "WORKSPACE",
+              "EXCHANGE"
+            ]
           },
           "timezoneId": {
             "type": "integer",
@@ -6919,14 +6937,14 @@
           },
           "campaignStatusList": {
             "type": "array",
-            "description": "Campaign status values to filter by",
+            "description": "Campaign status values to filter by. Allowed values: running, paused, pending, expired, deleted, draft, rejected.",
             "example": [
               "pending",
               "running"
             ],
             "items": {
               "type": "string",
-              "description": "Campaign status values to filter by",
+              "description": "Campaign status values to filter by. Allowed values: running, paused, pending, expired, deleted, draft, rejected.",
               "example": "[\"pending\",\"running\"]"
             }
           }
@@ -7141,7 +7159,14 @@
           "dimension": {
             "type": "string",
             "description": "Aggregation dimension: CAMPAIGN, IO, CUSTOMER, WORKSPACE, EXCHANGE",
-            "example": "CAMPAIGN"
+            "example": "CAMPAIGN",
+            "enum": [
+              "CAMPAIGN",
+              "IO",
+              "CUSTOMER",
+              "WORKSPACE",
+              "EXCHANGE"
+            ]
           }
         },
         "description": "Request body for the metrics comparison API, comparing a current period against the immediately preceding period of the same duration."
@@ -7246,8 +7271,12 @@
           },
           "order": {
             "type": "string",
-            "description": "Sort order",
-            "example": "DESC"
+            "description": "Sort order (case-insensitive)",
+            "example": "DESC",
+            "enum": [
+              "ASC",
+              "DESC"
+            ]
           }
         },
         "description": "Sorting parameters for a report request"
@@ -7785,8 +7814,12 @@
           },
           "fileType": {
             "type": "string",
-            "description": "Output file type",
-            "example": "csv"
+            "description": "Output file type (lowercase). Any other value is rejected with 422",
+            "example": "csv",
+            "enum": [
+              "csv",
+              "xlsx"
+            ]
           },
           "fileName": {
             "type": "string",
@@ -11102,6 +11135,24 @@
           }
         },
         "description": "Campaign Pulse Severity List Response Wrapper"
+      },
+      "MetricsComparisonResponseEnvelope": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "errorObjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorObject"
+            }
+          },
+          "data": {
+            "$ref": "#/components/schemas/MetricsComparisonResponse"
+          }
+        },
+        "description": "Metrics comparison response wrapper"
       }
     }
   }

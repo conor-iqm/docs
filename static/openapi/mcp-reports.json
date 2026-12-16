@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "MCP Reports API Specification",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "description": "IQM Reports API for custom, ad-hoc, saved, and scheduled report construction and delivery. Use these tools to select dimensions, metrics, columns, filters, templates, reporting periods, and email schedules.",
     "contact": {
       "name": "IQM Support",
@@ -29,7 +29,7 @@
           "MCP"
         ],
         "summary": "Get List of Reports",
-        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods. This API fetches list of reports as per the given filters",
+        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nThis API fetches list of reports as per the given filters",
         "operationId": "getReportList",
         "parameters": [
           {
@@ -40,7 +40,8 @@
             "schema": {
               "type": "string",
               "default": "all"
-            }
+            },
+            "example": "101,102"
           },
           {
             "name": "sortBy",
@@ -50,7 +51,8 @@
             "schema": {
               "type": "string",
               "default": "-modifyDate"
-            }
+            },
+            "example": "-modifyDate"
           },
           {
             "name": "searchField",
@@ -60,7 +62,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "monthly report"
           },
           {
             "name": "limit",
@@ -71,7 +74,8 @@
               "type": "integer",
               "format": "int32",
               "default": 20
-            }
+            },
+            "example": 20
           },
           {
             "name": "pageNo",
@@ -82,17 +86,8 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
@@ -122,8 +117,8 @@
                           {
                             "id": 1,
                             "reportName": "Campaign by Gender by Device type",
-                            "startDate": 1650177200,
-                            "endDate": 1666938296,
+                            "startDate": 1650177200000,
+                            "endDate": 1666938296000,
                             "dimensions": "[{\"filter\":\"campaign\",\"value\":[123,234,345,456]},{\"filter\":\"gender\",\"value\":[10200002]},{\"filter\":\"device_type\",\"value\":[20300001,20300003]}]",
                             "customerIds": null,
                             "customerDetails": null,
@@ -143,8 +138,8 @@
                           {
                             "id": 2,
                             "reportName": "Campaigns by Zip Codes with filters",
-                            "startDate": 1660521600,
-                            "endDate": 1668470399,
+                            "startDate": 1660521600000,
+                            "endDate": 1668470399000,
                             "dimensions": "[{\"filter\": \"campaign\"}, {\"value\": [123, 234, 345, 456], \"filter\": \"zip5\"}]",
                             "customerIds": null,
                             "customerDetails": null,
@@ -154,8 +149,8 @@
                           {
                             "id": 3,
                             "reportName": "Creatives by Income Ranges and Operating System with filters",
-                            "startDate": 1660521600,
-                            "endDate": 1668470399,
+                            "startDate": 1660521600000,
+                            "endDate": 1668470399000,
                             "timezoneId": 11,
                             "dimensions": "[{\"filter\": \"creative\"}, {\"value\": [10300002, 10300003], \"filter\": \"income_group\"}, {\"value\": [20200001, 20200002, 20200003], \"filter\": \"os\"}]",
                             "customerIds": [
@@ -246,19 +241,9 @@
           "MCP"
         ],
         "summary": "Get List of Reports",
-        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods. This API fetches list of reports as per the given filters\n",
+        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nThis API fetches list of reports as per the given filters\n",
         "operationId": "fetchReportList",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -309,8 +294,8 @@
                           {
                             "id": 1,
                             "reportName": "Campaign by Gender by Device type",
-                            "startDate": 1650177200,
-                            "endDate": 1666938296,
+                            "startDate": 1650177200000,
+                            "endDate": 1666938296000,
                             "dimensions": "[{\"filter\":\"campaign\",\"value\":[123,234,345,456]},{\"filter\":\"gender\",\"value\":[10200002]},{\"filter\":\"device_type\",\"value\":[20300001,20300003]}]",
                             "customerIds": null,
                             "customerDetails": null,
@@ -330,8 +315,8 @@
                           {
                             "id": 2,
                             "reportName": "Campaigns by Zip Codes with filters",
-                            "startDate": 1660521600,
-                            "endDate": 1668470399,
+                            "startDate": 1660521600000,
+                            "endDate": 1668470399000,
                             "dimensions": "[{\"filter\": \"campaign\"}, {\"value\": [123, 234, 345, 456], \"filter\": \"zip5\"}]",
                             "customerIds": null,
                             "customerDetails": null,
@@ -341,8 +326,8 @@
                           {
                             "id": 3,
                             "reportName": "Creatives by Income Ranges and Operating System with filters",
-                            "startDate": 1660521600,
-                            "endDate": 1668470399,
+                            "startDate": 1660521600000,
+                            "endDate": 1668470399000,
                             "timezoneId": 11,
                             "dimensions": "[{\"filter\": \"creative\"}, {\"value\": [10300002, 10300003], \"filter\": \"income_group\"}, {\"value\": [20200001, 20200002, 20200003], \"filter\": \"os\"}]",
                             "customerIds": [
@@ -439,19 +424,13 @@
                     "endDate": 1675766802000,
                     "dimensions": "[{\"filter\":\"campaign\"},{\"filter\":\"gender\",\"value\":[10200002]},{\"filter\":\"deviceType\",\"value\":[20300001,20300003]}]",
                     "columns": [
-                      "campaignId",
-                      "campaignName",
-                      "deviceType",
                       "completeCount",
-                      "gender",
-                      "startTime",
-                      "endTime",
                       "maxBid",
-                      "budgetDay",
+                      "dailyBudget",
                       "VCR",
                       "eCPC",
                       "totalECPC",
-                      "budgetTotal",
+                      "totalBudget",
                       "impressions",
                       "clicks",
                       "winRate",
@@ -992,17 +971,6 @@
         },
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id",
@@ -1021,7 +989,7 @@
           "MCP"
         ],
         "summary": "Save report scheduling event.",
-        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods. This API saves the report scheduling event.",
+        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nThis API saves the report scheduling event.",
         "operationId": "saveReportScheduleEvent",
         "requestBody": {
           "content": {
@@ -1238,17 +1206,6 @@
         },
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id",
@@ -1270,16 +1227,6 @@
         "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nCopy (duplicate) an existing saved report (`id`, required) into a new saved report, optionally renamed, and return a message containing the new report ID; the report is not executed. To define a report from scratch, see saveReport.\n\nEverything except the name is copied from the original: dimensions, columns, dates, customers, timezone, `requestType` and `reportAggregated`. The new report is named `reportName` if sent (up to 255 characters), otherwise \"Copy of <original name>\". Email schedules are not copied. All other request fields are ignored; to change the copy, edit it afterwards (updateReport).\n\nThe original report must belong to the caller's organization, and for workspace users all of its customers must be assigned to the user.\n",
         "operationId": "duplicateReport",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1427,19 +1374,13 @@
                     "endDate": 1675766802000,
                     "dimensions": "[{\"filter\":\"campaign\"},{\"filter\":\"gender\",\"value\":[10200002]},{\"filter\":\"deviceType\",\"value\":[20300001,20300003]}]",
                     "columns": [
-                      "campaignId",
-                      "campaignName",
-                      "deviceType",
                       "completeCount",
-                      "gender",
-                      "startTime",
-                      "endTime",
                       "maxBid",
-                      "budgetDay",
+                      "dailyBudget",
                       "VCR",
                       "eCPC",
                       "totalECPC",
-                      "budgetTotal",
+                      "totalBudget",
                       "impressions",
                       "clicks",
                       "winRate"
@@ -1583,17 +1524,6 @@
         },
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id",
@@ -1615,16 +1545,6 @@
         "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nSave (create) a new custom report definition and return its ID in `data`; the report is not executed. To copy or edit an existing report, see duplicateReport or updateReport. Afterwards, pass that `id` to executeReportData or downloadReport.\n\nRequired: `reportName` (up to 255 characters), `dimensions`, `columns`, `startDate` and `endDate` (epoch milliseconds; end after start; at most 365 days apart), `timezoneId`, `requestType` and `reportAggregated`. Dimension and column keys must exactly match keys from getDimensionAndMetricDetails for the caller's organization type.\n\nCustomers: for workspace users, `customerIds` must be customers assigned to the user; omit it to include all assigned customers. For advertiser users `customerIds` is ignored.\n\n`reportSchedulingEventDetails` is validated if sent but is not saved: no schedule or email is created. To schedule emails, create the report first and then save an email schedule (saveReportScheduleEvent) with the new report ID. `timezoneName` is not stored; the saved report's timezone comes from `timezoneId`.\n",
         "operationId": "saveReport",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1654,16 +1574,10 @@
                     "endDate": 1666938296000,
                     "dimensions": "[{\"filter\":\"campaign\",\"value\":[123,234,345,456]},{\"filter\":\"gender\",\"value\":[10200002]},{\"filter\":\"deviceType\",\"value\":[20300001,20300003]}]",
                     "columns": [
-                      "gender",
-                      "deviceType",
-                      "campaignId",
-                      "campaignName",
-                      "startTime",
-                      "endTime",
                       "maxBid",
                       "minBid",
-                      "budgetDay",
-                      "budgetTotal",
+                      "dailyBudget",
+                      "totalBudget",
                       "impressions",
                       "clicks"
                     ],
@@ -1681,16 +1595,10 @@
                     "endDate": 1666938296000,
                     "dimensions": "[{\"filter\":\"campaign\",\"value\":[287846,287610,278417,270798]},{\"filter\":\"gender\",\"value\":[10200002]},{\"filter\":\"deviceType\",\"value\":[20300001,20300003]}]",
                     "columns": [
-                      "gender",
-                      "deviceType",
-                      "campaignId",
-                      "campaignName",
-                      "startTime",
-                      "endTime",
                       "maxBid",
                       "minBid",
-                      "budgetDay",
-                      "budgetTotal",
+                      "dailyBudget",
+                      "totalBudget",
                       "impressions",
                       "clicks"
                     ],
@@ -1777,7 +1685,7 @@
           "MCP"
         ],
         "summary": "Get Report By ID",
-        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods. This API fetches report data by report ID",
+        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nThis API fetches report data by report ID",
         "operationId": "getReport",
         "parameters": [
           {
@@ -1788,17 +1696,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1234
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1930,7 +1829,7 @@
           "MCP"
         ],
         "summary": "Delete Report and Scheduling Data By ID",
-        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods. This API deletes report and it's scheduling data",
+        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nThis API deletes report and it's scheduling data",
         "operationId": "deleteReport",
         "parameters": [
           {
@@ -1941,17 +1840,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1234
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2049,7 +1939,7 @@
           "MCP"
         ],
         "summary": "Update (edit) fields of a saved custom report",
-        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nEdit (update) fields of an existing saved report: a partial update of the report identified by the `reportId` path parameter; the report is not executed. To make a new report, see saveReport or duplicateReport.\n\nOnly fields sent with a meaningful value change: non-blank `reportName` (up to 255 characters) and `dimensions`, non-empty `columns` and `customerIds`, positive `startDate`, `endDate`, `timezoneId` and `requestType` (1-4), and `reportAggregated` (\"0\" or \"1\"). Omitted fields keep their saved values. An empty `dimensions` string or empty `columns` list is rejected.\n\nDates follow the same rules as saveReport (epoch milliseconds; end after start; at most 365 days apart). If only one date is sent, it is checked against the saved value of the other. Unlike saveReport, this operation does not check dimension and column keys against the allowed list, so use the exact keys from getDimensionAndMetricDetails.\n\nCustomers: workspace users may send `customerIds` (customers assigned to them), or `[]` to use all assigned customers. Advertiser users must not send `customerIds`. Changing `timezoneId` also updates the timezone of the report's email schedule, if it has one. `reportSchedulingEventDetails` is ignored; manage schedules with the report email schedule operations. The report must belong to the caller's organization.\n",
+        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nEdit (update) fields of an existing saved report: a partial update of the report identified by the `reportId` path parameter; the report is not executed. To make a new report, see saveReport or duplicateReport.\n\nOnly fields sent with a meaningful value change: non-blank `reportName` (up to 255 characters) and `dimensions`, non-empty `columns`, `customerIds` (see Customers below), positive `startDate`, `endDate`, `timezoneId` and `requestType` (1-4), and `reportAggregated` (\"0\" or \"1\"). Omitted fields keep their saved values. An empty `dimensions` string or empty `columns` list is rejected.\n\nDates follow the same rules as saveReport (epoch milliseconds; end after start; at most 365 days apart). If only one date is sent, it is checked against the saved value of the other. As with saveReport, supplied `dimensions` and `columns` are checked against the keys allowed for the caller's organization type (422 otherwise), so use the exact keys from getDimensionAndMetricDetails.\n\nCustomers: workspace users may send `customerIds` (customers assigned to them) to replace the saved list, or an explicit empty list `[]` to select all customers currently assigned to them, which is saved as the report's customer list. Omitting `customerIds` keeps the saved list. Advertiser users must not send `customerIds`. Changing `timezoneId` also updates the timezone of the report's email schedule, if it has one. `reportSchedulingEventDetails` is ignored; manage schedules with the report email schedule operations. The report must belong to the caller's organization.\n",
         "operationId": "updateReport",
         "parameters": [
           {
@@ -2059,17 +1949,9 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Id of the report to edit.",
+            "example": 1234
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2097,10 +1979,9 @@
                     "timezoneName": "US/Eastern",
                     "dimensions": "[{\"filter\": \"campaign\"}, {\"filter\": \"creative\"}]",
                     "columns": [
-                      "campaignId",
-                      "campaignName",
-                      "startTime",
-                      "endTime"
+                      "impressions",
+                      "clicks",
+                      "CTR"
                     ],
                     "customerIds": [
                       12345
@@ -2179,7 +2060,7 @@
           "MCP"
         ],
         "summary": "Remove report scheduling event",
-        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods. This API removes the report scheduling event.",
+        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nThis API removes the report scheduling event.",
         "operationId": "deleteReportScheduleEvent",
         "parameters": [
           {
@@ -2189,18 +2070,9 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
+            },
+            "description": "Id of the report whose email schedule is removed.",
+            "example": 1234
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2293,7 +2165,7 @@
           "MCP"
         ],
         "summary": "Update report scheduling event",
-        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods. This API update the report scheduling event. Whichever field is to be updated, that can be sent in the request body.",
+        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nThis API update the report scheduling event. Whichever field is to be updated, that can be sent in the request body.",
         "operationId": "updateReportScheduleEvent",
         "parameters": [
           {
@@ -2303,18 +2175,9 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
+            },
+            "description": "Id of the report whose email schedule is updated.",
+            "example": 1234
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2489,19 +2352,9 @@
           "MCP"
         ],
         "summary": "Get Dimension & Metrics Details",
-        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods. This API offers Dimension and Metrics information grouped by Category in predetermined order. Current group names (e.g. \"Budget\", \"Performance\", \"Spending\", \"Cost\", \"Video\", \"Conversion\" for metrics; \"Insertion Order Specifics\", \"Campaign Specifics\", \"Creative Specifics\", \"Demographics\", \"Technologies\", \"Deliveries\", \"Locations\", \"Audience Specifics\" for dimensions) are not a fixed enum -- read them from this response rather than hardcoding a list. Individual metrics can be conditionally present or absent depending on the requesting organization's configuration (e.g. \"VLD Insights Cost\" only appears for political advertisers with VLD enabled or with VLD generated before; \"Organization Bid Shading Savings\" only appears when bid-shading is enabled) -- a metric's absence for a given org is expected, config-dependent behavior, not a spec gap. Each dimension's `isFilterSupported` indicates whether it can be restricted to specific values via `dimensions[].value` on executeReportData, not just grouped by.",
+        "description": "Report-builder routing: Use this IQM Reports API tool to create, configure, save, execute, schedule, email, list, or manage a custom report. Use it for report dimensions, metrics, columns, filters, templates, and reporting periods.\n\nThis API offers Dimension and Metrics information grouped by Category in predetermined order. Current group names (e.g. \"Budget\", \"Performance\", \"Spending\", \"Cost\", \"Video\", \"Conversion\" for metrics; \"Insertion Order Specifics\", \"Campaign Specifics\", \"Creative Specifics\", \"Demographics\", \"Technologies\", \"Deliveries\", \"Locations\", \"Audience Specifics\" for dimensions) are not a fixed enum -- read them from this response rather than hardcoding a list. Individual metrics can be conditionally present or absent depending on the requesting organization's configuration (e.g. \"VLD Insights Cost\" only appears for political advertisers with VLD enabled or with VLD generated before; \"Organization Bid Shading Savings\" only appears when bid-shading is enabled) -- a metric's absence for a given org is expected, config-dependent behavior, not a spec gap. Each dimension's `isFilterSupported` indicates whether it can be restricted to specific values via `dimensions[].value` on executeReportData, not just grouped by.",
         "operationId": "getDimensionAndMetricDetails",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3409,8 +3262,8 @@
           },
           "date": {
             "type": "string",
-            "description": "Date value",
-            "example": "2022-01-30"
+            "description": "Date value (MM/DD/YYYY)",
+            "example": "01/30/2022"
           },
           "deviceTypeId": {
             "type": "integer",
