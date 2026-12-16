@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "OpenAPI definition",
-    "version": "4.1.0",
+    "version": "5.0.0",
     "description": "MCP Inventory API Specification",
     "contact": {
       "name": "IQM Support",
@@ -32,16 +32,6 @@
         "description": "This API provides paginated list of PMP deals based on requested filters along with total filtered count.\n",
         "operationId": "getPMPDealList",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -194,16 +184,6 @@
         "description": "This API can be used by advertiser, workspace or super to create pmp deals as well as assignation of deal to customers along with deal creation.\n",
         "operationId": "addPMPDeal",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -396,16 +376,6 @@
         "operationId": "addPGDeal",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -429,7 +399,7 @@
                     "dealName": "Test deal YT31",
                     "exchangeId": 11,
                     "statusId": 2,
-                    "paymentTypeId": 1,
+                    "paymentTypeId": 2,
                     "description": "Test Deal"
                   }
                 },
@@ -440,7 +410,7 @@
                     "dealName": "Test deal YT31",
                     "exchangeId": 11,
                     "statusId": 2,
-                    "paymentTypeId": 1,
+                    "paymentTypeId": 2,
                     "description": "Test Deal",
                     "owId": 12345
                   }
@@ -600,20 +570,61 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "No inventories match the filter": {
+                    "description": "No inventories match the filter",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "No inventories found matching the filtered criteria. Inventories can't be unblock."
+                        }
+                      ]
+                    }
+                  },
+                  "Unblock failed for some inventories": {
+                    "description": "Unblock failed for some inventories",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Inventories removal from group failed for following inventories - Normal Inventories : [4781473]"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -644,7 +655,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "sports,news"
           },
           {
             "name": "searchField",
@@ -654,7 +666,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "countries",
@@ -664,7 +677,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "categories",
@@ -674,7 +688,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "IAB1,IAB14"
           },
           {
             "name": "inventoryTypes",
@@ -684,17 +699,19 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeSizes",
             "in": "query",
-            "description": "Filter to fetch inventory list based on creative size",
+            "description": "Filter to fetch inventory list based on creative size. Comma-separated creative size IDs; only numeric values are accepted, any non-numeric value (for example 574x323) is rejected with 422",
             "required": false,
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeTypes",
@@ -704,7 +721,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeDurations",
@@ -714,7 +732,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "trafficTypes",
@@ -724,7 +743,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "deviceTypes",
@@ -734,7 +754,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "exchanges",
@@ -744,7 +765,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "videoPlayerSizes",
@@ -754,7 +776,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,3"
           },
           {
             "name": "ctvOnly",
@@ -764,7 +787,8 @@
             "schema": {
               "type": "boolean",
               "default": false
-            }
+            },
+            "example": true
           },
           {
             "name": "isCsvSearch",
@@ -772,25 +796,28 @@
             "required": true,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "When true, the inventory list is generated from the domains and bundles in the uploaded multipartFile and the other filters are ignored. keywords cannot be combined with isCsvSearch=true (rejected with 422). When false, the filter parameters are used",
+            "example": false
           },
           {
             "name": "fileType",
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            },
+            "description": "Output file format. Allowed values (lower case, case-sensitive): csv, xlsx. Any other value is rejected with 422.",
+            "example": "csv"
           },
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "name": "multipartFile",
+            "in": "query",
+            "description": "CSV file containing domains and bundles columns. Required when isCsvSearch is true; ignored otherwise"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -832,6 +859,84 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid fileType": {
+                    "description": "Invalid fileType",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid file type provided"
+                        }
+                      ]
+                    }
+                  },
+                  "Not a CSV file": {
+                    "description": "Not a CSV file",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Only CSV is currently supported to search inventories."
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid CSV format": {
+                    "description": "Invalid CSV format",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Provided CSV file is not valid as per allowed format."
+                        }
+                      ]
+                    }
+                  },
+                  "Too many rows": {
+                    "description": "Too many rows",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Maximum allowed CSV rows are 4000."
+                        }
+                      ]
+                    }
+                  },
+                  "Non-numeric creativeSizes": {
+                    "description": "Non-numeric creativeSizes",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "For input string: \"574x323\""
+                        }
+                      ]
+                    }
+                  },
+                  "Keywords with CSV search": {
+                    "description": "Keywords with CSV search",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Only one of keyword search or CSV search is supported, not both."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -859,7 +964,7 @@
           "MCP"
         ],
         "summary": "Download CTV app list as a CSV or XLSX file",
-        "description": "CTV inventory routing: Use this IQM Inventory API tool for CTV (Connected TV) streaming apps and channels, such as Roku, Samsung TV, Fire TV, or Apple TV apps. Each CTV app is identified by a bunchId.\n\nDownload (export) the CTV apps that match the filters as a CSV or XLSX file.\n\nReturns a temporary download URL in `data`. The URL expires about 60 seconds after it is issued, so fetch the file right away. File columns: App Name, Publisher, Avails, Reach, Streaming Devices. Rows are sorted by impressions. Takes the same filters as the CTV app list (getCtvInventoriesDetails); all filters are optional and combined with AND.",
+        "description": "CTV inventory routing: Use this IQM Inventory API tool for CTV (Connected TV) streaming apps and channels, such as Roku, Samsung TV, Fire TV, or Apple TV apps. Each CTV app is identified by a bunchId.\n\nDownload (export) the CTV apps that match the filters as a CSV or XLSX file. The file holds up to the server-configured maximum number of apps, the highest by impressions. Apps beyond that maximum are not included.\n\nReturns a temporary download URL in `data`. The URL expires about 60 seconds after it is issued, so fetch the file right away. File columns: App Name, Publisher, Avails, Reach, Streaming Devices. Rows are sorted by impressions. Takes the same filters as the CTV app list (getCtvInventoriesDetails); all filters are optional and combined with AND.",
         "operationId": "downloadCtvInventoryDetails",
         "parameters": [
           {
@@ -870,7 +975,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "countries",
@@ -880,7 +986,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "categories",
@@ -890,7 +997,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "IAB1,IAB14"
           },
           {
             "name": "creativeTypes",
@@ -900,7 +1008,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeDurations",
@@ -910,7 +1019,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "exchanges",
@@ -920,7 +1030,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "videoPlayerSizes",
@@ -930,7 +1041,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,3"
           },
           {
             "name": "streamingDevices",
@@ -940,7 +1052,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "6,7"
           },
           {
             "name": "fileType",
@@ -948,18 +1061,13 @@
             "description": "File format: csv or xlsx (lowercase)",
             "required": true,
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
               "type": "string",
-              "example": "{{bearer_token}}"
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "csv"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -986,8 +1094,27 @@
               }
             }
           },
+          "400": {
+            "description": "fileType is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Missing required parameter: 'fileType'. Type: String",
+                      "field": "fileType"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "422": {
-            "description": "fileType is missing or not csv or xlsx",
+            "description": "fileType is not csv or xlsx",
             "content": {
               "application/json": {
                 "schema": {
@@ -1038,16 +1165,6 @@
             "name": "domainsFile",
             "in": "query",
             "description": "CSV file contains search parameters"
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1117,6 +1234,51 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Not a CSV file": {
+                    "description": "Not a CSV file",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Only CSV is currently supported to search inventories."
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid CSV format": {
+                    "description": "Invalid CSV format",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Provided CSV file is not valid as per allowed format."
+                        }
+                      ]
+                    }
+                  },
+                  "Too many rows": {
+                    "description": "Too many rows",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Maximum allowed CSV rows are 4000."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1151,16 +1313,6 @@
             "name": "domainsFile",
             "in": "query",
             "description": "CSV file contains search parameters"
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1278,6 +1430,51 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Not a CSV file": {
+                    "description": "Not a CSV file",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Only CSV is currently supported to search inventories."
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid CSV format": {
+                    "description": "Invalid CSV format",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Provided CSV file is not valid as per allowed format."
+                        }
+                      ]
+                    }
+                  },
+                  "Too many rows": {
+                    "description": "Too many rows",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Maximum allowed CSV rows are 4000."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1312,16 +1509,6 @@
             "name": "domainsFile",
             "in": "query",
             "description": "CSV file contains search parameters"
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1370,6 +1557,51 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Not a CSV file": {
+                    "description": "Not a CSV file",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Only CSV is currently supported to search inventories."
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid CSV format": {
+                    "description": "Invalid CSV format",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Provided CSV file is not valid as per allowed format."
+                        }
+                      ]
+                    }
+                  },
+                  "Too many rows": {
+                    "description": "Too many rows",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Maximum allowed CSV rows are 4000."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1399,16 +1631,6 @@
         "description": "This API blocks the inventoryIDs based on the inventoryIds passed or searching parameters",
         "operationId": "addInventoriesToBlockedList",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1480,7 +1702,8 @@
               }
             }
           }
-        }
+        },
+        "summary": "Add inventories to the blocked list"
       }
     },
     "/api/v3/inv/groups": {
@@ -1492,16 +1715,6 @@
         "description": "Create (add) a new inventory group of one type, set by groupTypeId: 1 = Open Exchange, 4 = CTV (Connected TV), 2 = PMP deals, 3 = Contextual. The group can be created empty (isEmptyGroup true) or populated in the same request.\n\nHow to populate each type:\n- Open Exchange (1): inventoryIds, search filters (countries, categories, creativeTypes, and so on), or isAllInventories.\n- CTV (4): bunchIds (CTV app IDs from getCtvInventoriesDetails), optionally narrowed to streamingDevice IDs; or search filters (countries, categories, creativeTypes, creativeDurations, exchanges, videoPlayerSizes); or isAllInventories. inventoryIds alone is rejected for CTV, and keywords is ignored for CTV.\n- PMP (2): dealIds.\n- Contextual (3): contextualKeywords and/or contextualUrls.\n\nReturns 422 if no inventory matches the IDs or filters.",
         "operationId": "addInventoryGroup",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2010,16 +2223,6 @@
         "operationId": "bulkDeleteInventoryGroups",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -2104,7 +2307,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Permanently deletes one or more inventory groups and removes them from campaign templates. This replaces the deprecated single-group delete (`DELETE /api/v3/inv/groups/{groupId}`); to delete one group, send its ID alone in groupIds.\n\ngroupIds must not be empty, and every group must be accessible to the caller's organization (403 \"Unauthorized user or invalid inventory group.\" otherwise). A group can't be deleted if it is the account's global blocklist group, is attached to a campaign, or contains PMP deals that are used in bid modelling. If any group in the request breaks one of these rules, none of the groups are deleted; these rejections currently return 500 with a generic error rather than a specific message.\n\nOn success, data is a message with the number of groups deleted.\n"
       }
     },
     "/api/v3/inv/group/{groupId}/open-exchange/download": {
@@ -2124,16 +2328,22 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "fileType",
             "in": "query",
-            "description": "File Type",
+            "description": "Output file format. Allowed values (lower case, case-sensitive): csv, xlsx. Any other value is rejected with 422.",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            },
+            "example": "csv"
           },
           {
             "name": "groupId",
@@ -2143,17 +2353,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2198,6 +2399,29 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid fileType": {
+                    "description": "Invalid fileType",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid file type provided"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -2236,7 +2460,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "fileType",
@@ -2244,8 +2469,13 @@
             "description": "File format: csv or xlsx (lowercase)",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            },
+            "example": "csv"
           },
           {
             "name": "groupId",
@@ -2255,17 +2485,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2311,7 +2532,7 @@
             }
           },
           "422": {
-            "description": "The group is not a CTV group, or is not accessible to the workspace",
+            "description": "fileType is not csv or xlsx, the group is not a CTV group, or the group is not accessible to the workspace",
             "content": {
               "application/json": {
                 "schema": {
@@ -2336,6 +2557,17 @@
                       "errorObjects": [
                         {
                           "error": "Unauthorized user or invalid inventory group."
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid fileType": {
+                    "description": "Invalid fileType",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid file type provided"
                         }
                       ]
                     }
@@ -2378,6 +2610,17 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ValidateInventoryGroupVO"
+              },
+              "examples": {
+                "Request": {
+                  "description": "Request",
+                  "value": {
+                    "groupIds": [
+                      191712,
+                      191714
+                    ]
+                  }
+                }
               }
             }
           },
@@ -2389,7 +2632,41 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonResponseBoolean"
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Authorized": {
+                    "description": "Authorized",
+                    "value": {
+                      "success": true,
+                      "data": true
+                    }
+                  },
+                  "Not authorized": {
+                    "description": "Not authorized",
+                    "value": {
+                      "success": true,
+                      "data": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
                 }
               }
             }
@@ -2397,14 +2674,12 @@
         },
         "parameters": [
           {
-            "name": "Authorization",
+            "name": "X-IAA-OW-ID",
             "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
+            "description": "Organization Workspace Id Header",
             "schema": {
               "type": "string",
-              "example": "{{bearer_token}}"
+              "example": "1"
             }
           },
           {
@@ -2437,16 +2712,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "requestBody": {
@@ -2461,7 +2726,6 @@
                   "value": {
                     "groupId": 100462,
                     "searchField": "foxnews",
-                    "isAllInventories": true,
                     "groupTypeId": 1
                   }
                 },
@@ -2479,15 +2743,10 @@
                   "description": "Remove Contextual Inventories from group",
                   "value": {
                     "groupId": 100462,
-                    "contextualKeywords": [
-                      "testing1",
-                      "testing2"
-                    ],
-                    "contextualUrls": [
-                      "http://google.com",
-                      "http://google1.com"
-                    ],
-                    "groupTypeId": 3
+                    "groupTypeId": 3,
+                    "inventoryIds": [
+                      52983
+                    ]
                   }
                 },
                 "Remove specific inventories to group": {
@@ -2675,7 +2934,7 @@
           "MCP"
         ],
         "summary": "Add inventories, CTV apps, deals, or contextual targets to inventory groups",
-        "description": "Add (assign) inventories, CTV apps, PMP deals, or contextual targets to one or more existing inventory groups of the same type, set by groupTypeId: 1 = Open Exchange, 4 = CTV (Connected TV), 2 = PMP deals, 3 = Contextual.\n\nWhat to send for each type:\n- Open Exchange (1): inventoryIds, search filters, or isAllInventories.\n- CTV (4): bunchIds (CTV app IDs from getCtvInventoriesDetails), optionally narrowed to streamingDevice IDs; or search filters (countries, categories, creativeTypes, creativeDurations, exchanges, videoPlayerSizes); or isAllInventories. inventoryIds alone is rejected for CTV, and keywords is ignored for CTV.\n- PMP (2): dealIds.\n- Contextual (3): contextualKeywords and/or contextualUrls.\n\nItems already in a group are skipped. Returns the updated groups with refreshed statistics.",
+        "description": "Add (assign) inventories, CTV apps, PMP deals, or contextual targets to one or more existing inventory groups of the same type, set by groupTypeId: 1 = Open Exchange, 4 = CTV (Connected TV), 2 = PMP deals, 3 = Contextual.\n\nWhat to send for each type:\n- Open Exchange (1): inventoryIds, search filters, or isAllInventories.\n- CTV (4): bunchIds (CTV app IDs from getCtvInventoriesDetails), optionally narrowed to streamingDevice IDs; or search filters (countries, categories, creativeTypes, creativeDurations, exchanges, videoPlayerSizes); or isAllInventories. inventoryIds alone is rejected for CTV, and keywords is ignored for CTV.\n- PMP (2): dealIds.\n- Contextual (3): contextualKeywords and/or contextualUrls.\n\nItems already in a group are skipped, so sending them again is not an error; this applies to every group type. Open Exchange search filters (no inventoryIds) select only inventories that are not already in the groups. For Open Exchange and CTV, the request is rejected with 422 \"No new inventories can be added!\" when the search filters or CTV apps match no inventories (for Open Exchange filters, also when every match is already in the groups). Returns the updated groups with refreshed statistics.",
         "operationId": "addMappingsToInventoryGroups",
         "parameters": [
           {
@@ -2686,16 +2945,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "requestBody": {
@@ -2960,11 +3209,17 @@
             "description": "Unprocessable Entity",
             "content": {
               "application/json": {
-                "example": {
-                  "statusCode": 422,
-                  "responseObject": {
-                    "errorMsg": "This Inventory is already added in the group.",
-                    "errorCode": 422
+                "examples": {
+                  "No new inventories to add": {
+                    "description": "No new inventories to add",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "No new inventories can be added!"
+                        }
+                      ]
+                    }
                   }
                 }
               }
@@ -2981,6 +3236,9 @@
                       "error": "server encountered an error !"
                     }
                   ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
                 }
               }
             }
@@ -2997,16 +3255,6 @@
         "description": "This api retrieves a list of PG and PMP deals for report filter and also supports filters through request body.\n",
         "operationId": "getPMPAndPGDeals",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3118,6 +3366,40 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invalid searchBy value": {
+                    "description": "Invalid searchBy value",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Provided searchBy field not allowed for search"
+                        }
+                      ]
+                    }
+                  },
+                  "Owner not accessible": {
+                    "description": "Owner not accessible",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Given advertiser user is not available"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -3156,16 +3438,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "requestBody": {
@@ -3238,16 +3510,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "requestBody": {
@@ -3309,13 +3571,17 @@
           "MCP"
         ],
         "summary": "Add comment for blocked inventory",
-        "description": "Adds a comment to a blocked inventory item.",
+        "description": "Adds a comment to an inventory in the account level blocked inventory group. If the inventory is not present in the account level excluded group, the request still returns HTTP 200 and the data message states that the comment was not added.",
         "operationId": "addCommentForInventoryBlocking",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BlockedInventoryCommentVO"
+              },
+              "example": {
+                "inventoryId": 4781473,
+                "comment": "This is the comment for this inventory"
               }
             }
           },
@@ -3327,24 +3593,47 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonResponseString"
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Comment added": {
+                    "description": "Comment added",
+                    "value": {
+                      "success": true,
+                      "data": "Comment added successfully."
+                    }
+                  },
+                  "Inventory not in blocked group": {
+                    "description": "Inventory not in blocked group",
+                    "value": {
+                      "success": true,
+                      "data": "Comment was not added as given inventory does not exists in the account level excluded group"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
                 }
               }
             }
           }
         },
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3374,17 +3663,8 @@
               "type": "integer",
               "format": "int32"
             },
-            "description": "ID of file type"
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "ID of file type",
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3484,7 +3764,8 @@
               }
             }
           }
-        }
+        },
+        "summary": "Block inventories in bulk via CSV file upload"
       }
     },
     "/api/v2/inv/inventories/includeExclude": {
@@ -3493,13 +3774,31 @@
           "MCP"
         ],
         "summary": "Include or exclude inventory",
-        "description": "Includes or excludes inventory based on the provided request.",
+        "description": "Includes or excludes inventory based on the provided request. `isExcluded` = 0 allows (includes) the given inventories for the campaign, whereas `isExcluded` = 1 blocks (excludes) them. `ids` is a comma-separated list of inventory IDs; duplicates are ignored and every ID must be a valid inventory ID, otherwise the request is rejected with HTTP 400.",
         "operationId": "includeExcludeInventory",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/IncludeExcludeRequestVO"
+              },
+              "examples": {
+                "Exclude inventories": {
+                  "description": "Exclude inventories",
+                  "value": {
+                    "campaignId": 168622,
+                    "ids": "1,2,3,4",
+                    "isExcluded": 1
+                  }
+                },
+                "Include inventories": {
+                  "description": "Include inventories",
+                  "value": {
+                    "campaignId": 168622,
+                    "ids": "1,2,3,4",
+                    "isExcluded": 0
+                  }
+                }
               }
             }
           },
@@ -3512,23 +3811,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/response"
+                },
+                "examples": {
+                  "Inventories excluded": {
+                    "description": "Inventories excluded",
+                    "value": {
+                      "statusCode": 200,
+                      "responseObject": {
+                        "message": "The Inventories have been blocked."
+                      }
+                    }
+                  },
+                  "Inventories included": {
+                    "description": "Inventories included",
+                    "value": {
+                      "statusCode": 200,
+                      "responseObject": {
+                        "message": "The Inventories have been allowed."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "One or more inventory IDs are invalid or not numeric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "responseObject": {
+                    "errorMsg": "Invalid Inventory ids!",
+                    "errorCode": 400
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error while updating inventories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "responseObject": {
+                    "errorMsg": "Internal server error",
+                    "errorCode": 500
+                  }
                 }
               }
             }
           }
         },
+        "deprecated": true,
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3559,17 +3902,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3681,17 +4015,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3880,17 +4205,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4008,7 +4324,7 @@
           "MCP"
         ],
         "summary": "Update PG Deal details by ID",
-        "description": "Updates specific details of a PG Deal identified by its ID. Allows modification of fields like deal ID, deal name, exchange ID, CPM, status ID, description, payment type ID and handles validations & restrictions.\n",
+        "description": "Updates specific details of a PG Deal identified by its ID. Allows modification of fields like deal ID, deal name, exchange ID, status ID, description, payment type ID and handles validations & restrictions.\n",
         "operationId": "updatePGDeal",
         "parameters": [
           {
@@ -4019,17 +4335,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4056,7 +4363,6 @@
                     "dealName": "Premium Advertising Package",
                     "statusId": 2,
                     "description": "Comprehensive advertising package including display, video, and social media placements for maximum exposure.",
-                    "cpm": 40,
                     "paymentTypeId": 2,
                     "exchangeId": 11
                   }
@@ -4165,17 +4471,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4358,16 +4655,6 @@
         "operationId": "editSharedGroupMapping",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -4516,22 +4803,13 @@
           {
             "name": "searchField",
             "in": "query",
-            "description": "Text to match against the device name (partial, case-insensitive)",
+            "description": "Text to match against the device name (partial, case-insensitive). When omitted or empty, all active devices are returned.",
             "required": false,
             "schema": {
               "type": "string",
               "default": ""
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "roku"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4619,16 +4897,6 @@
         "operationId": "getDealTypes",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -4715,16 +4983,6 @@
         "description": "This API fetches a static list of deal status including name, id, label and order",
         "operationId": "getDealStatuses",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -4820,7 +5078,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 101
           },
           {
             "name": "pageNo",
@@ -4831,7 +5090,8 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "noOfEntries",
@@ -4842,17 +5102,8 @@
               "type": "integer",
               "format": "int32",
               "default": 50
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 50
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4888,6 +5139,52 @@
                           "inv3"
                         ]
                       }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "User not allowed to access deals": {
+                    "description": "User not allowed to access deals",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access the deals"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Deal not found or not accessible": {
+                    "description": "Deal not found or not accessible",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "PMP deal id/s is/are invalid or not accessible for logged-in user"
+                        }
+                      ]
                     }
                   }
                 }
@@ -4932,17 +5229,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -4970,6 +5258,52 @@
                       "data": {
                         "fileUrl": "https://sample.csv"
                       }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "User not allowed to access deals": {
+                    "description": "User not allowed to access deals",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access the deals"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Deal not found or not accessible": {
+                    "description": "Deal not found or not accessible",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "PMP deal id/s is/are invalid or not accessible for logged-in user"
+                        }
+                      ]
                     }
                   }
                 }
@@ -5014,7 +5348,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 101
           },
           {
             "name": "owIds",
@@ -5026,17 +5361,9 @@
                 "type": "integer",
                 "format": "int32"
               }
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Optional list of customer OW IDs to restrict the result to. When omitted, all associated customers the logged-in user is allowed to access are returned. Every provided OW ID must be within the logged-in user's allowed customers, otherwise the request is forbidden.",
+            "example": "1001,1002"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -5152,17 +5479,8 @@
                 "type": "string"
               },
               "default": []
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "deal1,deal2"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -5245,49 +5563,62 @@
           {
             "name": "searchField",
             "in": "query",
-            "description": "Search the result by provided keyword in the searchField. Search insights by insights name and id.",
+            "description": "Search the result by provided keyword in the searchField. Search PG deals by deal id and deal name.",
             "required": false,
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "deal"
           },
           {
             "name": "noOfEntries",
             "in": "query",
-            "description": "The maximum number of returned results per page. ",
+            "description": "The maximum number of returned results per page. Defaults to 20.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 20
-            }
+            },
+            "example": 10
           },
           {
             "name": "pageNo",
             "in": "query",
-            "description": "Page number for the required data. ",
+            "description": "Page number for the required data. Defaults to 1.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "sortBy",
             "in": "query",
-            "description": "Sort the result set by specific field. For ascending use plus(+) sign(ascii value '%2B') and for descending use minus(-) sign. Allowed values - id, dealName, cpm",
+            "description": "Sort the result set by specific field. For ascending use plus(+) sign(ascii value '%2B') and for descending use minus(-) sign. Allowed values - id, dealId, dealName, cpm, created. Defaults to -id.",
             "required": false,
             "schema": {
               "type": "string",
               "default": "-id"
-            }
+            },
+            "example": "-created"
           },
           {
-            "name": "exchangeId",
+            "name": "exchangeIds",
             "in": "query",
-            "description": "Ids of the exchange associated with PG deal provided for filter"
+            "description": "Ids of the exchange associated with PG deal provided for filter",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            },
+            "example": "1,2"
           },
           {
             "name": "ids",
@@ -5300,12 +5631,13 @@
                 "type": "integer",
                 "format": "int32"
               }
-            }
+            },
+            "example": "101,102"
           },
           {
             "name": "paymentTypeIds",
             "in": "query",
-            "description": "Ids of payment type for filter",
+            "description": "Ids of payment type for filter. Allowed values: 1 (Publisher), 2 (Platform).",
             "required": false,
             "schema": {
               "type": "array",
@@ -5313,12 +5645,13 @@
                 "type": "integer",
                 "format": "int32"
               }
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "statusIds",
             "in": "query",
-            "description": "Ids of status for filter",
+            "description": "Ids of status for filter. Allowed values: 1 (Active), 2 (Inactive).",
             "required": false,
             "schema": {
               "type": "array",
@@ -5326,38 +5659,17 @@
                 "type": "integer",
                 "format": "int32"
               }
-            }
-          },
-          {
-            "name": "exchangeIds",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
-            "description": "Organization Workspace Id Header",
             "schema": {
               "type": "string",
               "example": "1"
-            }
+            },
+            "description": "Organization Workspace Id Header"
           }
         ],
         "responses": {
@@ -5524,16 +5836,6 @@
         "operationId": "getInventoryGroupTypes",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -5624,6 +5926,17 @@
         "operationId": "getInventoriesDetails",
         "parameters": [
           {
+            "name": "groupId",
+            "in": "query",
+            "description": "Optional inventory group ID. When provided, the user's organization must be authorized for the group (otherwise 403) and, for non-CTV listing, the result is restricted to that group",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 101
+          },
+          {
             "name": "keywords",
             "in": "query",
             "description": "List of search keywords to Search inventory list",
@@ -5631,7 +5944,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "sports,news"
           },
           {
             "name": "searchField",
@@ -5641,7 +5955,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "countries",
@@ -5651,7 +5966,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "categories",
@@ -5661,7 +5977,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "IAB1,IAB14"
           },
           {
             "name": "inventoryTypes",
@@ -5671,17 +5988,19 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeSizes",
             "in": "query",
-            "description": "Filter to fetch inventory list based on creative size",
+            "description": "Filter to fetch inventory list based on creative size. Comma-separated creative size IDs; only numeric values are accepted, any non-numeric value (for example 574x323) is rejected with 422",
             "required": false,
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeTypes",
@@ -5691,7 +6010,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeDurations",
@@ -5701,7 +6021,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "trafficTypes",
@@ -5711,7 +6032,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "deviceTypes",
@@ -5721,7 +6043,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "exchanges",
@@ -5731,7 +6054,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "videoPlayerSizes",
@@ -5741,7 +6065,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,3"
           },
           {
             "name": "ctvOnly",
@@ -5751,7 +6076,8 @@
             "schema": {
               "type": "boolean",
               "default": false
-            }
+            },
+            "example": true
           },
           {
             "name": "noOfEntries",
@@ -5762,27 +6088,20 @@
               "type": "integer",
               "format": "int32",
               "default": 10
-            }
+            },
+            "example": 10
           },
           {
             "name": "pageNo",
             "in": "query",
-            "description": "Page number for the required data. ",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
-          },
-          {
-            "name": "groupId",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
+            },
+            "description": "Page number for the required data. ",
+            "example": 1
           },
           {
             "name": "streamingDevices",
@@ -5791,17 +6110,9 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Comma-separated streaming device IDs to filter inventories by. Applied only when ctvOnly=true",
+            "example": "1,2"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -5871,6 +6182,29 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Non-numeric creativeSizes": {
+                    "description": "Non-numeric creativeSizes",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "For input string: \"574x323\""
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -5909,7 +6243,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "sports,news"
           },
           {
             "name": "countries",
@@ -5919,7 +6254,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "categories",
@@ -5929,7 +6265,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "IAB1,IAB14"
           },
           {
             "name": "inventoryTypes",
@@ -5939,17 +6276,19 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeSizes",
             "in": "query",
-            "description": "Filter to fetch inventory list based on creative size",
+            "description": "Filter to fetch inventory list based on creative size. Comma-separated creative size IDs; only numeric values are accepted, any non-numeric value (for example 574x323) is rejected with 422",
             "required": false,
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeTypes",
@@ -5959,7 +6298,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeDurations",
@@ -5969,7 +6309,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "trafficTypes",
@@ -5979,7 +6320,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "deviceTypes",
@@ -5989,7 +6331,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "exchanges",
@@ -5999,7 +6342,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "videoPlayerSizes",
@@ -6009,17 +6353,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "1,3"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6119,6 +6454,29 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Non-numeric creativeSizes": {
+                    "description": "Non-numeric creativeSizes",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "For input string: \"574x323\""
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -6157,7 +6515,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "countries",
@@ -6167,7 +6526,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "categories",
@@ -6177,7 +6537,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "IAB1,IAB14"
           },
           {
             "name": "creativeTypes",
@@ -6187,7 +6548,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeDurations",
@@ -6197,7 +6559,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "exchanges",
@@ -6207,7 +6570,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "videoPlayerSizes",
@@ -6217,7 +6581,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,3"
           },
           {
             "name": "streamingDevices",
@@ -6226,7 +6591,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "6,7"
           },
           {
             "name": "noOfEntries",
@@ -6237,7 +6603,8 @@
               "type": "integer",
               "format": "int32",
               "default": 10
-            }
+            },
+            "example": 10
           },
           {
             "name": "pageNo",
@@ -6248,17 +6615,8 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6382,7 +6740,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "countries",
@@ -6392,7 +6751,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "categories",
@@ -6402,7 +6762,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "IAB1,IAB14"
           },
           {
             "name": "creativeTypes",
@@ -6412,7 +6773,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeDurations",
@@ -6422,7 +6784,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "exchanges",
@@ -6432,7 +6795,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "videoPlayerSizes",
@@ -6442,7 +6806,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,3"
           },
           {
             "name": "streamingDevices",
@@ -6452,17 +6817,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "6,7"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6574,7 +6930,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "countries",
@@ -6584,7 +6941,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "categories",
@@ -6594,7 +6952,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "IAB1,IAB14"
           },
           {
             "name": "creativeTypes",
@@ -6604,7 +6963,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeDurations",
@@ -6614,7 +6974,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "exchanges",
@@ -6624,7 +6985,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "videoPlayerSizes",
@@ -6634,7 +6996,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,3"
           },
           {
             "name": "streamingDevices",
@@ -6644,17 +7007,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "6,7"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6723,7 +7077,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "sports,news"
           },
           {
             "name": "searchField",
@@ -6733,7 +7088,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "countries",
@@ -6743,7 +7099,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "categories",
@@ -6753,7 +7110,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "IAB1,IAB14"
           },
           {
             "name": "inventoryTypes",
@@ -6763,17 +7121,19 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeSizes",
             "in": "query",
-            "description": "Filter to fetch inventory list based on creative size",
+            "description": "Filter to fetch inventory list based on creative size. Comma-separated creative size IDs; only numeric values are accepted, any non-numeric value (for example 574x323) is rejected with 422",
             "required": false,
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeTypes",
@@ -6783,7 +7143,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "creativeDurations",
@@ -6793,7 +7154,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "trafficTypes",
@@ -6803,7 +7165,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "deviceTypes",
@@ -6813,7 +7176,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "exchanges",
@@ -6823,7 +7187,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "videoPlayerSizes",
@@ -6833,7 +7198,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,3"
           },
           {
             "name": "ctvOnly",
@@ -6843,17 +7209,8 @@
             "schema": {
               "type": "boolean",
               "default": false
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": true
           },
           {
             "name": "X-IAA-OW-ID",
@@ -6884,20 +7241,25 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CommonResponse"
                 },
-                "example": {
-                  "success": false,
-                  "errorObjects": [
-                    {
-                      "error": "User is not allowed to access provided inventory group."
+                "examples": {
+                  "Non-numeric creativeSizes": {
+                    "description": "Non-numeric creativeSizes",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "For input string: \"574x323\""
+                        }
+                      ]
                     }
-                  ]
+                  }
                 }
               }
             }
@@ -6932,16 +7294,6 @@
         "description": "Returns aggregate statistics including total, included, excluded, and unused inventory groups for the logged-in organization.",
         "operationId": "getInventoryGroupsStatistics",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -7034,7 +7386,8 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            }
+            },
+            "example": 0
           },
           {
             "name": "groupTypeIds",
@@ -7044,7 +7397,8 @@
             "schema": {
               "type": "string",
               "default": "1,2,3,4"
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "ids",
@@ -7054,7 +7408,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "101,102"
           },
           {
             "name": "provideAccountLevelExcludedGroup",
@@ -7064,7 +7419,8 @@
             "schema": {
               "type": "boolean",
               "default": false
-            }
+            },
+            "example": false
           },
           {
             "name": "includeStatistics",
@@ -7074,7 +7430,8 @@
             "schema": {
               "type": "boolean",
               "default": true
-            }
+            },
+            "example": true
           },
           {
             "name": "excludeEmptyGroups",
@@ -7084,7 +7441,8 @@
             "schema": {
               "type": "boolean",
               "default": false
-            }
+            },
+            "example": true
           },
           {
             "name": "searchField",
@@ -7094,29 +7452,32 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "pageSize",
             "in": "query",
-            "description": "Page size",
+            "description": "Page size. Defaults to 50.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 50
-            }
+            },
+            "example": 50
           },
           {
             "name": "pageNo",
             "in": "query",
-            "description": "Page number",
+            "description": "Page number. Defaults to 1.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "owId",
@@ -7125,7 +7486,9 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "description": "Customer organization (OW ID) whose groups are to be listed. Defaults to the logged-in user's OW ID. Must be within the logged-in user's allowed customers, otherwise the request is forbidden.",
+            "example": 1001
           },
           {
             "name": "sortBy",
@@ -7134,17 +7497,9 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "description": "Sort field, prefixed with '-' for descending order. Allowed fields: id, name, groupTypeId, created, count, impressions, reach ('count', 'impressions' and 'reach' require includeStatistics=true). Defaults to '-id'.",
+            "example": "-created"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -7431,16 +7786,6 @@
         "operationId": "getInventoryGroupsCount",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -7527,6 +7872,17 @@
             "schema": {
               "type": "integer",
               "format": "int32"
+            },
+            "description": "Inventory group id",
+            "example": 101
+          },
+          {
+            "name": "X-IAA-OW-ID",
+            "in": "header",
+            "description": "Organization Workspace Id Header",
+            "schema": {
+              "type": "string",
+              "example": "1"
             }
           }
         ],
@@ -7535,8 +7891,65 @@
             "description": "OK",
             "content": {
               "application/json": {
+                "examples": {
+                  "Success Response": {
+                    "description": "Success Response",
+                    "value": {
+                      "success": true,
+                      "data": [
+                        {
+                          "owId": 200425,
+                          "organizationName": "Acme Media",
+                          "status": "ACTIVE",
+                          "ownerUserEmail": "owner@acme.com",
+                          "logoUrl": "https://example.com/logo.png",
+                          "campaignCount": 5,
+                          "runningCampaignCount": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonResponseListSharedGroupCustomerDetailVO"
+                  "$ref": "#/components/schemas/CommonResponseString"
+                },
+                "examples": {
+                  "Unauthorized": {
+                    "description": "Unauthorized",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Unauthorized"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
                 }
               }
             }
@@ -7561,17 +7974,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -7676,29 +8080,32 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "noOfEntries",
             "in": "query",
-            "description": "Page size",
+            "description": "Page size. Defaults to 50.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 50
-            }
+            },
+            "example": 50
           },
           {
             "name": "pageNo",
             "in": "query",
-            "description": "Page number",
+            "description": "Page number, starting at 1. Defaults to 1.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "groupId",
@@ -7708,27 +8115,19 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 101
           },
           {
             "name": "sortBy",
             "in": "query",
-            "description": "Sorting parameter",
+            "description": "Sort field, prefixed with '-' for descending order (for example '-created'). Allowed fields: dealId, dealName, cpm, created, modifiedDate, avails, inventoriesCount. Defaults to no explicit sorting.",
             "required": false,
             "schema": {
               "type": "string",
               "default": ""
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "-created"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -7878,17 +8277,19 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "sortOrder",
             "in": "query",
-            "description": "Sorting Order",
+            "description": "Sorting order: 'asc' or 'desc'. Defaults to 'desc'.",
             "required": false,
             "schema": {
               "type": "string",
               "default": "desc"
-            }
+            },
+            "example": "desc"
           },
           {
             "name": "groupId",
@@ -7898,27 +8299,19 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 101
           },
           {
             "name": "sortBy",
             "in": "query",
-            "description": "Sorting parameter",
+            "description": "Sort field. Allowed values: dealId, dealName, cpm, created, modifiedDate, avails, inventoriesCount. Defaults to 'avails'.",
             "required": false,
             "schema": {
               "type": "string",
               "default": "avails"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "cpm"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -8004,29 +8397,32 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "noOfEntries",
             "in": "query",
-            "description": "Page size",
+            "description": "Page size. Defaults to 50.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 50
-            }
+            },
+            "example": 50
           },
           {
             "name": "pageNo",
             "in": "query",
-            "description": "Page number",
+            "description": "Page number. Defaults to 0.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int32",
               "default": 0
-            }
+            },
+            "example": 0
           },
           {
             "name": "groupId",
@@ -8036,17 +8432,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -8173,7 +8560,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "groupId",
@@ -8183,17 +8571,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -8338,7 +8717,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "groupId",
@@ -8348,17 +8728,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -8450,7 +8821,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "noOfEntries",
@@ -8461,7 +8833,8 @@
               "type": "integer",
               "format": "int32",
               "default": 50
-            }
+            },
+            "example": 50
           },
           {
             "name": "pageNo",
@@ -8472,7 +8845,8 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            }
+            },
+            "example": 0
           },
           {
             "name": "groupId",
@@ -8482,17 +8856,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -8650,17 +9015,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -8817,17 +9173,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -8954,7 +9301,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "groupId",
@@ -8964,7 +9312,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 101
           },
           {
             "name": "X-IAA-OW-ID",
@@ -8974,16 +9323,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "responses": {
@@ -9067,7 +9406,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "noOfEntries",
@@ -9076,7 +9416,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": 10
           },
           {
             "name": "pageNo",
@@ -9085,7 +9426,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
@@ -9095,16 +9437,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "responses": {
@@ -9199,7 +9531,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -9209,16 +9542,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "responses": {
@@ -9294,7 +9617,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "sports"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -9304,16 +9628,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "responses": {
@@ -9391,7 +9705,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "noOfEntries",
@@ -9402,7 +9717,8 @@
               "type": "integer",
               "format": "int32",
               "default": 10
-            }
+            },
+            "example": 10
           },
           {
             "name": "pageNo",
@@ -9413,7 +9729,8 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
@@ -9423,16 +9740,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "responses": {
@@ -9497,7 +9804,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "sports"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -9507,16 +9815,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "responses": {
@@ -9592,7 +9890,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "news"
           },
           {
             "name": "noOfEntries",
@@ -9603,7 +9902,8 @@
               "type": "integer",
               "format": "int32",
               "default": 200
-            }
+            },
+            "example": 50
           },
           {
             "name": "pageNo",
@@ -9614,17 +9914,8 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
@@ -9709,7 +10000,8 @@
               }
             }
           }
-        }
+        },
+        "summary": "Get blocked inventories"
       }
     },
     "/api/v3/inv/pmp/deals": {
@@ -9732,17 +10024,8 @@
                 "type": "integer",
                 "format": "int32"
               }
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "101,102"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -9855,17 +10138,8 @@
                 "type": "integer",
                 "format": "int32"
               }
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "101,102"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -9984,16 +10258,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "requestBody": {
@@ -10066,16 +10330,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "requestBody": {
@@ -10110,6 +10364,93 @@
                 "example": {
                   "success": true,
                   "data": "Contextual Inventories removed from group successfully."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/inv/group/{groupId}/pmp-deals/count": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "summary": "Retrieves the count of PMP Deals, reach and impressions in an inventory group.",
+        "description": "Returns the number of PMP deals in the group, along with the reach (uniques) and impressions\n(available impressions) of the group from the group statistics. Values are 0 when no data is present.",
+        "operationId": "getGroupPMPDealsCount",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "description": "PMP deal group ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "X-IAA-OW-ID",
+            "in": "header",
+            "description": "Organization Workspace Id Header",
+            "schema": {
+              "type": "string",
+              "example": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Statistics of PMP deals in the group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "deals": 12,
+                    "reach": 1234567,
+                    "impressions": 76543234
+                  }
                 }
               }
             }
@@ -10620,7 +10961,7 @@
           },
           "inventoryIds": {
             "type": "array",
-            "description": "List of inventory IDs to be blocked or unblocked",
+            "description": "List of inventory IDs to be blocked or unblocked. Must not contain null values, e.g. [null] is invalid and returns 400.",
             "example": [
               1,
               2,
@@ -10628,7 +10969,7 @@
             ],
             "items": {
               "type": "integer",
-              "description": "List of inventory IDs to be blocked or unblocked",
+              "description": "List of inventory IDs to be blocked or unblocked. Must not contain null values, e.g. [null] is invalid and returns 400.",
               "format": "int32"
             }
           },
@@ -11239,14 +11580,14 @@
         "properties": {
           "groupIds": {
             "type": "array",
-            "description": "List of Inventory Group IDs to be deleted",
+            "description": "List of Inventory Group IDs to be deleted. Must not contain null values, e.g. [null] is invalid and returns 400.",
             "example": [
               191712,
               191714
             ],
             "items": {
               "type": "integer",
-              "description": "List of Inventory Group IDs to be deleted",
+              "description": "List of Inventory Group IDs to be deleted. Must not contain null values, e.g. [null] is invalid and returns 400.",
               "format": "int32"
             }
           }
@@ -11262,23 +11603,6 @@
               "type": "integer",
               "format": "int32"
             }
-          }
-        }
-      },
-      "CommonResponseBoolean": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "errorObjects": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ErrorObject"
-            }
-          },
-          "data": {
-            "type": "boolean"
           }
         }
       },
@@ -12125,7 +12449,12 @@
           },
           "statusId": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Status of the deal: 1 = Active, 2 = Inactive",
+            "enum": [
+              1,
+              2
+            ]
           },
           "description": {
             "maxLength": 1000,
@@ -12134,7 +12463,11 @@
           },
           "paymentTypeId": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Payment type of the deal. Only 2 (Platform) is accepted.",
+            "enum": [
+              2
+            ]
           }
         }
       },
@@ -12162,16 +12495,27 @@
             "type": "array",
             "items": {
               "type": "integer",
-              "format": "int32"
-            }
+              "format": "int32",
+              "description": "Organization workspace IDs to share the groups with. Must not contain null values, e.g. [null] is invalid and returns 400."
+            },
+            "description": "Organization workspace IDs to share the groups with. Must not contain null values, e.g. [null] is invalid and returns 400.",
+            "example": [
+              101,
+              102
+            ]
           },
           "removeOWIds": {
             "uniqueItems": true,
             "type": "array",
             "items": {
               "type": "integer",
-              "format": "int32"
-            }
+              "format": "int32",
+              "description": "Organization workspace IDs to stop sharing the groups with. Must not contain null values, e.g. [null] is invalid and returns 400."
+            },
+            "description": "Organization workspace IDs to stop sharing the groups with. Must not contain null values, e.g. [null] is invalid and returns 400.",
+            "example": [
+              103
+            ]
           },
           "groupIds": {
             "uniqueItems": true,
@@ -13245,55 +13589,6 @@
           },
           "data": {
             "$ref": "#/components/schemas/GroupsCountData"
-          }
-        }
-      },
-      "CommonResponseListSharedGroupCustomerDetailVO": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "errorObjects": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ErrorObject"
-            }
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SharedGroupCustomerDetailVO"
-            }
-          }
-        }
-      },
-      "SharedGroupCustomerDetailVO": {
-        "type": "object",
-        "properties": {
-          "owId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "organizationName": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "ownerUserEmail": {
-            "type": "string"
-          },
-          "logoUrl": {
-            "type": "string"
-          },
-          "campaignCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "runningCampaignCount": {
-            "type": "integer",
-            "format": "int32"
           }
         }
       },

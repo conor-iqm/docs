@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "MCP Asset API Specification",
-    "version": "1.1.0",
+    "version": "2.0.0",
     "description": "MCP Asset API Specification",
     "contact": {
       "name": "IQM Support",
@@ -29,19 +29,9 @@
           "MCP"
         ],
         "summary": "Add Multiple Assets to the System",
-        "description": "This API is used for adding multiple assets to the system. It accepts an array of multipart files along with their associated metadata in JSON format.\n1. The 'files' parameter should contain the files to be uploaded.\n2. The 'filesMetadata' parameter should be a JSON string that provides metadata for each file. This metadata includes the attached file name,\noriginal file name and an optional key (default set to false) for whether the file is disposable.\n3. The API returns a map where each key is the original file name and the value is an AddAssetResponseVO containing details about the uploaded asset.\n4. Appropriate error responses are provided for invalid inputs or unauthorized access.\n",
+        "description": "This API is used for adding multiple assets to the system. It accepts an array of multipart files along with their associated metadata in JSON format.\n1. The 'files' parameter should contain the files to be uploaded.\n2. The 'filesMetadata' parameter should be a JSON string that provides metadata for each file. This metadata includes the attached file name,\noriginal file name and an optional key (default set to false) for whether the file is disposable.\n3. The API returns a map where each key is the original file name and the value is an AddAssetResponseVO containing details about the uploaded asset.\n4. Optional metadata keys zipFile and html5Creative (both default to false) mark a file as a ZIP archive or an HTML5 creative. An HTML5 creative must be a ZIP file (zipFile=true) with an index.html at the root.\n5. A file that fails validation (for example an empty file) does not fail the whole request: its entry in the returned map contains only an 'error' message.\n6. Appropriate error responses are provided for invalid inputs or unauthorized access.\n",
         "operationId": "addAssets",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -80,6 +70,17 @@
                         "9d41a99a-9761-44cf-a3db-307a57b65795.jpg": {
                           "assetID": 697,
                           "assetCDNURL": "https://cdn.example.com/assets/123456/IHp2jMI_1704987233847.jpg"
+                        }
+                      }
+                    }
+                  },
+                  "One file failed validation": {
+                    "description": "One file failed validation",
+                    "value": {
+                      "success": true,
+                      "data": {
+                        "image.png": {
+                          "error": "Uploaded file is either null or empty. Please provide a valid file."
                         }
                       }
                     }
@@ -146,6 +147,28 @@
                         }
                       ]
                     }
+                  },
+                  "HTML5 creative is not marked as a ZIP file": {
+                    "description": "HTML5 creative is not marked as a ZIP file",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid file 'banner.zip': HTML5 creatives must be ZIP files. Please ensure the file is a valid ZIP archive containing index.html"
+                        }
+                      ]
+                    }
+                  },
+                  "HTML5 creative ZIP is missing index.html": {
+                    "description": "HTML5 creative ZIP is missing index.html",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Valid HTML creative(s) could not be uploaded due to the ZIP file missing an index.html at the root level"
+                        }
+                      ]
+                    }
                   }
                 }
               }
@@ -189,17 +212,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1001
           },
           {
             "name": "X-IAA-OW-ID",
@@ -346,17 +360,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1001
           },
           {
             "name": "X-IAA-OW-ID",
@@ -465,17 +470,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1001
           },
           {
             "name": "X-IAA-OW-ID",
@@ -637,16 +633,6 @@
         "description": "This API is used for fetching the list of all assets associated with a specific Organization Workspace ID.\n1. The API retrieves all assets linked to the Organization Workspace ID of the logged-in user.\n2. The response includes a list of assets, each containing details such as id, storage path, CDN URL,\ncreation timestamp, modification timestamp, and whether it is disposable.\n3. For HTML5 creative assets, the response includes assetDimensions (stored in JSONB format) and iframeHtml (ready-to-use iframe code).\n4. Appropriate error responses are provided for unauthorized access.\n",
         "operationId": "getAllAssets",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1053,6 +1039,14 @@
           }
         },
         "description": "Response wrapper for delete asset operation"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Paste the raw token here (no need to prefix with 'Bearer '); it will be attached automatically as the Authorization header on every request made from this Swagger UI.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OpenAPI definition",
-    "version": "4.0.0",
+    "version": "5.0.0",
     "description": "MCP Finance API Specification",
     "contact": {
       "name": "IQM Support",
@@ -32,16 +32,6 @@
         "description": "Records a payment against the specified invoice. Supports payment as funds or via configured payment methods.",
         "operationId": "payInvoice",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -95,6 +85,24 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity (WebDAV) (RFC 4918)",
             "content": {
@@ -137,19 +145,9 @@
           "MCP"
         ],
         "summary": "Get your workspace's default margin for new advertisers",
-        "description": "Gets the default margin of your own workspace (from the session; there is no owId), which is applied to advertisers onboarded afterwards. It is not an existing advertiser's margin: for that, use getCustomerMargin (advertiser default) and getCampaignMarginList (campaign margins).",
+        "description": "Gets the default margin of your own workspace (from the session; there is no owId), which is applied to advertisers onboarded afterwards. It is not an existing advertiser's margin: for that, use getCustomerMargin (advertiser default) and getCampaignMarginList (campaign margins). To change the workspace default, use updateMarginSettings.",
         "operationId": "getMarginSettings",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -228,19 +226,9 @@
           "MCP"
         ],
         "summary": "Set your workspace's default margin for new advertisers",
-        "description": "Sets the default margin of your own workspace (from the session; there is no owId), which is applied to advertisers onboarded afterwards. It does not change existing advertisers or their campaigns: for one advertiser's margin and its campaign margins, use editCustomerMargin.\n",
+        "description": "Sets the default margin of your own workspace (from the session; there is no owId), which is applied to advertisers onboarded afterwards. It does not change existing advertisers or their campaigns: for one advertiser's margin and its campaign margins, use editCustomerMargin. To read the current workspace default, use getMarginSettings.\n",
         "operationId": "updateMarginSettings",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -370,7 +358,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 1001
           },
           {
             "name": "invoiceId",
@@ -380,17 +369,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 301
           },
           {
             "name": "X-IAA-OW-ID",
@@ -413,6 +393,24 @@
                 "example": {
                   "success": true,
                   "data": "Invoice e-mail sent successfully."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
                 }
               }
             }
@@ -444,7 +442,7 @@
           "MCP"
         ],
         "summary": "Add or Update Third Party Cost",
-        "description": "This API allows Workspace (WS) organization users to add, update or disable third-party cost details for a workspace or an advertiser under the same workspace, and allows toggling whether an advertiser's third-party cost may be edited. Exactly one of isThirdPartyCostEnabled or isEditingThirdPartyCostEnabled must be provided per request: 1) isThirdPartyCostEnabled = true adds or updates the cost for the given owId (cost is required; owId may be omitted to target the WS user's own workspace). 2) isThirdPartyCostEnabled = false disables the existing third-party cost for the given owId. 3) isEditingThirdPartyCostEnabled enables or disables editing of an existing third-party cost configuration; owId must be an advertiser under the same workspace. Upon success, the customer configuration is refreshed in Redis and an activity log is generated accordingly.| owId | Integer | OW ID of the workspace or advertiser the request applies to (optional for WS self when adding/updating/disabling cost, required when updating the editing flag). || isThirdPartyCostEnabled | Boolean | true to add/update the cost, false to disable it. Mutually exclusive with isEditingThirdPartyCostEnabled. || isEditingThirdPartyCostEnabled | Boolean | true to enable, false to disable editing of the existing cost. Mutually exclusive with isThirdPartyCostEnabled. || cost | Double | Third-party cost value to be added or updated (required when isThirdPartyCostEnabled is true, range >0 and <=999). |",
+        "description": "This API allows Workspace (WS) organization users to add, update or disable third-party cost details for a workspace or an advertiser under the same workspace, and allows toggling whether an advertiser's third-party cost may be edited. Exactly one of isThirdPartyCostEnabled or isEditingThirdPartyCostEnabled must be provided per request: 1) isThirdPartyCostEnabled = true adds or updates the cost for the given owId (cost is required; owId may be omitted to target the WS user's own workspace). 2) isThirdPartyCostEnabled = false disables the existing third-party cost for the given owId. 3) isEditingThirdPartyCostEnabled enables or disables editing of an existing third-party cost configuration; owId must be an advertiser under the same workspace. Upon success, the customer configuration is refreshed in Redis and an activity log is generated accordingly.\n",
         "operationId": "updateThirdPartyCost",
         "requestBody": {
           "content": {
@@ -486,15 +484,64 @@
               }
             }
           },
-          "422": {
-            "description": "Invalid or inaccessible owId, missing/ambiguous action flags, or missing cost.",
+          "403": {
+            "description": "Inaccessible owId or API not accessible for the logged in organization type.",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
                   "errorObjects": [
                     {
-                      "error": "User is not allowed to access provided customer details."
+                      "error": "User is not allowed to access provided customer details"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing/ambiguous action flags or missing cost.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Missing or ambiguous action flags": {
+                    "description": "Missing or ambiguous action flags",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Exactly one of isThirdPartyCostEnabled or isEditingThirdPartyCostEnabled must be provided"
+                        }
+                      ]
+                    }
+                  },
+                  "Cost missing while enabling third party cost": {
+                    "description": "Cost missing while enabling third party cost",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "3rd Party Cost can not be set for given user"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
                     }
                   ]
                 }
@@ -510,7 +557,7 @@
           "MCP"
         ],
         "summary": "Set an advertiser's margin and campaign margins",
-        "description": "Sets one advertiser's (customer organization workspace, `owId`) default gross or bid shading margin (marginTypeId, marginValue). Campaigns that follow the advertiser default get the new value. Optionally sets campaign-level margins: campaignMargins gives specific campaigns their own margin, and resetCampaignIds returns campaigns to the advertiser default. This does not change your workspace's default for newly onboarded advertisers (updateMarginSettings).",
+        "description": "Sets one advertiser's (customer organization workspace, `owId`) default gross or bid shading margin (marginTypeId, marginValue). Campaigns that follow the advertiser default get the new value. Optionally sets campaign-level margins: campaignMargins gives specific campaigns their own margin, and resetCampaignIds returns campaigns to the advertiser default. This does not change your workspace's default for newly onboarded advertisers (updateMarginSettings). To read the current values, use getCustomerMargin (advertiser default) and getCampaignMarginList (campaign margins).",
         "operationId": "editCustomerMargin",
         "requestBody": {
           "content": {
@@ -519,14 +566,40 @@
                 "$ref": "#/components/schemas/UpdateCustomerMarginRequestVO",
                 "required": [
                   "marginTypeId",
-                  "marginValue",
                   "owId"
                 ]
               },
-              "example": {
-                "owId": 202318,
-                "marginTypeId": 1,
-                "marginValue": 15
+              "examples": {
+                "Update default margin": {
+                  "description": "Update default margin",
+                  "value": {
+                    "owId": 202318,
+                    "marginTypeId": 1,
+                    "marginValue": 15
+                  }
+                },
+                "Update default margin with campaign wise margins": {
+                  "description": "Update default margin with campaign wise margins",
+                  "value": {
+                    "owId": 202318,
+                    "marginTypeId": 1,
+                    "marginValue": 20,
+                    "resetCampaignIds": [
+                      210415,
+                      210416
+                    ],
+                    "campaignMargins": [
+                      {
+                        "campaignId": 207859,
+                        "campaignMargin": 12
+                      },
+                      {
+                        "campaignId": 207672,
+                        "campaignMargin": 15
+                      }
+                    ]
+                  }
+                }
               }
             }
           },
@@ -539,6 +612,34 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CommonResponseString"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Margin value out of range": {
+                    "description": "Margin value out of range",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Margin value must be between 0 and 99",
+                          "field": "marginValue"
+                        },
+                        {
+                          "error": "must be between 0 and 99",
+                          "field": "campaignMargins[0].campaignMargin"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -592,14 +693,12 @@
         },
         "parameters": [
           {
-            "name": "Authorization",
+            "name": "X-IAA-OW-ID",
             "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
+            "description": "Organization Workspace Id Header",
             "schema": {
               "type": "string",
-              "example": "{{bearer_token}}"
+              "example": "1"
             }
           },
           {
@@ -621,19 +720,9 @@
           "MCP"
         ],
         "summary": "Add Ad Serving Cost",
-        "description": "This API allows super organization users to add ad serving costs for a specific customer. The API validates the user's access and updates the customer configuration accordingly.| owId              | Integer | Customer's ow id for whom the cost is being added (required). || imageCreativeCost | Double  | Ad serving cost for iqm hosted image creatives (required).    || videoCreativeCost | Double  | Ad serving cost for iqm hosted video creatives (required).    || audioCreativeCost | Double  | Ad serving cost for iqm hosted audio creatives (required).    || html5CreativeCost | Double  | Ad serving cost for iqm hosted html5 creatives (required).    |",
+        "description": "This API allows super organization users to add ad serving costs for a specific customer. The API validates the user's access and updates the customer configuration accordingly.\n",
         "operationId": "addAdServingCost",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -677,23 +766,39 @@
                 "example": {
                   "success": true,
                   "data": {
-                    "message": "Ad serving cost added successfully."
+                    "message": "Ad serving cost added successfully"
                   }
                 }
               }
             }
           },
-          "422": {
+          "403": {
             "description": "Invalid/Inaccessible customer ow id passed.",
             "content": {
               "application/json": {
-                "example": {
-                  "success": false,
-                  "errorObjects": [
-                    {
-                      "error": "User is not allowed to access provided customer details."
+                "examples": {
+                  "Inaccessible customer": {
+                    "description": "Inaccessible customer",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access provided customer details"
+                        }
+                      ]
                     }
-                  ]
+                  },
+                  "API not accessible for the logged in organization type": {
+                    "description": "API not accessible for the logged in organization type",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access this api"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -736,7 +841,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 301
           },
           {
             "name": "isWhiteLabel",
@@ -746,17 +852,8 @@
             "schema": {
               "type": "boolean",
               "default": false
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": true
           },
           {
             "name": "X-IAA-OW-ID",
@@ -777,11 +874,11 @@
               "example": {
                 "invoiceTitle": "The Alchemist",
                 "invoiceCompanyAddress": "42, 6th Avenue, New york, NY",
-                "email": "shraddha.p+alchemist@iqm.com",
+                "email": "billing@alchemist.example.com",
                 "website": "www.alchemist.com",
                 "invoiceDescription": "Dear Customer, Greetings from The Alchemist, we are writing to provice you an electronic invoice for your use of services.",
                 "termsAndConditions": "Please make the payment in 30 days or your account might be put on hold",
-                "paymentTerm": "30",
+                "paymentTerm": 30,
                 "invoiceFooter": "The Alchemist | 12.234.56.789 | USA",
                 "paypalAccountId": "thealchemistfinance@paypal",
                 "chequeCompanyName": "The Alchemist Company",
@@ -883,17 +980,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 301
           },
           {
             "name": "X-IAA-OW-ID",
@@ -932,6 +1020,24 @@
                 "example": {
                   "success": true,
                   "data": "Invoice with the provided ID rejected successfully"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
                 }
               }
             }
@@ -989,17 +1095,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 301
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1016,6 +1113,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/InvoiceStatusUpdateVO"
+              },
+              "example": {
+                "actionNote": "Invoice verified and approved"
               }
             }
           }
@@ -1031,6 +1131,24 @@
                 "example": {
                   "success": true,
                   "data": "Invoice with the provided ID approved successfully"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
                 }
               }
             }
@@ -1088,17 +1206,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1001
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1162,14 +1271,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CommonResponse"
-                },
-                "example": {
-                  "success": false,
-                  "errorObjects": [
-                    {
-                      "error": "PG Feed Details was not found for the given customer owId"
-                    }
-                  ]
                 }
               }
             }
@@ -1210,17 +1311,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1001
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1328,7 +1420,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 1001
           },
           {
             "name": "type",
@@ -1337,17 +1430,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": "vld"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1420,6 +1504,37 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Inaccessible customer": {
+                    "description": "Inaccessible customer",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access provided customer details"
+                        }
+                      ]
+                    }
+                  },
+                  "API not accessible for advertiser organization": {
+                    "description": "API not accessible for advertiser organization",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access this api"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1456,17 +1571,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1001
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1534,13 +1640,55 @@
             "content": {
               "application/json": {
                 "examples": {
+                  "Inaccessible customer": {
+                    "description": "Inaccessible customer",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access provided customer details"
+                        }
+                      ]
+                    }
+                  },
+                  "API not accessible for advertiser organization": {
+                    "description": "API not accessible for advertiser organization",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access this api"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "examples": {
                   "Insights access is disabled from super for advertiser": {
                     "description": "Insights access is disabled from super for advertiser",
                     "value": {
                       "success": false,
                       "errorObjects": [
                         {
-                          "error": "The insights report access is disabled and fees can't be updated"
+                          "error": "The pld insights report access is disabled and fees can't be updated"
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid category": {
+                    "description": "Invalid category",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid category: abc"
                         }
                       ]
                     }
@@ -1576,7 +1724,7 @@
           "MCP"
         ],
         "summary": "Fetch DV-IVT free segments enabled/disabled flag",
-        "description": "This API can be used by super organization users to fetch DV-IVT free segments enabled/disabled flag for customer organization ---#### Request Params Detail| **Field** | **Type** | **Description** || --- | --- | --- || customerOwId | Integer | ow id of the customer to update details (required) |",
+        "description": "This API can be used by super organization users to fetch DV-IVT free segments enabled/disabled flag for customer organization.\nThe customerOwId is passed as a query parameter.\n",
         "operationId": "getDvIvtFlag",
         "parameters": [
           {
@@ -1587,17 +1735,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1001
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1632,23 +1771,45 @@
               }
             }
           },
-          "422": {
-            "description": "Unprocessable Entity",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
                 "examples": {
-                  "Invalid/Inaccessible customer ow id passed": {
-                    "description": "Invalid/Inaccessible customer ow id passed",
+                  "Inaccessible customer ow id passed": {
+                    "description": "Inaccessible customer ow id passed",
                     "value": {
-                      "success": true,
-                      "data": {
-                        "success": false,
-                        "errorObjects": [
-                          {
-                            "error": "User is not allowed to access provided customer details"
-                          }
-                        ]
-                      }
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access provided customer details"
+                        }
+                      ]
+                    }
+                  },
+                  "API accessible only by super organization users": {
+                    "description": "API accessible only by super organization users",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access this api"
+                        }
+                      ]
+                    }
+                  },
+                  "Customer is not an advertiser organization": {
+                    "description": "Customer is not an advertiser organization",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Only advertisers are allowed free access to DV Fraud & IVT prebid segments"
+                        }
+                      ]
                     }
                   }
                 }
@@ -1680,7 +1841,7 @@
           "MCP"
         ],
         "summary": "Update DV-IVT free segments enabled/disabled flag",
-        "description": "This API can be used by super organization users to update DV-IVT free segments enabled/disabled flag for customer organization ---#### Request Params Detail| **Field** | **Type** | **Description** || --- | --- | --- || customerOwId | Integer | ow id of the customer to update details (required) || isDvIvtSegmentsEnabled | Boolean | boolean flag to enable and disable free DV-IVT segments for advertiser customer |",
+        "description": "This API can be used by super organization users to update DV-IVT free segments enabled/disabled flag for customer organization.\nBoth customerOwId and isDvIvtSegmentsEnabled are passed as query parameters.\n",
         "operationId": "updateDvIvtFlag",
         "parameters": [
           {
@@ -1691,7 +1852,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 1001
           },
           {
             "name": "isDvIvtSegmentsEnabled",
@@ -1700,17 +1862,8 @@
             "required": true,
             "schema": {
               "type": "boolean"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": true
           },
           {
             "name": "X-IAA-OW-ID",
@@ -1757,26 +1910,45 @@
               }
             }
           },
-          "422": {
-            "description": "Unprocessable Entity",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CommonResponse"
                 },
                 "examples": {
-                  "Invalid/Inaccessible customer ow id passed": {
-                    "description": "Invalid/Inaccessible customer ow id passed",
+                  "Inaccessible customer ow id passed": {
+                    "description": "Inaccessible customer ow id passed",
                     "value": {
-                      "success": true,
-                      "data": {
-                        "success": false,
-                        "errorObjects": [
-                          {
-                            "error": "User is not allowed to access provided customer details"
-                          }
-                        ]
-                      }
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access provided customer details"
+                        }
+                      ]
+                    }
+                  },
+                  "API accessible only by super organization users": {
+                    "description": "API accessible only by super organization users",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access this api"
+                        }
+                      ]
+                    }
+                  },
+                  "Customer is not an advertiser organization": {
+                    "description": "Customer is not an advertiser organization",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Only advertisers are allowed free access to DV Fraud & IVT prebid segments"
+                        }
+                      ]
                     }
                   }
                 }
@@ -1813,16 +1985,6 @@
         "description": "Fetches the static list of payment gateway payment types from the database, sorted in ascending order by the default order column.",
         "operationId": "getPgPaymentTypes",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -1964,17 +2126,6 @@
         },
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id",
@@ -2055,17 +2206,6 @@
           }
         },
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2166,17 +2306,6 @@
         },
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id",
@@ -2225,6 +2354,36 @@
                       "id": 3,
                       "label": "Net 30",
                       "order": 3
+                    },
+                    {
+                      "name": "45",
+                      "id": 4,
+                      "label": "Net 45",
+                      "order": 4
+                    },
+                    {
+                      "name": "60",
+                      "id": 5,
+                      "label": "Net 60",
+                      "order": 5
+                    },
+                    {
+                      "name": "90",
+                      "id": 6,
+                      "label": "Net 90",
+                      "order": 6
+                    },
+                    {
+                      "name": "120",
+                      "id": 7,
+                      "label": "Net 120",
+                      "order": 7
+                    },
+                    {
+                      "name": "0",
+                      "id": 8,
+                      "label": "Custom",
+                      "order": 8
                     }
                   ]
                 }
@@ -2251,17 +2410,6 @@
           }
         },
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2338,17 +2486,6 @@
         },
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id",
@@ -2378,7 +2515,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 1001
           },
           {
             "name": "status",
@@ -2394,7 +2532,7 @@
           {
             "name": "sortBy",
             "in": "query",
-            "description": "other allowed values issuedOn,invoiceAmount,status",
+            "description": "Sort fields with direction prefix: minus(-) for descending, plus(+) for ascending; a field without a prefix sorts descending. Several fields can be comma separated. Allowed fields: invoiceId, issuedOn, invoiceAmount, status. Default -invoiceId",
             "required": false,
             "schema": {
               "type": "string",
@@ -2416,12 +2554,13 @@
           {
             "name": "paymentMode",
             "in": "query",
-            "description": "Payment mode filter",
+            "description": "Comma-separated payment mode ids to filter by. Known ids: 1 (Paypal), 2 (Check), 3 (Wire Transfer), 4 (To Funds)",
             "required": false,
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "searchField",
@@ -2431,7 +2570,8 @@
             "schema": {
               "type": "string",
               "default": ""
-            }
+            },
+            "example": "test"
           },
           {
             "name": "limit",
@@ -2442,7 +2582,8 @@
               "type": "integer",
               "format": "int32",
               "default": 10
-            }
+            },
+            "example": 10
           },
           {
             "name": "pageNo",
@@ -2453,17 +2594,8 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2482,6 +2614,50 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvoiceListResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "data": [
+                      {
+                        "invoiceId": 1042,
+                        "invoiceFromDate": 1756684800000,
+                        "invoiceToDate": 1759190400000,
+                        "issuedOn": 1759276800000,
+                        "invoiceAmount": 1250.5,
+                        "status": 2,
+                        "paymentTerm": 30,
+                        "paidAmount": 0,
+                        "paymentMode": [
+                          1
+                        ],
+                        "invoiceName": "INV-2025-09-1042",
+                        "actionNote": "Approved by finance team",
+                        "invoiceStatusUpdatedBy": "Jane Doe",
+                        "modifiedAt": 1759276800000
+                      }
+                    ],
+                    "totalRecords": 12,
+                    "filteredRecords": 1
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
                 }
               }
             }
@@ -2528,7 +2704,7 @@
           "MCP"
         ],
         "summary": "Check whether advertisers have an invoice template and margin set",
-        "description": "For the given advertiser organization workspace IDs (`owIds`), returns whether an invoice template and a margin are configured. Status only, not margin values: for an advertiser's margin, use getCustomerMargin.",
+        "description": "For the given advertiser organization workspace IDs (`owIds`), returns whether an invoice template and a margin are configured. Status only, not margin values: for an advertiser's margin, use getCustomerMargin (advertiser default) and getCampaignMarginList (campaign margins). The response is a map keyed by owId.",
         "operationId": "getInvoiceTemplateMarginDetails",
         "parameters": [
           {
@@ -2538,17 +2714,16 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "100001,100002"
           },
           {
-            "name": "Authorization",
+            "name": "X-IAA-OW-ID",
             "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
+            "description": "Organization Workspace Id Header",
             "schema": {
               "type": "string",
-              "example": "{{bearer_token}}"
+              "example": "1"
             }
           },
           {
@@ -2567,8 +2742,74 @@
             "description": "OK",
             "content": {
               "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "100001": {
+                      "isParentInvoiceTemplateSet": true,
+                      "isMarginSet": false,
+                      "parentOWId": 334,
+                      "parentOrganizationName": "The Alchemist"
+                    },
+                    "100002": {
+                      "isParentInvoiceTemplateSet": true,
+                      "isMarginSet": true,
+                      "parentOWId": 334,
+                      "parentOrganizationName": "The Alchemist"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommonResponseObject"
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "owIds is empty": {
+                    "description": "owIds is empty",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid arguments: owIds must not be empty."
+                        }
+                      ]
+                    }
+                  },
+                  "owIds contains a non numeric value": {
+                    "description": "owIds contains a non numeric value",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invalid arguments: owIds"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
                 }
               }
             }
@@ -2585,16 +2826,6 @@
         "description": "Retrieves pre-requisite details for the invoice template margin configuration, including customer margin status and app accessibility.",
         "operationId": "getInvoiceTemplateMarginDetailsPrerequisites",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -2616,7 +2847,6 @@
                 "example": {
                   "success": true,
                   "data": {
-                    "isParentInvoiceTemplateSet": true,
                     "invoiceTemplateRequired": true,
                     "organizationAppAccessible": true,
                     "customerAppAccessible": true,
@@ -2631,6 +2861,24 @@
                       }
                     ]
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
                 }
               }
             }
@@ -2666,16 +2914,6 @@
         "operationId": "getInvoiceSettings",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
-          },
-          {
             "name": "X-IAA-OW-ID",
             "in": "header",
             "description": "Organization Workspace Id Header",
@@ -2701,16 +2939,39 @@
                     "invoiceTitle": "The Alchemist",
                     "invoiceCompanyName": "The Alchemist",
                     "invoiceCompanyAddress": "42, 6th Avenue, New york, NY",
-                    "email": "shraddha.p+alchemist@iqm.com",
+                    "email": "billing@alchemist.example.com",
                     "website": "www.alchemist.com",
                     "invoiceDescription": "Dear Customer, Greetings from The Alchemist, we are writing to provice you an electronic invoice for your use of services.",
                     "paypalId": 1,
                     "chequeTransferId": 1,
                     "wireTransferId": 2,
                     "termsAndConditions": "Please make the payment in 30 days or your account might be put on hold",
-                    "paymentTerm": "30",
+                    "paymentTerm": 30,
                     "invoiceFooter": "The Alchemist | 12.234.56.789 | USA",
                     "createdAt": "2021-08-27T07:33:14.000+00:00"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Invoice template not configured": {
+                    "description": "Invoice template not configured",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "Invoice template with the provided ID does not exists"
+                        }
+                      ]
+                    }
                   }
                 }
               }
@@ -2756,16 +3017,6 @@
               "format": "int32"
             },
             "example": 1
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2879,7 +3130,8 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 1001
           },
           {
             "name": "X-IAA-OW-ID",
@@ -2889,16 +3141,6 @@
               "type": "string",
               "example": "1"
             }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           }
         ],
         "responses": {
@@ -2957,28 +3199,19 @@
           "MCP"
         ],
         "summary": "Get Ad Serving Cost",
-        "description": "This API retrieves the ad serving cost details for a specific customer. The API validates the user's access before fetching the details.| customerOwId | Integer | Customer's ow id for whom the cost details are being fetched (required). |",
+        "description": "This API retrieves the ad serving cost details for a specific customer. The API validates the user's access before fetching the details.",
         "operationId": "getAdServingCost",
         "parameters": [
           {
             "name": "customerOwId",
             "in": "path",
-            "description": "Customer organization workspace ID",
+            "description": "Customer's ow id for whom the cost details are being fetched",
             "required": true,
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 1001
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3018,17 +3251,33 @@
               }
             }
           },
-          "422": {
+          "403": {
             "description": "Invalid/Inaccessible customer ow id passed.",
             "content": {
               "application/json": {
-                "example": {
-                  "success": false,
-                  "errorObjects": [
-                    {
-                      "error": "User is not allowed to access provided customer details."
+                "examples": {
+                  "Inaccessible customer": {
+                    "description": "Inaccessible customer",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access provided customer details"
+                        }
+                      ]
                     }
-                  ]
+                  },
+                  "API not accessible for the logged in organization type": {
+                    "description": "API not accessible for the logged in organization type",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access this api"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -3060,17 +3309,18 @@
           "MCP"
         ],
         "summary": "Get an advertiser's margin",
-        "description": "Gets one advertiser's (customer organization workspace, `owId`) default gross margin and bid shading margin. The advertiser's campaigns use this margin unless a campaign has its own (see getCampaignMarginList). Your workspace's default for newly onboarded advertisers is a separate setting: getMarginSettings.",
+        "description": "Gets one advertiser's (customer organization workspace, `owId`) default gross margin and bid shading margin. The advertiser's campaigns use this margin unless a campaign has its own (see getCampaignMarginList). Your workspace's default for newly onboarded advertisers is a separate setting: getMarginSettings. To change the advertiser's margin, use editCustomerMargin.",
         "operationId": "getCustomerMargin",
         "parameters": [
           {
             "name": "marginTypeIds",
             "in": "query",
-            "description": "Comma separated margin type ids whose margin detail needs to be fetched",
+            "description": "Comma separated margin type ids whose margin detail needs to be fetched. Allowed ids: 1 (Gross margin), 2 (Bid shading margin). All margin types are returned when omitted.",
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "1,2"
           },
           {
             "name": "owId",
@@ -3080,17 +3330,16 @@
             "schema": {
               "type": "integer",
               "format": "int32"
-            }
+            },
+            "example": 1001
           },
           {
-            "name": "Authorization",
+            "name": "X-IAA-OW-ID",
             "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
+            "description": "Organization Workspace Id Header",
             "schema": {
               "type": "string",
-              "example": "{{bearer_token}}"
+              "example": "1"
             }
           },
           {
@@ -3203,7 +3452,7 @@
             "name": "isFinanceRequest",
             "in": "query",
             "description": "(Optional) default:- true\nFor Customer Management tab, isFinanceRequest: false\nFor Finance tab, isFinanceRequest: true",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "boolean",
               "default": true
@@ -3214,22 +3463,12 @@
             "name": "year",
             "in": "query",
             "description": "(Optional) Year for which data need to be fetch",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "integer",
               "format": "int32"
             },
             "example": 2021
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3266,6 +3505,24 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -3293,7 +3550,7 @@
           "MCP"
         ],
         "summary": "List an advertiser's campaign margins",
-        "description": "Lists one advertiser's (customer organization workspace, `owId`) campaigns with their margins; isDefault shows whether a campaign follows the advertiser default or has its own margin. Paginated, with search; isEdit switches between the edit and view modes. To change campaign margins, use editCustomerMargin (campaignMargins, resetCampaignIds).",
+        "description": "Lists one advertiser's (customer organization workspace, `owId`) campaigns with their margins; isDefault shows whether a campaign follows the advertiser default or has its own margin. Paginated, with search; isEdit switches between the edit and view modes. To change campaign margins, use editCustomerMargin (campaignMargins, resetCampaignIds). Campaigns that follow the default use the advertiser margin from getCustomerMargin.",
         "operationId": "getCampaignMarginList",
         "parameters": [
           {
@@ -3338,7 +3595,8 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-            }
+            },
+            "example": 1
           },
           {
             "name": "limit",
@@ -3349,17 +3607,8 @@
               "type": "integer",
               "format": "int32",
               "default": 10
-            }
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
             },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
+            "example": 10
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3395,6 +3644,40 @@
                     ],
                     "totalRecords": 1,
                     "filteredRecords": 1
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "examples": {
+                  "Logged-in organization is not Super or Workspace": {
+                    "description": "Logged-in organization is not Super or Workspace",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access this api"
+                        }
+                      ]
+                    }
+                  },
+                  "Customer is not accessible to the logged-in user": {
+                    "description": "Customer is not accessible to the logged-in user",
+                    "value": {
+                      "success": false,
+                      "errorObjects": [
+                        {
+                          "error": "User is not allowed to access provided customer details"
+                        }
+                      ]
+                    }
                   }
                 }
               }
@@ -3463,20 +3746,27 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "server encountered an error !"
+                    }
+                  ]
+                }
+              }
+            }
           }
         },
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24",
-            "style": "simple",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            }
-          },
           {
             "name": "X-IAA-OW-ID",
             "in": "header",
@@ -3503,7 +3793,7 @@
             "name": "owId",
             "in": "query",
             "description": "(Optional) provide owId in case viewing customer's balance.",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -3514,22 +3804,12 @@
             "name": "isCustomerRequest",
             "in": "query",
             "description": "default :- true\nisCustomerRequest - true, if organization viewing customer's balance,\nisCustomerRequest - false, if organization viewing its balance.",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "boolean",
               "default": true
             },
             "example": false
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3552,6 +3832,24 @@
                 "example": {
                   "success": true,
                   "data": 5855904.72
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonResponse"
+                },
+                "example": {
+                  "success": false,
+                  "errorObjects": [
+                    {
+                      "error": "Forbidden !"
+                    }
+                  ]
                 }
               }
             }
@@ -3596,16 +3894,6 @@
               "format": "int32"
             },
             "example": 2
-          },
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization Bearer Token",
-            "schema": {
-              "type": "string",
-              "example": "{{bearer_token}}"
-            },
-            "example": "Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24"
           },
           {
             "name": "X-IAA-OW-ID",
@@ -3699,9 +3987,7 @@
               "$ref": "#/components/schemas/ErrorObject"
             }
           },
-          "data": {
-            "type": "object"
-          }
+          "data": {}
         }
       },
       "ErrorObject": {
@@ -3785,7 +4071,11 @@
         "properties": {
           "marginTypeId": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Margin type id. Only 1 (Gross margin) is accepted.",
+            "enum": [
+              "1"
+            ]
           },
           "marginValue": {
             "type": "integer",
@@ -3810,7 +4100,7 @@
             "type": "number",
             "format": "double",
             "maximum": 999,
-            "minimum": 0
+            "exclusiveMinimum": 0
           }
         }
       },
@@ -3836,7 +4126,12 @@
           },
           "marginTypeId": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Margin type id. 1 - Gross margin, 2 - Bid shading margin. Required when marginValue is provided.",
+            "enum": [
+              "1",
+              "2"
+            ]
           },
           "marginValue": {
             "type": "integer",
@@ -4458,26 +4753,7 @@
           },
           "recordsAggregation": {
             "type": "object",
-            "additionalProperties": {
-              "type": "object"
-            }
-          }
-        }
-      },
-      "CommonResponseObject": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "errorObjects": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ErrorObject"
-            }
-          },
-          "data": {
-            "type": "object"
+            "additionalProperties": {}
           }
         }
       },
@@ -5072,6 +5348,9 @@
           },
           "isDefault": {
             "type": "boolean"
+          },
+          "default": {
+            "type": "boolean"
           }
         }
       },
@@ -5111,9 +5390,7 @@
           },
           "recordsAggregation": {
             "type": "object",
-            "additionalProperties": {
-              "type": "object"
-            }
+            "additionalProperties": {}
           }
         }
       },
@@ -5160,6 +5437,14 @@
             "format": "double"
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Paste the raw token here (no need to prefix with 'Bearer '); it will be attached automatically as the Authorization header on every request made from this Swagger UI.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }
