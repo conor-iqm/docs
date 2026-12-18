@@ -367,10 +367,10 @@ A conversion <var>id</var> can be used to [Get conversion details by ID](#get-co
 | Query parameters |  |
 | ---- | --- |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
-| `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: `20`. |
+| `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: `-created`. | 
-| `conversionsId` <br /><span class="type-text">string</span> | [Conversion ID](#get-list-of-conversions).
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-created</var>. | 
+| `conversionIds` <br /><span class="type-text">string</span> | Comma-separated [conversion IDs](#get-list-of-conversions). |
 | `typeIds` <br /><span class="type-text">string</span> | Filters by [conversion type ID](#get-list-of-conversion-types). <br /><EnumWidget values={conversionTypes} />
 | `statusIds` <br /><span class="type-text">string</span> | Filters by [conversion status ID](#get-list-of-conversion-status). <br /><EnumWidget values={conversionStatus} /> |
 | `postbackPartnerIds` <br /><span class="type-text">string</span> | [Postback partner IDs](/guidelines/conversion-api#get-list-of-partner-types-for-postback-conversions). <br /><EnumWidget values={conversionPartnerTypes} /> |
@@ -408,7 +408,7 @@ A conversion <var>id</var> can be used to [Get conversion details by ID](#get-co
   <td>Total conversions count.</td>
 </tr>
 <tr>
-  <td>`owID` <br /><span class="type-text">integer</span></td>
+  <td>`owId` <br /><span class="type-text">integer</span></td>
   <td>Organization Workspace ID.</td>
 </tr>
 <tr>
@@ -420,7 +420,7 @@ A conversion <var>id</var> can be used to [Get conversion details by ID](#get-co
   <td>Modified by User Organization Workspace ID.</td>
 </tr>
 <tr>
-  <td>`uuid` <br /><span class="type-text">integer</span></td>
+  <td>`uuid` <br /><span class="type-text">string</span></td>
   <td>Universally unique identifier.</td>
 </tr>
 <tr>
@@ -428,15 +428,15 @@ A conversion <var>id</var> can be used to [Get conversion details by ID](#get-co
   <td>Pixel conversion script.</td>
 </tr>
 <tr>
-  <td>`attributedConversion` <br /><span class="type-text">integer</span></td>
+  <td>`attributedConversions` <br /><span class="type-text">integer</span></td>
   <td>The number of conversions that are attributed to a specific campaign based on the Attribution model.</td>
 </tr>
 <tr>
-  <td>`attributedViewThroughConversion` <br /><span class="type-text">integer</span></td>
+  <td>`attributedViewThroughConversions` <br /><span class="type-text">integer</span></td>
   <td>The number of conversions that occurred after a user viewed an ad but did not click on it.</td>
 </tr>
 <tr>
-  <td>`attributedClickThroughConversion` <br /><span class="type-text">integer</span></td>
+  <td>`attributedClickThroughConversions` <br /><span class="type-text">integer</span></td>
   <td>The number of conversions that occurred after a user clicked on an ad.</td>
 </tr>
 <tr>
@@ -450,6 +450,14 @@ A conversion <var>id</var> can be used to [Get conversion details by ID](#get-co
 <tr>
   <td>`campaignCount` <br /><span class="type-text">integer</span></td>
   <td>Campaign count.</td>
+</tr>
+<tr>
+  <td>`aiBasedConversion` <br /><span class="type-text">boolean</span></td>
+  <td>Whether the conversion is AI based.</td>
+</tr>
+<tr>
+  <td>`customFields` <br /><span class="type-text">array of strings</span></td>
+  <td>Custom fields.</td>
 </tr>
 </table>
 
@@ -472,15 +480,15 @@ A conversion <var>id</var> can be used to [Get conversion details by ID](#get-co
         "status": "Active",
         "type": "Pixel",
         "created": 1677805806,
-        "totalConversion": 0,
+        "totalConversions": 0,
         "owId": 201352,
         "createdByUowId": 6255,
         "modifiedByUowId": 6255,
         "uuid": "8f3165d0-b714-440e-bc1d-621127fa5fad",
         "pixelConversionScript": "<script src='https://pxl.stage.iqm.com/i/pixel/8f3165d0-b714-440e-bc1d-621127fa5fad?cv={CONVERSION_VALUE}' async></script>",
-        "attributedConversion": 0,
-        "attributedViewThroughConversion": 0,
-        "attributedClickThroughConversion": 0,
+        "attributedConversions": 0,
+        "attributedViewThroughConversions": 0,
+        "attributedClickThroughConversions": 0,
         "pixelFinancialMetric": "test_metric",
         "postbackPartnerLogoUrl": "https://logo-bucket/partners/kochava.com",
         "campaignCount": 0
@@ -588,7 +596,7 @@ Get a list of campaign details by conversion ID.
   <td>Campaign name.</td>
 </tr>
 <tr>
-  <td>`creativeTypeId` <br /><span class="type-text">string</span></td>
+  <td>`creativeTypeId` <br /><span class="type-text">integer</span></td>
   <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
 </tr>
 <tr>
@@ -619,6 +627,10 @@ Get a list of campaign details by conversion ID.
   <td>`ioBudgetTypeId` <br /><span class="type-text">integer</span></td>
   <td>[Insertion order budget type ID](/guidelines/campaign-api#get-list-of-campaign-budget-types). <br /><EnumWidget values={budgetTypes} /></td>
 </tr>
+<tr>
+  <td>`aiConversionId` <br /><span class="type-text">integer</span></td>
+  <td>ID of the conversion that the campaign's Goal-AI optimizes toward, set in <var>campaignOptimization</var> with [Create new campaign](/guidelines/campaign-api#create-new-campaign). Can differ from the requested conversion. Null when the campaign has no Goal-AI conversion target.</td>
+</tr>
 </table>
 
 </details>
@@ -644,9 +656,7 @@ Get a list of campaign details by conversion ID.
       "ioStatusId": 1,
       "ioBudgetTypeId": 1
     }
-  ], 
-  "totalRecords": 4,
-  "filterRecords": 1
+  ]
 }
 ```
 
@@ -668,11 +678,10 @@ Get a list of allowed campaigns grouped by insertion order.
 
 | Request schema |  |
 | ----  | --- |
-| `conversionId` <br /><span class="type-text">integer</span> | [Conversion ID](#get-list-of-conversions). |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>. |
+| `conversionIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Conversion IDs](#get-list-of-conversions). Several IDs must all be Pixel conversions. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-ioId</var>, <var>-campaignId</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-ioId,-campaignId</var>. |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 
 
@@ -705,11 +714,11 @@ Get a list of allowed campaigns grouped by insertion order.
   <td>Unix epoch modified time, in milliseconds.</td>
 </tr>
 <tr>
-  <td>`owID` <br /><span class="type-text">integer</span></td>
+  <td>`owId` <br /><span class="type-text">integer</span></td>
   <td>Organization Workspace ID.</td>
 </tr>
 <tr>
-  <td>`uowID` <br /><span class="type-text">integer</span></td>
+  <td>`uowId` <br /><span class="type-text">integer</span></td>
   <td>User Organization Workspace ID.</td>
 </tr>
 <tr>
@@ -717,7 +726,7 @@ Get a list of allowed campaigns grouped by insertion order.
 <td>Campaign count.</td>
 </tr>
 <tr>
-  <td>`campaigns` <br /><span class="type-text">object</span></td>
+  <td>`campaigns` <br /><span class="type-text">array of objects</span></td>
   <td>Campaign details.</td>
 </tr>
 <tr>
@@ -738,7 +747,7 @@ Get a list of allowed campaigns grouped by insertion order.
       <td>Campaign name.</td>
     </tr>
     <tr>
-      <td>`creativeTypeId` <br /><span class="type-text">string</span></td>
+      <td>`creativeTypeId` <br /><span class="type-text">integer</span></td>
       <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
     </tr>
     <tr>
@@ -810,7 +819,17 @@ Get a list of allowed campaigns grouped by insertion order.
 <Tabs>
 <TabItem value="JSON" label="JSON" default>
 
-```json title=Response 200"
+```json title="Request sample"
+{
+  "conversionIds": [5109, 5108, 5107],
+  "pageNo": 1,
+  "noOfEntries": 50,
+  "searchField": "test",
+  "sortBy": "ioId,-campaignId"
+}
+```
+
+```json title="Response 200"
 {
     "success": true,
     "data": {
@@ -1031,13 +1050,39 @@ Minimum required properties:
 
 Update the name and piggyback data of a Pixel type conversion.
 
-| Request schema |  |
-| ----  | --- |
-| `id` <br /><span class="type-text">string</span>| Postback [conversion ID](#get-list-of-conversions). |
-| `name` <br /><span class="type-text">string</span> | New Postback conversion name. |
-| `piggybackData` <br /><span class="type-text">object</span> | contains <var>url</var> and <var>type</var> properties.
-| `url` <br /><span class="type-text">string</span> | Additional URL that can be added to a Pixel conversion to send conversion information to a third-party platform.
-| `type` <br /><span class="type-text">string</span> | [Piggyback type ID](#get-list-of-conversion-piggyback-types). <br /><EnumWidget values={conversionPiggybackTypes} />
+<table>
+<th>Request schema</th>
+<tr>
+<td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+<td>Pixel [conversion ID](#get-list-of-conversions).</td>
+</tr>
+<tr>
+<td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+<td>New Pixel conversion name, up to 255 characters.</td>
+</tr>
+<tr>
+<td>`piggybackData` <br /><span class="type-text">object</span></td>
+<td>Piggyback data.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`piggybackData` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`url` <br /><span class="type-text">string</span></td>
+    <td>Additional URL that can be added to a Pixel conversion to send conversion information to a third-party platform.</td>
+  </tr>
+  <tr>
+    <td>`type` <br /><span class="type-text">integer</span></td>
+    <td>[Piggyback type ID](#get-list-of-conversion-piggyback-types). <br /><EnumWidget values={conversionPiggybackTypes} /></td>
+  </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+</table>
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1057,7 +1102,7 @@ Update the name and piggyback data of a Pixel type conversion.
     <tr>
         <td colSpan="2">
           <details className="objectPropertiesDetails">
-          <summary>`piggybackdata` object properties</summary>
+          <summary>`piggybackData` object properties</summary>
           <table className="objectProperties">
           <tr>
           <td>`url` <br /><span class="type-text">string</span></td>
@@ -1081,11 +1126,11 @@ Update the name and piggyback data of a Pixel type conversion.
 
 ```json title="Request sample"
 {
-  "id": "3114",
+  "id": 3114,
   "name": "Pixel Conversion Update testing",
   "piggybackData": {
     "url": "update piggybackData",
-    "type": "1"
+    "type": 1
   }
 }
 ```
@@ -1122,10 +1167,10 @@ Create Postback type conversion records.
 
 | Request schema |  |
 | ---- | --- |
-| `name` <br /><span class="type-text">string</span> | Name for Postback conversion. |
-| `partnerTypeId` <br /><span class="type-text">string</span> | [Partner type ID](#get-list-of-partner-types-for-postback-conversions). <br /><EnumWidget values={conversionPartnerTypes} /> |
-| `impressionsUrl` <br /><span class="type-text">string</span> | Impressions URL. |
-| `clickUrl` <br /><span class="type-text">string</span>| Click URL. |
+| `name` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Name for Postback conversion, up to 255 characters. |
+| `partnerTypeId` <br /><span class="type-text">integer</span> | [Partner type ID](#get-list-of-partner-types-for-postback-conversions). <br /><EnumWidget values={conversionPartnerTypes} /> |
+| `impressionUrl` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Impression URL. |
+| `clickUrl` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Click URL. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1140,7 +1185,7 @@ Create Postback type conversion records.
   <td>Conversion name.</td>
 </tr>
 <tr>
-  <td>`partnerName` <br /><span class="type-text">string</span></td>
+  <td>`postbackPartnerName` <br /><span class="type-text">string</span></td>
   <td>Postback partner name.</td>
 </tr>
 <tr>
@@ -1160,7 +1205,7 @@ Create Postback type conversion records.
   <td>Total conversions count.</td>
 </tr>
 <tr>
-  <td>`owID` <br /><span class="type-text">integer</span></td>
+  <td>`owId` <br /><span class="type-text">integer</span></td>
   <td>Organization Workspace ID.</td>
 </tr>
 <tr>
@@ -1172,20 +1217,20 @@ Create Postback type conversion records.
   <td>Modified by User Organization Workspace ID.</td>
 </tr>
 <tr>
-  <td>`uuid` <br /><span class="type-text">integer</span></td>
+  <td>`uuid` <br /><span class="type-text">string</span></td>
   <td>Universally unique identifier.</td>
 </tr>
 <tr>
-  <td>`attributedConversion` <br /><span class="type-text">integer</span></td>
+  <td>`attributedConversions` <br /><span class="type-text">integer</span></td>
   <td>The number of conversions that are attributed to a specific campaign based on the Attribution model.</td>
 </tr>
 <tr>
-  <td style={{ fontSize: "85%" }}>`attributedViewThroughConversion` <br /><span class="type-text">integer</span></td>
-  <td>The number of conversions that occurred after a user viewed an ad but did not click on it</td>
+  <td style={{ fontSize: "85%" }}>`attributedViewThroughConversions` <br /><span class="type-text">integer</span></td>
+  <td>The number of conversions that occurred after a user viewed an ad but did not click on it.</td>
 </tr>
 <tr>
-  <td style={{ fontSize: "85%" }}>`attributedClickThroughConversion` <br /><span class="type-text">integer</span></td>
-  <td>The number of conversions that occurred after a user clicked on an ad</td>
+  <td style={{ fontSize: "85%" }}>`attributedClickThroughConversions` <br /><span class="type-text">integer</span></td>
+  <td>The number of conversions that occurred after a user clicked on an ad.</td>
 </tr>
 <tr>
   <td>`pixelFinancialMetric` <br /><span class="type-text">string</span></td>
@@ -1196,8 +1241,12 @@ Create Postback type conversion records.
   <td>Postback partner logo URL.</td>
 </tr>
 <tr>
-  <td>`partnerUrl` <br /><span class="type-text">string</span></td>
-  <td>Partner URL.</td>
+  <td>`campaignCount` <br /><span class="type-text">integer</span></td>
+  <td>Number of campaigns the conversion is assigned to.</td>
+</tr>
+<tr>
+  <td>`aiBasedConversion` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates if the conversion is AI-based.</td>
 </tr>
 </table>
 
@@ -1211,7 +1260,7 @@ Create Postback type conversion records.
 ```json title="Request sample"
 {
     "name": "testing postback",
-    "partnerTypeId": "1",
+    "partnerTypeId": 1,
     "impressionUrl": "https://imp.control.kochava.com/track/impression?campaign_id=kodragons-blade-1svu3szpd4b2be3253705&network_id=3603",
     "clickUrl": "https://control.kochava.com/v1/cpi/click?campaign_id?campaign_id=kodragons-blade-1svu3szpd4b2be3253705&network_id=3603"
 }
@@ -1223,7 +1272,7 @@ Create Postback type conversion records.
     "data": {
         "id": 3215,
         "name": "testing postback",
-        "partnerName": null,
+        "postbackPartnerName": null,
         "status": "Active",
         "type": "Postback",
         "created": 1687460629,
@@ -1236,8 +1285,7 @@ Create Postback type conversion records.
         "attributedViewThroughConversions": 0,
         "attributedClickThroughConversions": 0,
         "pixelFinancialMetric": null,
-        "postbackPartnerLogoURL": "http://partnerUrl/partnerName",
-        "partnerUrl": "http://partnerUrl/partnerName"
+        "postbackPartnerLogoUrl": "http://partnerUrl/partnerName"
     }
 }
 ```
@@ -1260,8 +1308,8 @@ Update the name of a Postback type conversion.
 
 | Request schema | |
 | ---- | --- |
-| `id` <br /><span class="type-text">string</span> | Postback [conversion ID](#get-list-of-conversions). |
-| `name` <br /><span class="type-text">string</span> | New Postback conversion name. |
+| `id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Postback [conversion ID](#get-list-of-conversions). |
+| `name` <br /><span class="type-text">string</span> <span class="required-text">required</span> | New Postback conversion name, up to 255 characters. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1284,7 +1332,7 @@ Update the name of a Postback type conversion.
 
 ```json title="Request sample"
 {
-    "id": "3114",
+    "id": 3114,
     "name": "Postback Conversion Update testing"
 }
 ```
@@ -1594,15 +1642,11 @@ Delete one or multiple conversions.
 
 | Query parameters |  |
 | ----  | --- |
-| `conversionIds` <br /><span class="type-text">string</span> | Comma separated [conversion IDs](#get-list-of-conversions) to delete.|
+| `conversionIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [conversion IDs](#get-list-of-conversions) to delete. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
-       <tr>
-    <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates conversion was successfully deleted: <var>true</var>.</td>
-    </tr>
         <tr>
     <td>`data` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
@@ -1733,18 +1777,14 @@ Send an email containing information of integration pixel in html.
 
 | Request schema |  |
 | ---- | --- |
-| `conversionId` <br /><span class="type-text">string</span> | [Conversion ID](#get-list-of-conversions).
-| `recipients` <br /><span class="type-text">string</span> | Comma separated emails to send pixel integration to. |
-| `emailSubject` <br /><span class="type-text">string</span> | Subject of email. | 
+| `conversionId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Conversion ID](#get-list-of-conversions). |
+| `recipients` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated emails to send pixel integration to. |
+| `emailSubject` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Subject of email. | 
 | `emailText` <br /><span class="type-text">string</span> | Text of email. | 
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
-       <tr>
-    <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates email was succesfully sent: <var>true</var>.</td>
-    </tr>
         <tr>
     <td>`data` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
@@ -1759,7 +1799,7 @@ Send an email containing information of integration pixel in html.
 
 ```json title="Request sample"
 {
-  "conversionId": "3114",
+  "conversionId": 3114,
   "recipients": "username@gmail.com,anotherUser@yahoo.com",
   "emailSubject": "Integrate Pixel Conversion",
   "emailText": "Hello IQM has sent you a pixel code to integrate. Please follow the steps below to integrate the pixel code."
