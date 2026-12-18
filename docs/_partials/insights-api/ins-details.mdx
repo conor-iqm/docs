@@ -2,6 +2,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import Caret from '@site/static/img/caret.svg';
 import CopyUrl from '@site/src/components/CopyUrl';
+import { budgetTypes } from '@site/src/data/enums/budgetTypes';
 
 ### Get eligible campaigns
 
@@ -85,6 +86,9 @@ Eligible campaign IDs can be used in the [Calculate Insights computation](#calcu
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 400"
 {
   "success": false,
@@ -95,6 +99,8 @@ Eligible campaign IDs can be used in the [Calculate Insights computation](#calcu
   ]
 }
 ```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -155,6 +161,10 @@ To price the regeneration of an existing report (for example, a failed one), sen
   <td>Indicates whether the report can be created.</td>
 </tr>
 <tr>
+  <td>`message` <br /><span class="type-text">string</span></td>
+  <td>Reason the report can't be created, when <var>reportCreatable</var> is <var>false</var>.</td>
+</tr>
+<tr>
   <td>`chargeableImps` <br /><span class="type-text">integer</span></td>
   <td>Number of chargeable impressions.</td>
 </tr>
@@ -181,6 +191,22 @@ To price the regeneration of an existing report (for example, a failed one), sen
 <tr>
   <td>`templateId` <br /><span class="type-text">integer</span></td>
   <td>Associated [template ID](/guidelines/insights-api#get-list-of-templates).</td>
+</tr>
+<tr>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>ID of the existing identical report. Returned only when an identical report is already processing or ready.</td>
+</tr>
+<tr>
+  <td>`name` <br /><span class="type-text">string</span></td>
+  <td>Name of the existing identical report. Returned only when an identical report is already processing or ready.</td>
+</tr>
+<tr>
+  <td>`status` <br /><span class="type-text">integer</span></td>
+  <td>[Report status ID](#get-list-of-report-statuses) of the existing identical report. Returned only when an identical report is already processing or ready.</td>
+</tr>
+<tr>
+  <td>`ioTypeId` <br /><span class="type-text">integer</span></td>
+  <td>[Insertion order budget type ID](/guidelines/campaign-api#get-list-of-campaign-budget-types). Returned only when an identical report is already processing or ready. <br /><EnumWidget values={budgetTypes} /></td>
 </tr>
 </table>
 </details>
@@ -220,6 +246,9 @@ To price the regeneration of an existing report (for example, a failed one), sen
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 422"
 {
   "success": false,
@@ -230,6 +259,8 @@ To price the regeneration of an existing report (for example, a failed one), sen
   ]
 }
 ```
+
+</details>
 
 </TabItem>
 </Tabs>

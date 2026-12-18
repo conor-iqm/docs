@@ -2,6 +2,7 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import Caret from '@site/static/img/caret.svg';
 import CopyUrl from '@site/src/components/CopyUrl';
+import CodeDropdown, { CodeOption } from '@site/src/components/CodeDropdown';
 import ExternalLink from '@site/static/img/external-link2.svg';
 import { budgetTypes } from '@site/src/data/enums/budgetTypes';
 import { fileTypes } from '@site/src/data/enums/fileTypes';
@@ -459,18 +460,18 @@ Validate a name for SLS Insights reports.
 
 | Query parameters | |
 | --- | --- |
-| `reportName` <br /><span class="type-text">string</span> | Report name. |
+| `reportName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Report name. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates successful validation.</td>
+    <td>`available` <br /><span class="type-text">boolean</span></td>
+    <td>Whether the report name is available.</td>
     </tr>
     <tr>
-    <td>`data` <br /><span class="type-text">string</span></td>
-    <td>Success message.</td>
+    <td>`message` <br /><span class="type-text">string</span></td>
+    <td>Validation result message.</td>
     </tr>
     </table>
     </details>
@@ -481,12 +482,30 @@ Validate a name for SLS Insights reports.
 <Tabs>
 <TabItem value="JSON" label="JSON" default>
 
+<CodeDropdown>
+<CodeOption label="Valid SLS report name">
 ```json title="Response 200"
 {
   "success": true,
-  "data": "This SLS report name is valid"
+  "data": {
+    "available": true,
+    "message": "This SLS report name is valid"
+  }
 }
 ```
+</CodeOption>
+<CodeOption label="Already used SLS report name">
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "available": false,
+    "message": "The name 'report_name' is already used by another report, kindly update the name"
+  }
+}
+```
+</CodeOption>
+</CodeDropdown>
 
 </TabItem>
 </Tabs>
@@ -717,15 +736,11 @@ Deletes SLS Insights reports that are not marked as deleted and have a 'failed' 
 
 | Query parameters |  |
 | ---- | --- |
-| `slsIds` <br /><span class="type-text">string</span> | Comma separated [SLS Insights report IDs](#get-list-of-sls-insights-reports).|
+| `slsIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [SLS Insights report IDs](#get-list-of-sls-insights-reports). |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
-    <tr>
-    <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates report was successfully deleted: <var>true</var>.</td>
-    </tr>
     <tr>
     <td>`message` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
