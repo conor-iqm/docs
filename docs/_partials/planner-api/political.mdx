@@ -914,6 +914,10 @@ A plan <var>id</var> can be used in the [Get plan details by ID](#get-plan-detai
   <td>Unix epoch created on date, in milliseconds.</td>
 </tr>
 <tr>
+  <td>`createdByUowId` <br /><span class="type-text">integer</span></td>
+  <td>Created by User Organization Workspace ID.</td>
+</tr>
+<tr>
   <td>`createdBy` <br /><span class="type-text">string</span></td>
   <td>Created by user name.</td>
 </tr>
@@ -1034,6 +1038,10 @@ Get a paginated list of Political proposals with comprehensive metadata includin
   <td>Unix epoch created on date, in milliseconds.</td>
 </tr>
 <tr>
+  <td>`createdByUserId` <br /><span class="type-text">integer</span></td>
+  <td>Created by User Organization Workspace ID.</td>
+</tr>
+<tr>
   <td>`createdBy` <br /><span class="type-text">string</span></td>
   <td>Created by user name.</td>
 </tr>
@@ -1105,6 +1113,20 @@ Get a paginated list of Political proposals with comprehensive metadata includin
   <td>`campaignGeneratable` <br /><span class="type-text">boolean</span></td>
   <td>Whether an IO and campaigns can be generated from the proposal.</td>
 </tr>
+<tr>
+  <td>`recordsAggregation` <br /><span class="type-text">object</span></td>
+  <td>Totals across the filtered proposals.</td>
+</tr>
+<tr><td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`recordsAggregation` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`totalBudget` <br /><span class="type-text">integer</span></td>
+  <td>Total budget of the filtered proposals.</td>
+  </tr>
+  </table></details>
+</td></tr>
 </table>
 </details>
 
@@ -1624,11 +1646,11 @@ Get a proposal summary including reach/impressions, bid landscape, device graph,
 </td></tr>
 <tr>
   <td>`bidLandscape` <br /><span class="type-text">object</span></td>
-  <td>Bid landscape data grouped by creative type.</td>
+  <td>Bid landscape points keyed by creative type, such as <var>Audio</var>. Each key holds an array of objects.</td>
 </tr>
 <tr><td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`bidLandscape` object properties</summary>
+  <summary>`bidLandscape` array object properties</summary>
   <table className="objectProperties">
   <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
@@ -1653,17 +1675,27 @@ Get a proposal summary including reach/impressions, bid landscape, device graph,
   <summary>`deviceGraph` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`device` <br /><span class="type-text">string</span></td>
-  <td>Device type name.</td>
+  <td>`deviceTypes` <br /><span class="type-text">array of objects</span></td>
+  <td>Device types with their impressions and share of the total.</td>
   </tr>
-  <tr>
-  <td>`impressions` <br /><span class="type-text">integer</span></td>
-  <td>Impressions for device type.</td>
-  </tr>
-  <tr>
-  <td>`percentage` <br /><span class="type-text">number</span></td>
-  <td>Percentage of total.</td>
-  </tr>
+  <tr><td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`deviceTypes` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`device` <br /><span class="type-text">string</span></td>
+    <td>Device type name.</td>
+    </tr>
+    <tr>
+    <td>`impressions` <br /><span class="type-text">integer</span></td>
+    <td>Impressions for device type.</td>
+    </tr>
+    <tr>
+    <td>`percentage` <br /><span class="type-text">number</span></td>
+    <td>Percentage of total.</td>
+    </tr>
+    </table></details>
+  </td></tr>
   </table></details>
 </td></tr>
 <tr>
@@ -1675,17 +1707,27 @@ Get a proposal summary including reach/impressions, bid landscape, device graph,
   <summary>`channelGraph` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`channel` <br /><span class="type-text">string</span></td>
-  <td>Channel type name.</td>
+  <td>`channelTypes` <br /><span class="type-text">array of objects</span></td>
+  <td>Channel types with their impressions and share of the total.</td>
   </tr>
-  <tr>
-  <td>`impressions` <br /><span class="type-text">integer</span></td>
-  <td>Impressions for channel type.</td>
-  </tr>
-  <tr>
-  <td>`percentage` <br /><span class="type-text">number</span></td>
-  <td>Percentage of total.</td>
-  </tr>
+  <tr><td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`channelTypes` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`channel` <br /><span class="type-text">string</span></td>
+    <td>Channel type name.</td>
+    </tr>
+    <tr>
+    <td>`impressions` <br /><span class="type-text">integer</span></td>
+    <td>Impressions for channel type.</td>
+    </tr>
+    <tr>
+    <td>`percentage` <br /><span class="type-text">number</span></td>
+    <td>Percentage of total.</td>
+    </tr>
+    </table></details>
+  </td></tr>
   </table></details>
 </td></tr>
 </table>
@@ -2329,7 +2371,7 @@ Update a proposal's name, date range, and campaign budgeting details, and soft-d
 <table>
 <th>Request schema</th>
 <tr>
-  <td>`name` <br /><span class="type-text">string</span></td>
+  <td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
   <td>Updated proposal name.</td>
 </tr>
 <tr>
@@ -2401,20 +2443,20 @@ Update a proposal's name, date range, and campaign budgeting details, and soft-d
   <summary>`proposedCampaigns` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>`id` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
   <td>Campaign ID.</td>
   </tr>
   <tr>
-  <td>`name` <br /><span class="type-text">string</span></td>
+  <td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
   <td>Campaign name.</td>
   </tr>
   <tr>
   <td>`startTime` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch start date, in milliseconds.</td>
+  <td>Unix epoch start date, in milliseconds. Required, except for Voter TV+ proposals, where a campaign sent without it keeps the proposal's dates.</td>
   </tr>
   <tr>
   <td>`endTime` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch end date, in milliseconds.</td>
+  <td>Unix epoch end date, in milliseconds. Required, except for Voter TV+ proposals, where it can be omitted to keep the campaign's current duration; if sent for a Voter TV+ proposal, the duration in days must stay the same.</td>
   </tr>
   <tr>
   <td>`targetedReach` <br /><span class="type-text">integer</span></td>
@@ -2897,6 +2939,20 @@ Estimate the reach for a Political plan based on optional CVA details and target
     <td>`openExchange` <br /><span class="type-text">object</span></td>
     <td>Open Exchange targeting.</td>
     </tr>
+    <tr><td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`openExchange` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`exchanges` <br /><span class="type-text">array of integers</span></td>
+      <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
+      </tr>
+      <tr>
+      <td>`iabCategories` <br /><span class="type-text">array of integers</span></td>
+      <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
+      </tr>
+      </table></details>
+    </td></tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
     <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
@@ -3215,6 +3271,20 @@ The <var>id</var> in the response is the forecasting service's own ID, not the s
     <td>`openExchange` <br /><span class="type-text">object</span></td>
     <td>Open Exchange targeting.</td>
     </tr>
+    <tr><td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`openExchange` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`exchanges` <br /><span class="type-text">array of integers</span></td>
+      <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
+      </tr>
+      <tr>
+      <td>`iabCategories` <br /><span class="type-text">array of integers</span></td>
+      <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
+      </tr>
+      </table></details>
+    </td></tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
     <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>

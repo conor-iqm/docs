@@ -31,7 +31,7 @@ The first request for a new graph calls an external data service and can take mo
   <td>Plan name, up to 255 characters; can't contain the NUL character.</td>
 </tr>
 <tr>
-  <td>`objectiveId` <br /><span class="type-text">integer</span></td>
+  <td>`objectiveId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
   <td>[Plan objective ID](#get-plan-objectives). <br /><EnumWidget values={planObjectives} /></td>
 </tr>
 <tr>
@@ -160,6 +160,20 @@ The first request for a new graph calls an external data service and can take mo
     <td>`openExchange` <br /><span class="type-text">object</span></td>
     <td>Open Exchange targeting.</td>
     </tr>
+    <tr><td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`openExchange` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`exchanges` <br /><span class="type-text">array of integers</span></td>
+      <td>[Exchange IDs](/guidelines/master-api#get-exchanges).</td>
+      </tr>
+      <tr>
+      <td>`iabCategories` <br /><span class="type-text">array of integers</span></td>
+      <td>[IAB category IDs](/guidelines/master-api#get-publisher-ad-categories).</td>
+      </tr>
+      </table></details>
+    </td></tr>
     <tr>
     <td>`inventoryGroupIds` <br /><span class="type-text">array of integers</span></td>
     <td>[Inventory group IDs](/guidelines/inventory-api/#get-list-of-inventory-groups).</td>
