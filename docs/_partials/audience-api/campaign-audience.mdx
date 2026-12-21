@@ -131,19 +131,19 @@ Create a Campaign audience.
   <table>
 <th>Request schema</th>
 <tr>
-<td>`audienceName` <br /><span class="type-text">string</span></td>
+<td>`audienceName` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
 <td>Audience name.</td>
 </tr>
 <tr>
-  <td>`startDate` <br /><span class="type-text">integer</span></td>
+  <td>`startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
   <td>Unix epoch start date, in milliseconds. </td>
 </tr>
 <tr>
-  <td>`endDate` <br /><span class="type-text">integer</span></td>
+  <td>`endDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
   <td>Unix epoch end date, in milliseconds.</td>
 </tr>
 <tr>
-  <td>`campaignDetails` <br /><span class="type-text">object</span></td>
+  <td>`campaignDetails` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
   <td>Campaign details.</td>
 </tr>
 <tr>
@@ -247,7 +247,7 @@ Get the audience history details for specified campaigns.
 
 | Request schema | |
 | --- | --- |
-| `campaignId` <br /><span class="type-text">array of integers</span> | [Campaign IDs](/guidelines/campaign-api/#get-list-of-campaigns). |
+| `campaignIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Campaign IDs](/guidelines/campaign-api/#get-list-of-campaigns). |
 | `subTypeIds` <br /><span class="type-text">array of integers</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list). <br /><EnumWidget values={audienceSubtypes} /> |
 | `historicalData` <br /><span class="type-text">boolean</span> | Fetches historical data (<var>true</var>) or current data (<var>false</var>). |
 | `typeIds` <br /><span class="type-text">array of integers</span> | [Audience type IDs](/guidelines/audience-api/#audience-type-list). <br /><EnumWidget values={audienceTypes} /> |
@@ -257,14 +257,6 @@ Get the audience history details for specified campaigns.
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
  <table className="objectProperties">
-<tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total records count.</td>
-</tr>
-<tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Filtered records count.</td>
-</tr>
 <tr>
   <td>`audienceDetails` <br /><span class="type-text">array of objects</span></td>
   <td>Audience details array.</td>

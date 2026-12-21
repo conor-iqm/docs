@@ -15,7 +15,7 @@ Get Segmented audience details by ID.
 
 | Path parameter | |
 | --- | --- |
-| `audienceId` <br /><span class="type-text">string</span> |  [Audience ID](/guidelines/audience-api/#audience-details-list). |
+| `audienceId` <br /><span class="type-text">integer</span> |  [Audience ID](/guidelines/audience-api/#audience-details-list). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -37,16 +37,12 @@ Get Segmented audience details by ID.
   <td>Creation timestamp (epoch seconds).</td>
 </tr>
 <tr>
-  <td>`uniques` <br /><span class="type-text">integer</span></td>
-  <td>Count of unique audiences reached.</td>
+  <td>`reach` <br /><span class="type-text">integer</span></td>
+  <td>Audience reach (unique users).</td>
 </tr>
 <tr>
   <td>`cpm` <br /><span class="type-text">number</span></td>
   <td>CPM.</td>
-</tr>
-<tr>
-  <td>`editAccess` <br /><span class="type-text">boolean</span></td>
-  <td>Indicates if user has edit access for the requested resource.</td>
 </tr>
 <tr>
   <td>`segmentPartnerName` <br /><span class="type-text">string</span></td>
@@ -57,7 +53,7 @@ Get Segmented audience details by ID.
   <td>Segment [Partner ID](/guidelines/audience-api#segment-partner-provider-list).</td>
 </tr>
 <tr>
-  <td>`segmentPartnerLogo` <br /><span class="type-text">string</span></td>
+  <td>`segmentPartnerLogoUrl` <br /><span class="type-text">string</span></td>
   <td>Segment partner logo URL.</td>
 </tr>
 <tr>
@@ -65,13 +61,13 @@ Get Segmented audience details by ID.
   <td>Equation string describing the or-and relationship between Segment groups.</td>
 </tr>
 <tr>
-  <td>`segmentsList` <br /><span class="type-text">array of objects</span></td>
+  <td>`segmentList` <br /><span class="type-text">array of objects</span></td>
   <td>Array of Segmented audiences.</td>
 </tr>
 <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`segmentsList` object properties</summary>
+  <summary>`segmentList` object properties</summary>
   <table className="objectProperties">
   <tr>
     <td>`segmentId` <br /><span class="type-text">integer</span></td>
@@ -134,8 +130,16 @@ Get Segmented audience details by ID.
     <td>Indicates whether relevant data is available for this taxonomy.</td>
   </tr>
       <tr>
-    <td>`leafNode` <br /><span class="type-text">boolean</span></td>
+    <td>`leaf` <br /><span class="type-text">boolean</span></td>
     <td>Indicates whether this taxonomy is a final node (i.e. it has no subcategories).</td>
+  </tr>
+    <tr>
+    <td>`partnerId` <br /><span class="type-text">integer</span></td>
+    <td>[Partner ID](/guidelines/audience-api#segment-partner-provider-list).</td>
+  </tr>
+    <tr>
+    <td>`providerVerticals` <br /><span class="type-text">array of integers</span></td>
+    <td>[Vertical IDs](/guidelines/workspace-api/#verticals) of the segment's provider.</td>
   </tr>
   </table></details>
   </td>
@@ -158,14 +162,13 @@ Get Segmented audience details by ID.
     "audienceName": "Test kishan 19,04:50",
     "audienceStatusId": 3,
     "createdAt": 1718796428,
-    "uniques": 0,
+    "reach": 0,
     "cpm": 1.5,
-    "editAccess": true,
     "segmentPartnerName": "LiveRamp",
     "segmentPartnerId": 1,
-    "segmentPartnerLogo": "https://s3.amazonaws.com/advp0had0vuj7rad3niaw1eus2/data_partner/liveramp.png",
+    "segmentPartnerLogoUrl": "https://s3.amazonaws.com/advp0had0vuj7rad3niaw1eus2/data_partner/liveramp.png",
     "equation": "((5586112|6450431)&(14005))",
-    "segmentsList": [
+    "segmentList": [
       {
         "segmentId": 14005,
         "taxonomyId": "1000143856",
@@ -177,7 +180,7 @@ Get Segmented audience details by ID.
         "totalReach": 0,
         "reachMetadata": null,
         "dataAvailable": false,
-        "leafNode": true
+        "leaf": true
       },
       {
         "segmentId": 5586112,
@@ -190,7 +193,7 @@ Get Segmented audience details by ID.
         "totalReach": 14800,
         "reachMetadata": null,
         "dataAvailable": false,
-        "leafNode": true
+        "leaf": true
       },
       {
         "segmentId": 6450431,
@@ -207,7 +210,7 @@ Get Segmented audience details by ID.
           "cookiesReach": 0
         },
         "dataAvailable": false,
-        "leafNode": true
+        "leaf": true
       }
     ]
   }
@@ -267,16 +270,12 @@ Retrieves the segments search list based on the provided request parameters. All
   <td>A hierarchichal key representing the taxonomy's path or structure.</td>
 </tr>
 <tr>
-  <td>`cpm` <br /><span class="type-text">integer</span></td>
+  <td>`cpm` <br /><span class="type-text">number</span></td>
   <td>CPM.</td>
 </tr>
 <tr>
-  <td>`referenceId` <br /><span class="type-text">string</span></td>
-  <td>Reference ID.</td>
-</tr>
-<tr>
-  <td>`lastUpdateDate` <br /><span class="type-text">string</span></td>
-  <td>Date when last updated.</td>
+  <td>`modifiedAt` <br /><span class="type-text">string</span></td>
+  <td>Date last modified.</td>
 </tr>
 <tr>
   <td>`totalReach` <br /><span class="type-text">integer</span></td>
@@ -289,6 +288,10 @@ Retrieves the segments search list based on the provided request parameters. All
 <tr>
   <td>`partnerId` <br /><span class="type-text">integer</span></td>
   <td>[Partner ID](/guidelines/audience-api#segment-partner-provider-list).</td>
+</tr>
+<tr>
+  <td>`dataAvailable` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates whether data is available for the segment.</td>
 </tr>
 <tr>
   <td>`reachMetadata` <br /><span class="type-text">object</span></td>
@@ -383,8 +386,7 @@ Retrieves the segments search list based on the provided request parameters. All
         "description": "This audience contains people that are likely to watch Thriller/Horror TV content & are CBD purchasers. Data leverages Comscore's deterministic, single-source cross-platform dataset derived from set-top box (STB) data from households exposed to the target viewing criteria & is cultivated from industry-leading endemic companies (Point of Sale systems, eCommerce platforms, Delivery services, and Loyalty/CRM platforms).",                
         "pathKey": "LiveRamp > Fyllo > Fyllo > Infused > Comscore > TV > Genre > Thriller/Horror",                
         "cpm": 1.5,                
-        "referenceId": "a5b286f2-3b48-42b1-a0d3-1c349aa8800b",                
-        "lastUpdatedDate": "2021-07-04T10:48:42.296+00:00",                
+        "modifiedAt": "2021-07-04T10:48:42.296+00:00",                
         "totalReach": 6000000,                
         "providerId": 140,                
         "partnerId": 1,                
@@ -402,14 +404,12 @@ Retrieves the segments search list based on the provided request parameters. All
         "description": "ShareThis collects data from its network of 600 million publisher pages capturing site visitors' pageviews, clicks, shares, and searches.  ShareThis processes these signals and uses associated keywords and topics to build out its audience. ShareThis CTV targeting allows you to leverage this online behavioral data for CTV campaigns, merging the performance of online interest data with the impact and engagement of TV.",                
         "pathKey": "LiveRamp > ShareThis > ShareThis > ShareThis for TV > Arts & Entertainment > Movies > Thriller Crime & Mystery Films",                
         "cpm": 2.0,                
-        "referenceId": "e2b856fd-8777-42f1-b916-1f3042ed290d",                
-        "lastUpdatedDate": "2021-12-03T11:19:19.763+00:00",                
+        "modifiedAt": "2021-12-03T11:19:19.763+00:00",                
         "totalReach": 8600000,                
         "providerId": 21,                
         "partnerId": 1,                
         "dataAvailable":true,                 
         "reachMetadata": {                   
-          "inputRecordsReach":120,                   
           "iosDevicesReach":120,                    
           "androidDevicesReach":120,                   
           "cookiesReach":120                

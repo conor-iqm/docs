@@ -325,19 +325,11 @@ Each Sphere/Orbit segment of a standard segment includes its Insights status. It
 | `favorite` <br /><span class="type-text">boolean</span> | When <var>true</var>, restricts results to personalities favorited by the logged-in user. |
 | `categories` <br /><span class="type-text">array of strings</span> | [Power Segment category type](#power-segment-category-type-list) names to filter by, e.g. <var>CABINET_MEMBERS</var>. |
 | `taxonomyIds` <br /><span class="type-text">array of strings</span> | When provided, restricts results to personalities owning any of these Sphere or Orbit taxonomy IDs. Max 100. |
-| `visibilityScope` <br /><span class="type-text">string</span> | Restricts results by visibility: <var>public</var> returns only standard (public) segments, and <var>private</var> returns only the logged-in Organization's private segments. When omitted or empty, no visibility filter is applied. Doesn't affect <var>totalRecords</var>. |
+| `visibilityScope` <br /><span class="type-text">string</span> | Restricts results by visibility: <var>public</var> returns only standard (public) segments, and <var>private</var> returns only the logged-in Organization's private segments. When omitted or empty, no visibility filter is applied. The total record count isn't affected by this filter. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
   <table className="objectProperties">
-  <tr>
-    <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-    <td>Total number of personalities for the selected tab/org scope.</td>
-  </tr>
-  <tr>
-    <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-    <td>Number of personalities matching the search/filter criteria.</td>
-  </tr>
   <tr>
     <td>`segmentsList` <br /><span class="type-text">array of objects</span></td>
     <td>Personalities matching the search/filter criteria.</td>
@@ -808,7 +800,7 @@ Only segments with an Insights status of <var>NotRequested</var> or <var>Failed<
 
 ### Download Power Segment Insights report
 
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/audience/power-segment/segments/download-report" operationId="audience_downloadReport" />
+<CopyUrl method="GET" url="https://api.iqm.com/api/v3/audience/power-segment/segments/download-report" operationId="downloadReport" />
 
 <div class="endpoint-container">
   <div class="child1">

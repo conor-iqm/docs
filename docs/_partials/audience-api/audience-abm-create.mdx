@@ -39,7 +39,7 @@ Create an ABM audience.
 <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`filter` object properties</summary>
+  <summary>`filters` object properties</summary>
   <table className="objectProperties">
   <tr>
   <td>`dataProviderIds` <br /><span class="type-text">array of integers</span></td>
@@ -82,11 +82,11 @@ Create an ABM audience.
   <td>IDs.</td>
   </tr>
       <tr>
-  <td>`pageNo`<br /><span class="type-text">array of integers</span></td>
+  <td>`pageNo`<br /><span class="type-text">integer</span></td>
   <td>Page number of retrieved data.</td>
   </tr>
       <tr>
-  <td>`noOfEntries`<br /><span class="type-text">array of integers</span></td>
+  <td>`noOfEntries`<br /><span class="type-text">integer</span></td>
   <td>Number of entries returned per page.</td>
   </tr>
   <tr>
@@ -106,6 +106,10 @@ Create an ABM audience.
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
+    <tr>
+    <td>`audienceId` <br /><span class="type-text">integer</span></td>
+    <td>Audience ID.</td>
+    </tr>
     <tr>
     <td>`message` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
@@ -185,6 +189,7 @@ Create an ABM audience.
 {
   "success": true,
   "data": {
+    "audienceId": 1124243,
     "message": "HealthCare Innovators audience created successfully"
   }
 }

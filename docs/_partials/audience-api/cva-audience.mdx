@@ -20,27 +20,27 @@ Get Custom Voter audience (CVA) details by ID.
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
  <table className="objectProperties">
 <tr>
-  <td>`audienceId` <br /><span className="type-text">integer</span></td>
+  <td>`audienceId` <br /><span class="type-text">integer</span></td>
   <td>Audience ID.</td>
 </tr>
 <tr>
-  <td>`audienceName` <br /><span className="type-text">string</span></td>
+  <td>`audienceName` <br /><span class="type-text">string</span></td>
   <td>Audience name.</td>
 </tr>
 <tr>
-  <td>`audienceStatusId` <br /><span className="type-text">integer</span></td>
+  <td>`audienceStatusId` <br /><span class="type-text">integer</span></td>
   <td>[Audience status ID](/guidelines/audience-api/#audience-status-list). <br /><EnumWidget values={audienceStatuses} /></td> 
 </tr>
 <tr>
-  <td>`cpm` <br /><span className="type-text">number</span></td>
+  <td>`cpm` <br /><span class="type-text">number</span></td>
   <td>CPM.</td>
 </tr>
 <tr>
-  <td>`createdAt` <br /><span className="type-text">integer</span></td>
+  <td>`createdAt` <br /><span class="type-text">integer</span></td>
   <td>Unix epoch creation date (milliseconds).</td>
 </tr>
 <tr>
-  <td>`equation` <br /><span className="type-text">string</span></td>
+  <td>`equation` <br /><span class="type-text">string</span></td>
   <td>Equation.</td>
 </tr>
 <tr>
@@ -268,14 +268,6 @@ This endpoint fetches the segments based on the search parameters provided:
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
  <table className="objectProperties">
-<tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total number of segments in the catalog, not the number of matches.</td>
-</tr>
-<tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of segments that match the request.</td>
-</tr>
 <tr>
   <td>`cvaSegmentData` <br /><span class="type-text">array of objects</span></td>
   <td>Array of CVA segment data objects.</td>

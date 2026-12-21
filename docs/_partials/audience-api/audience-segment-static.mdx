@@ -161,9 +161,8 @@ Get a list of Segments by given provider or parent ID. If parent ID is not provi
 
 | Query parameters | |
 | --- | --- |
-| `partnerId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> |[Partner ID](/guidelines/audience-api/#segment-partner-provider-list). 
-| `providerId` <br /><span class="type-text">integer</span> <span class="required-text">required</span>| [Provider ID](/guidelines/audience-api/#segment-partner-provider-list). 
-| `parentId` <br /><span class="type-text">integer</span> | Parent ID, if not provided returned results will include all direct segments of provided ID. 
+| `providerId` <br /><span class="type-text">integer</span> | [Provider ID](/guidelines/audience-api/#segment-partner-provider-list). Required if `parentId` isn't provided. |
+| `parentId` <br /><span class="type-text">integer</span> | Parent ID. Required if `providerId` isn't provided. If omitted, results include all direct segments of the given provider. |
 | `showOnlyNonZeroSegments` <br /><span class="type-text">boolean</span> | Returns segments with reach greater than 0: <var>true</var>, default: <var>false</var>.
 | `showOnlyReadySegments` <br /><span class="type-text">boolean</span> | Returns segments with "ready" status: <var>true</var>.
 

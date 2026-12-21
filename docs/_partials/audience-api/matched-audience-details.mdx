@@ -18,8 +18,8 @@ Get Matched audience details by ID.
 
 | Query parameters | |
 | --- | --- |
-| `campaignTargetingRequired` <br /><span class="type-text">boolean</span> <span class="required-text">optional</span> | Flag to indicate if campaign targeting details are returned, default: <var>false</var>. |
-| `userDetailsRequired` <br /><span class="type-text">boolean</span> <span class="required-text">optional</span> | Flag to indicate if user details are returned, default: <var>false</var>. |
+| `campaignTargetingRequired` <br /><span class="type-text">boolean</span> | Flag to indicate if campaign targeting details are returned, default: <var>false</var>. |
+| `userDetailsRequired` <br /><span class="type-text">boolean</span> | Flag to indicate if user details are returned, default: <var>false</var>. |
 
 
 
@@ -104,8 +104,16 @@ Get Matched audience details by ID.
   <td>S3 URL of the audience file.</td>
 </tr>
 <tr>
+  <td>`s3UrlError` <br /><span class="type-text">string</span></td>
+  <td>Error message returned when the audience file can't be downloaded. <var>s3Url</var> is then empty.</td>
+</tr>
+<tr>
   <td>`fileRowCount` <br /><span class="type-text">integer</span></td>
   <td>Number of rows in the file.</td>
+</tr>
+<tr>
+  <td>`subtypeDetails` <br /><span class="type-text">string</span></td>
+  <td>JSON string of subtype-specific details, such as patient consent. Returned only for Patient audiences.</td>
 </tr>
 <tr>
   <td>`matchRate` <br /><span class="type-text">number</span></td>

@@ -3,6 +3,8 @@ import TabItem from '@theme/TabItem';
 import CopyUrl from '@site/src/components/CopyUrl';
 import { dataPartners } from '@site/src/data/enums/dataPartners';
 import { audienceTypes } from '@site/src/data/enums/audienceTypes';
+import { audienceStatuses } from '@site/src/data/enums/audienceStatuses';
+import { audienceSubtypes } from '@site/src/data/enums/audienceSubtypes';
 
 ### ABM audience details
 
@@ -22,20 +24,20 @@ Get Account Based Marketing (ABM) audience details by ID.
 
 <table className="objectProperties">
 <tr>
-  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>`audienceId` <br /><span class="type-text">integer</span></td>
   <td>Audience ID.</td>
 </tr>
 <tr>
-  <td>`name` <br /><span class="type-text">string</span></td>
+  <td>`audienceName` <br /><span class="type-text">string</span></td>
   <td>Audience name.</td>
 </tr>
 <tr>
-  <td>`status` <br /><span class="type-text">string</span></td>
-  <td>Audience status.</td>
+  <td>`audienceStatusId` <br /><span class="type-text">integer</span></td>
+  <td>[Audience status ID](/guidelines/audience-api#audience-status-list). <br /><EnumWidget values={audienceStatuses} /></td>
 </tr>
 <tr>
-  <td>`audienceTypeId` <br /><span class="type-text">integer</span></td>
-  <td>[Audience type ID](/guidelines/audience-api#audience-type-list). <br /><EnumWidget values={audienceTypes} /></td>
+  <td>`audienceSubtypeId` <br /><span class="type-text">integer</span></td>
+  <td>[Audience subtype ID](/guidelines/audience-api/#audience-subtype-list). <br /><EnumWidget values={audienceSubtypes} /></td>
 </tr>
 <tr>
   <td>`createdAt` <br /><span class="type-text">integer</span></td>
@@ -50,12 +52,20 @@ Get Account Based Marketing (ABM) audience details by ID.
   <td>Partner logo URL.</td>
 </tr>
 <tr>
-  <td>`uniques` <br /><span class="type-text">integer</span></td>
+  <td>`reach` <br /><span class="type-text">integer</span></td>
   <td>Count of unique audiences reached.</td>
 </tr>
 <tr>
-  <td>`dataCost` <br /><span class="type-text">integer</span></td>
+  <td>`cpm` <br /><span class="type-text">number</span></td>
   <td>Fees charged by the platform if the audience is used in any campaign.</td>
+</tr>
+<tr>
+  <td>`dataProviderId` <br /><span class="type-text">integer</span></td>
+  <td>[Data provider ID](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /></td>
+</tr>
+<tr>
+  <td>`healthCareDataMappingIds` <br /><span class="type-text">array of integers</span></td>
+  <td>Healthcare data mapping row IDs the audience was created from.</td>
 </tr>
 <tr>
   <td>`filters` <br /><span class="type-text">object</span></td>
@@ -64,7 +74,7 @@ Get Account Based Marketing (ABM) audience details by ID.
 <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`filter` object properties</summary>
+  <summary>`filters` object properties</summary>
   <table className="objectProperties">
   <tr>
   <td>`dataProviderIds` <br /><span class="type-text">array of integers</span></td>
@@ -107,12 +117,28 @@ Get Account Based Marketing (ABM) audience details by ID.
   <td>IDs.</td>
   </tr>
       <tr>
-  <td>`pageNo`<br /><span class="type-text">array of integers</span></td>
+  <td>`pageNo`<br /><span class="type-text">integer</span></td>
   <td>Page number of retrieved data.</td>
   </tr>
       <tr>
-  <td>`noOfEntries`<br /><span class="type-text">array of integers</span></td>
+  <td>`noOfEntries`<br /><span class="type-text">integer</span></td>
   <td>Number of entries returned per page.</td>
+  </tr>
+      <tr>
+  <td>`selectAll`<br /><span class="type-text">boolean</span></td>
+  <td><var>true</var> if the audience uses every row that matches the filters; <var>false</var> if it uses only the rows in `ids`.</td>
+  </tr>
+      <tr>
+  <td>`healthCareSystemIds`<br /><span class="type-text">array of integers</span></td>
+  <td>[Healthcare system IDs](/healthcare-vertical/audience-healthcare#healthcare-systems-list).</td>
+  </tr>
+      <tr>
+  <td>`audienceSubtypeIds`<br /><span class="type-text">array of integers</span></td>
+  <td>[Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list).</td>
+  </tr>
+      <tr>
+  <td>`includeGenericAudience`<br /><span class="type-text">boolean</span></td>
+  <td>Whether records with no audience subtype are included.</td>
   </tr>
   </table></details>
   </td>
@@ -131,15 +157,16 @@ Get Account Based Marketing (ABM) audience details by ID.
 {
   "success": true,
   "data": {
-    "id": 1124243,
-    "name": "Test ABM audience",
-    "status": "Processing",
-    "audienceTypeId": 9,
+    "audienceId": 1124243,
+    "audienceName": "Test ABM audience",
+    "audienceStatusId": 1,
+    "audienceSubtypeId": 3,
+    "dataProviderId": 1,
     "createdAt": 1739261114,
     "partnerName": "Healthlink",
     "partnerLogoUrl": "www.sample.com",
-    "uniques": 1000,
-    "dataCost": 10,
+    "reach": 1000,
+    "cpm": 10.0,
     "healthCareDataMappingIds": [
       13572,
       13575,
