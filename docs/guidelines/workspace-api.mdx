@@ -96,10 +96,12 @@ Get a list of allowed Organizations by Customer type.
 | Query parameters |  |
 | ---- | --- |
 | `customerAccountType` <br /><span class="type-text">string</span> | Comma separated [Customer type IDs](#customer-type). <br /><EnumWidget values={customerType} /> |
+| `status` <br /><span class="type-text">string</span> | Comma separated [Organization Workspace status IDs](#organization-workspace-status). Only <var>1</var> (active) and <var>4</var> (suspended) are returned. |
+| `isOrganizationAccess` <br /><span class="type-text">boolean</span> | If <var>true</var>, the current Organization is listed first. If <var>false</var>, it's left out. Default: <var>true</var>. |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>lastActive</var>. <br />Supported values: <var>organizationName</var>, <var>title</var>, <var>dateOfJoining</var>, <var>lastActive</var>.<br /> |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>lastActive</var>. <br />Supported values: <var>organizationName</var>, <var>title</var>, <var>dateOfJoining</var>, <var>lastActive</var>, <var>status</var>, <var>owId</var>.<br /> |
 
 <a href="#organization-resource-properties"><button className="responsePropertiesButton"><Caret />Organization resource properties</button></a>
 
@@ -414,7 +416,7 @@ Check if a Workspace domain is available.
 
 | Query parameters |  |
 | ---- | --- |
-| `workspaceSubDomain` <br /><span class="type-text">string</span> | Name of domain to check. |
+| `workspaceSubDomain` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Name of domain to check. |
 
 </div><div class="child2">
 
@@ -509,7 +511,30 @@ Retrieve a list of applications available for Organizations, filtered by whether
 
 Update Organization profile details.
 
-Refer to the Organization resource properties for schema. Include any properties to update in the request body. The <var>state</var> must belong to the given <var>country</var>.
+Send the request as <var>multipart/form-data</var>. Include only the fields to update; omitted fields are left unchanged. The <var>state</var> must belong to the given <var>country</var>.
+
+| Request parameters |  |
+| --- | --- |
+| `organizationLogo` <br /><span class="type-text">file</span> | Organization logo image file; only files with a <var>jpg</var>, <var>png</var> or <var>bmp</var> extension are accepted. |
+| `removeOrganizationLogo` <br /><span class="type-text">boolean</span> | If <var>true</var>, removes the existing Organization logo. Default: <var>false</var>. |
+| `organizationName` <br /><span class="type-text">string</span> | New Organization name. |
+| `email` <br /><span class="type-text">string</span> | Organization contact email address. |
+| `website` <br /><span class="type-text">string</span> | Organization website URL. |
+| `contactNumber` <br /><span class="type-text">string</span> | Organization contact number. |
+| `address` <br /><span class="type-text">string</span> | Organization address. |
+| `city` <br /><span class="type-text">string</span> | City where the Organization is located. |
+| `state` <br /><span class="type-text">integer</span> | State ID of the Organization. |
+| `country` <br /><span class="type-text">integer</span> | Country ID of the Organization. |
+| `zipcode` <br /><span class="type-text">string</span> | Zip code of the Organization location. |
+| `industry` <br /><span class="type-text">integer</span> | Industry ID of the Organization. |
+| `companySize` <br /><span class="type-text">integer</span> | Company size (number of employees). |
+| `companyId` <br /><span class="type-text">string</span> | Company ID of the Organization. |
+| `taxId` <br /><span class="type-text">string</span> | Tax ID of the Organization. |
+| `currency` <br /><span class="type-text">string</span> | Currency code in ISO 4217 format. |
+| `dateFormat` <br /><span class="type-text">string</span> | Date format pattern used by the Organization. |
+| `expertize` <br /><span class="type-text">string</span> | Organization expertise values as a comma-separated string. |
+| `description` <br /><span class="type-text">string</span> | Organization description. When provided, it must contain between 50 and 250 words. |
+| `timezone` <br /><span class="type-text">integer</span> | Timezone ID of the Organization. |
 
 <a href="#organization-resource-properties"><button className="responsePropertiesButton"><Caret />Organization resource properties</button></a>
 
@@ -519,11 +544,11 @@ Refer to the Organization resource properties for schema. Include any properties
 <table className="objectProperties">
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates report was successfully created: <var>true</var>.</td>
+<td>Indicates the Organization profile was updated: <var>true</var>.</td>
 </tr>
 <tr>
-<td>`data` <br /><span class="type-text">object</span></td>
-<td>Updated organization details.</td>
+<td>`organizationLogo` <br /><span class="type-text">string</span></td>
+<td>Logo URL. Returned only when a logo is uploaded or removed.</td>
 </tr>
 <tr>
 <td>`message` <br /><span class="type-text">string</span></td>
@@ -537,20 +562,10 @@ Refer to the Organization resource properties for schema. Include any properties
 <Tabs>
   <TabItem value="JSON" label="JSON" default>
 
-```json title="Request sample"
-{
-  "organizationName": "New Org Name",
-  "email": "neworgemail@org.com",
-  "website": "neworgwebsite.com"
-}
-```
-
 ```json title="Response 200"
 {
   "success": true,
   "data": {
-    "organizationId": 12345,
-    "organizationName": "Updated Org Name",
     "organizationLogo": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/organization-profile/391/1633180356403.png",
     "message": "Profile updated successfully."
   }
@@ -591,7 +606,7 @@ Update the primary email address for an Organization.
 
 | Request schema |  |
 | ---- | --- |
-| `email` <br /><span class="type-text">string</span> | Email to update. |
+| `email` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Email to update. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -599,11 +614,11 @@ Update the primary email address for an Organization.
 <table className="objectProperties">
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates report was successfully created: <var>true</var>.</td>
+<td>Indicates the Organization email was updated: <var>true</var>.</td>
 </tr>
 <tr>
-<td>`email` <br /><span class="type-text">string</span></td>
-<td>Updated email address.</td>
+<td>`isVerified` <br /><span class="type-text">boolean</span></td>
+<td>Whether the email is already verified. If <var>false</var>, a verification email is sent.</td>
 </tr>
 <tr>
 <td>`message` <br /><span class="type-text">string</span></td>
@@ -628,7 +643,7 @@ Update the primary email address for an Organization.
 {
   "success": true,
   "data": {
-    "email": "example.gmail.com",
+    "isVerified": false,
     "message": "Organization email updated successfully."
   }
 }
@@ -658,33 +673,87 @@ Retrieve the current whitelabel branding settings for the Organization.
 
 <table className="objectProperties">
 <tr>
-<td>`isIncludeOrganizationName` <br /><span class="type-text">boolean</span></td>
-<td>Include the Organization name in branding: <var>true</var>.</td>
-</tr>
-<tr>
-<td>`smallFavIconUrl` <br /><span class="type-text">string</span></td>
-<td>URL of the small favicon image.</td>
-</tr>
-<tr>
-<td>`largeFavIconUrl` <br /><span class="type-text">string</span></td>
-<td>URL of the large favicon image.</td>
-</tr>
-<tr>
-<td>`landingPageUrl` <br /><span class="type-text">string</span></td>
-<td>URL of the whitelabel landing page.</td>
-</tr>
-<tr>
-<td>`headerUrls` <br /><span class="type-text">array of objects</span></td>
-<td>List of header URL objects.</td>
+<td>`whiteLabelSettings` <br /><span class="type-text">object</span></td>
+<td>Whitelabel branding settings.</td>
 </tr>
 <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`headerUrls` object properties</summary>
+  <summary>`whiteLabelSettings` object properties</summary>
   <table className="objectProperties">
     <tr>
-      <td>`url` <br /><span class="type-text">string</span></td>
-      <td>Header URL.</td>
+    <td>`favIcons` <br /><span class="type-text">object</span></td>
+    <td>Favicon URLs.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`favIcons` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+        <td>`smallFavIcon` <br /><span class="type-text">string</span></td>
+        <td>URL of the small favicon image.</td>
+        </tr>
+        <tr>
+        <td>`largeFavIcon` <br /><span class="type-text">string</span></td>
+        <td>URL of the large favicon image.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+    <td>`isIncludeOrganizationName` <br /><span class="type-text">boolean</span></td>
+    <td>Include the Organization name in branding: <var>true</var>.</td>
+    </tr>
+    <tr>
+    <td>`landingPage` <br /><span class="type-text">string</span></td>
+    <td>URL of the whitelabel landing page.</td>
+    </tr>
+    <tr>
+    <td>`headerUrls` <br /><span class="type-text">array of objects</span></td>
+    <td>List of header links.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`headerUrls` object properties</summary>
+      <table className="objectProperties">
+    <tr>
+    <td>`label` <br /><span class="type-text">string</span></td>
+    <td>Link label.</td>
+    </tr>
+    <tr>
+    <td>`url` <br /><span class="type-text">string</span></td>
+    <td>Link URL.</td>
+    </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+    <td>`footerUrls` <br /><span class="type-text">array of objects</span></td>
+    <td>List of footer links.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`footerUrls` object properties</summary>
+      <table className="objectProperties">
+    <tr>
+    <td>`label` <br /><span class="type-text">string</span></td>
+    <td>Link label.</td>
+    </tr>
+    <tr>
+    <td>`url` <br /><span class="type-text">string</span></td>
+    <td>Link URL.</td>
+    </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
     </tr>
   </table>
   </details>
@@ -692,17 +761,99 @@ Retrieve the current whitelabel branding settings for the Organization.
 <td></td>
 </tr>
 <tr>
-<td>`footerUrls` <br /><span class="type-text">array of objects</span></td>
-<td>List of footer URL objects.</td>
+<td>`domainSettings` <br /><span class="type-text">object</span></td>
+<td>Workspace domain settings.</td>
 </tr>
 <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`footerUrls` object properties</summary>
+  <summary>`domainSettings` object properties</summary>
   <table className="objectProperties">
     <tr>
-      <td>`url` <br /><span class="type-text">string</span></td>
-      <td>Footer URL.</td>
+    <td>`workspaceDomain` <br /><span class="type-text">string</span></td>
+    <td>Workspace domain.</td>
+    </tr>
+    <tr>
+    <td>`isWhiteLabelEnable` <br /><span class="type-text">boolean</span></td>
+    <td>Whether a whitelabel domain is enabled: <var>true</var>.</td>
+    </tr>
+    <tr>
+    <td>`whiteLabelDomain` <br /><span class="type-text">string</span></td>
+    <td>Whitelabel domain.</td>
+    </tr>
+    <tr>
+    <td>`isVerified` <br /><span class="type-text">boolean</span></td>
+    <td>Whether the whitelabel domain is verified: <var>true</var>.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+<td>`trackingUrlSettings` <br /><span class="type-text">object</span></td>
+<td>Tracking URL settings.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`trackingUrlSettings` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+    <td>`trackingUrl` <br /><span class="type-text">string</span></td>
+    <td>Tracking URL.</td>
+    </tr>
+    <tr>
+    <td>`isWhiteLabelEnable` <br /><span class="type-text">boolean</span></td>
+    <td>Whether a whitelabel tracking URL is enabled: <var>true</var>.</td>
+    </tr>
+    <tr>
+    <td>`whiteLabelUrl` <br /><span class="type-text">string</span></td>
+    <td>Whitelabel tracking URL.</td>
+    </tr>
+    <tr>
+    <td>`isVerified` <br /><span class="type-text">boolean</span></td>
+    <td>Whether the whitelabel tracking URL is verified: <var>true</var>. Set only when a whitelabel domain is enabled.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+<td>`emailSettings` <br /><span class="type-text">object</span></td>
+<td>Organization email settings.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`emailSettings` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+    <td>`email` <br /><span class="type-text">string</span></td>
+    <td>Organization email.</td>
+    </tr>
+    <tr>
+    <td>`unverifiedEmail` <br /><span class="type-text">string</span></td>
+    <td>Email address awaiting verification.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+<td>`paymentSettings` <br /><span class="type-text">object</span></td>
+<td>Payment settings.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`paymentSettings` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+    <td>`paypalAccountId` <br /><span class="type-text">string</span></td>
+    <td>PayPal account ID.</td>
     </tr>
   </table>
   </details>
@@ -721,12 +872,35 @@ Retrieve the current whitelabel branding settings for the Organization.
 {
   "success": true,
   "data": {
-    "isIncludeOrganizationName": true,
-    "smallFavIconUrl": "https://icon-url.com/favicon-small.ico",
-    "largeFavIconUrl": "https://icon-url.com/favicon-large.ico",
-    "landingPageUrl": "https://landing-page.com/page.html",
-    "headerUrls": [{ "url": "http://example.com" }],
-    "footerUrls": [{ "url": "http://example.com" }]
+    "whiteLabelSettings": {
+      "favIcons": {
+        "smallFavIcon": "https://icon-url.com/favicon-small.ico",
+        "largeFavIcon": "https://icon-url.com/favicon-large.ico"
+      },
+      "isIncludeOrganizationName": true,
+      "landingPage": "https://landing-page.com/page.html",
+      "headerUrls": [{ "label": "Home", "url": "http://example.com" }],
+      "footerUrls": [{ "label": "Terms", "url": "http://example.com/terms" }]
+    },
+    "domainSettings": {
+      "workspaceDomain": "app.example.com",
+      "isWhiteLabelEnable": true,
+      "whiteLabelDomain": "ads.example.com",
+      "isVerified": true
+    },
+    "trackingUrlSettings": {
+      "trackingUrl": "https://track.iqm.com",
+      "isWhiteLabelEnable": true,
+      "whiteLabelUrl": "https://track.example.com",
+      "isVerified": true
+    },
+    "emailSettings": {
+      "email": "admin@example.com",
+      "unverifiedEmail": null
+    },
+    "paymentSettings": {
+      "paypalAccountId": "paypal-account-id"
+    }
   }
 }
 ```
@@ -801,7 +975,6 @@ Configure a custom whitelabel domain for the Organization.
 | Request schema |  |
 | ---- | --- |
 | `whitelabelDomain` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Custom domain to configure for whitelabeling. |
-| `verificationToken` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | DNS verification token. |
 
 <p /><details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -954,9 +1127,9 @@ Create a Workspace by providing an invitation hash, Workspace domain, and creato
 
 | Request schema |  |
 | ----  | --- |
-| `domain` <br /><span class="type-text">string</span> | Domain name of Workspace. |
-| `creatorEmail` <br /><span class="type-text">string</span> | Creator email. |
-| `inviteHash` <br /><span class="type-text">string</span>| Invite Hash. |
+| `domain` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Domain name of Workspace. |
+| `creatorEmail` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Creator email. |
+| `inviteHash` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Invite Hash. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -967,7 +1140,7 @@ Create a Workspace by providing an invitation hash, Workspace domain, and creato
 <td>Indicates Workspace was successfully created: <var>true</var>.</td>
 </tr>
 <tr>
-<td>`message` <br /><span class="type-text">string</span></td>
+<td>`data` <br /><span class="type-text">string</span></td>
 <td>Success message.</td>
 </tr>
 </table>
@@ -989,7 +1162,7 @@ Create a Workspace by providing an invitation hash, Workspace domain, and creato
 ```json title="Response 200"
 {
     "success": true,
-    "message": "Workspace created successfully."
+    "data": "Workspace created successfully."
 }
 ```
 
@@ -1021,14 +1194,6 @@ Retrieve a paginated list of admin users, filterable by status and searchable by
 <summary style={{fontSize: "16px"}}>Response properties</summary>
 
 <table className="objectProperties">
-<tr>
-<td>`totalRecords` <br /><span class="type-text">integer</span></td>
-<td>Total number of admin user records.</td>
-</tr>
-<tr>
-<td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-<td>Number of records matching the applied filters.</td>
-</tr>
 <tr>
 <td>`adminUsersList` <br /><span class="type-text">array of objects</span></td>
 <td>List of admin users.</td>
@@ -1063,8 +1228,6 @@ Retrieve a paginated list of admin users, filterable by status and searchable by
 {
   "success": true,
   "data": {
-    "totalRecords": 598,
-    "filteredRecords": 255,
     "adminUsersList": [
       { "userName": "user-1", "userId": 1 },
       { "userName": "user-2", "userId": 2 }
@@ -1091,7 +1254,7 @@ Update a Workspace domain.
 
 | Request schema |  |
 | ---- | --- |
-| `workspaceSubDomain` <br /><span class="type-text">string</span> | New Workspace domain name. |
+| `workspaceSubDomain` <br /><span class="type-text">string</span> <span class="required-text">required</span> | New Workspace domain name. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1099,10 +1262,10 @@ Update a Workspace domain.
 <table className="objectProperties">
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates report was successfully created: <var>true</var>.</td>
+<td>Indicates the Workspace domain was updated: <var>true</var>.</td>
 </tr>
 <tr>
-<td>`message` <br /><span class="type-text">string</span></td>
+<td>`data` <br /><span class="type-text">string</span></td>
 <td>Success message.</td>
 </tr>
 </table>
@@ -1156,12 +1319,12 @@ Update a Workspace domain.
 <div class="endpoint-container">
   <div class="child1">
 
-Validate if a Workspace domain is available and if the user email is associated with the Workspace.
+Validate if a Workspace domain is available and if the user email is associated with the Workspace. If the user doesn't belong to the Workspace, <var>success</var> is <var>false</var> (HTTP 200).
 
 | Request schema |  |
 | ----| --- |
-| `email` <br /><span class="type-text">string</span> | Email. |
-| `workspaceDomain` <br /><span class="type-text">string</span> | Workspace domain name. |
+| `email` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Email. |
+| `workspaceDomain` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Workspace domain name. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1170,14 +1333,6 @@ Validate if a Workspace domain is available and if the user email is associated 
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
 <td>Indicates if the Workspace domain validation was successful: <var>true</var>.</td>
-</tr>
-<tr>
-<td>`isValid` <br /><span class="type-text">boolean</span></td>
-<td>Indicates if the Workspace domain is valid: <var>true</var>.</td>
-</tr>
-<tr>
-<td>`message` <br /><span class="type-text">string</span></td>
-<td>Validation message.</td>
 </tr>
 </table>
 </details>
@@ -1196,11 +1351,7 @@ Validate if a Workspace domain is available and if the user email is associated 
 
 ```json title="Response 200"
 {
-    "success": true,
-    "data": {
-        "isValid": true,
-        "message": "Workspace is valid"
-    }
+    "success": true
 }
 ```
 
@@ -1241,7 +1392,7 @@ Get a list of Workspaces associated with the logged-in user (i.e. Customers). Re
 <td>Logo URL.</td>
 </tr>
 <tr>
-<td>`statusId` <br /><span class="type-text">string</span></td>
+<td>`statusId` <br /><span class="type-text">integer</span></td>
 <td>[Status ID](/guidelines/workspace-api#static-details-lists).</td>
 </tr>
 <tr>
@@ -1311,50 +1462,132 @@ Retrieve initialization details for the Workspace, including configuration, sett
 
 <table className="objectProperties">
 <tr>
-<td>`workspaceId` <br /><span class="type-text">integer</span></td>
+<td>`wsId` <br /><span class="type-text">integer</span></td>
 <td>Workspace ID.</td>
 </tr>
 <tr>
-<td>`workspaceName` <br /><span class="type-text">string</span></td>
-<td>Workspace name.</td>
+<td>`orgId` <br /><span class="type-text">integer</span></td>
+<td>Organization ID.</td>
+</tr>
+<tr>
+<td>`owId` <br /><span class="type-text">integer</span></td>
+<td>Organization Workspace ID.</td>
 </tr>
 <tr>
 <td>`organizationName` <br /><span class="type-text">string</span></td>
 <td>Organization name.</td>
 </tr>
 <tr>
-<td>`domain` <br /><span class="type-text">string</span></td>
-<td>Workspace domain.</td>
+<td>`isIncludeOrganizationName` <br /><span class="type-text">boolean</span></td>
+<td>Include the Organization name in branding: <var>true</var>.</td>
 </tr>
 <tr>
-<td>`isActive` <br /><span class="type-text">boolean</span></td>
-<td>Indicates the Workspace is active: <var>true</var>.</td>
+<td>`largeLogoUrl` <br /><span class="type-text">string</span></td>
+<td>URL of the large logo.</td>
 </tr>
 <tr>
-<td>`features` <br /><span class="type-text">array of strings</span></td>
-<td>List of enabled features for the Workspace.</td>
+<td>`smallLogoUrl` <br /><span class="type-text">string</span></td>
+<td>URL of the small logo.</td>
 </tr>
 <tr>
-<td>`configuration` <br /><span class="type-text">object</span></td>
-<td>Workspace configuration settings.</td>
+<td>`supportEmail` <br /><span class="type-text">string</span></td>
+<td>Support email for the Workspace.</td>
+</tr>
+<tr>
+<td>`ihpOwner` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the user is an IHP owner: <var>true</var>.</td>
+</tr>
+<tr>
+<td>`workspaceURLSuffix` <br /><span class="type-text">string</span></td>
+<td>URL suffix for the Workspace.</td>
+</tr>
+<tr>
+<td>`pages` <br /><span class="type-text">object</span></td>
+<td>Pages associated with the Workspace.</td>
 </tr>
 <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`configuration` object properties</summary>
+  <summary>`pages` object properties</summary>
   <table className="objectProperties">
     <tr>
-      <td>`theme` <br /><span class="type-text">string</span></td>
-      <td>UI theme (e.g., <var>light</var>, <var>dark</var>).</td>
+    <td>`landingPages` <br /><span class="type-text">array of strings</span></td>
+    <td>Landing pages for the Workspace.</td>
     </tr>
     <tr>
-      <td>`language` <br /><span class="type-text">string</span></td>
-      <td>Language code (e.g., <var>en</var>).</td>
+    <td>`help_url` <br /><span class="type-text">array of objects</span></td>
+    <td>Help links.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`help_url` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+        <td>`label` <br /><span class="type-text">string</span></td>
+        <td>Link label.</td>
+        </tr>
+        <tr>
+        <td>`url` <br /><span class="type-text">string</span></td>
+        <td>Link URL.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+    <td>`header` <br /><span class="type-text">array of objects</span></td>
+    <td>Header links.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`header` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+        <td>`label` <br /><span class="type-text">string</span></td>
+        <td>Link label.</td>
+        </tr>
+        <tr>
+        <td>`url` <br /><span class="type-text">string</span></td>
+        <td>Link URL.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+    <tr>
+    <td>`footer` <br /><span class="type-text">array of objects</span></td>
+    <td>Footer links.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`footer` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+        <td>`label` <br /><span class="type-text">string</span></td>
+        <td>Link label.</td>
+        </tr>
+        <tr>
+        <td>`url` <br /><span class="type-text">string</span></td>
+        <td>Link URL.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
     </tr>
   </table>
   </details>
 </td>
 <td></td>
+</tr>
+<tr>
+<td>`passwordNote` <br /><span class="type-text">string</span></td>
+<td>Password note for the Workspace.</td>
 </tr>
 </table>
 </details>
@@ -1368,13 +1601,23 @@ Retrieve initialization details for the Workspace, including configuration, sett
 {
   "success": true,
   "data": {
-    "workspaceId": 1,
-    "workspaceName": "My Workspace",
-    "organizationName": "My Organization",
-    "domain": "my-workspace.example.com",
-    "isActive": true,
-    "features": ["feature1", "feature2"],
-    "configuration": { "theme": "light", "language": "en" }
+    "wsId": 123,
+    "orgId": 456,
+    "owId": 789,
+    "organizationName": "Example Organization",
+    "isIncludeOrganizationName": true,
+    "largeLogoUrl": "https://example.com/large-logo.png",
+    "smallLogoUrl": "https://example.com/small-logo.png",
+    "supportEmail": "support@example.com",
+    "ihpOwner": false,
+    "workspaceURLSuffix": "/workspace-url-suffix",
+    "pages": {
+      "landingPages": ["/home", "/dashboard"],
+      "help_url": [{ "label": "Help", "url": "https://example.com/help" }],
+      "header": [{ "label": "Home", "url": "https://example.com/home" }],
+      "footer": [{ "label": "Terms", "url": "https://example.com/terms" }]
+    },
+    "passwordNote": "Your password must be at least 8 characters long."
   }
 }
 ```
@@ -1698,14 +1941,20 @@ Get a list of Customers and their details.
 | Query parameters |  |
 | ---- | --- |
 | `owIds` <br /><span class="type-text">string</span>| Comma separated Organization Workspace IDs whose Customers need to be retrieved. <br />If <var>owId</var> of Advertiser is passed, endpoint will return Advertiser details. <br />If <var>owId</var> of Workspace is passed, endpoint will return Workspace and its Advertisers details. |
-| `childOwIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs of Organizations which will only be provided in response (to filter second level Customers only). |
+| `childOWIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs of Organizations which will only be provided in response (to filter second level Customers only). |
 | `status` <br /><span class="type-text">string</span> | Comma separated <var>owId</var> [status IDs](#organization-workspace-status). <br /><EnumWidget values={organizationWorkspaceStatus} /> |
 | `customerType` <br /><span class="type-text">string</span> | Comma separated [Customer type IDs](#customer-type). <br /><EnumWidget values={customerType} /> |
+| `verticalId` <br /><span class="type-text">integer</span> | [Vertical ID](#verticals). <br /><EnumWidget values={verticals} /> |
 | `searchField` <br /><span class="type-text">string</span>| Filter results by search field. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-runningCampaigns</var>. |
-| `customerAccountType` <br /><span class="type-text">string</span> | [Customer account type ID](#customer-account-type). <br /><EnumWidget values={customerAccountType} /> |
+| `customerAccountType` <br /><span class="type-text">string</span> | Comma separated [Customer account type IDs](#customer-account-type). Applies only to requests from a Super Organization. <br /><EnumWidget values={customerAccountType} /> |
+| `customerPaymentTypeIds` <br /><span class="type-text">string</span> | Comma separated [Customer payment type IDs](#customer-payment-type). Applies only to requests from a Super Organization. <br /><EnumWidget values={customerPaymentType} /> |
+| `countryId` <br /><span class="type-text">integer</span> | [Country ID](/guidelines/master-api#get-country-segment). Applies only to requests from a Super Organization. |
+| `adOpsAssigneeUserIds` <br /><span class="type-text">string</span> | Comma separated IDs of users assigned by the IQM AdOps team. Applies only to requests from a Super Organization. |
+| `sellerAssigneeUserIds` <br /><span class="type-text">string</span> | Comma separated IDs of users assigned by the client/seller team. Applies only to requests from a Super Organization. |
+| `labelIds` <br /><span class="type-text">string</span> | Comma separated label IDs. Applies only to requests from a Super Organization. |
 
 <a href="#customer-resource-properties"><button className="responsePropertiesButton"><Caret />Customer resource properties</button></a>
 
@@ -1883,6 +2132,8 @@ Get a list of Customers and their details.
 | ---- | --- |
 | `owIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs of Organizations whose Customers need to be retrieved. |
 | `status` <br /><span class="type-text">string</span> | Organization Workspace [status ID](#organization-workspace-status). <br /><EnumWidget values={organizationWorkspaceStatus} /> |
+| `verticalIds` <br /><span class="type-text">string</span> | Comma separated [Vertical IDs](#verticals). <br /><EnumWidget values={verticals} /> |
+| `advertiserPresent` <br /><span class="type-text">boolean</span> | If <var>true</var>, only Workspaces with at least one Advertiser are returned. Default: <var>false</var>. |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
@@ -2004,13 +2255,12 @@ Get only immediate Customers of provided Organization Workspace IDs (if <var>owI
 | Query parameters |  |
 | ---- | --- |
 | `owIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs whose immediate Customers need to be retrieved. |
-| `childOwIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs of Organizations which will only be provided in response (to filter second level Customers only). |
+| `childOWIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs of Organizations which will only be provided in response (to filter second level Customers only). |
 | `status` <br /><span class="type-text">string</span> | Comma separated Organization Workspace [status IDs](#organization-workspace-status). <br /><EnumWidget values={organizationWorkspaceStatus} /> |
-| `customerType` <br /><span class="type-text">string</span> | Comma separated [Customer type IDs](#customer-type). <br /><EnumWidget values={customerType} /> |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-createdAt</var>. |
 
 <a href="#customer-resource-properties"><button className="responsePropertiesButton"><Caret />Customer resource properties</button></a>
 
@@ -2275,9 +2525,9 @@ Get a list of users for the given Customer (Organization).
 
 | Query parameters |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">string</span> | Customer Organization Workspace ID for which user list will be retrieved. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID for which user list will be retrieved. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
-| `pageNo` <br /><span class="type-text">integer</span>| Page number of retrieved data, default: <var>1</var>. |
+| `pageNo` <br /><span class="type-text">integer</span>| Page number of retrieved data, default: <var>-1</var> (returns all records). |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-displayName</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -2285,7 +2535,7 @@ Get a list of users for the given Customer (Organization).
 
 <table className="objectProperties">
 <tr>
-  <td>`userID` <br /><span class="type-text">integer</span></td>
+  <td>`userId` <br /><span class="type-text">integer</span></td>
   <td>User ID.</td>
 </tr>
 <tr>
@@ -2313,7 +2563,11 @@ Get a list of users for the given Customer (Organization).
   <td>Organization name.</td>
 </tr>
 <tr>
-  <td>`apps` <br /><span class="type-text">object</span></td>
+  <td>`isOwnerUser` <br /><span class="type-text">boolean</span></td>
+  <td>Whether the user is the Organization owner.</td>
+</tr>
+<tr>
+  <td>`apps` <br /><span class="type-text">array of objects</span></td>
   <td>Apps details.</td>
 </tr>
 <tr>
@@ -2395,10 +2649,11 @@ Get a list of users for the given Customer (Organization).
 
 | Query parameters|  |
 | ----  | --- |
-| `uowId` <br /><span class="type-text">string</span> | User Organization Workspace ID of the user whose assigned Customers are returned. |
-| `limit`<br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>2</var>. |
+| `uowId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | User Organization Workspace ID of the user whose assigned Customers are returned. |
+| `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
+| `limit`<br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>).<br />Supported values: <var>createdAt</var>, <var>organizationName</var>.<br /> |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-organizationName</var>.<br />Supported values: <var>createdAt</var>, <var>organizationName</var>, <var>activeCampaignsCount</var>.<br /> |
 
 <a href="#customer-resource-properties"><button className="responsePropertiesButton"><Caret />Customer resource properties</button></a>
 
@@ -2449,11 +2704,11 @@ Get a list of users for the given Customer (Organization).
 
 | Query parameters |  |
 | ---- | --- |
-| `uowId` <br /><span class="type-text">string</span> | User Organization Workspace ID of the user whose Customer access is being managed. Flags in the response describe this user's access to each Customer. |
+| `uowId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | User Organization Workspace ID of the user whose Customer access is being managed. Flags in the response describe this user's access to each Customer. |
 | `owIds` <br /><span class="type-text">string</span> | Comma-separated Organization Workspace IDs to list Customers for. Each ID includes that Organization and its Customers. |
-| `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>2</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
+| `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>100</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span>| Sorts by ascending (<var>+</var>) or descending (<var>-</var>).<br />Supported values: <var>contactPersonName</var>, <var>organizationName</var>.<br /> |
 
 <a href="#customer-resource-properties"><button className="responsePropertiesButton"><Caret />Customer resource properties</button></a>
 
@@ -2512,9 +2767,9 @@ Get a list of a Customer's allowed applications along with the allowed user's li
 
 | Query parameters |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">string</span>| Customer Organization Workspace ID for which application list will be retrieved. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID for which application list will be retrieved. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
-| `pageNo` <br /><span class="type-text">integer</span>| Page number of retrieved data, default: <var>1</var>. |
+| `pageNo` <br /><span class="type-text">integer</span>| Page number of retrieved data, default: <var>-1</var> (returns all records). |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-appName</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -2542,11 +2797,11 @@ Get a list of a Customer's allowed applications along with the allowed user's li
   <td>App type.</td>
   </tr>
 <tr>
-  <td>`subscriptionPrice` <br /><span class="type-text">integer</span></td>
+  <td>`subscriptionPrice` <br /><span class="type-text">number</span></td>
   <td>Subscription price.</td>
 </tr>
 <tr>
-  <td>`users` <br /><span class="type-text">object</span></td>
+  <td>`users` <br /><span class="type-text">array of objects</span></td>
   <td>User details.</td>
 </tr>
 <tr>
@@ -2555,7 +2810,7 @@ Get a list of a Customer's allowed applications along with the allowed user's li
   <summary>`users` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`firstName` <br /><span class="type-text">integer</span></td>
+  <td>`firstName` <br /><span class="type-text">string</span></td>
   <td>First name.</td>
   </tr>
     <tr>
@@ -2702,7 +2957,7 @@ Retrieve the list of Organization Workspace IDs that the logged-in user has acce
 
 | Query parameters |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">string</span> | Customer Organization Workspace ID for which application list will be retrieved. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID for which application list will be retrieved. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2710,7 +2965,7 @@ Retrieve the list of Organization Workspace IDs that the logged-in user has acce
 <table className="objectProperties">
   <tr>
   <td>`appId` <br /><span class="type-text">integer</span></td>
-  <td>Bundle ID for app request.</td>
+  <td>Application ID.</td>
   </tr>
     <tr>
   <td>`appName` <br /><span class="type-text">string</span></td>
@@ -2789,16 +3044,16 @@ Retrieve the list of applications that can still be assigned to a user.
 
 <table className="objectProperties">
 <tr>
-<td>`applicationId` <br /><span class="type-text">integer</span></td>
+<td>`appId` <br /><span class="type-text">integer</span></td>
 <td>Application ID.</td>
 </tr>
 <tr>
-<td>`applicationName` <br /><span class="type-text">string</span></td>
+<td>`appName` <br /><span class="type-text">string</span></td>
 <td>Application name.</td>
 </tr>
 <tr>
-<td>`applicationCode` <br /><span class="type-text">string</span></td>
-<td>Application code.</td>
+<td>`appOwner` <br /><span class="type-text">string</span></td>
+<td>Name of the Organization that owns the application.</td>
 </tr>
 </table>
 </details>
@@ -2812,64 +3067,9 @@ Retrieve the list of applications that can still be assigned to a user.
 {
   "success": true,
   "data": [
-    { "applicationId": 1, "applicationName": "Google Ads", "applicationCode": "GA" },
-    { "applicationId": 2, "applicationName": "Facebook Ads", "applicationCode": "FB" }
+    { "appId": 1, "appName": "Dashboard", "appOwner": "IQM" },
+    { "appId": 2, "appName": "Customers", "appOwner": "IQM" }
   ]
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
-### Get Metabase client credentials
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/ua/ext/metabase-details" operationId="getMetabaseExternalServiceClientCredentials" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Retrieve the Metabase embed URL for dashboard visualization. Restricted to allowed users of super Workspace with Campaign Insight app access.
-
-| Query parameters |  |
-| ---- | --- |
-| `dashboardType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Dashboard type (e.g., <var>demographic</var>, <var>geographic</var>). |
-
-<p /><details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>Response properties</summary>
-
-<table className="objectProperties">
-<tr>
-<td>`embedUrl` <br /><span class="type-text">string</span></td>
-<td>Metabase embed URL for the dashboard.</td>
-</tr>
-<tr>
-<td>`dashboardType` <br /><span class="type-text">string</span></td>
-<td>Dashboard type identifier.</td>
-</tr>
-<tr>
-<td>`expiresAt` <br /><span class="type-text">string</span></td>
-<td>Expiration timestamp in ISO 8601 format.</td>
-</tr>
-</table>
-</details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Response 200"
-{
-  "success": true,
-  "data": {
-    "embedUrl": "https://metabase.example.com/embed/dashboard/...",
-    "dashboardType": "demographic",
-    "expiresAt": "2026-05-06T15:30:00Z"
-  }
 }
 ```
 
@@ -2891,7 +3091,7 @@ Get a list of Advertisers for a given Customer.
 
 | Query parameters |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">string</span> | Customer Organization Workspace ID for which Advertiser list will be retrieved. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID for which Advertiser list will be retrieved. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2918,8 +3118,16 @@ Get a list of Advertisers for a given Customer.
   <td>Advertiser contact phone number.</td>
   </tr>
         <tr>
-  <td>`contactAddress` <br /><span class="type-text">string</span></td>
+  <td>`address` <br /><span class="type-text">string</span></td>
   <td>Advertiser contact address.</td>
+  </tr>
+    <tr>
+  <td>`legalInfo` <br /><span class="type-text">string</span></td>
+  <td>Legal info for the Advertiser. Omitted when not set.</td>
+  </tr>
+    <tr>
+  <td>`links` <br /><span class="type-text">string</span></td>
+  <td>Comma-separated links for the Advertiser. Omitted when there are none.</td>
   </tr>
   </table></details>
 
@@ -2938,7 +3146,7 @@ Get a list of Advertisers for a given Customer.
         "website": "http://nikonindia.com",
         "chiefName": "Nil Miles",
         "contactNumber": "+91 9999999999",
-        "contactAddress": null
+        "address": null
         },
         {
         "id": 2,
@@ -2946,7 +3154,7 @@ Get a list of Advertisers for a given Customer.
         "website": "http://nikeindia.com",
         "chiefName": "Nike",
         "contactNumber": "+91 9999988888",
-        "contactAddress": null
+        "address": null
         }
     ]
 }
@@ -2978,10 +3186,10 @@ Get Customer configuration details for an Advertiser or Workspace.
 <table className="objectProperties">
   <tr>
   <td>`organizationType` <br /><span class="type-text">string</span></td>
-  <td>Type of Organization: Advertiser or Workspace.</td>
+  <td>Type of Organization: <var>ADVERTISER</var>, <var>WORKSPACE</var> or <var>SUPER</var>.</td>
   </tr>
     <tr>
-  <td>`pldMarkupValue` <br /><span class="type-text">integer</span></td>
+  <td>`pldMarkupValue` <br /><span class="type-text">number</span></td>
   <td>Provider Level Data (PLD) markup value (for Workspace only).</td>
   </tr>
       <tr>
@@ -3005,7 +3213,7 @@ Get Customer configuration details for an Advertiser or Workspace.
   <td>SLS markup percentage for discount (for Advertiser only).</td>
   </tr>
                 <tr>
-  <td>`pgCampaignFees` <br /><span class="type-text">integer</span></td>
+  <td>`pgCampaignFees` <br /><span class="type-text">number</span></td>
   <td>Programmatic guaranteed campaign fees.</td>
   </tr>
                   <tr>
@@ -3033,12 +3241,148 @@ Get Customer configuration details for an Advertiser or Workspace.
   <td>Indicates VLD has been generated: <var>true</var>.</td>
   </tr>
                               <tr>
-  <td>`pgWorkspaceShare` <br /><span class="type-text">integer</span></td>
+  <td>`pgWorkspaceShare` <br /><span class="type-text">number</span></td>
   <td>Programmatic guaranteed Workspace share.</td>
   </tr>
                                 <tr>
   <td>`isTestCustomer` <br /><span class="type-text">boolean</span></td>
   <td>Is test Customer.</td>
+  </tr>
+  <tr>
+  <td>`parentOwId` <br /><span class="type-text">integer</span></td>
+  <td>Parent Organization Workspace ID.</td>
+  </tr>
+  <tr>
+  <td>`organizationName` <br /><span class="type-text">string</span></td>
+  <td>Organization name.</td>
+  </tr>
+  <tr>
+  <td>`organizationTimezoneId` <br /><span class="type-text">integer</span></td>
+  <td>Organization timezone ID.</td>
+  </tr>
+  <tr>
+  <td>`logoUrl` <br /><span class="type-text">string</span></td>
+  <td>Logo URL.</td>
+  </tr>
+  <tr>
+  <td>`whitelabelDomain` <br /><span class="type-text">string</span></td>
+  <td>Whitelabel domain.</td>
+  </tr>
+  <tr>
+  <td>`workspaceId` <br /><span class="type-text">integer</span></td>
+  <td>Workspace ID.</td>
+  </tr>
+  <tr>
+  <td>`workspaceDomain` <br /><span class="type-text">string</span></td>
+  <td>Workspace domain.</td>
+  </tr>
+  <tr>
+  <td>`adServingCost` <br /><span class="type-text">number</span></td>
+  <td>Ad serving cost. For an Advertiser, the parent Workspace's ad serving cost is returned when the parent has one set.</td>
+  </tr>
+  <tr>
+  <td>`aqsMarkupValue` <br /><span class="type-text">number</span></td>
+  <td>AQS markup value.</td>
+  </tr>
+  <tr>
+  <td>`aqsMarkupTypeId` <br /><span class="type-text">integer</span></td>
+  <td>AQS markup type ID.</td>
+  </tr>
+  <tr>
+  <td>`slsMarkupValue` <br /><span class="type-text">number</span></td>
+  <td>SLS markup value.</td>
+  </tr>
+  <tr>
+  <td>`slsMarkupTypeId` <br /><span class="type-text">integer</span></td>
+  <td>SLS markup type ID.</td>
+  </tr>
+  <tr>
+  <td>`ictMarkupValue` <br /><span class="type-text">number</span></td>
+  <td>ICT markup value.</td>
+  </tr>
+  <tr>
+  <td>`ictMarkupTypeId` <br /><span class="type-text">integer</span></td>
+  <td>ICT markup type ID.</td>
+  </tr>
+  <tr>
+  <td>`nldMarkupValue` <br /><span class="type-text">number</span></td>
+  <td>NLD markup value.</td>
+  </tr>
+  <tr>
+  <td>`nldMarkupTypeId` <br /><span class="type-text">integer</span></td>
+  <td>NLD markup type ID.</td>
+  </tr>
+  <tr>
+  <td>`vldMarkupValue` <br /><span class="type-text">number</span></td>
+  <td>VLD markup value.</td>
+  </tr>
+  <tr>
+  <td>`vldMarkupTypeId` <br /><span class="type-text">integer</span></td>
+  <td>VLD markup type ID.</td>
+  </tr>
+  <tr>
+  <td>`aqsRateForDiscount` <br /><span class="type-text">integer</span></td>
+  <td>AQS rate for discount.</td>
+  </tr>
+  <tr>
+  <td>`aqsMarkupPercentageForDiscount` <br /><span class="type-text">integer</span></td>
+  <td>AQS markup percentage for discount.</td>
+  </tr>
+  <tr>
+  <td>`ictRateForDiscount` <br /><span class="type-text">integer</span></td>
+  <td>ICT rate for discount.</td>
+  </tr>
+  <tr>
+  <td>`ictMarkupPercentageForDiscount` <br /><span class="type-text">integer</span></td>
+  <td>ICT markup percentage for discount.</td>
+  </tr>
+  <tr>
+  <td>`nldRateForDiscount` <br /><span class="type-text">integer</span></td>
+  <td>NLD rate for discount.</td>
+  </tr>
+  <tr>
+  <td>`nldMarkupPercentageForDiscount` <br /><span class="type-text">integer</span></td>
+  <td>NLD markup percentage for discount.</td>
+  </tr>
+  <tr>
+  <td>`isAqsEnabled` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates AQS is enabled: <var>true</var>.</td>
+  </tr>
+  <tr>
+  <td>`hadAqsGenerated` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates AQS has been generated: <var>true</var>.</td>
+  </tr>
+  <tr>
+  <td>`isSlsEnabled` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates SLS is enabled: <var>true</var>.</td>
+  </tr>
+  <tr>
+  <td>`hadSlsGenerated` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates SLS has been generated: <var>true</var>.</td>
+  </tr>
+  <tr>
+  <td>`isIctEnabled` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates ICT is enabled: <var>true</var>.</td>
+  </tr>
+  <tr>
+  <td>`hadIctGenerated` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates ICT has been generated: <var>true</var>.</td>
+  </tr>
+  <tr>
+  <td>`isNldEnabled` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates NLD is enabled: <var>true</var>.</td>
+  </tr>
+  <tr>
+  <td>`hadNldGenerated` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates NLD has been generated: <var>true</var>.</td>
+  </tr>
+  <tr>
+  <td>`isDvIvtSegmentsEnabled` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates DV IVT segments are enabled: <var>true</var>.</td>
+  </tr>
+  <tr>
+  <td>`wasThirdPartyCostActiveAtleastOnce` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates third party cost was active at least once: <var>true</var>.</td>
   </tr>
 <tr>
   <td>`inventory` <br /><span class="type-text">object</span></td>
@@ -3067,7 +3411,7 @@ Get Customer configuration details for an Advertiser or Workspace.
   <summary>`campaign` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`allowedMinBid` <br /><span class="type-text">integer</span></td>
+  <td>`allowedMinBid` <br /><span class="type-text">number</span></td>
   <td>Allowed minimum bid.</td>
   </tr>
   </table></details>
@@ -3084,16 +3428,54 @@ Get Customer configuration details for an Advertiser or Workspace.
   <summary>`bidModel` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`minDuration` <br /><span class="type-text">integer</span></td>
+  <td>`minDuration` <br /><span class="type-text">number</span></td>
   <td>Minimum duration.</td>
   </tr>
     <tr>
-  <td>`minDailyBudget` <br /><span class="type-text">integer</span></td>
+  <td>`minDailyBudget` <br /><span class="type-text">number</span></td>
   <td>Minimum daily budget.</td>
   </tr>
       <tr>
   <td>`minDailyImpressions` <br /><span class="type-text">integer</span></td>
   <td>Minimum daily impressions.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`goalAi` <br /><span class="type-text">object</span></td>
+  <td>Goal AI related configurations.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`goalAi` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`minRequiredBudgetImpression` <br /><span class="type-text">integer</span></td>
+  <td>Minimum required budget in impressions.</td>
+  </tr>
+  <tr>
+  <td>`minRequiredBudgetDollar` <br /><span class="type-text">integer</span></td>
+  <td>Minimum required budget in dollars.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`thirdPartyCost` <br /><span class="type-text">object</span></td>
+  <td>Third party cost related configurations.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`thirdPartyCost` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`isActive` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates third party cost is active: <var>true</var>.</td>
   </tr>
   </table></details>
   </td>
@@ -3112,7 +3494,7 @@ Get Customer configuration details for an Advertiser or Workspace.
 {
   "success": true,
   "data": {
-    "organizationType": "advertiser",
+    "organizationType": "ADVERTISER",
     "hadPldGenerated": false,
     "pldRateForDiscount": 10,
     "pldMarkupPercentageForDiscount": 20,
@@ -3146,7 +3528,7 @@ Get Customer configuration details for an Advertiser or Workspace.
 {
   "success": true,
   "data": {
-    "organizationType": "workspace",
+    "organizationType": "WORKSPACE",
     "pldMarkupValue": 3,
     "pldRateForDiscount": 10,
     "pldMarkupPercentageForDiscount": 20,
@@ -3264,7 +3646,7 @@ This new Customer can be invited as a Workspace or an Advertiser with the follow
   * `ownerUserName`
   * `verticalId`
   * `logoUrl`
-  * `customerOperationsDetails` (Workspace only)
+  * `customerOperationDetails` (Workspace only)
 
 <var>email</var>, <var>name</var>, and <var>ownerUserName</var> are required for each invite, and up to 10 invites are allowed per request. If you send <var>password</var>, the Customer's password is set directly, the account is activated right away, and no invitation email is sent.
 
@@ -3367,7 +3749,7 @@ Resend Customer invite.
 
 | Request schema | |
 | --- | --- |
-| `inviteHash` <br /><span class="type-text">string</span> | Invite hash. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID of the invited Customer. |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -3387,14 +3769,14 @@ Resend Customer invite.
 
 ```json title="Request sample"
 {
-    "inviteHash": "M7JoA2hYIUcKdVDM3g2KD/7+4FcOi9+slNVCW4NhEJgPMIxdvrj6ObD+gmCo6uikWqH6+LnHXnqXa7z2WVfw2FUI8ppsFOd8Ai1rnC0+gQiZWcgffqv2lggi0FZ3KiVERgAIFyJPIuV7fhi7AZksDka0VWHhNqHhX4R108psN73muXEaOrsf5uXlyQwzyYPpIeBq9eixIK+ytPQWBNMVKQBCczILN9l3MDheiiV94Jud1Tg/jrALspnF7KytcsfkgA5sQqWvK0K/LEl2TwAjMFl8fftW6d4xnwDb5Z0H"
+    "owId": 200483
 }
 ```
 
 ```json title="Response 200"
 {
     "success": true,
-    "data": "Invitation resent successfully."
+    "data": "Invitation has been sent successfully."
 }
 ```
 
@@ -3414,7 +3796,7 @@ Resend Customer invite.
 
 | Query parameters  |  |
 | ----  | --- |
-| `owId` <br /><span class="type-text">string</span> | Customer Organization Workspace ID for whom to cancel an invite. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID for whom to cancel an invite. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3463,17 +3845,17 @@ Get a Customer sign-up form.
   <td>Indicates whether Customer signup requires approval (<var>true</var>) or will be automatically approved (<var>false</var>).</td>
   </tr>
        <tr>
-  <td>`customerFormDetails` <br /><span class="type-text">object</span></td>
+  <td>`customerFormDetails` <br /><span class="type-text">array of objects</span></td>
   <td>Customer form details.</td>
   </tr>
   <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`campaignDetail` object properties</summary>
+  <summary>`customerFormDetails` object properties</summary>
   <table className="objectProperties">
   <tr>
   <td>`id` <br /><span class="type-text">integer</span></td>
-  <td>Customer ID.</td>
+  <td>Form field ID.</td>
   </tr>
     <tr>
   <td>`field` <br /><span class="type-text">string</span></td>
@@ -3564,7 +3946,12 @@ Assign a Customer to an existing user. <var>uowIds</var> must contain exactly on
 | Request schema  |  |
 | ---- | --- |
 | `owIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to assign to the user. |
-| `uowIds` <br /><span class="type-text">string</span> | User Organization Workspace ID of the user to assign the Customers to. Only one user per request. |
+| `uowIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User Organization Workspace ID of the user to assign the Customers to. Only one user per request. |
+| `logInAccessOwIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to give the user login access to. Applies only to IQM super and Workspace Organizations. |
+| `removeOwIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to remove from the user. Applies only to IQM super and Workspace Organizations. |
+| `removeLogInAccessOwIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to remove the user's login access from. Applies only to IQM super and Workspace Organizations. |
+| `isLogInAccess` <br /><span class="type-text">boolean</span> | Indicates the user has login access: <var>true</var>. Can't be <var>true</var> when `isCustomerAccess` is <var>false</var>. |
+| `isCustomerAccess` <br /><span class="type-text">boolean</span> | Indicates the user has Customer access: <var>true</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3572,40 +3959,27 @@ Assign a Customer to an existing user. <var>uowIds</var> must contain exactly on
 <table className="objectProperties">
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates all requested changes were made: <var>true</var>. If any Customer can't be assigned, <var>success</var> is <var>false</var>, <var>errorObjects</var> explains why, and <var>data</var> still lists the changes that were made.</td>
+<td>Indicates all requested changes were made: <var>true</var>. If any Customer can't be assigned, <var>success</var> is <var>false</var>, <var>errorObjects</var> explains why, and the response still lists the changes that were made.</td>
 </tr>
 <tr>
-<td>`data` <br /><span class="type-text">object</span></td>
-<td>Result of the assignment.</td>
+<td>`message` <br /><span class="type-text">string</span></td>
+<td>Success message. Returned only when at least one change was made.</td>
 </tr>
 <tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`data` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-  <td>`message` <br /><span class="type-text">string</span></td>
-  <td>Success message. Returned only when at least one change was made.</td>
-  </tr>
-  <tr>
-  <td>`successfulCustomerIds` <br /><span class="type-text">array of integers</span></td>
-  <td>Customer Organization Workspace IDs assigned to the user.</td>
-  </tr>
-  <tr>
-  <td>`successfulLogInAccessOwIds` <br /><span class="type-text">array of integers</span></td>
-  <td>Customer Organization Workspace IDs the user was given login access to.</td>
-  </tr>
-  <tr>
-  <td>`successfulRemoveOwIds` <br /><span class="type-text">array of integers</span></td>
-  <td>Customer Organization Workspace IDs removed from the user.</td>
-  </tr>
-  <tr>
-  <td>`successfulRemoveLogInAccessOwIds` <br /><span class="type-text">array of integers</span></td>
-  <td>Customer Organization Workspace IDs the user's login access was removed from.</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
+<td>`successfulCustomerIds` <br /><span class="type-text">array of integers</span></td>
+<td>Customer Organization Workspace IDs assigned to the user.</td>
+</tr>
+<tr>
+<td>`successfulLogInAccessOwIds` <br /><span class="type-text">array of integers</span></td>
+<td>Customer Organization Workspace IDs the user was given login access to.</td>
+</tr>
+<tr>
+<td>`successfulRemoveOwIds` <br /><span class="type-text">array of integers</span></td>
+<td>Customer Organization Workspace IDs removed from the user.</td>
+</tr>
+<tr>
+<td>`successfulRemoveLogInAccessOwIds` <br /><span class="type-text">array of integers</span></td>
+<td>Customer Organization Workspace IDs the user's login access was removed from.</td>
 </tr>
 </table></details>
 
@@ -3657,13 +4031,28 @@ Share access to a Customer with one or more users in the Organization.
 
 | Request schema |  |
 | ---- | --- |
-| `owIds` <br /><span class="type-text">array of integers</span> | Customer Organization Workspace IDs to share. |
-| `uowIds` <br /><span class="type-text">array of integers</span> | User Organization Workspace IDs to grant access. |
-| `logInAccessOwIds` <br /><span class="type-text">array of integers</span> | Customer Organization Workspace IDs to grant login access. |
-| `removeLogInAccessOwIds` <br /><span class="type-text">array of integers</span> | Customer Organization Workspace IDs to remove login access from. |
-| `removeOwIds` <br /><span class="type-text">array of integers</span> | Customer Organization Workspace IDs to remove access from. |
+| `owIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Exactly one Customer OW ID. |
+| `uowIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated User Organization Workspace IDs to grant access. |
+| `logInAccessOwIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to grant login access. |
+| `removeLogInAccessOwIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to remove login access from. |
+| `removeOwIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to remove access from. |
 | `isLogInAccess` <br /><span class="type-text">boolean</span> | Indicates the user has login access: <var>true</var>. |
 | `isCustomerAccess` <br /><span class="type-text">boolean</span> | Indicates the user has Customer access: <var>true</var>. |
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>Response properties</summary>
+
+<table className="objectProperties">
+<tr>
+<td>`success` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the Customer was shared with all requested users: <var>true</var>. If any user can't be processed, <var>success</var> is <var>false</var> and <var>errorObjects</var> explains why.</td>
+</tr>
+<tr>
+<td>`successfulUserIds` <br /><span class="type-text">array of integers</span></td>
+<td>User Organization Workspace IDs the Customer was shared with.</td>
+</tr>
+</table>
+</details>
 
 </div><div class="child2">
 
@@ -3672,8 +4061,8 @@ Share access to a Customer with one or more users in the Organization.
 
 ```json title="Request sample"
 {
-  "owIds": [12345],
-  "uowIds": [67890],
+  "owIds": "12345",
+  "uowIds": "67890,67891",
   "isLogInAccess": false,
   "isCustomerAccess": true
 }
@@ -3682,7 +4071,9 @@ Share access to a Customer with one or more users in the Organization.
 ```json title="Response 200"
 {
   "success": true,
-  "data": "Customer shared successfully."
+  "data": {
+    "successfulUserIds": [67890]
+  }
 }
 ```
 
@@ -3704,8 +4095,8 @@ Unassign a Customer from an existing user.
 
 | Request schema  |  |
 | ---- | --- |
-| `owIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to unassign. |
-| `uowIds` <br /><span class="type-text">string</span>| Comma-separated User Organization Workspace IDs of the users to unassign the Customers from. |
+| `owIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Exactly one Customer Organization Workspace ID to unassign. |
+| `uowIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Exactly one User Organization Workspace ID to unassign the Customer from. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3754,8 +4145,8 @@ Approve a Customer and add app access.
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `appIds` <br /><span class="type-text">string</span> | Comma separated [application IDs](#application-ids) to add or revoke Customer access. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `appIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma separated [application IDs](#application-ids) to add or revoke Customer access. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3819,8 +4210,8 @@ Reject a Customer.
 
 | Request schema  |  |
 | ----  | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `statusReason` <br /><span class="type-text">string</span> | Description of rejection reason. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `statusReason` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Description of rejection reason. 4 to 500 characters. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3869,8 +4260,8 @@ Add Customer access to specified apps.
 
 | Request schema  |  |
 | ----  | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `appIds`<br /><span class="type-text">string</span> | Comma separated [application IDs](#application-ids) to add or revoke Customer access. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `appIds`<br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma separated [application IDs](#application-ids) to add or revoke Customer access. |
 | `accessLevel` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | Gives Customer <var>Full</var> or <var>Limited</var> access to added applications. Default: <var>Full</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -3921,9 +4312,8 @@ Add Customer access to specified apps.
 
 | Request schema  |  |
 | ----  | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `appIds`<br /><span class="type-text">string</span> | Comma separated [application IDs](#application-ids) to add or revoke Customer access. |
-| `accessLevel` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | Gives Customer <var>Full</var> or <var>Limited</var> access to added applications. Default: <var>Full</var>. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `appIds`<br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma separated [application IDs](#application-ids) to add or revoke Customer access. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3944,7 +4334,7 @@ Add Customer access to specified apps.
 ```json title="Request sample"
 {
     "owId": 2,
-    "appIds": "1,2",
+    "appIds": "1,2"
 }
 ```
 
@@ -4001,7 +4391,7 @@ Change Customer status (see [status list](#organization-workspace-status)) to 'o
 ```json title="Response 200"
 {
     "success": true,
-    "data": "Customer status changed to on-hold successfully."
+    "data": "Customer status changed to suspended successfully."
 }
 ```
 
@@ -4024,6 +4414,7 @@ Change Customer status to 'active.'
 | Request schema | |
 | --- | --- |
 | `owId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID to change status of. |
+| `statusReason` <br /><span class="type-text">string</span> | Description of reason to re-activate Customer. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -4071,7 +4462,7 @@ Add a label for Customer operations, which will be displayed in the labels list.
 
 | Request schema |  |
 | ---- | --- |
-| `labelName` <br /><span class="type-text">string</span> | Label name. |
+| `labelName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Label name. 1 to 30 characters. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -4103,7 +4494,7 @@ Add a label for Customer operations, which will be displayed in the labels list.
     "success": true,
     "data": {
         "labelId": 2,
-        "message": "label added successfully"
+        "message": "Label added successfully"
     }
 }
 ```
@@ -4133,7 +4524,7 @@ Enable bid shading for given Customer Organization Workspace ID.
 
 <table className="objectProperties">
        <tr>
-  <td>`message` <br /><span class="type-text">string</span></td>
+  <td>`data` <br /><span class="type-text">string</span></td>
   <td>Success message.</td>
   </tr>
   </table></details>
@@ -4168,7 +4559,7 @@ Update Customer operations details. See the Customer operations properties for r
 
 | Path parameters| |
 | --- | --- |
-| `OwId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. |
 
 <a href="#customer-operations-resource-properties"><button className="responsePropertiesButton"><Caret />Customer operations resource properties</button></a>
 
@@ -4193,8 +4584,6 @@ Update Customer operations details. See the Customer operations properties for r
         "customerTypeId": 0,
         "customerPaymentTypeId": 0,
         "countryId": 0,
-        "createdByUowId": 0,
-        "modifiedByUowId": 0,
         "adOpsAssigneeUserIds": [
             0
         ],
@@ -4247,8 +4636,8 @@ An Advertiser is a Customer of a Workspace that places ads. This section covers 
 | `contactNumber` <br /><span class="type-text">string</span> | Advertiser phone number. |
 | `address` <br /><span class="type-text">string</span> | Advertiser address. |
 | `legalInfo` <br /><span class="type-text">string</span>| Legal info for Advertiser. |
-| `politicalIdentifier` <br /><span class="type-text">string</span> | FEC ID or state equivalent for political parties. |
-| `links` <br /><span class="type-text">string</span> | Associated links for Advertiser. |
+| `politicalIdentifier` <br /><span class="type-text">string</span> <span class="required-text">required</span> | FEC ID or state equivalent for political parties. Maximum 20 characters. |
+| `links` <br /><span class="type-text">array of strings</span> | Associated links for Advertiser. |
 
 </div>
 
@@ -4395,7 +4784,7 @@ Edit Advertiser profile details. Refer to Advertiser resource properties for req
 
 <table className="objectProperties">
        <tr>
-  <td>`message` <br /><span class="type-text">string</span></td>
+  <td>`data` <br /><span class="type-text">string</span></td>
   <td>Success message.</td>
   </tr>
   </table></details>
@@ -4407,7 +4796,6 @@ Edit Advertiser profile details. Refer to Advertiser resource properties for req
 
 ```json title="Request sample"
 {
-  "id": 101,
   "advertiserName": "Acme Advertising Ltd.",
   "website": "https://www.acme-ads.com",
   "chiefName": "John Doe",
@@ -4454,7 +4842,7 @@ Delete an Advertiser profile.
 
 <table className="objectProperties">
        <tr>
-  <td>`message` <br /><span class="type-text">string</span></td>
+  <td>`data` <br /><span class="type-text">string</span></td>
   <td>Success message.</td>
   </tr>
   </table></details>
