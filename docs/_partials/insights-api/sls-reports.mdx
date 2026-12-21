@@ -466,6 +466,10 @@ Validate a name for SLS Insights reports.
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
+    <td>`success` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates successful validation.</td>
+    </tr>
+    <tr>
     <td>`available` <br /><span class="type-text">boolean</span></td>
     <td>Whether the report name is available.</td>
     </tr>
@@ -741,6 +745,10 @@ Deletes SLS Insights reports that are not marked as deleted and have a 'failed' 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
+    <tr>
+    <td>`success` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates report was successfully deleted: <var>true</var>.</td>
+    </tr>
     <tr>
     <td>`message` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
