@@ -91,6 +91,10 @@ Get creative details by ID.
   <td>[Creative status ID](/guidelines/creative-api#get-creative-status-list). <br /><EnumWidget values={creativeStatus} /></td>
 </tr>
 <tr>
+  <td>`subMediaType` <br /><span class="type-text">string</span></td>
+  <td>Sub media type, for example <var>image</var> or <var>video</var>.</td>
+</tr>
+<tr>
   <td>`creativeSource` <br /><span class="type-text">string</span></td>
   <td>Creative source.</td>
 </tr>
@@ -116,10 +120,6 @@ Get creative details by ID.
     <td>Pixel URLs, up to five supported per creative.</td>
   </tr>
     <tr>
-    <td>`pixelUrl` <br /><span class="type-text">string</span></td>
-    <td>First pixel URL (same as the first item in <var>pixelUrls</var>).</td>
-  </tr>
-    <tr>
     <td>`creativeWidth` <br /><span class="type-text">integer</span></td>
     <td>Creative width (px).</td>
   </tr>
@@ -132,12 +132,254 @@ Get creative details by ID.
   <td></td>
 </tr>
 <tr>
+  <td>`videoDetails` <br /><span class="type-text">object</span></td>
+  <td>Video details.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`videoDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`duration` <br /><span class="type-text">integer</span></td>
+    <td>Duration (s).</td>
+  </tr>
+  <tr>
+    <td>`xmlType` <br /><span class="type-text">string</span></td>
+    <td>XML type. Supported values: <var>inline</var>, <var>wrapper</var>. Only for VAST and DAAST XML creatives.</td>
+  </tr>
+  <tr>
+    <td>`creativeSourceUrl` <br /><span class="type-text">string</span></td>
+    <td>Creative source URL.</td>
+  </tr>
+  <tr>
+    <td>`availableXmlVersions` <br /><span class="type-text">string</span></td>
+    <td>Comma-separated XML versions, for example <var>2.0,3.0,4.0</var>.</td>
+  </tr>
+  <tr>
+    <td>`trackingData` <br /><span class="type-text">object</span></td>
+    <td>Tracking URLs.</td>
+  </tr>
+  <tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`trackingData` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+      <td>`startUrl` <br /><span class="type-text">string</span></td>
+      <td>Start URL.</td>
+    </tr>
+    <tr>
+      <td>`firstQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>First quartile URL.</td>
+    </tr>
+    <tr>
+      <td>`midPointUrl` <br /><span class="type-text">string</span></td>
+      <td>Midpoint URL.</td>
+    </tr>
+    <tr>
+      <td>`thirdQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>Third quartile URL.</td>
+    </tr>
+    <tr>
+      <td>`completeUrl` <br /><span class="type-text">string</span></td>
+      <td>Complete URL.</td>
+    </tr>
+    <tr>
+      <td>`impressionUrl` <br /><span class="type-text">string</span></td>
+      <td>Impression URL.</td>
+    </tr>
+    </table></details>
+    </td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>`pixelUrls` <br /><span class="type-text">array of strings</span></td>
+    <td>Pixel URLs, up to five supported per creative.</td>
+  </tr>
+  <tr>
+    <td>`transformed` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates that a video or audio creative has been successfully been converted to other formats or compressed.<br />Default: <var>false</var>, updated to <var>true</var> once post-processing by AWS Lambda is completed.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`audioDetails` <br /><span class="type-text">object</span></td>
+  <td>Audio details.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`audioDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`duration` <br /><span class="type-text">integer</span></td>
+    <td>Duration (s).</td>
+  </tr>
+  <tr>
+    <td>`xmlType` <br /><span class="type-text">string</span></td>
+    <td>XML type. Supported values: <var>inline</var>, <var>wrapper</var>. Only for VAST and DAAST XML creatives.</td>
+  </tr>
+  <tr>
+    <td>`creativeSourceUrl` <br /><span class="type-text">string</span></td>
+    <td>Creative source URL.</td>
+  </tr>
+  <tr>
+    <td>`availableXmlVersions` <br /><span class="type-text">string</span></td>
+    <td>Comma-separated XML versions, for example <var>2.0,3.0,4.0</var>.</td>
+  </tr>
+  <tr>
+    <td>`trackingData` <br /><span class="type-text">object</span></td>
+    <td>Tracking URLs.</td>
+  </tr>
+  <tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`trackingData` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+      <td>`startUrl` <br /><span class="type-text">string</span></td>
+      <td>Start URL.</td>
+    </tr>
+    <tr>
+      <td>`firstQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>First quartile URL.</td>
+    </tr>
+    <tr>
+      <td>`midPointUrl` <br /><span class="type-text">string</span></td>
+      <td>Midpoint URL.</td>
+    </tr>
+    <tr>
+      <td>`thirdQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>Third quartile URL.</td>
+    </tr>
+    <tr>
+      <td>`completeUrl` <br /><span class="type-text">string</span></td>
+      <td>Complete URL.</td>
+    </tr>
+    <tr>
+      <td>`impressionUrl` <br /><span class="type-text">string</span></td>
+      <td>Impression URL.</td>
+    </tr>
+    </table></details>
+    </td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>`pixelUrls` <br /><span class="type-text">array of strings</span></td>
+    <td>Pixel URLs, up to five supported per creative.</td>
+  </tr>
+  <tr>
+    <td>`transformed` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates that a video or audio creative has been successfully been converted to other formats or compressed.<br />Default: <var>false</var>, updated to <var>true</var> once post-processing by AWS Lambda is completed.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`htmlDetails` <br /><span class="type-text">object</span></td>
+  <td>HTML details.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`htmlDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`pixelUrls` <br /><span class="type-text">array of strings</span></td>
+    <td>Pixel URLs, up to five supported per creative.</td>
+  </tr>
+  <tr>
+    <td>`creativeWidth` <br /><span class="type-text">integer</span></td>
+    <td>Creative width (px).</td>
+  </tr>
+  <tr>
+    <td>`creativeHeight` <br /><span class="type-text">integer</span></td>
+    <td>Creative height (px).</td>
+  </tr>
+  <tr>
+    <td>`html5Creative` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates an HTML5 creative: <var>true</var>.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`nativeDetails` <br /><span class="type-text">object</span></td>
+  <td>Native details.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`nativeDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`title` <br /><span class="type-text">string</span></td>
+    <td>Title.</td>
+  </tr>
+  <tr>
+    <td>`description` <br /><span class="type-text">string</span></td>
+    <td>Description.</td>
+  </tr>
+  <tr>
+    <td>`ctaId` <br /><span class="type-text">integer</span></td>
+    <td>[CTA ID](#get-cta-details).</td>
+  </tr>
+  <tr>
+    <td>`brandName` <br /><span class="type-text">string</span></td>
+    <td>Brand name.</td>
+  </tr>
+  <tr>
+    <td>`brandIconHeight` <br /><span class="type-text">integer</span></td>
+    <td>Brand icon height (px).</td>
+  </tr>
+  <tr>
+    <td>`brandIconWidth` <br /><span class="type-text">integer</span></td>
+    <td>Brand icon width (px).</td>
+  </tr>
+  <tr>
+    <td>`brandIconSourceUrl` <br /><span class="type-text">string</span></td>
+    <td>Brand icon source URL.</td>
+  </tr>
+  <tr>
+    <td>`thumbnailHeight` <br /><span class="type-text">integer</span></td>
+    <td>Thumbnail height (px, native video only).</td>
+  </tr>
+  <tr>
+    <td>`thumbnailWidth` <br /><span class="type-text">integer</span></td>
+    <td>Thumbnail width (px, native video only).</td>
+  </tr>
+  <tr>
+    <td>`thumbnailSourceUrl` <br /><span class="type-text">string</span></td>
+    <td>Thumbnail source URL (native video only).</td>
+  </tr>
+  <tr>
+    <td>`thumbnailMimetype` <br /><span class="type-text">string</span></td>
+    <td>Thumbnail MIME type (native video only).</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
   <td>`creativeSourceType` <br /><span class="type-text">string</span></td>
   <td>Creative source type.<br />Supported values: <var>file</var>, <var>HTML</var>, <var>vast-xml</var>.</td>
 </tr>
 <tr>
+  <td>`creativeRejectionReason` <br /><span class="type-text">string</span></td>
+  <td>Reason the creative was rejected.</td>
+</tr>
+<tr>
+  <td>`creativeRemarks` <br /><span class="type-text">string</span></td>
+  <td>Remarks added to the creative.</td>
+</tr>
+<tr>
   <td>`creativePreviewFlag` <br /><span class="type-text">integer</span></td>
-  <td>Indicates if a creative has a thumbnail/preview available for users or systems before finalization: <var>true</var>.</td>
+  <td>Indicates if a preview is available: <var>1</var> (yes) or <var>0</var> (no).</td>
 </tr>
 <tr>
   <td>`createdAt` <br /><span class="type-text">integer</span></td>
@@ -201,6 +443,10 @@ Get creative details by ID.
     <td>`organizationName` <br /><span class="type-text">string</span></td>
     <td>Organization name.</td>
   </tr>
+    <tr>
+    <td>`organizationLogo` <br /><span class="type-text">string</span></td>
+    <td>Organization logo URL.</td>
+  </tr>
   </table></details>
   </td>
   <td></td>
@@ -232,7 +478,6 @@ Get creative details by ID.
       "pixelUrls": [
         "https://tracker.example.com/pixel"
       ],
-      "pixelUrl": "https://tracker.example.com/pixel",
       "creativeWidth": 728,
       "creativeHeight": 90
     },
@@ -276,7 +521,7 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
 | --- | --- | 
 | `pageNo`<br /><span class="type-text">integer</span> | Page number of retrieved data.
 | `noOfEntries`<br /><span class="type-text">integer</span> | Number of entries returned per page.
-| `sortBy`<br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>). 
+| `sortBy`<br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>). Supported fields: <var>creativeId</var>, <var>creativeName</var>, <var>externalCreativeId</var>, <var>createdAt</var>, <var>modifiedAt</var>. Default: <var>-creativeId</var>.
 | `searchField`<br /><span class="type-text">string</span> | Filter results by search field.
 | `platformCreativeTypeIds`<br /><span class="type-text">array of integers</span> | [Creative type IDs](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
 | `creativeStatusIds`<br /><span class="type-text">array of integers</span> | [Creative status IDs](/guidelines/creative-api#get-creative-status-list). <br /><EnumWidget values={creativeStatus} />
@@ -285,10 +530,10 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
 | `campaignIds`<br /><span class="type-text">array of integers</span> | Filter results by [campaign IDs](/guidelines/campaign-api#get-list-of-campaigns).
 | `startTime`<br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) of start time.
 | `endTime`<br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) of end time.
-| `owIds`<br /><span class="type-text">integer</span> | (Super/Workspace only) Organization Workspace IDs. 
+| `owIds`<br /><span class="type-text">array of integers</span> | (Super/Workspace only) Organization Workspace IDs. 
 | `allOwIds`<br /><span class="type-text">boolean</span> | (Super/Workspace only) Filters records with all allowed Organization Workspace IDs if <var>true</var>, prioritizes records over <var>owIds</var>.
 | `includeCreativeSourceDetails`<br /><span class="type-text">boolean</span> | (Advertiser only) Flag indicating whether to include creative source details (<var>true</var>) or not (<var>false</var>).
-| `includeOrgnizationDetails`<br /><span class="type-text">boolean</span> | Flag indicating whether to include Organization details (<var>true</var>) or not (<var>false</var>).
+| `includeOrganizationDetails`<br /><span class="type-text">boolean</span> | Flag indicating whether to include Organization details (<var>true</var>) or not (<var>false</var>).
 | `includeUserDetails`<br /><span class="type-text">boolean</span> | Flag indicating whether to include user details (<var>true</var>) or not (<var>false</var>).
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -304,6 +549,10 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
   <td>Creative name.</td>
 </tr>
 <tr>
+  <td>`externalCreativeId` <br /><span class="type-text">string</span></td>
+  <td>Your own reference ID for the creative.</td>
+</tr>
+<tr>
   <td>`platformCreativeTypeId`<br /><span class="type-text">integer</span></td>
   <td>[Platform creative type ID](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
 </tr>
@@ -316,8 +565,16 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
   <td>Creative source type.<br />Supported values: <var>file</var>, <var>HTML</var>, <var>vast-xml</var>.</td>
 </tr>
 <tr>
+  <td>`creativeSource` <br /><span class="type-text">string</span></td>
+  <td>Creative source.</td>
+</tr>
+<tr>
+  <td>`creativeThumbnailSource` <br /><span class="type-text">string</span></td>
+  <td>Creative thumbnail source.</td>
+</tr>
+<tr>
   <td>`creativePreviewFlag` <br /><span class="type-text">integer</span></td>
-  <td>Indicates if a creative has a thumbnail/preview available for users or systems before finalization: <var>true</var>.</td>
+  <td>Indicates if a preview is available: <var>1</var> (yes) or <var>0</var> (no).</td>
 </tr>
 <tr>
   <td>`creativeCardSource` <br /><span class="type-text">string</span></td>
@@ -325,11 +582,11 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
 </tr>
 <tr>
   <td>`createdAt` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of campaign creation date, in milliseconds.</td>
+  <td>Unix epoch timestamp of creative creation date, in milliseconds.</td>
 </tr>
 <tr>
   <td>`modifiedAt` <br /><span class="type-text">string</span></td>
-  <td>Last modified date.</td>
+  <td>Last modified date (ISO 8601).</td>
 </tr>
 <tr>
   <td>`clickUrl` <br /><span class="type-text">string</span></td>
@@ -348,12 +605,20 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
   <td>Creative height (px).</td>
 </tr>
 <tr>
-  <td>`subMediaType` <br /><span class="type-text">integer</span></td>
+  <td>`duration` <br /><span class="type-text">integer</span></td>
+  <td>Duration (s) for video and audio creatives.</td>
+</tr>
+<tr>
+  <td>`html5Creative` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates an HTML5 creative: <var>true</var>.</td>
+</tr>
+<tr>
+  <td>`subMediaType` <br /><span class="type-text">string</span></td>
   <td>Subcategory of media type.</td>
 </tr>
 <tr>
   <td>`approvalRequiredPostUrlUpdate` <br /><span class="type-text">boolean</span></td>
-  <td>Indicates that an update to a creative's port or URL requires approvel: <var>true</var>.</td>
+  <td>Indicates that the creative needs approval after a click URL update: <var>true</var>.</td>
 </tr>
 <tr>
   <td>`campaignDetails` <br /><span class="type-text">object</span></td>
@@ -385,6 +650,22 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
     <td>`uowId` <br /><span class="type-text">integer</span></td>
     <td>User Organization Workspace ID.</td>
   </tr>
+    <tr>
+    <td>`userName` <br /><span class="type-text">string</span></td>
+    <td>User name.</td>
+  </tr>
+    <tr>
+    <td>`userEmail` <br /><span class="type-text">string</span></td>
+    <td>User email.</td>
+  </tr>
+     <tr>
+    <td>`hasEditAccess` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates if user has edit access for the requested resources. Omitted when not set.</td>
+  </tr>
+     <tr>
+    <td>`hasApprovalAccess` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates if user has access to approve. Omitted when not set.</td>
+  </tr>
   </table></details>
   </td>
   <td></td>
@@ -402,9 +683,21 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
     <td>`owId` <br /><span class="type-text">integer</span></td>
     <td>Organization Workspace ID.</td>
   </tr>
+    <tr>
+    <td>`organizationName` <br /><span class="type-text">string</span></td>
+    <td>Organization name.</td>
+  </tr>
+    <tr>
+    <td>`organizationLogo` <br /><span class="type-text">string</span></td>
+    <td>Organization logo URL.</td>
+  </tr>
   </table></details>
   </td>
   <td></td>
+</tr>
+<tr>
+  <td>`isMetadataFaulty` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates the creative's metadata is flagged as faulty: <var>true</var>.</td>
 </tr>
 </table>
 </details>
@@ -470,7 +763,7 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
         "creativeThumbnailSource": "https://d3jme5si7t6llb.cloudfront.net/Screenshots/201353/136x82/3W8FRdl_1671813949060.gif",
         "creativeCardSource": "https://d3jme5si7t6llb.cloudfront.net/Screenshots/201353/278x220/3W8FRdl_1671813949060.gif",
         "createdAt": 1671813949233,
-        "modifiedAt": 1671819653000,
+        "modifiedAt": "2022-12-23T18:00:53.000+00:00",
         "clickUrl": "https://example.com/id=130141",
         "creativeHeight": 50,
         "creativeWidth": 320,
@@ -497,7 +790,7 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
         "creativeThumbnailSource": "https://d3jme5si7t6llb.cloudfront.net/Screenshots/201353/136x82/EQ4SWN1_1671813949262.png",
         "creativeCardSource": "https://d3jme5si7t6llb.cloudfront.net/Screenshots/201353/278x220/EQ4SWN1_1671813949262.png",
         "createdAt": 1671813949351,
-        "modifiedAt": 1671819653000,
+        "modifiedAt": "2022-12-23T18:00:53.000+00:00",
         "clickUrl": "https://example.com/id=130142",
         "duration": 16,
         "campaignDetails": {
@@ -534,7 +827,7 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
         "creativeThumbnailSource": "https://d3jme5si7t6llb.cloudfront.net/Screenshots/201353/136x82/3W8FRdl_1671813949060.gif",
         "creativeCardSource": "https://d3jme5si7t6llb.cloudfront.net/Screenshots/201353/278x220/3W8FRdl_1671813949060.gif",
         "createdAt": 1671813949233,
-        "modifiedAt": 1671819653000,
+        "modifiedAt": "2022-12-23T18:00:53.000+00:00",
         "clickUrl": "https://example.com/id=130141",
         "pixelUrls": ["http://app.iqm.com"],
         "creativeHeight": 50,
@@ -569,7 +862,7 @@ A creative <var>id</var> can be used to [get creative details by ID](#creative-d
         "creativeThumbnailSource": "https://d3jme5si7t6llb.cloudfront.net/Screenshots/201353/136x82/EQ4SWN1_1671813949262.png",
         "creativeCardSource": "https://d3jme5si7t6llb.cloudfront.net/Screenshots/201353/278x220/EQ4SWN1_1671813949262.png",
         "createdAt": 1671813949351,
-        "modifiedAt": 1671819653000,
+        "modifiedAt": "2022-12-23T18:00:53.000+00:00",
         "clickUrl": "https://example.com/id=130142",
         "duration": 16,
         "subMediaType": "Video",
@@ -634,6 +927,10 @@ Get details of a creative by ID along with its associated campaigns. Includes th
   <td>Creative name.</td>
 </tr>
 <tr>
+  <td>`externalCreativeId` <br /><span class="type-text">string</span></td>
+  <td>Your own reference ID for the creative.</td>
+</tr>
+<tr>
   <td>`rtbCreativeTypeId`<br /><span class="type-text">integer</span></td>
   <td>[RTB creative type ID](/guidelines/creative-api#get-creative-types-list).</td>
 </tr>
@@ -644,6 +941,10 @@ Get details of a creative by ID along with its associated campaigns. Includes th
 <tr>
   <td>`creativeStatusId` <br /><span class="type-text">integer</span></td>
   <td>[Creative status ID](/guidelines/creative-api#get-creative-status-list). <br /><EnumWidget values={creativeStatus} /></td>
+</tr>
+<tr>
+  <td>`subMediaType` <br /><span class="type-text">string</span></td>
+  <td>Sub media type, for example <var>image</var> or <var>video</var>.</td>
 </tr>
 <tr>
   <td>`creativeSource` <br /><span class="type-text">string</span></td>
@@ -658,8 +959,33 @@ Get details of a creative by ID along with its associated campaigns. Includes th
   <td>Click URL.</td>
 </tr>
 <tr>
-  <td>`videoDetails` <br /><span class="type-text">object</span></td>
+  <td>`imageDetails` <br /><span class="type-text">object</span></td>
   <td>Image details.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`imageDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`pixelUrls` <br /><span class="type-text">array of strings</span></td>
+    <td>Pixel URLs, up to five supported per creative.</td>
+  </tr>
+  <tr>
+    <td>`creativeWidth` <br /><span class="type-text">integer</span></td>
+    <td>Creative width (px).</td>
+  </tr>
+  <tr>
+    <td>`creativeHeight` <br /><span class="type-text">integer</span></td>
+    <td>Creative height (px).</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`videoDetails` <br /><span class="type-text">object</span></td>
+  <td>Video details.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -668,23 +994,224 @@ Get details of a creative by ID along with its associated campaigns. Includes th
   <table className="objectProperties">
   <tr>
     <td>`duration` <br /><span class="type-text">integer</span></td>
-    <td>Video duration.</td>
+    <td>Duration (s).</td>
   </tr>
-    <tr>
+  <tr>
     <td>`xmlType` <br /><span class="type-text">string</span></td>
-    <td>XML type. <br />Supported values: <var>vastWrapper</var>, <var>vastInline</var>.</td>
+    <td>XML type. Supported values: <var>inline</var>, <var>wrapper</var>. Only for VAST and DAAST XML creatives.</td>
   </tr>
-    <tr>
+  <tr>
     <td>`creativeSourceUrl` <br /><span class="type-text">string</span></td>
     <td>Creative source URL.</td>
   </tr>
-     <tr>
+  <tr>
     <td>`availableXmlVersions` <br /><span class="type-text">string</span></td>
-    <td>Available XML versions. <br />Supported values: <var>v1.0</var>, <var>v1.1</var>, <var>v2.0</var>.</td>
+    <td>Comma-separated XML versions, for example <var>2.0,3.0,4.0</var>.</td>
   </tr>
-     <tr>
+  <tr>
+    <td>`trackingData` <br /><span class="type-text">object</span></td>
+    <td>Tracking URLs.</td>
+  </tr>
+  <tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`trackingData` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+      <td>`startUrl` <br /><span class="type-text">string</span></td>
+      <td>Start URL.</td>
+    </tr>
+    <tr>
+      <td>`firstQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>First quartile URL.</td>
+    </tr>
+    <tr>
+      <td>`midPointUrl` <br /><span class="type-text">string</span></td>
+      <td>Midpoint URL.</td>
+    </tr>
+    <tr>
+      <td>`thirdQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>Third quartile URL.</td>
+    </tr>
+    <tr>
+      <td>`completeUrl` <br /><span class="type-text">string</span></td>
+      <td>Complete URL.</td>
+    </tr>
+    <tr>
+      <td>`impressionUrl` <br /><span class="type-text">string</span></td>
+      <td>Impression URL.</td>
+    </tr>
+    </table></details>
+    </td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>`pixelUrls` <br /><span class="type-text">array of strings</span></td>
+    <td>Pixel URLs, up to five supported per creative.</td>
+  </tr>
+  <tr>
     <td>`transformed` <br /><span class="type-text">boolean</span></td>
     <td>Indicates that a video or audio creative has been successfully been converted to other formats or compressed.<br />Default: <var>false</var>, updated to <var>true</var> once post-processing by AWS Lambda is completed.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`audioDetails` <br /><span class="type-text">object</span></td>
+  <td>Audio details.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`audioDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`duration` <br /><span class="type-text">integer</span></td>
+    <td>Duration (s).</td>
+  </tr>
+  <tr>
+    <td>`xmlType` <br /><span class="type-text">string</span></td>
+    <td>XML type. Supported values: <var>inline</var>, <var>wrapper</var>. Only for VAST and DAAST XML creatives.</td>
+  </tr>
+  <tr>
+    <td>`creativeSourceUrl` <br /><span class="type-text">string</span></td>
+    <td>Creative source URL.</td>
+  </tr>
+  <tr>
+    <td>`availableXmlVersions` <br /><span class="type-text">string</span></td>
+    <td>Comma-separated XML versions, for example <var>2.0,3.0,4.0</var>.</td>
+  </tr>
+  <tr>
+    <td>`trackingData` <br /><span class="type-text">object</span></td>
+    <td>Tracking URLs.</td>
+  </tr>
+  <tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`trackingData` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+      <td>`startUrl` <br /><span class="type-text">string</span></td>
+      <td>Start URL.</td>
+    </tr>
+    <tr>
+      <td>`firstQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>First quartile URL.</td>
+    </tr>
+    <tr>
+      <td>`midPointUrl` <br /><span class="type-text">string</span></td>
+      <td>Midpoint URL.</td>
+    </tr>
+    <tr>
+      <td>`thirdQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>Third quartile URL.</td>
+    </tr>
+    <tr>
+      <td>`completeUrl` <br /><span class="type-text">string</span></td>
+      <td>Complete URL.</td>
+    </tr>
+    <tr>
+      <td>`impressionUrl` <br /><span class="type-text">string</span></td>
+      <td>Impression URL.</td>
+    </tr>
+    </table></details>
+    </td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>`pixelUrls` <br /><span class="type-text">array of strings</span></td>
+    <td>Pixel URLs, up to five supported per creative.</td>
+  </tr>
+  <tr>
+    <td>`transformed` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates that a video or audio creative has been successfully been converted to other formats or compressed.<br />Default: <var>false</var>, updated to <var>true</var> once post-processing by AWS Lambda is completed.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`htmlDetails` <br /><span class="type-text">object</span></td>
+  <td>HTML details.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`htmlDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`pixelUrls` <br /><span class="type-text">array of strings</span></td>
+    <td>Pixel URLs, up to five supported per creative.</td>
+  </tr>
+  <tr>
+    <td>`creativeWidth` <br /><span class="type-text">integer</span></td>
+    <td>Creative width (px).</td>
+  </tr>
+  <tr>
+    <td>`creativeHeight` <br /><span class="type-text">integer</span></td>
+    <td>Creative height (px).</td>
+  </tr>
+  <tr>
+    <td>`html5Creative` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates an HTML5 creative: <var>true</var>.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`nativeDetails` <br /><span class="type-text">object</span></td>
+  <td>Native details.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`nativeDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`title` <br /><span class="type-text">string</span></td>
+    <td>Title.</td>
+  </tr>
+  <tr>
+    <td>`description` <br /><span class="type-text">string</span></td>
+    <td>Description.</td>
+  </tr>
+  <tr>
+    <td>`ctaId` <br /><span class="type-text">integer</span></td>
+    <td>[CTA ID](#get-cta-details).</td>
+  </tr>
+  <tr>
+    <td>`brandName` <br /><span class="type-text">string</span></td>
+    <td>Brand name.</td>
+  </tr>
+  <tr>
+    <td>`brandIconHeight` <br /><span class="type-text">integer</span></td>
+    <td>Brand icon height (px).</td>
+  </tr>
+  <tr>
+    <td>`brandIconWidth` <br /><span class="type-text">integer</span></td>
+    <td>Brand icon width (px).</td>
+  </tr>
+  <tr>
+    <td>`brandIconSourceUrl` <br /><span class="type-text">string</span></td>
+    <td>Brand icon source URL.</td>
+  </tr>
+  <tr>
+    <td>`thumbnailHeight` <br /><span class="type-text">integer</span></td>
+    <td>Thumbnail height (px, native video only).</td>
+  </tr>
+  <tr>
+    <td>`thumbnailWidth` <br /><span class="type-text">integer</span></td>
+    <td>Thumbnail width (px, native video only).</td>
+  </tr>
+  <tr>
+    <td>`thumbnailSourceUrl` <br /><span class="type-text">string</span></td>
+    <td>Thumbnail source URL (native video only).</td>
+  </tr>
+  <tr>
+    <td>`thumbnailMimetype` <br /><span class="type-text">string</span></td>
+    <td>Thumbnail MIME type (native video only).</td>
   </tr>
   </table></details>
   </td>
@@ -695,12 +1222,20 @@ Get details of a creative by ID along with its associated campaigns. Includes th
   <td>Creative source type.<br />Supported values: <var>file</var>, <var>HTML</var>, <var>vast-xml</var>.</td>
 </tr>
 <tr>
+  <td>`creativeRejectionReason` <br /><span class="type-text">string</span></td>
+  <td>Reason the creative was rejected.</td>
+</tr>
+<tr>
+  <td>`creativeRemarks` <br /><span class="type-text">string</span></td>
+  <td>Remarks added to the creative.</td>
+</tr>
+<tr>
   <td>`creativePreviewFlag` <br /><span class="type-text">integer</span></td>
-  <td>Indicates if a creative has a thumbnail/preview available for users or systems before finalization: <var>true</var>.</td>
+  <td>Indicates if a preview is available: <var>1</var> (yes) or <var>0</var> (no).</td>
 </tr>
 <tr>
   <td>`createdAt` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of campaign creation date, in milliseconds.</td>
+  <td>Unix epoch timestamp of creative creation date, in milliseconds.</td>
 </tr>
 <tr>
   <td>`modifiedAt` <br /><span class="type-text">string</span></td>
@@ -727,6 +1262,14 @@ Get details of a creative by ID along with its associated campaigns. Includes th
     <td>`userEmail` <br /><span class="type-text">string</span></td>
     <td>User email.</td>
   </tr>
+     <tr>
+    <td>`hasEditAccess` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates if user has edit access for the requested resources. Omitted when not set.</td>
+  </tr>
+     <tr>
+    <td>`hasApprovalAccess` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates if user has access to approve. Omitted when not set.</td>
+  </tr>
   </table></details>
   </td>
   <td></td>
@@ -747,6 +1290,10 @@ Get details of a creative by ID along with its associated campaigns. Includes th
     <tr>
     <td>`organizationName` <br /><span class="type-text">string</span></td>
     <td>Organization name.</td>
+  </tr>
+    <tr>
+    <td>`organizationLogo` <br /><span class="type-text">string</span></td>
+    <td>Organization logo URL.</td>
   </tr>
   </table></details>
   </td>
@@ -784,6 +1331,18 @@ Get details of a creative by ID along with its associated campaigns. Includes th
   </table></details>
   </td>
   <td></td>
+</tr>
+<tr>
+  <td>`isMetadataFaulty` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates the creative's metadata is flagged as faulty: <var>true</var>.</td>
+</tr>
+<tr>
+  <td>`approvalRequiredPostUrlUpdate` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates that the creative needs approval after a click URL update: <var>true</var>.</td>
+</tr>
+<tr>
+  <td>`creativePreviewSource` <br /><span class="type-text">string</span></td>
+  <td>Creative preview URL shown in campaign context.</td>
 </tr>
 </table>
 </details>
@@ -876,6 +1435,7 @@ A creative group <var>id</var> can be used to filter the results of [get creativ
 | `creativeGroupIds`<br /><span class="type-text">array of integers</span> | [Creative group IDs](#get-list-of-creative-groups). 
 | `startTime`<br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) of start time.
 | `endTime`<br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) of end time.
+| `owIds` <br /><span class="type-text">array of integers</span> | (Super/Workspace only) Organization Workspace IDs.
 | `allOwIds` <br /><span class="type-text">boolean</span> | (Super/Workspace only) Filters records with all allowed Organization Workspace IDs if <var>true</var>, prioritizes records over <var>owIds</var>.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -902,6 +1462,10 @@ A creative group <var>id</var> can be used to filter the results of [get creativ
     <tr>
     <td>`creativeTypeId` <br /><span class="type-text">integer</span></td>
     <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list).  <br /><EnumWidget values={creativeTypes} /></td>
+  </tr>
+    <tr>
+    <td>`createdAt` <br /><span class="type-text">integer</span></td>
+    <td>Unix epoch timestamp of creative group creation date, in milliseconds.</td>
   </tr>
     <tr>
     <td>`creativesCount` <br /><span class="type-text">integer</span></td>
@@ -993,6 +1557,8 @@ Get a count of creatives by creative type.
 | Request schema | |
 | --- | --- |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
+| `owIds` <br /><span class="type-text">array of integers</span> | (Super/Workspace only) Organization Workspace IDs. |
+| `allOwIds` <br /><span class="type-text">boolean</span> | (Super/Workspace only) Filters records with all allowed Organization Workspace IDs if <var>true</var>, prioritizes records over <var>owIds</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1091,7 +1657,6 @@ Get count of creatives by creative status.
 | `searchField`<br /><span class="type-text">string</span> | Filter results by search field: <var>groupId</var>, <var>groupName</var>, <var>creativeId</var>, <var>name</var>, or 3rd party ID. 
 | `platformCreativeTypeIds` <br /><span class="type-text">array of integers</span> | [Creative type IDs](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
 | `creativeStatusIds`<br /><span class="type-text">array of integers</span> | [Creative status IDs](/guidelines/creative-api#get-creative-status-list). <br /><EnumWidget values={creativeStatus} />
-| `creativeIds`<br /><span class="type-text">array of integers</span> | [Creative IDs](#get-list-of-creatives-and-details). |
 | `allCreatives` <br /><span class="type-text">boolean</span> | Flag indicating whether to include all creatives in results (<var>true</var>).
 | `groupedCreatives` <br /><span class="type-text">boolean</span> | Flag indicating whether to include grouped Creaties (<var>true</var>).
 | `startTime`<br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) of start time.
@@ -1149,10 +1714,6 @@ Get count of creatives by creative status.
     14,
     15,
     17
-  ],
-  "creativeIds": [
-    123,
-    456
   ],
   "allCreatives": true,
   "groupedCreatives": false,
@@ -1216,21 +1777,21 @@ Get count of creatives by creative status.
 <div class="endpoint-container">
   <div class="child1">
 
-This API allows you to add creatives of various types by providing the creative metadata and creative files using multipart/form-data. The metadata is sent as a JSON string in the <var>creativeRequest</var> form field, and files (when creativeSourceType is <var>FILE</var>) are uploaded in the <var>creativeFiles</var> form field. The API supports batch creation of multiple creatives in a single request, with partial success/failure handling.
+This API allows you to add creatives of various types by providing the creative metadata and creative files using multipart/form-data. The metadata is sent as a JSON string in the <var>creativeRequest</var> form field, and files (when creativeSourceType is <var>FILE</var>) are uploaded in the <var>creativeFiles</var> form field. The API supports batch creation of multiple creatives in a single request, with partial success/failure handling. Advertisers only.
 
 Refer to [MDN Documentation<ExternalLink />](https://developer.mozilla.org/en-US/Learn/Forms/Sending_and_retrieving_form_data) on form data format for more information.
 
 | Request schema | |
 | --- | --- | 
-| `creativeRequest`<br /><span class="type-text">form data</span> <span class="required-text">required</span> | This parameter accepts a Map of IDs to creative metadata. Each ID corresponds to a single creative. All creatives in one request must have the same <var>platformCreativeTypeId</var>. |
-| `creativeFiles`<br /><span class="type-text">multipart/form-data</span> | Array of creative files to upload. Required only when creative source type is <var>FILE</var> in the creative metadata. Each uploaded file's name must exactly match the creativeSource value specified in the corresponding creative object. Supports multiple file uploads for batch creative creation. Accepted file types include images (JPEG, PNG, GIF), videos (MP4, WebM), and audio (MP3, WAV, OGG). |
+| `creativeRequest`<br /><span class="type-text">string</span> <span class="required-text">required</span> | JSON string that maps IDs to creative metadata. Each ID corresponds to a single creative. All creatives in one request must have the same <var>platformCreativeTypeId</var>. |
+| `creativeFiles`<br /><span class="type-text">array of files</span> | Array of creative files to upload. Required only when creative source type is <var>FILE</var> in the creative metadata. Each uploaded file's name must exactly match the creativeSource value specified in the corresponding creative object. Supports multiple file uploads for batch creative creation. Accepted file types include images (JPEG, PNG, GIF), videos (MP4, WebM), and audio (MP3, WAV, OGG). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "600px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Creative metadata</summary>
 
 <table className="objectProperties">
 <tr>
-  <td>`creativeName` <br /><span class="type-text">string</span></td>
+  <td>`creativeName` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
   <td>Creative name.</td>
 </tr>
 <tr>
@@ -1238,24 +1799,24 @@ Refer to [MDN Documentation<ExternalLink />](https://developer.mozilla.org/en-US
   <td>External creative ID.</td>
 </tr>
 <tr>
-  <td>`platformCreativeTypeId` <br /><span class="type-text">integer</span></td>
+  <td>`platformCreativeTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
   <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
 </tr>
 <tr>
-  <td>`creativeSourceType` <br /><span class="type-text">string</span></td>
-  <td>Creative source type. <br />Supported values: <var>HTML</var>, <var>FILE</var>, <var>URL</var>, <var>VAST_URL</var>, <var>VAST_XML</var>, <var>DAAST_URL</var>, <var>DAAST_XML</var>.</td>
+  <td>`creativeSourceType` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+  <td>Creative source type. <br />Supported values: <var>HTML</var>, <var>HTML5</var>, <var>FILE</var>, <var>URL</var>, <var>VAST_URL</var>, <var>VAST_XML</var>, <var>DAAST_URL</var>, <var>DAAST_XML</var>.</td>
 </tr>
 <tr>
-  <td>`creativeSource` <br /><span class="type-text">string</span></td>
+  <td>`creativeSource` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
   <td>Creative source.</td>
 </tr>
 <tr>
   <td>`clickUrl` <br /><span class="type-text">string</span></td>
-  <td>Click URL. Not allowed for HTML creatives (add click tracking inside the HTML instead).</td>
+  <td>Click URL. Required for image, video, audio and native creatives with a <var>FILE</var> or <var>URL</var> source. Not allowed for HTML creatives (add click tracking inside the HTML instead).</td>
 </tr>
 <tr>
-  <td>`subMediaType` <br /><span class="type-text">integer</span></td>
-  <td>Subcategory of media type (for native video creatives).</td>
+  <td>`subMediaType` <br /><span class="type-text">string</span></td>
+  <td>Sub media type. Required for native creatives: <var>image</var> or <var>video</var>.</td>
 </tr>
 <tr>
   <td>`htmlDetails` <br /><span class="type-text">object</span></td>
@@ -1336,23 +1897,23 @@ Refer to [MDN Documentation<ExternalLink />](https://developer.mozilla.org/en-US
       <td>Start URL.</td>
     </tr>
     <tr>
-      <td>`firstQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>`firstQuartileURL` <br /><span class="type-text">string</span></td>
       <td>First quartile URL.</td>
     </tr>
     <tr>
-      <td>`midPointUrl` <br /><span class="type-text">string</span></td>
+      <td>`midPointURL` <br /><span class="type-text">string</span></td>
       <td>Midpoint URL.</td>
     </tr>
     <tr>
-      <td>`thirdQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>`thirdQuartileURL` <br /><span class="type-text">string</span></td>
       <td>Third quartile URL.</td>
     </tr>
     <tr>
-      <td>`completeUrl` <br /><span class="type-text">string</span></td>
+      <td>`completeURL` <br /><span class="type-text">string</span></td>
       <td>Complete URL.</td>
     </tr>
     <tr>
-      <td>`impressionUrl` <br /><span class="type-text">string</span></td>
+      <td>`impressionURL` <br /><span class="type-text">string</span></td>
       <td>Impression URL.</td>
     </tr>
     </table></details>
@@ -1361,6 +1922,14 @@ Refer to [MDN Documentation<ExternalLink />](https://developer.mozilla.org/en-US
   <tr>
     <td>`logoSource` <br /><span class="type-text">string</span></td>
     <td>Logo source.</td>
+  </tr>
+  <tr>
+    <td>`logoHeight` <br /><span class="type-text">integer</span></td>
+    <td>Logo height (px).</td>
+  </tr>
+  <tr>
+    <td>`logoWidth` <br /><span class="type-text">integer</span></td>
+    <td>Logo width (px).</td>
   </tr>
   </table></details>
   </td>
@@ -1404,23 +1973,23 @@ Refer to [MDN Documentation<ExternalLink />](https://developer.mozilla.org/en-US
       <td>Start URL.</td>
     </tr>
     <tr>
-      <td>`firstQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>`firstQuartileURL` <br /><span class="type-text">string</span></td>
       <td>First quartile URL.</td>
     </tr>
     <tr>
-      <td>`midPointUrl` <br /><span class="type-text">string</span></td>
+      <td>`midPointURL` <br /><span class="type-text">string</span></td>
       <td>Midpoint URL.</td>
     </tr>
     <tr>
-      <td>`thirdQuartileUrl` <br /><span class="type-text">string</span></td>
+      <td>`thirdQuartileURL` <br /><span class="type-text">string</span></td>
       <td>Third quartile URL.</td>
     </tr>
     <tr>
-      <td>`completeUrl` <br /><span class="type-text">string</span></td>
+      <td>`completeURL` <br /><span class="type-text">string</span></td>
       <td>Complete URL.</td>
     </tr>
     <tr>
-      <td>`impressionUrl` <br /><span class="type-text">string</span></td>
+      <td>`impressionURL` <br /><span class="type-text">string</span></td>
       <td>Impression URL.</td>
     </tr>
     </table></details>
@@ -1457,7 +2026,7 @@ Refer to [MDN Documentation<ExternalLink />](https://developer.mozilla.org/en-US
     <table className="objectProperties">
     <tr>
       <td>`id` <br /><span class="type-text">integer</span></td>
-      <td>[CTA ID](/guidelines/creative-api#add-new-creative).</td>
+      <td>[CTA ID](/guidelines/creative-api#get-cta-details).</td>
     </tr>
     <tr>
       <td>`ctaText` <br /><span class="type-text">string</span></td>
@@ -1513,25 +2082,12 @@ Refer to [MDN Documentation<ExternalLink />](https://developer.mozilla.org/en-US
   <td><var>true</var> when the request was processed, even if every creative in it failed. Check <var>failedData</var>.</td>
 </tr>
 <tr>
-  <td>`data` <br /><span class="type-text">object</span></td>
-  <td>Upload results, keyed by the IDs you used in <var>creativeRequest</var> (for example, <var>I001</var>).</td>
+  <td>`successData` <br /><span class="type-text">object</span></td>
+  <td>Map of each request ID that succeeded to the new creative ID, as a string (for example, <var>"I001": "803406"</var>). Keyed by the IDs you used in <var>creativeRequest</var>. Empty if no creative was created.</td>
 </tr>
 <tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`data` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-    <td>`successData` <br /><span class="type-text">object</span></td>
-    <td>Map of each request ID that succeeded to the new creative ID, as a string (for example, <var>"I001": "803406"</var>). Empty if no creative was created.</td>
-  </tr>
-  <tr>
-    <td>`failedData` <br /><span class="type-text">object</span></td>
-    <td>Map of each request ID that failed to its error message. Empty if every creative was created.</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
+  <td>`failedData` <br /><span class="type-text">object</span></td>
+  <td>Map of each request ID that failed to its error message. Keyed by the IDs you used in <var>creativeRequest</var>. Empty if every creative was created.</td>
 </tr>
 </table>
 </details>
@@ -2097,12 +2653,106 @@ Update the details of an existing creative. Users authorized to modify a creativ
   <td>3rd party ID for creative.</td>
 </tr>
 <tr>
-  <td>`creativeRejectionReason` <br /><span class="type-text">string</span></td>
-  <td>Reason for rejecting creative if applicable.</td>
+  <td>`creativeRemarks` <br /><span class="type-text">string</span></td>
+  <td>Adds remarks to the creative. Not available to advertiser organizations.</td>
 </tr>
 <tr>
-  <td>`creativeRemarks` <br /><span class="type-text">string</span></td>
-  <td>Adds remarks to creative.</td>
+  <td>`clickUrl` <br /><span class="type-text">string</span></td>
+  <td>Click URL.</td>
+</tr>
+<tr>
+  <td>`pixelUrls` <br /><span class="type-text">array of strings</span></td>
+  <td>Pixel URLs, up to five supported per creative.</td>
+</tr>
+<tr>
+  <td>`creativeSource` <br /><span class="type-text">string</span></td>
+  <td>New source for an HTML creative.</td>
+</tr>
+<tr>
+  <td>`htmlDetails` <br /><span class="type-text">object</span></td>
+  <td>HTML creative details.</td>
+</tr>
+<tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`htmlDetails` object properties</summary>
+    <table className="objectProperties">
+      <tr>
+        <td>`creativeWidth` <br /><span class="type-text">integer</span></td>
+        <td>Creative width (px).</td>
+      </tr>
+      <tr>
+        <td>`creativeHeight` <br /><span class="type-text">integer</span></td>
+        <td>Creative height (px).</td>
+      </tr>
+      <tr>
+        <td>`pixelUrls` <br /><span class="type-text">array of strings</span></td>
+        <td>Pixel URLs, up to five supported per creative.</td>
+      </tr>
+    </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`title` <br /><span class="type-text">string</span></td>
+  <td>Title. Native creatives only.</td>
+</tr>
+<tr>
+  <td>`description` <br /><span class="type-text">string</span></td>
+  <td>Description. Native creatives only.</td>
+</tr>
+<tr>
+  <td>`cta` <br /><span class="type-text">object</span></td>
+  <td>Call-to-action. Native creatives only.</td>
+</tr>
+<tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`cta` object properties</summary>
+    <table className="objectProperties">
+      <tr>
+        <td>`id` <br /><span class="type-text">integer</span></td>
+        <td>[CTA ID](#get-cta-details).</td>
+      </tr>
+      <tr>
+        <td>`ctaText` <br /><span class="type-text">string</span></td>
+        <td>CTA text.</td>
+      </tr>
+      <tr>
+        <td>`defaultCta` <br /><span class="type-text">boolean</span></td>
+        <td>Indicates the default CTA.</td>
+      </tr>
+    </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+  <td>`brandName` <br /><span class="type-text">string</span></td>
+  <td>Brand name. Native creatives only.</td>
+</tr>
+<tr>
+  <td>`brandIconSourceUrl` <br /><span class="type-text">string</span></td>
+  <td>Brand icon source URL. Native creatives only.</td>
+</tr>
+<tr>
+  <td>`brandIconHeight` <br /><span class="type-text">integer</span></td>
+  <td>Brand icon height (px). Native creatives only.</td>
+</tr>
+<tr>
+  <td>`brandIconWidth` <br /><span class="type-text">integer</span></td>
+  <td>Brand icon width (px). Native creatives only.</td>
+</tr>
+<tr>
+  <td>`thumbnailSourceUrl` <br /><span class="type-text">string</span></td>
+  <td>Thumbnail source URL. Native video creatives only.</td>
+</tr>
+<tr>
+  <td>`thumbnailHeight` <br /><span class="type-text">integer</span></td>
+  <td>Thumbnail height (px). Native video creatives only.</td>
+</tr>
+<tr>
+  <td>`thumbnailWidth` <br /><span class="type-text">integer</span></td>
+  <td>Thumbnail width (px). Native video creatives only.</td>
 </tr>
 <tr>
   <td>`trackingData` <br /><span class="type-text">object</span></td>
@@ -2195,13 +2845,13 @@ Update the details of an existing creative. Users authorized to modify a creativ
 <div class="endpoint-container">
   <div class="child1">
 
-Update the status of an existing creative. Users authorized to modify a creative's properties are: Advertisers, workspaces, or super users. Ownership and edit permissions are validated to ensure request is authorized. 
+Update the status of an existing creative. Only IQM (the platform owner organization) can approve a pending creative or reject a creative. Other status changes, such as pausing, deleting, or restoring a creative, require edit access to the organizations that own the creatives.
 
 | Request schema | |
 | --- | --- |
-| `creativeIds` <br /><span class="type-text">array of integers</span> | [Creative IDs](#get-list-of-creatives-and-details).
-| `creativeStatusId` <br /><span class="type-text">integer</span> | [Creative status ID](/guidelines/creative-api#get-creative-status-list). <br /><EnumWidget values={creativeStatus} />
-| `creativeRejectionReason` <br /><span class="type-text">string</span> | Reason for rejecting creative if applicable.
+| `creativeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Creative IDs](#get-list-of-creatives-and-details).
+| `creativeStatusId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Creative status ID](/guidelines/creative-api#get-creative-status-list). <br /><EnumWidget values={creativeStatus} />
+| `creativeRejectionReason` <br /><span class="type-text">string</span> | Required when <var>creativeStatusId</var> is <var>5</var> (rejected). Maximum 255 characters.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2252,13 +2902,13 @@ Update the status of an existing creative. Users authorized to modify a creative
 <div class="endpoint-container">
   <div class="child1">
 
-Create a new creative group and add desired creatives to the group. 
+Create a new creative group and add desired creatives to the group. Advertisers only.
 
 | Request schema | |
 | --- | --- |
-| `creativeGroupName` <br /><span class="type-text">string</span> | creative Group Name.
-| `creativeTypeId` <br /><span class="type-text">integer</span> | [Creative type ID](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
-| `creativeIds` <br /><span class="type-text">array of integers</span> | [Creative IDs](#get-list-of-creatives-and-details).
+| `creativeGroupName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Creative group name (1 to 255 characters).
+| `creativeTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Creative type ID](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
+| `creativeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Creative IDs](#get-list-of-creatives-and-details).
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2317,11 +2967,11 @@ Create a new creative group and add desired creatives to the group.
 <div class="endpoint-container">
   <div class="child1">
 
-Delete creative group(s) by ID. Also removes mapping of creatives from deleted group(s).
+Delete creative group(s) by ID. Also removes mapping of creatives from deleted group(s). Advertisers only.
 
-| Request schema | |
+| Query parameters | |
 | --- | --- |
-| `creativeGroupIds` <br /><span class="type-text">string</span> | Comma separated [creative group IDs](#get-list-of-creative-groups) to delete.
+| `creativeGroupIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma separated [creative group IDs](#get-list-of-creative-groups) to delete.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2363,13 +3013,13 @@ Delete creative group(s) by ID. Also removes mapping of creatives from deleted g
 <div class="endpoint-container">
   <div class="child1">
 
-Add or remove creatives from creative groups. 
+Add or remove creatives from creative groups. Advertisers only.
 
 | Request schema | |
 | --- | --- |
-| `creativeIds` <br /><span class="type-text">array of integers</span> | [Creative IDs](#get-list-of-creatives-and-details) to add or remove from group.
-| `creativeGroupIds` <br /><span class="type-text">array of integers</span> | [Creative group ID](#get-list-of-creative-groups) to add creatives to or remove creatives from.
-| `actionType` <br /><span class="type-text">string</span> | Supported values: <var>add</var> or <var>remove</var>.
+| `creativeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Creative IDs](#get-list-of-creatives-and-details) to add or remove from group.
+| `creativeGroupIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Creative group ID](#get-list-of-creative-groups) to add creatives to or remove creatives from.
+| `actionType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Supported values: <var>add</var> or <var>remove</var>.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2425,7 +3075,7 @@ Add or remove creatives from creative groups.
 <div class="endpoint-container">
   <div class="child1">
 
-Update a creative group name. 
+Update a creative group name. Advertisers only.
 
 | Path parameters | |
 | --- | --- |
@@ -2433,7 +3083,7 @@ Update a creative group name.
 
 | Request schema | |
 | --- | --- |
-| `creativeGroupName` <br /><span class="type-text">string</span> | creative group name. |
+| `creativeGroupName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Creative group name (1 to 255 characters). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2481,11 +3131,11 @@ Update a creative group name.
 <div class="endpoint-container">
   <div class="child1">
 
-Duplicate one or more creatives. You may also include click URL conversion in the duplication.
+Duplicate one or more creatives. You may also include click URL conversion in the duplication. Advertisers only.
 
 | Request schema | |
 | --- | --- |
-| `creativeIds` <br /><span class="type-text">array of integers</span> | [Creative IDs](#get-list-of-creatives-and-details) to duplicate.
+| `creativeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Creative IDs](#get-list-of-creatives-and-details) to duplicate.
 | `clickUrl` <br /><span class="type-text">string</span> | Click URL to include in duplication.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -2495,6 +3145,10 @@ Duplicate one or more creatives. You may also include click URL conversion in th
 <tr>
   <td>`message` <br /><span class="type-text">string</span></td>
   <td>Success message.</td>
+</tr>
+<tr>
+  <td>`duplicatedCreativeIds` <br /><span class="type-text">array of integers</span></td>
+  <td>IDs of the new creatives.</td>
 </tr>
 </table>
 </details>
@@ -2520,7 +3174,8 @@ Duplicate one or more creatives. You may also include click URL conversion in th
 {
   "success": true,
   "data": {
-    "message": "Native image 3 creative duplicated successfully"
+    "message": "Native image 3 creative duplicated successfully",
+    "duplicatedCreativeIds": [803407, 803408]
   }
 }
 ```
@@ -2539,7 +3194,7 @@ Duplicate one or more creatives. You may also include click URL conversion in th
 <div class="endpoint-container">
   <div class="child1">
 
-Duplicate creative group by ID. Also duplicates existing creatives within group.
+Duplicate creative group by ID. Also duplicates existing creatives within group. Advertisers only.
 
 | Path parameters | |
 | --- | --- |
@@ -2604,7 +3259,7 @@ Compress uploaded image creatives. Also validates file types and size, and retur
 
 | Request schema | |
 | --- | --- |
-| `files` <br /><span class="type-text">array of strings</span> | Image files to compress. |
+| `files` <br /><span class="type-text">array of files</span> <span class="required-text">required</span> | Image files to compress (multipart/form-data form parts). Supported types: <var>jpg</var>, <var>jpeg</var>, <var>png</var>, <var>gif</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2675,8 +3330,8 @@ For further information see the [Conversions API](/guidelines/conversion-api) gu
 
 | Request schema || 
 | --- | --- |
-| `creativeIds` <br /><span class="type-text">array of integers</span> | [Creative IDs](#get-list-of-creatives-and-details) to update conversion.
-| `pixelUrl` <br /><span class="type-text">string</span> | Pixel URL. |
+| `creativeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Creative IDs](#get-list-of-creatives-and-details) to update conversion.
+| `pixelUrls` <br /><span class="type-text">array of strings</span> | Pixel URLs, up to five supported per creative. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2701,7 +3356,9 @@ For further information see the [Conversions API](/guidelines/conversion-api) gu
     1,
     2
   ],
-  "pixelUrl": "http://app.example.com"
+  "pixelUrls": [
+    "http://app.example.com"
+  ]
 }
 ```
 
@@ -2734,8 +3391,8 @@ For further information see the [Conversions API](/guidelines/conversion-api) gu
 
 | Request schema || 
 | --- | --- |
-| `creativeIds` <br /><span class="type-text">array of integers</span> | [Creative IDs](#get-list-of-creatives-and-details) to update conversion.
-| `clickUrl` <br /><span class="type-text">string</span> | Pixel URL. |
+| `creativeIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Creative IDs](#get-list-of-creatives-and-details) to update conversion.
+| `clickUrl` <br /><span class="type-text">string</span> | Click URL. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2850,7 +3507,7 @@ Update the HTML5 content (index.html) stored in S3 for a specific HTML5 creative
 
 | Request schema ||
 | --- | --- |
-| `html5Content` <br /><span class="type-text">string</span> | Updated HTML5 content string. |
+| `html5Content` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Updated HTML5 content string. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2906,242 +3563,6 @@ Update the HTML5 content (index.html) stored in S3 for a specific HTML5 creative
 
 ---
 
-### Submit creatives for validation
-
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/crt/creatives/submit" operationId="submitCreative" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Fetches eligible creatives and submits them for validation based on the provided limit.
-
-| Query parameters ||
-| --- | --- |
-| `limit` <br /><span class="type-text">integer</span> | Maximum number of creatives to submit. Default: <var>-1</var> (all available). |
-| `clientId` <br /><span class="type-text">string</span> | Client identifier whose creatives will be submitted. |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
-  <summary style={{ fontSize: "16px" }}>Response properties</summary>
-
-<table className="objectProperties">
-<tr>
-  <td>`creativeId` <br /><span class="type-text">integer</span></td>
-  <td>Creative ID.</td>
-</tr>
-<tr>
-  <td>`creativeName` <br /><span class="type-text">string</span></td>
-  <td>Creative name.</td>
-</tr>
-<tr>
-  <td>`creativeSource` <br /><span class="type-text">string</span></td>
-  <td>Creative source URL.</td>
-</tr>
-<tr>
-  <td>`advertiserDetails` <br /><span class="type-text">object</span></td>
-  <td>Advertiser details.</td>
-</tr>
-<tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`advertiserDetails` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-    <td>`advertiserName` <br /><span class="type-text">string</span></td>
-    <td>Advertiser name.</td>
-  </tr>
-  <tr>
-    <td>`website` <br /><span class="type-text">string</span></td>
-    <td>Advertiser website.</td>
-  </tr>
-  <tr>
-    <td>`chiefName` <br /><span class="type-text">string</span></td>
-    <td>Chief/contact name.</td>
-  </tr>
-  <tr>
-    <td>`contactNumber` <br /><span class="type-text">string</span></td>
-    <td>Contact phone number.</td>
-  </tr>
-  <tr>
-    <td>`address` <br /><span class="type-text">string</span></td>
-    <td>Advertiser address.</td>
-  </tr>
-  <tr>
-    <td>`politicalIdentifier` <br /><span class="type-text">string</span></td>
-    <td>Political identifier (e.g., FEC ID).</td>
-  </tr>
-  <tr>
-    <td>`advertiserId` <br /><span class="type-text">integer</span></td>
-    <td>Advertiser ID.</td>
-  </tr>
-  <tr>
-    <td>`legalInfo` <br /><span class="type-text">string</span></td>
-    <td>Legal information.</td>
-  </tr>
-  <tr>
-    <td>`links` <br /><span class="type-text">array of strings</span></td>
-    <td>Associated links.</td>
-  </tr>
-  </table></details>
-  </td>
-</tr>
-</table>
-</details>
-
-</div>
-<div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Response 200"
-{
-  "success": true,
-  "data": [
-    {
-      "creativeId": 636912,
-      "creativeName": "Creative - 1",
-      "creativeSource": "https://d3jme5si7t6llb.cloudfront.net/image/202318/wqh1afg_1709622657169.png",
-      "advertiserDetails": {
-        "advertiserName": "Political Advertiser",
-        "website": "https://iqm.com",
-        "chiefName": "IQM",
-        "contactNumber": "1234567890",
-        "address": "IQM Corporation",
-        "politicalIdentifier": "fec_123",
-        "advertiserId": 3278,
-        "legalInfo": "Other info added",
-        "links": [
-          "www.google.com"
-        ]
-      }
-    }
-  ]
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
-### Approve creative
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/crt/creatives/approve" operationId="approveCreatives" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Approve or reject pending creatives by updating their status to <var>running</var> or <var>rejected</var> respectively. Ownership and permission checks are applied to ensure the request is authorized.
-
-| Request schema | |
-| --- | --- |
-| `creativeIds` <br /><span class="type-text">array of integers</span> | List of pending [creative IDs](#get-list-of-creatives-and-details) to approve or reject. |
-| `action` <br /><span class="type-text">string</span> | Action to perform: <var>approve</var> or <var>reject</var>. |
-| `creativeRejectionReason` <br /><span class="type-text">string</span> | Required when action is <var>reject</var>. Reason for rejecting the creative(s) (max 255 characters). |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
-  <summary style={{ fontSize: "16px" }}>Response properties</summary>
-
-<table className="objectProperties">
-<tr>
-  <td>`message` <br /><span class="type-text">string</span></td>
-  <td>Success message indicating how many creatives were updated.</td>
-</tr>
-</table>
-</details>
-
-</div>
-<div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Request Sample: Approve creatives"
-{
-  "creativeIds": [
-    688549,
-    688550
-  ],
-  "action": "approve"
-}
-```
-
-```json title="Request Sample: Reject creatives"
-{
-  "creativeIds": [
-    688549,
-    688550
-  ],
-  "action": "reject",
-  "creativeRejectionReason": "Harmful content found!"
-}
-```
-
-```json title="Response 200"
-{
-  "success": true,
-  "data": {
-    "message": "2 Creatives updated successfully"
-  }
-}
-```
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>More responses</summary>
-```json title="Response 400: Invalid action"
-{
-  "success": false,
-  "errorObjects": [
-    {
-      "error": "Invalid action. Allowed values are: approve, reject"
-    }
-  ]
-}
-```
-
-```json title="Response 400: Rejection reason not provided"
-{
-  "success": false,
-  "errorObjects": [
-    {
-      "error": "Rejection reason not provided. Please provide the reason for rejecting the creative/s."
-    }
-  ]
-}
-```
-
-```json title="Response 403"
-{
-  "success": false,
-  "errorObjects": [
-    {
-      "error": "Logged in user does not have access to reject/approve/pause/delete/restore the creative"
-    }
-  ]
-}
-```
-
-```json title="Response 422"
-{
-  "success": false,
-  "errorObjects": [
-    {
-      "error": "Invalid creative ids found. Please provide valid creative ids"
-    }
-  ]
-}
-```
-</details>
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
 ## More creative details
 
 ### Get creative types list
@@ -3157,20 +3578,12 @@ Get a list of creative types.
 | --- | --- |
 | `displayAllType` <br /><span class="type-text">boolean</span> | Flag to add <var>all</var> creative type in the results.
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `creativeTypeIds` <br /><span class="type-text">array of integers</span> | Filter results by [creative type IDs](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
+| `creativeTypeIds` <br /><span class="type-text">string</span> | Filter results by comma-separated [creative type IDs](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
-<tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total number of creative types.</td>
-</tr>
-<tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of creative types after filters are applied.</td>
-</tr>
 <tr>
   <td>`creativeTypeList` <br /><span class="type-text">array of objects</span></td>
   <td>Creative type list details.</td>
@@ -3306,8 +3719,8 @@ Get a list of creative statuses.
     <td>Order.</td>
   </tr>
     <tr>
-    <td>`displayName` <br /><span class="type-text">integer</span></td>
-    <td>Creative status name.</td>
+    <td>`displayName` <br /><span class="type-text">string</span></td>
+    <td>Creative status display name.</td>
   </tr>
   </table></details>
   </td>
@@ -3382,7 +3795,8 @@ Get list of CTA details from the database.
 
 | Query parameters | |
 | --- | --- |
-| `showOnlyDefault` <br /><span class="type-text">boolean</span> <span class="required-text">required</span> | Shows only default CTA if <var>true</var>, otherwise shows all CTA. |
+| `showOnlyDefault` <br /><span class="type-text">boolean</span> | Shows only default CTA if <var>true</var>, otherwise shows all CTA. Default: <var>false</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
