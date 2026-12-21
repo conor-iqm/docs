@@ -154,6 +154,23 @@ Get a list of modeled entities and their associated modeling data for the provid
   <td>`modelledCampaignDetails` <br /><span class="type-text">array of objects</span></td>
   <td>List of objects containing entity ID and associated campaign IDs.</td>
 </tr>
+<tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`modelledCampaignDetails` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`entityId` <br /><span class="type-text">integer</span></td>
+    <td>Entity ID.</td>
+    </tr>
+    <tr>
+    <td>`campaignIds` <br /><span class="type-text">array of integers</span></td>
+    <td>[Campaign IDs](/guidelines/campaign-api#get-list-of-campaigns) the entity is modeled in.</td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
+</tr>
 </table>
 </details>
 
@@ -246,17 +263,15 @@ Get dimension statistics for a given campaign ID.
 | --- | --- |
 | `startDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) for the total count. Required only when `attributes` includes <var>totalCount</var>.
 | `endDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) for the total count. Required only when `attributes` includes <var>totalCount</var>.
-| `attributes` <br /><span class="type-text">string</span> | List of statistics to return. <br />Supported values: <var>totalCount</var>, <var>modelledCount</var>, <var>modelledIds</var>.
+| `attributes` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated list of statistics to return. <br />Supported values: <var>totalCount</var>, <var>modelledCount</var>, <var>modelledIds</var>.
 | `dimensionIds` <br /><span class="type-text">array of integers</span> | List of dimension IDs to fetch statistics for. Allowed values: 1 (Creative), 10 (State), 11 (City), 12 (Zip), 3 (Deal), 4 (Open Exchange), 5 (Publisher Category), 13 (Exchange), 7 (Traffic Type), 8 (Device Type).
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
+`data` is keyed by dimension ID. Each value has these properties:
+
 <table className="objectProperties">
-<tr>
-  <td>`data` <br /><span class="type-text">object</span></td>
-  <td>Name-Value pairs of <var>dimensionId</var> and attributes object.</td>
-</tr>
 <tr>
   <td>`totalCount` <br /><span class="type-text">integer</span></td>
   <td>Total count of entities in a dimension.</td>
@@ -266,7 +281,7 @@ Get dimension statistics for a given campaign ID.
   <td>Number of entities with Bid Model settings in a dimension.</td>
 </tr>
 <tr>
-  <td>`modelledIds` <br /><span class="type-text">object</span></td>
+  <td>`modelledIds` <br /><span class="type-text">array of integers</span></td>
   <td>List of entity IDs with Bid Model settings applied.</td>
 </tr>
 </table></details>
@@ -402,20 +417,103 @@ A Bid Model data <var>id</var> can be used in various [Bid Model settings manage
 | `campaignId` <br /><span class="type-text">integer</span>  | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
 | `dimensionId` <br /><span class="type-text">integer</span> | [Dimension ID](#get-list-of-bid-model-dimensions). |
 
-| Request schema | |
-| --- | --- |
-| `startDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds). 
-| `endDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds).
-| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones).
-| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by specific field. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>+priority</var>.
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>.
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>.
-| `skipReporting` <br /><span class="type-text">boolean</span> | Indicates the reporting data is to be skipped, e.g. <var>impressions</var> and <var>clicks</var> will be skipped, and only Bid Model settings will be returned.
+<table>
+<th>Request schema</th>
+<tr>
+<td>`startDate` <br /><span class="type-text">integer</span></td>
+<td>Unix epoch timestamp (in milliseconds).</td>
+</tr>
+<tr>
+<td>`endDate` <br /><span class="type-text">integer</span></td>
+<td>Unix epoch timestamp (in milliseconds).</td>
+</tr>
+<tr>
+<td>`timezoneId` <br /><span class="type-text">integer</span></td>
+<td>[Timezone ID](/guidelines/master-api#get-timezones).</td>
+</tr>
+<tr>
+<td>`sortBy` <br /><span class="type-text">string</span></td>
+<td>Sort the result set by specific field. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>-impressions</var>.</td>
+</tr>
+<tr>
+<td>`pageNo` <br /><span class="type-text">integer</span></td>
+<td>Page number of retrieved data, default: <var>1</var>.</td>
+</tr>
+<tr>
+<td>`searchField` <br /><span class="type-text">string</span></td>
+<td>Filter results by search field.</td>
+</tr>
+<tr>
+<td>`noOfEntries` <br /><span class="type-text">integer</span></td>
+<td>Number of entries returned per page.</td>
+</tr>
+<tr>
+<td>`isExcluded` <br /><span class="type-text">integer</span></td>
+<td>Filter by include/exclude status. Included only: <var>0</var>. Excluded only: <var>1</var>. Omit for both.</td>
+</tr>
+<tr>
+<td>`searchKeywords` <br /><span class="type-text">array of strings</span></td>
+<td>Keywords matched against entity names and IDs. An entity is returned if it exactly matches any keyword, ignoring case. Unlike `searchField`, partial matches aren't returned.</td>
+</tr>
+<tr>
+<td>`bundleIds` <br /><span class="type-text">array of integers</span></td>
+<td>[Bundle IDs](#get-list-of-bid-model-bundles) to filter by.</td>
+</tr>
+<tr>
+<td>`inventoryTypes` <br /><span class="type-text">array of strings</span></td>
+<td>Open Exchange inventory types to include: <var>Site</var>, <var>Android App</var>, <var>IOS App</var>, <var>Other App</var>.</td>
+</tr>
+<tr>
+<td>`performanceFilters` <br /><span class="type-text">object</span></td>
+<td>Object containing performance filter criteria.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`performanceFilters` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`operation` <br /><span class="type-text">string</span></td>
+  <td>Set to <var>AND</var> or <var>OR</var>.</td>
+  </tr>
+  <tr>
+  <td>`conditions` <br /><span class="type-text">array of objects</span></td>
+  <td>Object containing conditions details.</td>
+  </tr>
+  <tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`conditions` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`column` <br /><span class="type-text">string</span></td>
+    <td>Column name.</td>
+    </tr>
+    <tr>
+    <td>`condition` <br /><span class="type-text">string</span></td>
+    <td>Condition description.</td>
+    </tr>
+    <tr>
+    <td>`value` <br /><span class="type-text">number</span></td>
+    <td>Condition value.</td>
+    </tr>
+    </table></details>
+    </td>
+    <td></td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+</table>
 
 <p /><details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
 <summary style={{fontSize: "16px"}}>Response properties (creative)</summary>
 <table className="objectProperties">
+<tr>
+<td>`recordsTotal` <br /><span class="type-text">object</span></td>
+<td>Aggregated performance metrics for all modeled entities, such as `impressions`, `clicks`, `winRate`, `eCPM`, `eCPC`, `CTR`, `VCR`, `mediaSpent`, `dataCost`, `spent`, `conversionCount` and `spentDistribution`, plus `totalCount`, the number of entities.</td>
+</tr>
 <tr>
 <td>`recordsList` <br /><span class="type-text">array of objects</span></td>
 <td>Modeled creative entities for the campaign. Entities that have been added to a Bundle are grouped under a parent entry, as described below.</td>
@@ -439,6 +537,7 @@ A Bid Model data <var>id</var> can be used in various [Bid Model settings manage
     <tr><td>`creativeHeight` <br /><span class="type-text">integer</span></td><td>Creative height, in pixels.</td></tr>
     <tr><td>`creativeDuration` <br /><span class="type-text">integer</span></td><td>Creative duration, in seconds.</td></tr>
     <tr><td>`spentDistribution` <br /><span class="type-text">number</span></td><td>Share of spend distributed to this entity.</td></tr>
+    <tr><td colSpan="2">Each entry also includes the performance metrics listed under `recordsTotal`, except `totalCount`.</td></tr>
     <tr>
     <td>`bidModelData` <br /><span class="type-text">object</span></td>
     <td>Bid Model settings applied to the entity, if modelled.</td>
@@ -495,6 +594,10 @@ A Bid Model data <var>id</var> can be used in various [Bid Model settings manage
 <summary style={{fontSize: "16px"}}>Response properties (audience)</summary>
 <table className="objectProperties">
 <tr>
+<td>`recordsTotal` <br /><span class="type-text">object</span></td>
+<td>Aggregated performance metrics for all modeled entities, such as `impressions`, `clicks`, `winRate`, `eCPM`, `eCPC`, `CTR`, `VCR`, `mediaSpent`, `dataCost`, `spent`, `conversionCount` and `spentDistribution`, plus `totalCount`, the number of entities.</td>
+</tr>
+<tr>
 <td>`recordsList` <br /><span class="type-text">array of objects</span></td>
 <td>Modeled audience entities for the campaign. Audiences that have been added to a Bundle are grouped under a parent entry, as described below.</td>
 </tr>
@@ -514,6 +617,7 @@ A Bid Model data <var>id</var> can be used in various [Bid Model settings manage
     <tr><td>`classType` <br /><span class="type-text">string</span></td><td><var>ID-Based</var> or <var>Non-ID-Based</var>. Only ID-Based audiences are eligible to be modelled.</td></tr>
     <tr><td>`parentAudienceId` <br /><span class="type-text">integer</span></td><td>Parent audience ID. Only ever populated for Integrated Care Team audiences, <var>null</var> otherwise.</td></tr>
     <tr><td>`spentDistribution` <br /><span class="type-text">number</span></td><td>Share of spend distributed to this entity.</td></tr>
+    <tr><td colSpan="2">Each entry also includes the performance metrics listed under `recordsTotal`, except `totalCount`.</td></tr>
 <tr>
     <td>`bidModelData` <br /><span class="type-text">object</span></td>
     <td>Bid Model settings applied to the entity, if modelled.</td>
@@ -579,8 +683,7 @@ A Bid Model data <var>id</var> can be used in various [Bid Model settings manage
   "sortBy": "+priority",
   "pageNo": 1,
   "searchField": "ad",
-  "noOfEntries": 10,
-  "skipReporting": false
+  "noOfEntries": 10
 }
 ```
 
@@ -590,7 +693,7 @@ A Bid Model data <var>id</var> can be used in various [Bid Model settings manage
 {
   "success": true,
   "data": {
-    "total": {
+    "recordsTotal": {
       "totalCount": 5,
       "impressions": 1,
       "winRate": 25,
@@ -620,7 +723,7 @@ A Bid Model data <var>id</var> can be used in various [Bid Model settings manage
       "audioVideoViewed": 0,
       "prebidCost": 0
     },
-    "data": [
+    "recordsList": [
       {
         "bidModelData": {
           "id": 1,
@@ -883,13 +986,13 @@ Optimize a campaign by updating the status of specified entities to be either in
 
 | Path parameters | |
 | --- | --- |
-| <span class="code-text">campaignId</span> <br /><span class="type-text">integer</span>  | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns).  |
-| <span class="code-text">dimensionId</span> <br /><span class="type-text">integer</span> | [Dimension ID](#get-list-of-bid-model-dimensions). |
+| `campaignId` <br /><span class="type-text">integer</span>  | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns).  |
+| `dimensionId` <br /><span class="type-text">integer</span> | [Dimension ID](#get-list-of-bid-model-dimensions). |
 
 | Request schema |  |
 | ---- | --- |
-| <span class="code-text">ids</span> <br /><span class="type-text">string</span>  | Entity ID(s) to target or block.  |
-| <span class="code-text">isExcluded</span> <br /><span class="type-text">integer</span>  | Target entity: <var>0</var>. <br />Block entity: <var>1</var>. |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated entity IDs to include or exclude. |
+| `isExcluded` <br /><span class="type-text">integer</span>  | Target entity: <var>0</var>. <br />Block entity: <var>1</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -977,7 +1080,7 @@ See the request examples in the right-hand code block to see how to structure re
 <th>Request schema</th>
 <tr>
 <td>`actionWiseBidModelEntities` <br /><span class="type-text">object</span></td>
-<td>Object containing Bid Model entity details mapped to operations <var>ADD</var>, <var>UPDATE</var>, <var>DELETE</var>.</td>
+<td>Bid Model settings to apply, keyed by action: <var>ADD</var>, <var>UPDATE</var>, <var>DELETE</var>. Send one or more actions in the same request.</td>
 </tr>
     <tr>
     <td colSpan="2">
@@ -985,11 +1088,20 @@ See the request examples in the right-hand code block to see how to structure re
       <summary>`actionWiseBidModelEntities` object properties</summary>
       <table className="objectProperties">
       <tr>
-      <td>`bidModelEntityDetails` <br /><span class="type-text">object</span></td>
-      <td>Object containing Bid Model entity details, for <var>ADD</var> and <var>UPDATE</var> operations. </td>
+      <td>`ADD` <br /><span class="type-text">object</span></td>
+      <td>Bid Model settings to create for single entities or Bundles.</td>
       </tr>
-       <tr>
-          <td colSpan="2">
+      <tr>
+        <td colSpan="2">
+          <details className="objectPropertiesDetails">
+          <summary>`ADD` object properties</summary>
+          <table className="objectProperties">
+          <tr>
+          <td>`bidModelEntityDetails` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
+          <td>Entities or Bundles to add Bid Model settings for.</td>
+          </tr>
+          <tr>
+            <td colSpan="2">
               <details className="objectPropertiesDetails">
               <summary>`bidModelEntityDetails` object properties</summary>
               <table className="objectProperties">
@@ -1005,42 +1117,113 @@ See the request examples in the right-hand code block to see how to structure re
               <br /><var>3</var>: Other entity.
               <br />A dimension has exactly one Other entity (<var>entityId</var> <var>-1</var>). Include it only when you ADD the first modelled entities for a dimension, and omit it when you ADD more. To change it, UPDATE it by its <var>bidModelDataId</var>.</td>
               </tr>
-                <tr>
+              <tr>
               <td>`priority` <br /><span class="type-text">integer</span></td>
               <td>Assigned priority: [ <var>1</var> .. <var>10</var> ]. Required when <var>spendRatioTypeId</var> is <var>1</var> (Flexible), and for the Publisher Category (<var>5</var>) and Audience (<var>14</var>) dimensions. Omit it when <var>spendRatioTypeId</var> is <var>2</var> (Strict).</td>
               </tr>
-                <tr>
+              <tr>
               <td>`bidMultiplier` <br /><span class="type-text">number</span> <span class="required-text">required</span></td>
               <td>Bid Modifier: [ <var>0.1</var> .. <var>100</var> ].</td>
               </tr>
               <tr>
               <td>`spendRatio` <br /><span class="type-text">integer</span></td>
-              <td>Spend Ratio: [ <var>1</var> .. <var>100</var> ] for <var>ADD</var>, [ <var>0</var> .. <var>100</var> ] for <var>UPDATE</var>. Required for <var>ADD</var> in every dimension except Publisher Category (<var>5</var>) and Audience (<var>14</var>), which don't support spend ratios. Omit it for those. Send it together with <var>spendRatioTypeId</var>.</td>
+              <td>Spend Ratio: [ <var>1</var> .. <var>100</var> ]. Required in every dimension except Publisher Category (<var>5</var>) and Audience (<var>14</var>), which don't support spend ratios. Omit it for those. Send it together with <var>spendRatioTypeId</var>.</td>
               </tr>
               <tr>
               <td>`spendRatioTypeId` <br /><span class="type-text">integer</span></td>
-              <td>Spend Ratio type ID. Flexible: <var>1</var>. Strict: <var>2</var>. Required for <var>ADD</var> in every dimension except Publisher Category (<var>5</var>) and Audience (<var>14</var>), which don't support spend ratios. Omit it for those. Send it together with <var>spendRatio</var>.</td>
+              <td>Spend Ratio type ID. Flexible: <var>1</var>. Strict: <var>2</var>. Required in every dimension except Publisher Category (<var>5</var>) and Audience (<var>14</var>), which don't support spend ratios. Omit it for those. Send it together with <var>spendRatio</var>.</td>
               </tr>
-                   <tr>
-              <td>`bundleName`<br /><span class="type-text">string</span> <span class="required-text">required</span></td>
-              <td>Bundle name, required when <var>entityTypeId</var> is set to Bundle entity. Each bundle needs its own name.</td>
+              <tr>
+              <td>`bundleName`<br /><span class="type-text">string</span></td>
+              <td>Bundle name. Required when <var>entityTypeId</var> is <var>2</var>. Each bundle needs its own name.</td>
               </tr>
-                   <tr>
-              <td>`entityIds`<br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
-              <td>Entity IDs, required when <var>entityTypeId</var> is set to Bundle entity.</td>
+              <tr>
+              <td>`entityIds`<br /><span class="type-text">array of integers</span></td>
+              <td>Entity IDs in the Bundle. Required when <var>entityTypeId</var> is <var>2</var>.</td>
               </tr>
               </table></details>
             </td>
             <td></td>
           </tr>
-               <tr>
-        <td>`bidModelDataId` <br /><span class="type-text">array of integers</span></td>
-        <td>Array of [Bid Model data IDs](#get-list-of-modeled-entities-for-a-campaign) for <var>DELETE</var> operation.</td>
-       </tr>
-        <tr>
+          </table></details>
+        </td>
+        <td></td>
+      </tr>
+      <tr>
+      <td>`UPDATE` <br /><span class="type-text">object</span></td>
+      <td>Changes to existing Bid Model settings for single entities or Bundles.</td>
+      </tr>
+      <tr>
+        <td colSpan="2">
+          <details className="objectPropertiesDetails">
+          <summary>`UPDATE` object properties</summary>
+          <table className="objectProperties">
+          <tr>
+          <td>`bidModelEntityDetails` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
+          <td>Bid Model settings to update. Send only the fields to change.</td>
+          </tr>
+          <tr>
+            <td colSpan="2">
+              <details className="objectPropertiesDetails">
+              <summary>`bidModelEntityDetails` object properties</summary>
+              <table className="objectProperties">
+              <tr>
+              <td>`bidModelDataId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+              <td>[Bid Model data ID](#get-list-of-modeled-entities-for-a-campaign) to update.</td>
+              </tr>
+              <tr>
+              <td>`priority` <br /><span class="type-text">integer</span></td>
+              <td>Assigned priority: [ <var>1</var> .. <var>10</var> ].</td>
+              </tr>
+              <tr>
+              <td>`bidMultiplier` <br /><span class="type-text">number</span></td>
+              <td>Bid Modifier: [ <var>0.1</var> .. <var>100</var> ].</td>
+              </tr>
+              <tr>
+              <td>`spendRatio` <br /><span class="type-text">integer</span></td>
+              <td>Spend Ratio: [ <var>0</var> .. <var>100</var> ]. Send it together with <var>spendRatioTypeId</var>.</td>
+              </tr>
+              <tr>
+              <td>`spendRatioTypeId` <br /><span class="type-text">integer</span></td>
+              <td>Spend Ratio type ID. Flexible: <var>1</var>. Strict: <var>2</var>. Send it together with <var>spendRatio</var>.</td>
+              </tr>
+              <tr>
+              <td>`bundleName`<br /><span class="type-text">string</span></td>
+              <td>New Bundle name.</td>
+              </tr>
+              <tr>
+              <td>`entityIds`<br /><span class="type-text">array of integers</span></td>
+              <td>Entity IDs in the Bundle.</td>
+              </tr>
+              </table></details>
+            </td>
+            <td></td>
+          </tr>
+          </table></details>
+        </td>
+        <td></td>
+      </tr>
+      <tr>
+      <td>`DELETE` <br /><span class="type-text">object</span></td>
+      <td>Bid Model settings or Bundles to remove. Send at least one.</td>
+      </tr>
+      <tr>
+        <td colSpan="2">
+          <details className="objectPropertiesDetails">
+          <summary>`DELETE` object properties</summary>
+          <table className="objectProperties">
+          <tr>
+          <td>`bidModelDataId` <br /><span class="type-text">array of integers</span></td>
+          <td>[Bid Model data IDs](#get-list-of-modeled-entities-for-a-campaign) to delete.</td>
+          </tr>
+          <tr>
           <td>`bundleIds` <br /><span class="type-text">array of integers</span></td>
-          <td>Array of [Bundle IDs](#get-list-of-bid-model-bundles) for <var>DELETE</var> operation.</td>
-        </tr>
+          <td>[Bundle IDs](#get-list-of-bid-model-bundles) to delete.</td>
+          </tr>
+          </table></details>
+        </td>
+        <td></td>
+      </tr>
       </table></details>
       </td>
       <td></td>
@@ -1514,7 +1697,8 @@ See the request examples in the right-hand code block to see how to structure re
 <div class="endpoint-container">
   <div class="child1">
 
-Create a Bid Model Bundle for the specified campaign and dimension IDs. A Bid Model Bundle allows you to group multiple dimension entities and apply modeling attributes at the Bundle level with the [Manage Bid Model settings](#manage-bid-model-settings) endpoint.  
+Create a Bid Model Bundle for the specified campaign and dimension IDs. A Bid Model Bundle allows you to group multiple dimension entities and apply modeling attributes at the Bundle level with the [Manage Bid Model settings](#manage-bid-model-settings) endpoint.
+
 | Path parameters |  |
 | --- | --- |
 | `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
@@ -1522,15 +1706,19 @@ Create a Bid Model Bundle for the specified campaign and dimension IDs. A Bid Mo
 
 | Request schema |  |
 | --- | --- |
-| `bundleName` <br /><span class="type-text">string</span> | Bundle name.
-| `entityIds` <br /><span class="type-text">array of integers</span> | Entity IDs to include in the Bundle.
+| `bundleName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Bundle name.
+| `entityIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | Entity IDs to include in the Bundle.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`data` <br /><span class="type-text">string</span></td>
+    <td>`message` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
+    </tr>
+    <tr>
+    <td>`id` <br /><span class="type-text">integer</span></td>
+    <td>ID of the created Bundle.</td>
     </tr>
     </table>
     </details>
@@ -1598,8 +1786,8 @@ Update a Bid Model Bundle for the specified campaign and dimension IDs.
   <td>[Bundle ID](#get-list-of-bid-model-bundles).</td>
   </tr>
   <tr>
-  <td>`bundleName` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
-  <td>Bundle name.</td>
+  <td>`bundleName` <br /><span class="type-text">string</span></td>
+  <td>Bundle name. Send `bundleName`, `entityIds` or both.</td>
   </tr>
   <tr>
   <td>`entityIds` <br /><span class="type-text">array of integers</span></td>
@@ -1669,11 +1857,11 @@ Delete a Bid Model Bundle for the specified campaign and dimension IDs.
 | Path parameters | |
 | --- | --- |
 | `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
-| `dimensionIds` <br /><span class="type-text">string</span> | Comma separated [dimension IDs](#get-list-of-bid-model-dimensions) to delete Bid Model settings for. |
+| `dimensionId` <br /><span class="type-text">integer</span> | [Dimension ID](#get-list-of-bid-model-dimensions). |
 
 | Request schema |  |
 | --- | --- |
-| `bundleIds` <br /><span class="type-text">array of integers</span> | [Bundle IDs](#get-list-of-bid-model-bundles) to delete.
+| `bundleIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Bundle IDs](#get-list-of-bid-model-bundles) to delete.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1717,7 +1905,7 @@ Add, update, or remove Bid Model settings at the insertion order (IO) level. Cha
 
 | Path parameter |     |
 | ---- | --- |
-| <span class="code-text">ioId</span> <br /><span class="type-text">integer</span> | IO ID. |
+| `ioId` <br /><span class="type-text">integer</span> | IO ID. |
 
 <table>
 <th>Request schema</th>
@@ -1731,7 +1919,7 @@ Add, update, or remove Bid Model settings at the insertion order (IO) level. Cha
   <summary>`bidModelRequests` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`action` <br /><span class="type-text">string</span></td>
+  <td>`action` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
   <td>Supported values specifying Bid Model action: <var>ADD</var>, <var>UPDATE</var>, <var>DELETE</var>.</td>
   </tr>
     <tr>
@@ -1752,7 +1940,7 @@ Add, update, or remove Bid Model settings at the insertion order (IO) level. Cha
         <td>Assigned priority:<br /> [ <var>1</var> .. <var>10</var> ].</td>
         </tr>
           <tr>
-        <td>`bidMultiplier` <br /><span class="type-text">integer</span></td>
+        <td>`bidMultiplier` <br /><span class="type-text">number</span></td>
         <td>Bid Modifier.<br /> [ <var>0.1</var> .. <var>100</var> ].</td>
         </tr>
         <tr>
@@ -1768,8 +1956,8 @@ Add, update, or remove Bid Model settings at the insertion order (IO) level. Cha
         <td></td>
       </tr>
   <tr>
-  <td>`dimensionEntityMappings` <br /><span class="type-text">object</span></td>
-  <td>Object containing entity mappings.</td>
+  <td>`dimensionEntityMappings` <br /><span class="type-text">array of objects</span></td>
+  <td>Campaigns to assign the priority to.</td>
   </tr>
   <tr>
       <td colSpan="2">
@@ -1777,12 +1965,8 @@ Add, update, or remove Bid Model settings at the insertion order (IO) level. Cha
         <summary>`dimensionEntityMappings` object properties</summary>
         <table className="objectProperties">
           <tr>
-        <td>`dimensionId`  <br /><span class="type-text">integer</span></td>
-        <td>[Dimension ID](#get-list-of-bid-model-dimensions).</td>
-        </tr>
-          <tr>
-        <td>`entityId` <br /><span class="type-text">integer</span></td>
-        <td>Entity ID.</td>
+        <td>`campaignId` <br /><span class="type-text">integer</span></td>
+        <td>[Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). Required for <var>ADD</var>.</td>
         </tr>
         </table></details>
         </td>
@@ -1791,55 +1975,6 @@ Add, update, or remove Bid Model settings at the insertion order (IO) level. Cha
    <tr>
   <td>`bidModelDataIds` <br /><span class="type-text">array of integers</span></td>
   <td>[Bid Model data IDs](/guidelines/bid-model-api#get-list-of-modeled-entities-for-a-campaign).</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
-</tr>
-<tr>
-<td>`baseBid` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
-<td>Base value on which Bid Modifiers are applied. For example, if base bid is 2, and Bid Modifier is 2, then bid price is: 2x2=4.</td>
-</tr>
-<tr>
-<td>`excludeDimensionEntityMappings` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
-<td>Object containing dimension entity mappings to exclude.</td>
-</tr>
-<tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`excludeDimensionEntityMappings` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-  <td> `advertiserId` <br /><span class="type-text">integer</span></td>
-  <td>Advertiser ID.</td>
-  </tr>
-    <tr>
-  <td>`dspId` <br /><span class="type-text">integer</span></td>
-  <td>DSP ID.</td>
-  </tr>
-    <tr>
-  <td>`owId` <br /><span class="type-text">integer</span></td>
-  <td>Organization Workspace ID.</td>
-  </tr>
-      <tr>
-  <td>`uowId` <br /><span class="type-text">integer</span></td>
-  <td>User Organization Workspace ID.</td>
-  </tr>
-      <tr>
-  <td>`campaignId` <br /><span class="type-text">integer</span></td>
-  <td>Campaign ID.</td>
-  </tr>
-      <tr>
-  <td>`ids` <br /><span class="type-text">string</span></td>
-  <td>Comma separated IDs.</td>
-  </tr>
-      <tr>
-  <td>`isExcluded` <br /><span class="type-text">boolean</span></td>
-  <td>Indicates the entity is excluded from the Bid Model: <var>true</var>.</td>
-  </tr>
-      <tr>
-  <td>`dimensionId` <br /><span class="type-text">integer</span></td>
-  <td>[Dimension ID](#get-list-of-bid-model-dimensions).</td>
   </tr>
   </table></details>
   </td>
@@ -1965,12 +2100,12 @@ Assigning Priority to campaigns allows you to establish a sequential order of bi
 
 | Path parameters | |
 | --- | --- |
-| <span class="code-text">ioId</span> <br /><span class="type-text">integer</span> | IO ID. |
+| `ioId` <br /><span class="type-text">integer</span> | IO ID. |
 
 | Request schema |  |
 | --- | --- |
-| <span class="code-text">priority</span> <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Assigned priority:<br /> [ <var>1</var> .. <var>10</var> ]. |
-| <span class="code-text">campaignIds</span> <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Campaign IDs](/guidelines/campaign-api#get-list-of-campaigns).   |
+| `priority` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Assigned priority:<br /> [ <var>1</var> .. <var>10</var> ]. |
+| `campaignIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Campaign IDs](/guidelines/campaign-api#get-list-of-campaigns).   |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2054,6 +2189,14 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 <td>Page number of retrieved data. <br />Default: <var>1</var>.</td>
 </tr>
 <tr>
+<td>`noOfEntries` <br /><span class="type-text">integer</span></td>
+<td>Number of entries returned per page.</td>
+</tr>
+<tr>
+<td>`isExcluded` <br /><span class="type-text">integer</span></td>
+<td>Filter by include/exclude status. Included only: <var>0</var>. Excluded only: <var>1</var>. Omit for both.</td>
+</tr>
+<tr>
 <td>`searchField` <br /><span class="type-text">string</span></td>
 <td>Filter results by search field.</td>
 </tr>
@@ -2062,7 +2205,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
 <td> Sorts by ascending (<var>+</var>) or descending (<var>-</var>). <br />Default: <var>-impressions</var>.</td>
 </tr>
 <tr>
-<td>`bundleIds` <br /><span class="type-text">array of integer</span></td>
+<td>`bundleIds` <br /><span class="type-text">array of integers</span></td>
 <td>Bundle IDs.</td>
 </tr>
 <tr>
@@ -2662,7 +2805,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
   <td>Set to <var>AND</var> or <var>OR</var>.</td>
   </tr>
     <tr>
-  <td>`conditions` <br /><span class="type-text">object array</span></td>
+  <td>`conditions` <br /><span class="type-text">array of objects</span></td>
   <td>Object containing conditions details.</td>
   </tr>
   <tr>
@@ -2679,7 +2822,7 @@ Create a Bid Model metrics report for the specified campaign and dimension IDs. 
     <td>Condition description.</td>
     </tr>
       <tr>
-    <td>`value` <br /><span class="type-text">integer</span></td>
+    <td>`value` <br /><span class="type-text">number</span></td>
     <td>Condition value.</td>
     </tr>
     </table></details>
