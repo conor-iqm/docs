@@ -1774,13 +1774,6 @@ const sidebars = {
             },
             {
               type: 'link',
-              label: 'Inventory group targeting',
-              href: '/guidelines/campaign-api#inventory-group-targeting',
-              customProps: { method: 'POST' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
               label: 'Assign PMP deals',
               href: '/guidelines/campaign-api#assign-pmp-deals',
               customProps: { method: 'PATCH' },
