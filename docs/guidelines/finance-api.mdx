@@ -53,13 +53,13 @@ Get an overview of a Customer's finance details.
 
 | Query parameters |  |
 | ----  | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `isFinanceRequest` <br /><span class="type-text">boolean</span> | Represents whether request came from finance tab in Customer app.<br />For Customer Management Tab: <var>false</var>. <br />For Finance Tab: <var>true</var>. |
-| `year` <br /><span class="type-text">integer</span> | Year for data. | 
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `isFinanceRequest` <br /><span class="type-text">boolean</span> | Which overview to return. <var>true</var> (default): Finance tab, returns the finance overview. <var>false</var>: Customer Management tab, returns the campaign and balance overview. |
+| `year` <br /><span class="type-text">integer</span> | Year for the finance overview (default: current year). Ignored when `isFinanceRequest` is <var>false</var>. |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>Response properties</summary>
+<summary style={{fontSize: "16px"}}>Response properties when `isFinanceRequest` is <var>false</var></summary>
 
 <table className="objectProperties">
 <tr>
@@ -75,28 +75,72 @@ Get an overview of a Customer's finance details.
   <td>Total number of campaigns associated with Customer.</td>
 </tr>
 <tr>
-  <td>`dataCost` <br /><span class="type-text">integer</span></td>
+  <td>`dataCost` <br /><span class="type-text">number</span></td>
   <td>Data cost applied on campaigns of a given Customer.</td>
 </tr>
 <tr>
-  <td>`actualSpent` <br /><span class="type-text">integer</span></td>
+  <td>`actualSpent` <br /><span class="type-text">number</span></td>
   <td>Amount of media spending by Customer.</td>
 </tr>
 <tr>
-  <td>`credits` <br /><span class="type-text">integer</span></td>
+  <td>`credits` <br /><span class="type-text">number</span></td>
   <td>Customer credits.</td>
 </tr>
 <tr>
-  <td>`balance` <br /><span class="type-text">integer</span></td>
+  <td>`balance` <br /><span class="type-text">number</span></td>
   <td>Funds balance of Customer.</td>
 </tr>
 <tr>
-  <td>`spent` <br /><span class="type-text">integer</span></td>
+  <td>`spent` <br /><span class="type-text">number</span></td>
   <td>Total campaign spending (media and data) by Customer.</td>
 </tr>
 <tr>
-  <td>`earning` <br /><span class="type-text">integer</span></td>
+  <td>`earning` <br /><span class="type-text">number</span></td>
   <td>Earnings made by Organization.</td>
+</tr>
+</table>
+
+</details>
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>Response properties when `isFinanceRequest` is <var>true</var> (default)</summary>
+
+<table className="objectProperties">
+<tr>
+<td>`unInvoiceUsage` <br /><span class="type-text">number</span></td>
+<td>Spending since the end of the Customer's last generated invoice.</td>
+</tr>
+<tr>
+  <td>`unpaidInvoiceAmount` <br /><span class="type-text">number</span></td>
+  <td>Total unpaid invoice amount.</td>
+</tr>
+<tr>
+  <td>`remainingCredit` <br /><span class="type-text">number</span></td>
+  <td>Remaining credit (total credit minus used credit).</td>
+</tr>
+<tr>
+  <td>`customerSpent` <br /><span class="type-text">number</span></td>
+  <td>Customer spending in the year.</td>
+</tr>
+<tr>
+  <td>`workspaceSelfSpent` <br /><span class="type-text">number</span></td>
+  <td>Workspace's own spending in the year.</td>
+</tr>
+<tr>
+  <td>`workspaceCustomerSpent` <br /><span class="type-text">number</span></td>
+  <td>Workspace spending for its Customers in the year.</td>
+</tr>
+<tr>
+  <td>`platformSpent` <br /><span class="type-text">number</span></td>
+  <td>Platform spending in the year.</td>
+</tr>
+<tr>
+  <td>`workspaceEarning` <br /><span class="type-text">number</span></td>
+  <td>Workspace earnings in the year.</td>
+</tr>
+<tr>
+  <td>`platformEarning` <br /><span class="type-text">number</span></td>
+  <td>Platform earnings in the year.</td>
 </tr>
 </table>
 
@@ -143,7 +187,7 @@ Get Customer margin details by margin type.
 | Query parameters | |
 | ---- | --- |
 | `marginTypeIds` <br /><span class="type-text">string</span> | Comma-separated margin type IDs. All margin types are returned when omitted.<br /><var>1</var>: Gross margin.<br /><var>2</var>: Bid shading margin. |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -163,7 +207,7 @@ Get Customer margin details by margin type.
 </tr>
 <tr>
   <td>`isBidShadingEnabled` <br /><span class="type-text">boolean</span></td>
-  <td>Indicates if bid shading is enabled.</td>
+  <td>Indicates if bid shading is enabled. Returned only to callers that aren't a Super Organization.</td>
 </tr>
 </table>
 
@@ -210,13 +254,46 @@ Get Customer margin details by margin type.
 
 Set a Customer's default gross or bid shading margin, and optionally campaign-level margins. Campaigns that follow the Customer default get the new value. This doesn't change your Organization Workspace's default margin for newly onboarded Customers.
 
-| Request schema |  |
-| ----  | --- |
-| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID. |
-| `marginTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Margin type ID.<br /><var>1</var>: Gross margin.<br /><var>2</var>: Bid shading margin. |
-| `marginValue` <br /><span class="type-text">integer</span> | Customer default margin for the margin type: [ <var>0</var> .. <var>99</var> ]. |
-| `campaignMargins` <br /><span class="type-text">array of objects</span> | Campaigns to give their own margin. Each object has `campaignId` (integer) and `campaignMargin` (integer, [ <var>0</var> .. <var>99</var> ]). |
-| `resetCampaignIds` <br /><span class="type-text">array of integers</span> | Campaign IDs to return to the Customer default margin. |
+<table className="objectProperties">
+<th>Request schema</th>
+<tr>
+<td>`owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+<td>Customer Organization Workspace ID.</td>
+</tr>
+<tr>
+<td>`marginTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+<td>Margin type ID.<br /><var>1</var>: Gross margin.<br /><var>2</var>: Bid shading margin.</td>
+</tr>
+<tr>
+<td>`marginValue` <br /><span class="type-text">integer</span></td>
+<td>Customer default margin for the margin type: [ <var>0</var> .. <var>99</var> ].</td>
+</tr>
+<tr>
+<td>`campaignMargins` <br /><span class="type-text">array of objects</span></td>
+<td>Campaigns to give their own margin.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`campaignMargins` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`campaignId` <br /><span class="type-text">integer</span></td>
+  <td>Campaign ID.</td>
+  </tr>
+  <tr>
+  <td>`campaignMargin` <br /><span class="type-text">integer</span></td>
+  <td>Campaign margin: [ <var>0</var> .. <var>99</var> ].</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+<td>`resetCampaignIds` <br /><span class="type-text">array of integers</span></td>
+<td>Campaign IDs to return to the Customer default margin.</td>
+</tr>
+</table>
 
 </div><div class="child2">
 
@@ -306,44 +383,23 @@ Set a Customer's default gross or bid shading margin, and optionally campaign-le
 <div class="endpoint-container">
   <div class="child1">
 
-Get margin settings for the Organization Workspace, including the default margin applied to newly onboarded Customers.
+Get margin settings for the Organization Workspace, including the default margin applied to newly onboarded Customers. Available to Workspace Organization users only.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
 
 <table className="objectProperties">
 <tr>
-<td>`totalRecords` <br /><span class="type-text">integer</span></td>
-<td>Total number of margin settings records.</td>
+<td>`marginTypeId` <br /><span class="type-text">integer</span></td>
+<td>Margin type ID. <br /><var>1</var>: Gross Margin.</td>
 </tr>
 <tr>
-<td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-<td>Number of filtered records.</td>
+<td>`marginType` <br /><span class="type-text">string</span></td>
+<td>Margin type name.</td>
 </tr>
 <tr>
-<td>`data` <br /><span class="type-text">array</span></td>
-<td>List of margin settings.</td>
-</tr>
-<tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`data` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-  <td>`marginTypeId` <br /><span class="type-text">integer</span></td>
-  <td>Margin type ID. <br /><var>1</var>: Gross Margin.</td>
-  </tr>
-  <tr>
-  <td>`marginType` <br /><span class="type-text">string</span></td>
-  <td>Margin type name.</td>
-  </tr>
-  <tr>
-  <td>`marginValue` <br /><span class="type-text">integer</span></td>
-  <td>Margin value.</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
+<td>`marginValue` <br /><span class="type-text">integer</span></td>
+<td>Margin value.</td>
 </tr>
 </table>
 
@@ -401,12 +457,12 @@ Get margin settings for the Organization Workspace, including the default margin
 <div class="endpoint-container">
   <div class="child1">
 
-Update margin settings for the Organization Workspace. For example, set a default margin to be applied to newly onboarded Customers.
+Update margin settings for the Organization Workspace. For example, set a default margin to be applied to newly onboarded Customers. Available to Workspace Organization users only.
 
 | Request schema |  |
 | ---- | --- |
-| `marginTypeId` <br /><span class="type-text">integer</span> | Margin type ID. <br /><var>1</var>: Gross margin. |
-| `marginValue` <br /><span class="type-text">integer</span> | Margin value (between 1 and 99). |
+| `marginTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Margin type ID. <br /><var>1</var>: Gross margin. |
+| `marginValue` <br /><span class="type-text">integer</span> | Margin value: [ <var>0</var> .. <var>99</var> ]. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -486,9 +542,11 @@ Get a list of campaign margin details.
 
 | Query parameters | |
 | --- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID.
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `isEdit`  <br /><span class="type-text">boolean</span> | Indicates if user has edit access for the requested resources.
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID. |
+| `searchField` <br /><span class="type-text">string</span> | Search keyword matched against campaign ID and name. |
+| `isEdit`  <br /><span class="type-text">boolean</span> | <var>false</var> (default): list only campaigns that have their own margin. <var>true</var>: list all the Customer's campaigns, including those that follow the Customer default margin. |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number (default: <var>1</var>). |
+| `limit` <br /><span class="type-text">integer</span> | Number of results per page (default: <var>10</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -506,16 +564,16 @@ Get a list of campaign margin details.
   <td>Campaign status.</td>
 </tr>
 <tr>
-  <td>`creativeTypeId` <br /><span class="type-text">string</span></td>
+  <td>`creativeTypeId` <br /><span class="type-text">integer</span></td>
   <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
 </tr>
 <tr>
-  <td>`campaignMargin` <br /><span class="type-text">integer</span></td>
+  <td>`campaignMargin` <br /><span class="type-text">number</span></td>
   <td>Campaign margin.</td>
 </tr>
 <tr>
   <td>`isDefault` <br /><span class="type-text">boolean</span></td>
-  <td>Indicates whether the campaign is using the Organization's default margin (<var>true</var>) rather than a campaign-specific override (<var>false</var>).</td>
+  <td>Returned only when `isEdit` is <var>true</var>. <var>true</var>: the campaign follows the Customer default margin. <var>false</var>: the campaign has its own margin.</td>
 </tr>
 </table>
 </details>
@@ -560,7 +618,7 @@ Get a list of campaign margin details.
 <div class="endpoint-container">
   <div class="child1">
 
-Get details for Customer PG fees.
+Get details for Customer PG fees. Super Organization users get a Workspace's PG fees; Workspace users get an Advertiser's.
 
 | Path parameters |  |
 | ---- | --- |
@@ -580,11 +638,11 @@ Get details for Customer PG fees.
   <summary>`organizationPgFeesDetails` object properties</summary>
   <table className="objectProperties">
 <tr>
-  <td>`pgCampaignFees` <br /><span class="type-text">integer</span></td>
-  <td>PG campaign fees.</td>
+  <td>`pgCampaignFees` <br /><span class="type-text">number</span></td>
+  <td>PG campaign fees. Returned only to Super Organization users.</td>
 </tr>
 <tr>
-  <td>`pgWorkspaceShare` <br /><span class="type-text">integer</span></td>
+  <td>`pgWorkspaceShare` <br /><span class="type-text">number</span></td>
   <td>PG Workspace share.</td>
 </tr>
 </table></details>
@@ -619,210 +677,7 @@ Get details for Customer PG fees.
 
 ---
 
-### Edit Customer PG fees
-
-<CopyUrl method="PATCH" url="https://api.iqm.com/api/v3/fa/customer/{customerOwId}/pg-fees" operationId="editPgFeesDetails" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Update a Customer's PG fees details.
-
-| Path parameters | |
-| ---- | --- |
-| `customerOwId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. |
-
-| Request schema |  |
-| ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `pgCampaignFees` <br /><span class="type-text">integer</span> | PG campaign fees. |
-| `pgWorkspaceShare` <br /><span class="type-text">integer</span> | The share of PG fees applied to the campaign by the Workspace. |
-
-  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-    <summary style={{fontSize: "16px"}}>Response properties</summary>
-    <table className="objectProperties">
-    <tr>
-    <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates Customer was successfully updated: <var>true</var>.</td>
-    </tr>
-    <tr>
-    <td>`data` <br /><span class="type-text">string</span></td>
-    <td>Success message.</td>
-    </tr>
-    </table>
-    </details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Request sample"
-{
-    "owId": 202318,
-    "pgCampaignFees": 10,
-    "pgWorkspaceShare": 15
-}
-```
-
-```json title="Response 200"
-{
-    "success": true,
-    "data": "PG Fees details updated Successfully."
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
 <InsightsFees />
-
----
-
-### Get Customer DoubleVerify details
-
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/fa/customer/dv-ivt" operationId="getDvIvtFlag" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Super Organization users can fetch the DoubleVerify Fraud & IVT Segments flag for a Customer Organization. 
-
-
-| Query parameters | |
-| --- | --- |
-| `customerOwId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. |
-
-  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-    <summary style={{fontSize: "16px"}}>Response properties</summary>
-    <table className="objectProperties">
-    <tr>
-    <td>`customerOwId` <br /><span class="type-text">integer</span></td>
-    <td>Customer Organization Workspace ID.</td>
-    </tr>
-    <tr>
-    <td>`isDvIvtSegmentsEnabled` <br /><span class="type-text">boolean</span></td>
-    <td>Boolean flag to enable or disable free DV-IVT Segments for Advertiser/Customer.</td>
-    </tr>
-    </table>
-    </details>
-
-</div>
-<div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Response 200"
-{
-  "success": true,
-  "data": {
-    "customerOwId": 1,
-    "isDvIvtSegmentsEnabled": true
-  }
-}
-```
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>More responses</summary>
-
-```json title="Response 422"
-{
-  "success": true,
-  "data": {
-    "success": false,
-    "errorObjects": [
-      {
-        "error": "User is not allowed to access provided customer details"
-      }
-    ]
-  }
-}
-```
-</details>
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
-### Update Customer DoubleVerify
-
-<CopyUrl method="PATCH" url="https://api.iqm.com/api/v3/fa/customer/dv-ivt" operationId="updateDvIvtFlag" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Super Organization users can update the DoubleVerify IVT free Segments boolean flag for a Customer Organization.
-
-| Query parameters | |
-| --- | --- |
-| `customerOwId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. |
-| `isDvIvtSegmentsEnabled` <br /><span class="type-text">boolean</span> | Boolean flag to enable or disable free DV-IVT Segments for Advertiser/Customer.
-
-  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-    <summary style={{fontSize: "16px"}}>Response properties</summary>
-    <table className="objectProperties">
-    <tr>
-    <td>`customerOwId` <br /><span class="type-text">integer</span></td>
-    <td>Customer Organization Workspace ID.</td>
-    </tr>
-    <tr>
-    <td>`isDvIvtSegmentsEnabled` <br /><span class="type-text">boolean</span></td>
-    <td>Boolean flag to enable or disable free DV-IVT Segments for Advertiser/Customer.</td>
-    </tr>
-       <tr>
-    <td>`message` <br /><span class="type-text">string</span></td>
-    <td>Success message.</td>
-    </tr>
-    </table>
-    </details>
-
-</div>
-<div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Response 200"
-{
-  "success": true,
-  "data": {
-    "customerOwId": 1,
-    "isDvIvtSegmentsEnabled": true,
-    "message": "DV Fraud & IVT segments enabled for free successfully"
-  }
-}
-```
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>More responses</summary>
-
-```json title="Response 422"
-{
-  "success": true,
-  "data": {
-    "success": false,
-    "errorObjects": [
-      {
-        "error": "User is not allowed to access provided customer details"
-      }
-    ]
-  }
-}
-```
-</details>
-
-</TabItem>
-</Tabs>
-
-</div></div>
 
 ---
 
@@ -833,11 +688,13 @@ Super Organization users can update the DoubleVerify IVT free Segments boolean f
 <div class="endpoint-container">
   <div class="child1">
 
+Get basic finance configuration, such as the PayPal fees percentage.
+
    <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`paypalFeesPercentage` <br /><span class="type-text">integer</span></td>
+    <td>`paypalFeesPercentage` <br /><span class="type-text">number</span></td>
     <td>PayPal fees percentage.</td>
     </tr>
     </table>
@@ -872,14 +729,12 @@ Super Organization users can update the DoubleVerify IVT free Segments boolean f
 <div class="endpoint-container">
   <div class="child1">
 
-Get the available balance of the Workspace passed in the header or as a parameter based on the <var>isCustomerRequest</var> flag. 
-
-If <var>isCustomerRequest</var> flag is true then balance of the Customer Workspace will be returned. If the flag is false the balance of the Workspace passed in the header will be returned.
+Get the available balance of a Customer Workspace or of your own Workspace, depending on `isCustomerRequest`.
 
 | Query parameters | |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `isCustomerRequest` <br /><span class="type-text">boolean</span> | Customer app request (default): <var>true</var>. <br />Organization app request: <var>false</var>. |
+| `owId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. Required when `isCustomerRequest` is <var>true</var>; ignored when <var>false</var>. |
+| `isCustomerRequest` <br /><span class="type-text">boolean</span> | <var>true</var> (default): return the balance of the Customer `owId`. <var>false</var>: return the balance of the Workspace in the `X-IAA-OW-ID` header. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -889,7 +744,7 @@ If <var>isCustomerRequest</var> flag is true then balance of the Customer Worksp
     <td>Indicates successful retrieval of data.</td>
     </tr>
     <tr>
-    <td>`data` <br /><span class="type-text">integer</span></td>
+    <td>`data` <br /><span class="type-text">number</span></td>
     <td>Available balance.</td>
     </tr>
     </table>
@@ -914,62 +769,6 @@ If <var>isCustomerRequest</var> flag is true then balance of the Customer Worksp
 
 ---
 
-### Add ad serving cost
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/fa/customer/ad-serving-cost" operationId="addAdServingCost" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Add ad serving costs for a specific Customer. This endpoint is accessible only by Super Organization users.
-
-| Request schema |  |
-| ----  | --- |
-| `owId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID for whom the cost is being added. |
-| `imageCreativeCost` <br /><span class="type-text">number</span> | Ad serving cost for IQM hosted image creatives. |
-| `videoCreativeCost` <br /><span class="type-text">number</span> | Ad serving cost for IQM hosted video creatives. |
-| `audioCreativeCost` <br /><span class="type-text">number</span> | Ad serving cost for IQM hosted audio creatives. |
-
-</div><div class="child2">
-
-```json title="Request sample"
-{
-    "owId": 123456,
-    "imageCreativeCost": 50.0,
-    "videoCreativeCost": 100.0,
-    "audioCreativeCost": 75.0
-}
-```
-
-```json title="Response 200"
-{
-    "success": true,
-    "data": {
-        "message": "Ad serving cost added successfully."
-    }
-}
-```
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-<summary style={{fontSize: "16px"}}>More responses</summary>
-
-```json title="Response 422"
-{
-    "success": false,
-    "errorObjects": [
-        {
-            "error": "User is not allowed to access provided customer details."
-        }
-    ]
-}
-```
-
-</details>
-
-</div></div>
-
----
-
 ### Get ad serving cost
 
 <CopyUrl method="GET" url="https://api.iqm.com/api/v3/fa/customer/{customerOwId}/ad-serving-cost" operationId="getAdServingCost" />
@@ -977,7 +776,7 @@ Add ad serving costs for a specific Customer. This endpoint is accessible only b
 <div class="endpoint-container">
   <div class="child1">
 
-Get the ad serving cost details for a specific Customer.
+Get the ad serving cost details for a specific Customer. An Advertiser without its own cost gets its parent Workspace's cost. `adServingCostDetail` is <var>null</var> when no cost is configured.
 
 | Path parameters |  |
 | ---- | --- |
@@ -1013,12 +812,33 @@ Get the ad serving cost details for a specific Customer.
   <td>Ad serving cost for IQM hosted audio creatives.</td>
 </tr>
 <tr>
+  <td>`html5CreativeCost` <br /><span class="type-text">number</span></td>
+  <td>Ad serving cost for IQM hosted HTML5 creatives.</td>
+</tr>
+<tr>
   <td>`costConfigurationLevel` <br /><span class="type-text">string</span></td>
-  <td>Level at which cost is configured (e.g., <var>WORKSPACE</var>).</td>
+  <td>Level the cost is configured at: <var>WORKSPACE</var> or <var>ADVERTISER</var>. An Advertiser using its parent Workspace's cost gets <var>WORKSPACE</var>.</td>
 </tr>
 <tr>
   <td>`msaConfigurationDetail` <br /><span class="type-text">object</span></td>
   <td>MSA configuration details.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`msaConfigurationDetail` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`msaConfiguredWith` <br /><span class="type-text">string</span></td>
+  <td>Name of the Organization the cost is configured with.</td>
+  </tr>
+  <tr>
+  <td>`logoURL` <br /><span class="type-text">string</span></td>
+  <td>Logo URL of that Organization.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
 </tr>
 </table></details>
   </td>
@@ -1039,6 +859,7 @@ Get the ad serving cost details for a specific Customer.
             "imageCreativeCost": 5,
             "videoCreativeCost": 5,
             "audioCreativeCost": 5,
+            "html5CreativeCost": 5,
             "costConfigurationLevel": "WORKSPACE",
             "msaConfigurationDetail": {
                 "msaConfiguredWith": "MWS1",
@@ -1052,12 +873,12 @@ Get the ad serving cost details for a specific Customer.
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>More responses</summary>
 
-```json title="Response 422"
+```json title="Response 403"
 {
     "success": false,
     "errorObjects": [
         {
-            "error": "User is not allowed to access provided customer details."
+            "error": "User is not allowed to access provided customer details"
         }
     ]
 }
@@ -1121,7 +942,7 @@ To add, update or disable the cost for your own Workspace, pass <var>owId</var> 
 {
     "success": true,
     "data": {
-        "message": "3rd party cost added successfully."
+        "message": "3rd party cost added successfully"
     }
 }
 ```
@@ -1134,7 +955,7 @@ To add, update or disable the cost for your own Workspace, pass <var>owId</var> 
 {
     "success": true,
     "data": {
-        "message": "3rd party cost disabled successfully."
+        "message": "3rd party cost disabled successfully"
     }
 }
 ```
@@ -1150,12 +971,12 @@ To add, update or disable the cost for your own Workspace, pass <var>owId</var> 
 }
 ```
 
-```json title="Response 422"
+```json title="Response 403"
 {
     "success": false,
     "errorObjects": [
         {
-            "error": "User is not allowed to access provided customer details."
+            "error": "User is not allowed to access provided customer details"
         }
     ]
 }
@@ -1251,7 +1072,7 @@ Get the third-party cost details for a specific Customer. This endpoint is acces
 <div class="endpoint-container">
   <div class="child1">
 
-Get an invoice for an Organization.
+Get the invoice template settings of your Organization Workspace.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1290,6 +1111,43 @@ Get an invoice for an Organization.
   <td>Invoice description.</td>
 </tr>
 <tr>
+  <td>`invoiceTaxData` <br /><span class="type-text">array of objects</span></td>
+  <td>Tax entries of the template.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`invoiceTaxData` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+  <td>`taxId` <br /><span class="type-text">integer</span></td>
+  <td>Tax ID.</td>
+  </tr>
+  <tr>
+  <td>`taxType` <br /><span class="type-text">string</span></td>
+  <td>Tax type.</td>
+  </tr>
+  <tr>
+  <td>`taxRate` <br /><span class="type-text">number</span></td>
+  <td>Tax rate in percent.</td>
+  </tr>
+  <tr>
+  <td>`invoiceId` <br /><span class="type-text">integer</span></td>
+  <td>Invoice template ID.</td>
+  </tr>
+  <tr>
+  <td>`taxCharges` <br /><span class="type-text">number</span></td>
+  <td>Tax amount.</td>
+  </tr>
+  <tr>
+  <td>`currencyFormattedTaxCharges` <br /><span class="type-text">string</span></td>
+  <td>Tax amount formatted as currency.</td>
+  </tr>
+  </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
   <td>`paypalId` <br /><span class="type-text">integer</span></td>
   <td>PayPal ID.</td>
 </tr>
@@ -1306,12 +1164,20 @@ Get an invoice for an Organization.
   <td>Terms and conditions of invoice.</td>
 </tr>
 <tr>
-  <td>`paymentTerm` <br /><span class="type-text">string</span></td>
+  <td>`paymentTerm` <br /><span class="type-text">integer</span></td>
   <td>[Payment term](#invoice-payment-term) of invoice. <br /><EnumWidget values={invoicePaymentTerm} /></td>
 </tr>
 <tr>
   <td>`invoiceFooter` <br /><span class="type-text">string</span></td>
   <td>Invoice footer details.</td>
+</tr>
+<tr>
+  <td>`companyTaxId` <br /><span class="type-text">string</span></td>
+  <td>Company tax ID.</td>
+</tr>
+<tr>
+  <td>`companyTaxName` <br /><span class="type-text">string</span></td>
+  <td>Company tax name.</td>
 </tr>
 <tr>
   <td>`createdAt` <br /><span class="type-text">string</span></td>
@@ -1342,7 +1208,7 @@ Get an invoice for an Organization.
         "chequeTransferId": 1,
         "wireTransferId": 2,
         "termsAndConditions": "Please make the payment in 30 days or your account might be put on hold",
-        "paymentTerm": "30",
+        "paymentTerm": 30,
         "invoiceFooter": "The Alchemist | 12.234.56.789 | USA",
         "createdAt": "2021-08-27T07:33:14.000+00:00"
     }
@@ -1363,11 +1229,11 @@ Get an invoice for an Organization.
 <div class="endpoint-container">
   <div class="child1">
 
-Get invoice payment details by invoice ID.
+Get the payment method details (PayPal, cheque, wire transfer) of an invoice template.
 
 | Query parameters  |  |
 | ----  | --- |
-| `invoiceId` <br /><span class="type-text">integer</span> | Invoice ID. |
+| `invoiceId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Invoice template ID. Not a billing invoice ID. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1383,7 +1249,7 @@ Get invoice payment details by invoice ID.
   <summary>`paypalPaymentDetail` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`payPalId` <br /><span class="type-text">integer</span></td>
+  <td>`paypalId` <br /><span class="type-text">integer</span></td>
   <td>PayPal ID.</td>
   </tr>
     <tr>
@@ -1517,13 +1383,13 @@ Get a list of invoices by Customer or Organization.
 
 | Query parameters  |  |
 | ----| --- |
-| `status` <br /><span class="type-text">string</span> | [Invoice status ID](#invoice-status). <br /><EnumWidget values={invoiceStatus} /> |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-invoiceId</var>. <br />Supported values: <var>issuedOn</var>, <var>invoiceAmount</var>, <var>status</var>. |
-| `paymentMode` <br /><span class="type-text">integer</span> | [Payment mode filter](#invoice-payment-mode-types). <br /><EnumWidget values={invoicePaymentModeTypes} /> |
+| `status` <br /><span class="type-text">string</span> | Comma-separated [invoice status IDs](#invoice-status). <br /><EnumWidget values={invoiceStatus} /> |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-invoiceId</var>. <br />Supported values: <var>invoiceId</var>, <var>issuedOn</var>, <var>invoiceAmount</var>, <var>status</var>. Several fields can be comma-separated. |
+| `paymentMode` <br /><span class="type-text">string</span> | Comma-separated [payment mode IDs](#invoice-payment-mode-types). <br /><EnumWidget values={invoicePaymentModeTypes} /> |
 | `searchField` <br /><span class="type-text">string</span> | Search keyword to filter invoices. |
-| `limit` <br /><span class="type-text">integer</span> | Number of results per page. |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number for pagination. |
-| `isCustomerRequest` <br /><span class="type-text">boolean</span> | (Organization endpoint only) Customer app request (default): <var>true</var>. <br />Organization app request: <var>false</var>.
+| `limit` <br /><span class="type-text">integer</span> | Number of results per page (default: <var>10</var>). |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number for pagination (default: <var>1</var>). |
+| `isCustomerRequest` <br /><span class="type-text">boolean</span> | <var>true</var> (default): list the invoices of the Customer `owId`. <var>false</var>: list the invoices of your Workspace; `owId` must be your Workspace ID. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1535,18 +1401,18 @@ Get a list of invoices by Customer or Organization.
 </tr>
 <tr>
   <td>`invoiceFromDate` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of invoice start date, in milliseconds.</td>
+  <td>Unix epoch timestamp of invoice start date, in seconds.</td>
 </tr>
 <tr>
   <td>`invoiceToDate` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of invoice end date, in milliseconds.</td>
+  <td>Unix epoch timestamp of invoice end date, in seconds.</td>
 </tr>
 <tr>
   <td>`issuedOn` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of invoice issue date, in milliseconds.</td>
+  <td>Unix epoch timestamp of invoice issue date, in seconds.</td>
 </tr>
 <tr>
-  <td>`invoiceAmount` <br /><span class="type-text">integer</span></td>
+  <td>`invoiceAmount` <br /><span class="type-text">number</span></td>
   <td>Invoice amount.</td>
 </tr>
 <tr>
@@ -1558,7 +1424,7 @@ Get a list of invoices by Customer or Organization.
   <td>[Payment term](#invoice-payment-term). <br /><EnumWidget values={invoicePaymentTerm} /></td>
 </tr>
 <tr>
-  <td>`paidAmount` <br /><span class="type-text">integer</span></td>
+  <td>`paidAmount` <br /><span class="type-text">number</span></td>
   <td>Paid amount.</td>
 </tr>
 <tr>
@@ -1578,8 +1444,8 @@ Get a list of invoices by Customer or Organization.
   <td>Name of who updated invoice status.</td>
 </tr>
 <tr>
-  <td>`modifiedAt` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of modification date, in milliseconds.</td>
+  <td>`modifiedAt` <br /><span class="type-text">string</span></td>
+  <td>Date and time of last modification, ISO 8601.</td>
 </tr>
 </table>
 
@@ -1611,7 +1477,7 @@ Get a list of invoices by Customer or Organization.
                 "invoiceName": "Zydus - Oct2020",
                 "actionNote": null,
                 "invoiceStatusUpdatedBy": "Kartik Gevariya",
-                "modifiedAt": 1632801378000
+                "modifiedAt": "2021-09-28T03:56:18.000Z"
             }
         ],
         "totalRecords": 0,
@@ -1634,11 +1500,15 @@ Get a list of invoices by Customer or Organization.
 <div class="endpoint-container">
   <div class="child1">
 
-Update invoice settings details for an Organization.
+Update the invoice template settings of your Organization Workspace.
+
+| Path parameter | |
+| ---- | --- |
+| `invoiceId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Invoice template ID, from Get invoice for Organization. Not a billing invoice ID. |
 
 | Query parameter | |
 | ---- | --- |
-| `isWhiteLabel` <br /><span class="type-text">boolean</span> | Set by Organization, must be set to <var>true</var> for invoice to be updated.
+| `isWhiteLabel` <br /><span class="type-text">boolean</span> | Set to <var>true</var> when the request comes from the Organization white-label payment settings; only changes the success message (default: <var>false</var>). |
 
 | Request schema | |
 | ---- | --- |
@@ -1648,7 +1518,7 @@ Update invoice settings details for an Organization.
 | `website` <br /><span class="type-text">string</span> | Website. |
 | `invoiceDescription` <br /><span class="type-text">string</span> | Invoice description. |
 | `termsAndConditions` <br /><span class="type-text">string</span> | Terms and conditions of invoice. |
-| `paymentTerm` <br /><span class="type-text">string</span> | [Payment term ID](#invoice-payment-term). <br /><EnumWidget values={invoicePaymentTerm} /> |
+| `paymentTerm` <br /><span class="type-text">integer</span> | [Payment term ID](#invoice-payment-term). <br /><EnumWidget values={invoicePaymentTerm} /> |
 | `invoiceFooter` <br /><span class="type-text">string</span> | Invoice footer details. |
 | `paypalAccountId` <br /><span class="type-text">string</span> | PayPal account ID. |
 | `chequeCompanyName` <br /><span class="type-text">string</span> | Company name on check (when [payment mode type](#invoice-payment-mode-types) is check).
@@ -1656,7 +1526,9 @@ Update invoice settings details for an Organization.
 | `wireTransferCompanyName` <br /><span class="type-text">string</span> | Company name for wire transfer (when [payment mode type](#invoice-payment-mode-types) is wire transfer).
 | `bankName` <br /><span class="type-text">string</span> | Bank name.
 | `accountNumber` <br /><span class="type-text">string</span> | Account number. |
-| `bankAddress` <br /><span class="type-text">string</span> | Bank address. | 
+| `bankAddress` <br /><span class="type-text">string</span> | Bank address. |
+| `swiftCode` <br /><span class="type-text">string</span> | Swift code (wire transfer). |
+| `routing` <br /><span class="type-text">string</span> | Routing number (wire transfer). |
 | `companyTaxId` <br /><span class="type-text">string</span> | Company tax ID. |
 | `companyTaxName` <br /><span class="type-text">string</span> | Company tax name. |
 
@@ -1687,7 +1559,7 @@ Update invoice settings details for an Organization.
   "website": "www.alchemist.com",
   "invoiceDescription": "Dear Customer, Greetings from The Alchemist, we are writing to provide you an electronic invoice for your use of services.",
   "termsAndConditions": "Please make the payment in 30 days or your account might be put on hold",
-  "paymentTerm": "30",
+  "paymentTerm": 30,
   "invoiceFooter": "The Alchemist | 12.234.56.789 | USA",
   "paypalAccountId": "thealchemistfinance@paypal",
   "chequeCompanyName": "The Alchemist Company",
@@ -1719,18 +1591,18 @@ Update invoice settings details for an Organization.
   "success": false,
   "errorObjects": [
     {
-      "error": "Invoice does not belong to the logged in organization workspace"
+      "error": "Invoice template does not belong to the logged in organization workspace"
     }
   ]
 }
 ```
 
-```json title="Response"
+```json title="Response 422"
 {
   "success": false,
   "errorObjects": [
     {
-      "error": "Invoice with the provided ID does not exists"
+      "error": "Invoice template with the provided ID does not exists"
     }
   ]
 }
@@ -1752,11 +1624,11 @@ Update invoice settings details for an Organization.
 <div class="endpoint-container">
   <div class="child1">
 
-Delete tax data for an invoice. 
+Delete a tax entry from the invoice template settings of your Organization Workspace.
 
 | Query parameters | |
 | ---- | --- |
-| `taxId` <br /><span class="type-text">integer</span> | Tax ID. |
+| `taxId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Tax ID, from `invoiceTaxData` in Get invoice for Organization. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1784,6 +1656,9 @@ Delete tax data for an invoice.
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 422"
 {
   "success": false,
@@ -1794,6 +1669,8 @@ Delete tax data for an invoice.
   ]
 }
 ```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -1923,24 +1800,20 @@ Cancel an invoice by invoice ID with optional action note.
 <div class="endpoint-container">
   <div class="child1">
 
-Pay an invoice by invoice ID. This endpoint also accepts query parameters as multipart/form-data along with <var>paymentProof</var> file upload.
-
-| Query parameters  |  |
-| ---- | --- |
-| `invoiceId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Invoice ID. |
-| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
-| `paymentAmount` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Payment amount. |
-| `paymentType` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Payment type ID](#payment-types). <br /><EnumWidget values={paymentTypes} /> |
-| `paymentDate` <br /><span class="type-text">integer</span> | Payment date as Unix epoch timestamp, in milliseconds (default: current date/time). |
-| `paymentMode` <br /><span class="type-text">integer</span> | [Payment mode ID](#invoice-payment-mode-types). <br /><EnumWidget values={invoicePaymentModeTypes} /> |
-| `transactionId` <br /><span class="type-text">string</span> | Transaction ID/reference number. |
-| `bankName` <br /><span class="type-text">string</span> | Bank name. |
-| `isCustomerRequest` <br /><span class="type-text">boolean</span> | Customer app request (default): <var>true</var>. <br />Organization app request: <var>false</var>. |
-
+Record a payment against an invoice, either against the invoice or from the available funds. Send the fields as `multipart/form-data`.
 
 | Request schema | |
 | ---- | --- |
-| `paymentProof` <br /><span class="type-text">multipart/form-data</span> <span class="required-text">optional</span> | Payment proof file upload. |
+| `invoiceId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Invoice ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `paymentAmount` <br /><span class="type-text">number</span> <span class="required-text">required</span> | Payment amount. |
+| `paymentType` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Payment type ID](#payment-types). <br /><EnumWidget values={paymentTypes} /> |
+| `paymentDate` <br /><span class="type-text">string</span> | Payment date, format <var>yyyy-MM-dd</var>. Ignored when `isCustomerRequest` is <var>false</var>; the current date is used. |
+| `paymentMode` <br /><span class="type-text">integer</span> | [Payment mode ID](#invoice-payment-mode-types). Required when `isCustomerRequest` is <var>false</var>. <br /><EnumWidget values={invoicePaymentModeTypes} /> |
+| `transactionId` <br /><span class="type-text">string</span> | Transaction ID/reference number. |
+| `bankName` <br /><span class="type-text">string</span> | Bank name. Required when `isCustomerRequest` is <var>false</var> and `paymentMode` is wire transfer or check. |
+| `isCustomerRequest` <br /><span class="type-text">boolean</span> | <var>true</var> (default): Customer app request. <var>false</var>: Organization app request. |
+| `paymentProof` <br /><span class="type-text">file</span> | Payment proof file. Required when `isCustomerRequest` is <var>false</var> and `paymentMode` is wire transfer or check. |
 
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -1968,7 +1841,7 @@ curl -X POST "https://api.iqm.com/api/v3/fa/pay-invoice" \
   -F "invoiceId=12345" \
   -F "owId=200001" \
   -F "paymentAmount=1250.50" \
-  -F "paymentDate=2025-10-07T12:00:00Z" \
+  -F "paymentDate=2025-10-07" \
   -F "paymentMode=2" \
   -F "transactionId=TXN-987654321" \
   -F "paymentType=1" \
@@ -1996,17 +1869,12 @@ curl -X POST "https://api.iqm.com/api/v3/fa/pay-invoice" \
 <div class="endpoint-container">
   <div class="child1">
 
-Email an invoice to a specified email address.
+Email an invoice to the Customer it was issued to.
 
 | Path parameter |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. |
 | `invoiceId` <br /><span class="type-text">integer</span> | Invoice ID. |
-
-
-| Request schema | |
-| ---- | --- |
-| `email` <br /><span class="type-text">string</span> | Email to send invoice to. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2026,12 +1894,6 @@ Email an invoice to a specified email address.
 
 <Tabs>
 <TabItem value="JSON" label="JSON" default>
-
-```json title="Request sample"
-{
-    "email": "user@company.com"
-}
-```
 
 ```json title="Response 200"
 {
@@ -2054,12 +1916,12 @@ Email an invoice to a specified email address.
 <div class="endpoint-container">
   <div class="child1">
 
-Download a PDF invoice. 
+Download an invoice as a PDF file. The response is the file itself, returned as an attachment (`Content-Disposition: attachment; filename=<name>.pdf`).
 
 | Path parameter |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `invoiceId` <br /><span class="type-text">integer</span> | Invoice ID. |
+| `owId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. When `isCustomerRequest` is <var>false</var>, your Workspace ID. |
+| `invoiceId` <br /><span class="type-text">integer</span> | Billing invoice ID, from Get list of invoices. |
 
 | Query parameters | |
 | ---- | --- |
@@ -2098,16 +1960,33 @@ Get invoice template and margin configuration status for the specified Organizat
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`isParentInvoiceTemplateSet` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates whether the parent invoice template is set.</td>
+    <td>`<owId>` <br /><span class="type-text">object</span></td>
+    <td>Details for each requested Organization Workspace ID, keyed by that ID.</td>
     </tr>
     <tr>
-    <td>`isMarginSet` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates whether margin settings are configured.</td>
-    </tr>
-    <tr>
-    <td>`parentOWId` <br /><span class="type-text">integer</span></td>
-    <td>Parent Organization Workspace ID.</td>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`<owId>` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`isParentInvoiceTemplateSet` <br /><span class="type-text">boolean</span></td>
+      <td>Indicates whether the parent invoice template is set.</td>
+      </tr>
+      <tr>
+      <td>`isMarginSet` <br /><span class="type-text">boolean</span></td>
+      <td>Indicates whether margin settings are configured.</td>
+      </tr>
+      <tr>
+      <td>`parentOWId` <br /><span class="type-text">integer</span></td>
+      <td>Parent Organization Workspace ID.</td>
+      </tr>
+      <tr>
+      <td>`parentOrganizationName` <br /><span class="type-text">string</span></td>
+      <td>Parent Organization name.</td>
+      </tr>
+      </table></details>
+      </td>
+      <td></td>
     </tr>
     </table>
     </details>
@@ -2121,9 +2000,12 @@ Get invoice template and margin configuration status for the specified Organizat
 {
     "success": true,
     "data": {
-        "isParentInvoiceTemplateSet": true,
-        "isMarginSet": true,
-        "parentOWId": 201186
+        "100002": {
+            "isParentInvoiceTemplateSet": true,
+            "isMarginSet": true,
+            "parentOWId": 334,
+            "parentOrganizationName": "The Alchemist"
+        }
     }
 }
 ```
@@ -2142,16 +2024,12 @@ Get invoice template and margin configuration status for the specified Organizat
 <div class="endpoint-container">
   <div class="child1">
 
-Get pre-requisite details for invoice template margin settings, including whether a parent invoice template is set, and a list of Customers whose margins have not been configured.
+Get pre-requisite details for invoice template margin settings, including whether an invoice template is required, app access, and a list of Customers whose margins haven't been configured. Workspace owner Organizations only.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
 
 <table className="objectProperties">
-<tr>
-<td>`isParentInvoiceTemplateSet` <br /><span class="type-text">boolean</span></td>
-<td>Indicates whether the parent invoice template is set.</td>
-</tr>
 <tr>
 <td>`invoiceTemplateRequired` <br /><span class="type-text">boolean</span></td>
 <td>Indicates whether an invoice template is required.</td>
@@ -2165,7 +2043,7 @@ Get pre-requisite details for invoice template margin settings, including whethe
 <td>Indicates whether the Customer app is accessible.</td>
 </tr>
 <tr>
-<td>`customerMarginList` <br /><span class="type-text">array</span></td>
+<td>`customerMarginList` <br /><span class="type-text">array of objects</span></td>
 <td>List of Customers without margin settings configured.</td>
 </tr>
 <tr>
@@ -2198,7 +2076,6 @@ Get pre-requisite details for invoice template margin settings, including whethe
 {
     "success": true,
     "data": {
-        "isParentInvoiceTemplateSet": true,
         "invoiceTemplateRequired": true,
         "organizationAppAccessible": true,
         "customerAppAccessible": true,
@@ -2238,17 +2115,17 @@ Get a credit summary by Organization Workspace ID.
 
 | Query parameters |  |
 | ---- | --- |
-| `isCustomerRequest` <br /><span class="type-text">boolean</span> | Customer app request (default): <var>true</var>. <br />Organization app request: <var>false</var>. |
+| `isCustomerRequest` <br /><span class="type-text">boolean</span> | Customer app request (default): <var>true</var>. <br />Organization app request: <var>false</var>. When <var>false</var>, <var>owId</var> must be the logged-in Organization Workspace ID. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`usedCredit` <br /><span class="type-text">integer</span></td>
+    <td>`usedCredit` <br /><span class="type-text">number</span></td>
     <td>Used credit amount.</td>
     </tr>
     <tr>
-    <td>`totalCredit` <br /><span class="type-text">integer</span></td>
+    <td>`totalCredit` <br /><span class="type-text">number</span></td>
     <td>Total credit amount.</td>
     </tr>
     </table>
@@ -2288,9 +2165,9 @@ Get a list of offered credits to an Organization.
 
 | Query parameters |  |
 | ---- | --- |
-| `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>. |
+| `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: `-modifiedAt`. |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-modifiedAt</var>. <br />Supported values: <var>creditAmount</var>, <var>modifiedAt</var>, <var>status</var>, <var>organizationName</var>. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2300,7 +2177,7 @@ Get a list of offered credits to an Organization.
     <td>Credit ID.</td>
     </tr>
     <tr>
-    <td>`creditAmount` <br /><span class="type-text">integer</span></td>
+    <td>`creditAmount` <br /><span class="type-text">number</span></td>
     <td>Credit amount.</td>
     </tr>
         <tr>
@@ -2368,7 +2245,7 @@ Get a list of credits offered to a Customer.
 
 | Query parameters | |
 | --- |  --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID.
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2382,8 +2259,12 @@ Get a list of credits offered to a Customer.
     <td>Organization Workspace ID.</td>
     </tr>
     <tr>
-    <td>`creditAmount` <br /><span class="type-text">integer</span></td>
+    <td>`creditAmount` <br /><span class="type-text">number</span></td>
     <td>Credit amount.</td>
+    </tr>
+    <tr>
+    <td>`status` <br /><span class="type-text">string</span></td>
+    <td>Credit status: <var>Unclaimed</var>, <var>Claimed</var> or <var>Revoked</var>.</td>
     </tr>
         <tr>
     <td>`modifiedAt` <br /><span class="type-text">string</span></td>
@@ -2395,7 +2276,11 @@ Get a list of credits offered to a Customer.
     </tr>
             <tr>
     <td>`displayName` <br /><span class="type-text">string</span></td>
-    <td>Display name.</td>
+    <td>Display name of the user who last modified the credit.</td>
+    </tr>
+            <tr>
+    <td>`email` <br /><span class="type-text">string</span></td>
+    <td>Email of the user who last modified the credit.</td>
     </tr>
     </table>
     </details>
@@ -2446,6 +2331,8 @@ Get a list of credits offered to a Customer.
 
 </div></div>
 
+---
+
 ### Add credit to Customer
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/fa/customer/credit/add" operationId="addCreditToCustomer" />
@@ -2453,12 +2340,13 @@ Get a list of credits offered to a Customer.
 <div class="endpoint-container">
   <div class="child1">
 
-Add credit to a Customer's account. 
+Add credit to a Customer's account. Workspace Organizations only.
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `creditAmount` <br /><span class="type-text">integer</span> | Credit amount to add. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `creditAmount` <br /><span class="type-text">number</span> <span class="required-text">required</span> | Credit amount to add. Must be greater than <var>0</var> and at most <var>30000000</var>. |
+| `isDirectCredit` <br /><span class="type-text">boolean</span> | Credits the amount straight to the Customer's balance as claimed (<var>true</var>) or offers it for the Customer to claim (<var>false</var>), default: <var>false</var>. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2507,20 +2395,20 @@ Add credit to a Customer's account.
 <div class="endpoint-container">
   <div class="child1">
 
-Update the credit offered to a Customer's account. 
+Update the credit offered to a Customer's account. Workspace Organizations only. Only credits with status <var>Unclaimed</var> can be updated.
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `creditAmount` <br /><span class="type-text">integer</span> | Credit amount to add. |
-| `creditId` <br /><span class="type-text">integer</span> | Credit ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `creditAmount` <br /><span class="type-text">number</span> <span class="required-text">required</span> | New credit amount. Must be greater than <var>0</var> and at most <var>30000000</var>. |
+| `creditId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Credit ID. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
     <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates credit successfully offered: <var>true</var>.</td>
+    <td>Indicates credit successfully updated: <var>true</var>.</td>
     </tr>
     <tr>
     <td>`data` <br /><span class="type-text">string</span></td>
@@ -2563,12 +2451,12 @@ Update the credit offered to a Customer's account.
 <div class="endpoint-container">
   <div class="child1">
 
-Revoke the credit offered to a Customer's account.
+Revoke the credit offered to a Customer's account. Workspace Organizations only. Only credits with status <var>Unclaimed</var> can be revoked.
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `creditId` <br /><span class="type-text">integer</span> | Credit ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `creditId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Credit ID. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2617,18 +2505,18 @@ Revoke the credit offered to a Customer's account.
 <div class="endpoint-container">
   <div class="child1">
 
-Claim the credits offered to a Customer's account.
+Claim the credits offered to a Customer's account. Only credits with status <var>Unclaimed</var> can be claimed.
 
 | Request schema |  |
 | ---- | --- |
-| `creditId` <br /><span class="type-text">integer</span> | Credit ID. |
-| `customerName` <br /><span class="type-text">string</span> | Customer Name. |
-| `businessName` <br /><span class="type-text">string</span> | Business Name. |
+| `creditId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Credit ID. |
+| `customerName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Customer name. |
+| `businessName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Business name. |
 | `taxId` <br /><span class="type-text">string</span> | Tax ID. |
-| `contactPersonName` <br /><span class="type-text">string</span> | Contact person name. |
-| `contactPersonEmail` <br /><span class="type-text">string</span> | Contact person email. |
-| `incorporationPlace` <br /><span class="type-text">string</span> | Incorporation location. |
-| `address` <br /><span class="type-text">string</span> | Address. |
+| `contactPersonName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Contact person name. |
+| `contactPersonEmail` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Contact person email. |
+| `incorporationPlace` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Incorporation location. |
+| `address` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Address. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2687,11 +2575,12 @@ Get a list of payment transactions for an Organization.
 
 | Query parameters|  |
 | ---- | --- |
-| `status` <br /><span class="type-text">string</span> | [Payment status ID](#payment-status). <br /><EnumWidget values={paymentStatus} /> |
-| `paymentType` <br /><span class="type-text">string</span> | [Payment type ID](#payment-types). <br /><EnumWidget values={paymentTypes} /> |
+| `status` <br /><span class="type-text">string</span> | Comma-separated [payment status IDs](#payment-status). <br /><EnumWidget values={paymentStatus} /> |
+| `paymentType` <br /><span class="type-text">string</span> | Comma-separated [payment type IDs](#payment-types). <br /><EnumWidget values={paymentTypes} /> |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-modifiedAt</var>. <br />Supported values: <var>modifiedAt</var>, <var>paymentId</var>, <var>email</var>, <var>paymentDate</var>, <var>paymentAmount</var>, <var>paymentType</var>, <var>paymentMode</var>, <var>paymentStatus</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2710,11 +2599,11 @@ Get a list of payment transactions for an Organization.
   <td>Email of user who created payment.</td>
 </tr>
 <tr>
-  <td>`paymentDate` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of payment date, in milliseconds.</td>
+  <td>`paymentDate` <br /><span class="type-text">string</span></td>
+  <td>Payment date, ISO 8601 UTC.</td>
 </tr>
 <tr>
-  <td>`paymentAmount` <br /><span class="type-text">integer</span></td>
+  <td>`paymentAmount` <br /><span class="type-text">number</span></td>
   <td>Payment amount.</td>
 </tr>
 <tr>
@@ -2734,8 +2623,8 @@ Get a list of payment transactions for an Organization.
   <td>Invoice ID.</td>
 </tr>
 <tr>
-  <td>`modifiedAt` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of modification date, in milliseconds.</td>
+  <td>`modifiedAt` <br /><span class="type-text">string</span></td>
+  <td>Modification date, ISO 8601 UTC.</td>
 </tr>
 <tr>
   <td>`bankName` <br /><span class="type-text">string</span></td>
@@ -2744,6 +2633,10 @@ Get a list of payment transactions for an Organization.
 <tr>
   <td>`refundReason` <br /><span class="type-text">string</span></td>
   <td>Reason for refund, if applicable, otherwise: <var>null</var>.</td>
+</tr>
+<tr>
+  <td>`comment` <br /><span class="type-text">string</span></td>
+  <td>Comment on the payment added by the logged-in Organization.</td>
 </tr>
 </table>
 
@@ -2854,13 +2747,13 @@ Get a list of payments by a Customer.
 
 | Query parameters  |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `status` <br /><span class="type-text">string</span> | [Status type](#payment-status). <br /><EnumWidget values={paymentStatus} />
-| `paymentType` <br /><span class="type-text">string</span>| [Payment Type](#payment-types). <br /><EnumWidget values={paymentTypes} /> |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `status` <br /><span class="type-text">string</span> | Comma-separated [status IDs](#payment-status). <br /><EnumWidget values={paymentStatus} /> |
+| `paymentType` <br /><span class="type-text">string</span>| Comma-separated [payment type IDs](#payment-types). <br /><EnumWidget values={paymentTypes} /> |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-modifiedAt</var>. <br />Supported values: <var>paymentId</var>, <var>paymentDate</var>, <var>paymentAmount</var>, <var>organizationName</var>, <var>paymentType</var>, <var>paymentMode</var>, <var>paymentStatus</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-modifiedAt</var>. <br />Supported values: <var>modifiedAt</var>, <var>paymentId</var>, <var>paymentDate</var>, <var>paymentAmount</var>, <var>paymentType</var>, <var>paymentMode</var>, <var>paymentStatus</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2875,8 +2768,8 @@ Get a list of payments by a Customer.
   <td>Payment ID.</td>
 </tr>
 <tr>
-  <td>`createdAt` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of invoice payment creation.</td>
+  <td>`createdAt` <br /><span class="type-text">string</span></td>
+  <td>Creation date, ISO 8601 UTC.</td>
 </tr>
 <tr>
   <td>`createdByUserEmail` <br /><span class="type-text">string</span></td>
@@ -2887,11 +2780,11 @@ Get a list of payments by a Customer.
   <td>Created by user profile.</td>
 </tr>
 <tr>
-  <td>`paymentDate` <br /><span class="type-text">integer</span></td>
-  <td>Payment date.</td>
+  <td>`paymentDate` <br /><span class="type-text">string</span></td>
+  <td>Payment date, ISO 8601 UTC.</td>
 </tr>
 <tr>
-  <td>`paymentAmount` <br /><span class="type-text">integer</span></td>
+  <td>`paymentAmount` <br /><span class="type-text">number</span></td>
   <td>Payment amount.</td>
 </tr>
 <tr>
@@ -2911,12 +2804,12 @@ Get a list of payments by a Customer.
   <td>Invoice ID.</td>
 </tr>
 <tr>
-  <td>`transactionId` <br /><span class="type-text">integer</span></td>
+  <td>`transactionId` <br /><span class="type-text">string</span></td>
   <td>Transaction ID.</td>
 </tr>
 <tr>
-  <td>`modifiedAt` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of modification date, in milliseconds.</td>
+  <td>`modifiedAt` <br /><span class="type-text">string</span></td>
+  <td>Modification date, ISO 8601 UTC.</td>
 </tr>
 <tr>
   <td>`modifiedByUserEmail` <br /><span class="type-text">string</span></td>
@@ -2933,6 +2826,10 @@ Get a list of payments by a Customer.
 <tr>
   <td>`refundReason` <br /><span class="type-text">string</span></td>
   <td>Refund reason.</td>
+</tr>
+<tr>
+  <td>`comment` <br /><span class="type-text">string</span></td>
+  <td>Comment on the payment added by the logged-in Organization.</td>
 </tr>
 </table>
 
@@ -2951,17 +2848,17 @@ Get a list of payments by a Customer.
             {
                 "isPaymentInitiatorOrg": false,
                 "paymentId": 19,
-                "createdAt": 1632295016000,
+                "createdAt": "2021-09-22T07:16:56.000Z",
                 "createdByUserEmail": "jinesh.p+nonihpcust2@iqm.com",
                 "createdByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
-                "paymentDate": 1632076200000,
+                "paymentDate": "2021-09-19T18:30:00.000Z",
                 "paymentAmount": 10000,
                 "paymentStatus": "Rejected",
                 "paymentMode": "PayPal",
                 "paymentType": "As Fund",
                 "invoiceId": 0,
                 "transactionId": "T-1234567",
-                "modifiedAt": 1637566978000,
+                "modifiedAt": "2021-11-22T07:42:58.000Z",
                 "modifiedByUserEmail": "jinesh.p+ihpcust@iqm.com",
                 "modifiedByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
                 "bankName": null,
@@ -2970,17 +2867,17 @@ Get a list of payments by a Customer.
             {
                 "isPaymentInitiatorOrg": false,
                 "paymentId": 886,
-                "createdAt": 1635831910000,
+                "createdAt": "2021-11-02T05:45:10.000Z",
                 "createdByUserEmail": "jinesh.p+ihpcust@iqm.com",
                 "createdByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
-                "paymentDate": 1635791400000,
+                "paymentDate": "2021-11-01T18:30:00.000Z",
                 "paymentAmount": 10,
                 "paymentStatus": "Processing",
                 "paymentMode": "Check",
                 "paymentType": "Refund",
                 "invoiceId": 0,
                 "transactionId": "123456",
-                "modifiedAt": 1635831910000,
+                "modifiedAt": "2021-11-02T05:45:10.000Z",
                 "modifiedByUserEmail": "jinesh.p+ihpcust@iqm.com",
                 "modifiedByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
                 "bankName": null,
@@ -2989,17 +2886,17 @@ Get a list of payments by a Customer.
             {
                 "isPaymentInitiatorOrg": false,
                 "paymentId": 885,
-                "createdAt": 1635831695000,
+                "createdAt": "2021-11-02T05:41:35.000Z",
                 "createdByUserEmail": "jinesh.p+ihpcust@iqm.com",
                 "createdByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
-                "paymentDate": 1635791400000,
+                "paymentDate": "2021-11-01T18:30:00.000Z",
                 "paymentAmount": 10,
                 "paymentStatus": "Processing",
                 "paymentMode": "To Funds",
                 "paymentType": "Refund",
                 "invoiceId": 0,
                 "transactionId": "123456",
-                "modifiedAt": 1635831695000,
+                "modifiedAt": "2021-11-02T05:41:35.000Z",
                 "modifiedByUserEmail": "jinesh.p+ihpcust@iqm.com",
                 "modifiedByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
                 "bankName": null,
@@ -3008,17 +2905,17 @@ Get a list of payments by a Customer.
             {
                 "isPaymentInitiatorOrg": false,
                 "paymentId": 884,
-                "createdAt": 1635831127000,
+                "createdAt": "2021-11-02T05:32:07.000Z",
                 "createdByUserEmail": "jinesh.p+ihpcust@iqm.com",
                 "createdByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
-                "paymentDate": 1635791400000,
+                "paymentDate": "2021-11-01T18:30:00.000Z",
                 "paymentAmount": 10,
                 "paymentStatus": "Processing",
                 "paymentMode": "To Funds",
                 "paymentType": "Refund",
                 "invoiceId": 0,
                 "transactionId": "123456",
-                "modifiedAt": 1635831127000,
+                "modifiedAt": "2021-11-02T05:32:07.000Z",
                 "modifiedByUserEmail": "jinesh.p+ihpcust@iqm.com",
                 "modifiedByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
                 "bankName": null,
@@ -3027,17 +2924,17 @@ Get a list of payments by a Customer.
             {
                 "isPaymentInitiatorOrg": false,
                 "paymentId": 883,
-                "createdAt": 1635830983000,
+                "createdAt": "2021-11-02T05:29:43.000Z",
                 "createdByUserEmail": "jinesh.p+ihpcust@iqm.com",
                 "createdByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
-                "paymentDate": 1635791400000,
+                "paymentDate": "2021-11-01T18:30:00.000Z",
                 "paymentAmount": 10,
                 "paymentStatus": "Processing",
                 "paymentMode": "To Funds",
                 "paymentType": "Refund",
                 "invoiceId": 0,
                 "transactionId": null,
-                "modifiedAt": 1635830983000,
+                "modifiedAt": "2021-11-02T05:29:43.000Z",
                 "modifiedByUserEmail": "jinesh.p+ihpcust@iqm.com",
                 "modifiedByUserProfile": "https://iqm-web-assets-c92d6b6cbde1-stage.s3.amazonaws.com/avatar/JO.svg",
                 "bankName": null,
@@ -3064,9 +2961,9 @@ Get a list of payments by a Customer.
 <div class="endpoint-container">
   <div class="child1">
 
-Add a payment for a Customer. This endpoint also accepts query parameters as multipart/form-data along with image file upload for proof of payment.
+Add a payment for a Customer. Send the fields as multipart/form-data. Against Invoice payments need <var>invoiceId</var>.
 
-| Query parameters |  |
+| Request schema (multipart/form-data) |  |
 | ---- | --- |
 | `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID. |
 | `paymentAmount` <br /><span class="type-text">number</span> <span class="required-text">required</span> | Payment amount. |
@@ -3074,10 +2971,7 @@ Add a payment for a Customer. This endpoint also accepts query parameters as mul
 | `paymentMode` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Payment mode type ID](#invoice-payment-mode-types). <br /><EnumWidget values={invoicePaymentModeTypes} /> |
 | `transactionId` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Transaction ID. |
 | `paymentType` <br /><span class="type-text">integer</span> <span class="required-text">required</span> |[Payment type ID](#payment-types). <br /><EnumWidget values={paymentTypes} /> |
-| `invoiceId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Invoice ID (required only if <var>paymentType</var> is **Against Invoice**). |
-
-| Request schema |  |
-| ---- | --- |
+| `invoiceId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Invoice ID. Required when <var>paymentType</var> is **Against Invoice**. |
 | `paymentProof` <br /><span class="type-text">file</span> <span class="required-text">optional</span> | Proof of payment image (JPEG or PNG). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -3136,26 +3030,23 @@ curl -X POST "https://api.iqm.com/api/v3/fa/customer/payment/add" \
 <div class="endpoint-container">
   <div class="child1">
 
-Update a payment for a Customer. This endpoint also accepts query parameters as multipart/form-data along with image file upload for proof of payment.
+Update a payment for a Customer. Send the fields as multipart/form-data. Only payments with status <var>Processing</var> can be updated.
 
 | Path parameter |  |
 | ---- | --- |
 | `paymentId` <br /><span class="type-text">integer</span>  | Payment ID. |
 
-| Query parameters |  |
+| Request schema (multipart/form-data) |  |
 | ---- | --- |
 | `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
-| `paymentAmount` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Payment amount. |
+| `paymentAmount` <br /><span class="type-text">number</span> <span class="required-text">required</span> | Payment amount. |
 | `paymentDate` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Payment date in YYYY-MM-DD format. |
 | `paymentMode` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Payment mode type ID](#invoice-payment-mode-types). <br /><EnumWidget values={invoicePaymentModeTypes} /> |
-| `transactionId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Transaction ID. |
+| `transactionId` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Transaction ID. |
 | `paymentType` <br /><span class="type-text">integer</span> <span class="required-text">required</span> |[Payment type ID](#payment-types). <br /><EnumWidget values={paymentTypes} /> |
-| `invoiceId` <br /><span class="type-text">integer</span> | Invoice ID (provide only if <var>paymentType</var> is **Against Invoice**). |
-| `refundReason` <br /><span class="type-text">string</span> | Reason for refund (provide only if <var>paymentType</var> is **Refund**). |
-
-| Request schema |  |
-| ---- | --- |
-| `paymentProof` <br /><span class="type-text">multipart/form-data</span> <span class="required-text">optional</span> | Proof of payment image (jpeg/png). |
+| `invoiceId` <br /><span class="type-text">integer</span> | Invoice ID. Required when <var>paymentType</var> is **Against Invoice**. |
+| `refundReason` <br /><span class="type-text">string</span> | Reason for refund. Required when <var>paymentType</var> is **Refund**. |
+| `paymentProof` <br /><span class="type-text">file</span> <span class="required-text">optional</span> | Proof of payment image (jpeg/png). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3177,18 +3068,18 @@ Update a payment for a Customer. This endpoint also accepts query parameters as 
 <TabItem value="JSON" label="JSON" default>
 
 ```curl title="Request sample"
-curl -X POST "https://api.example.com/api/v3/fa/customer/payment/{paymentId}" \
+curl -X PUT "https://api.iqm.com/api/v3/fa/customer/payment/{paymentId}" \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "X-IAA-OW-ID: 200001" \
   -H "Content-Type: multipart/form-data" \
   -F "invoiceId=12345" \
   -F "owId=200001" \
   -F "paymentAmount=1250.50" \
-  -F "paymentDate=2025-10-07T12:00:00Z" \
+  -F "paymentDate=2025-10-07" \
   -F "paymentMode=2" \
   -F "transactionId=TXN-987654321" \
-  -F "paymentType=1" \
-  -F "paymentProof=@/path/to/payment_receipt.pdf"
+  -F "paymentType=2" \
+  -F "paymentProof=@/path/to/payment_receipt.png"
 
 ```
 
@@ -3213,7 +3104,7 @@ curl -X POST "https://api.example.com/api/v3/fa/customer/payment/{paymentId}" \
 <div class="endpoint-container">
   <div class="child1">
 
-Approve a payment for a Customer.
+Approve a payment for a Customer. The payment must have status <var>Processing</var>.
 
 | Path parameter |  |
 | ---- | --- |
@@ -3221,7 +3112,7 @@ Approve a payment for a Customer.
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
 | `actionNote` <br /><span class="type-text">string</span> | Description of payment status change. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -3250,7 +3141,7 @@ Approve a payment for a Customer.
 }
 ```
 
-```json title"Response 200"
+```json title="Response 200"
 {
     "success": true,
     "data": "Payment approved Successfully."
@@ -3271,7 +3162,7 @@ Approve a payment for a Customer.
 <div class="endpoint-container">
   <div class="child1">
 
-Cancel a payment for a Customer.
+Cancel a payment for a Customer. Only the Organization that created the payment can cancel it, and only while its status is <var>Processing</var>.
 
 | Path parameter |  |
 | ---- | --- |
@@ -3279,7 +3170,7 @@ Cancel a payment for a Customer.
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
 | `actionNote` <br /><span class="type-text">string</span> | Action note. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -3322,7 +3213,7 @@ Cancel a payment for a Customer.
 <div class="endpoint-container">
   <div class="child1">
 
-Reject a payment for a Customer.
+Reject a payment for a Customer. The payment must have status <var>Processing</var>.
 
 | Path parameter |  |
 | ---- | --- |
@@ -3330,7 +3221,7 @@ Reject a payment for a Customer.
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
 | `actionNote` <br /><span class="type-text">string</span> | Action note. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -3373,18 +3264,14 @@ Reject a payment for a Customer.
 <div class="endpoint-container">
   <div class="child1">
 
-Add a payment from a logged-in Organization. This endpoint also accepts query parameters as multipart/form-data along with image file upload for proof of payment.
+Add a payment as fund from the logged-in Organization, dated today. Send the fields as multipart/form-data.
 
-| Query parameters |  |
+| Request schema (multipart/form-data) |  |
 | ---- | --- |
-| `paymentAmount` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Payment amount. |
-| `paymentDate` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Payment date in YYYY-MM-DD format. |
+| `paymentAmount` <br /><span class="type-text">number</span> <span class="required-text">required</span> | Payment amount. |
 | `paymentMode` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Payment mode type ID](#invoice-payment-mode-types). <br /><EnumWidget values={invoicePaymentModeTypes} /> |
-| `bankName` <br /><span class="type-text">string</span> | Required only if <var>paymentMode</var> is **Check** or **Wire Transfer**. |
-
-| Request schema |  |
-| ---- | --- |
-| `paymentProof` <br /><span class="type-text">multipart/form-data</span> <span class="required-text">optional</span> | Proof of payment image (jpeg/png). |
+| `bankName` <br /><span class="type-text">string</span> | Bank name. Required when <var>paymentMode</var> is **Check** or **Wire Transfer**. |
+| `paymentProof` <br /><span class="type-text">file</span> | Proof of payment image (JPEG or PNG). Required when <var>paymentMode</var> is **Check** or **Wire Transfer**. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3406,14 +3293,13 @@ Add a payment from a logged-in Organization. This endpoint also accepts query pa
 <TabItem value="JSON" label="JSON" default>
 
 ```curl title="Request sample"
-curl -X POST "https://api.example.com/api/v3/fa/payment/add-fund" \
+curl -X POST "https://api.iqm.com/api/v3/fa/payment/add-fund" \
 -H "Authorization: Bearer <ACCESS_TOKEN>" \
 -H "X-IAA-OW-ID: 200001" \
 -H "Content-Type: multipart/form-data" \
 -F "paymentAmount=1250.50" \
--F "paymentDate=2025-10-07T12:00:00Z" \
 -F "paymentMode=2" \
--F "paymentProof=@/path/to/payment_receipt.pdf"
+-F "paymentProof=@/path/to/payment_receipt.png"
 ```
 
 ```json title="Response 200"
@@ -3437,22 +3323,24 @@ curl -X POST "https://api.example.com/api/v3/fa/payment/add-fund" \
 <div class="endpoint-container">
   <div class="child1">
 
-Make a payment using PayPal gateway.
+Create a PayPal payment and return the PayPal approval URL to redirect the user to. PayPal deducts a 3.5% fee, so the credited amount is 96.5% of <var>paymentAmount</var>.
 
 | Request schema |  |
 | ---- | --- |
-| `paymentAmount` <br /><span class="type-text">integer</span> | Payment amount. |
+| `paymentAmount` <br /><span class="type-text">number</span> <span class="required-text">required</span> | Payment amount in USD. |
+| `paymentType` <br /><span class="type-text">integer</span> | [Payment type ID](#payment-types). <var>2</var> (**Against Invoice**) pays an invoice; any other value is treated as <var>1</var> (**As Fund**). |
+| `invoiceId` <br /><span class="type-text">integer</span> | Invoice ID. Required when <var>paymentType</var> is <var>2</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
     <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates payments successful: <var>true</var>.</td>
+    <td>Indicates request was successful: <var>true</var>.</td>
     </tr>
     <tr>
     <td>`data` <br /><span class="type-text">string</span></td>
-    <td>PayPal link.</td>
+    <td>PayPal approval URL.</td>
     </tr>
     </table>
     </details>
@@ -3476,142 +3364,6 @@ Make a payment using PayPal gateway.
 
 ---
 
-### PayPal payment success callback
-
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/fa/paypal/payment/{internalToken}/success" operationId="handlePaypalPaymentSuccess" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Validates a PayPal payment and checks if it has been completed. This is the callback URL that PayPal redirects to after a successful payment approval.
-
-| Path parameters |  |
-| ---- | --- |
-| `internalToken` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Internal token for the payment session. |
-
-| Query parameters |  |
-| ---- | --- |
-| `paymentId` <br /><span class="type-text">string</span> <span class="required-text">required</span> | PayPal payment identifier. |
-| `PayerID` <br /><span class="type-text">string</span> <span class="required-text">required</span> | PayPal payer identifier. |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-    <summary style={{fontSize: "16px"}}>Response properties</summary>
-    <table className="objectProperties">
-    <tr>
-    <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates request was successful: <var>true</var>.</td>
-    </tr>
-    </table>
-    </details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Response 200"
-{
-    "success": true
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
-### PayPal payment cancel callback
-
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/fa/paypal/payment/{internalToken}/cancel" operationId="handlePaypalPaymentCancel" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Cancels an in-progress PayPal payment. This is the callback URL that PayPal redirects to when a user cancels the payment flow.
-
-| Path parameters |  |
-| ---- | --- |
-| `internalToken` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Internal token for the payment session. |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-    <summary style={{fontSize: "16px"}}>Response properties</summary>
-    <table className="objectProperties">
-    <tr>
-    <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates request was successful: <var>true</var>.</td>
-    </tr>
-    </table>
-    </details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Response 200"
-{
-    "success": true
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
-### Complete PayPal payment
-
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/fa/paypal/payment/complete" operationId="completePayment" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Completes the PayPal payment flow and returns a confirmation.
-
-| Query parameters |  |
-| ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID. |
-| `paymentId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Payment ID. |
-| `comment` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comment on payment. |
-| `customerRequest` <br /><span class="type-text">boolean</span> <span class="required-text">required</span> | Flag for requested by customer. |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-    <summary style={{fontSize: "16px"}}>Response properties</summary>
-    <table className="objectProperties">
-    <tr>
-    <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates request was successful: <var>true</var>.</td>
-    </tr>
-    <tr>
-    <td>`data` <br /><span class="type-text">string</span></td>
-    <td>Confirmation message.</td>
-    </tr>
-    </table>
-    </details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Response 200"
-{
-    "success": true,
-    "data": "Comment saved successfully."
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
 ### Initiate refund
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/fa/customer/payment/refund" operationId="refundPayment" />
@@ -3619,20 +3371,17 @@ Completes the PayPal payment flow and returns a confirmation.
 <div class="endpoint-container">
   <div class="child1">
 
-Add a payment for refund to a Customer. This endpoint also accepts query parameters as multipart/form-data along with image file upload for proof of payment.
+Initiate a refund for a Customer. Send the fields as multipart/form-data. The payment mode must be <var>To Funds</var>, <var>Check</var> or <var>Wire Transfer</var>.
 
-| Query parameters |  |
+| Request schema (multipart/form-data) |  |
 | ---- | --- |
 | `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
-| `paymentAmount` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Payment amount. |
+| `paymentAmount` <br /><span class="type-text">number</span> <span class="required-text">required</span> | Payment amount. |
 | `paymentDate` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Payment date in YYYY-MM-DD format. |
 | `paymentMode` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Payment mode type ID](#invoice-payment-mode-types). <br /><EnumWidget values={invoicePaymentModeTypes} /> |
-| `transactionId` <br /><span class="type-text">integer</span> | Transaction ID. |
+| `transactionId` <br /><span class="type-text">string</span> | Transaction ID. |
 | `refundReason` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Reason for refund. |
-
-| Request schema |  |
-| ---- | --- |
-| `paymentProof` <br /><span class="type-text">multipart/form-data</span> <span class="required-text">optional</span> | Proof of payment image (jpeg/png). |
+| `paymentProof` <br /><span class="type-text">file</span> <span class="required-text">optional</span> | Proof of payment image (jpeg/png). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3654,16 +3403,17 @@ Add a payment for refund to a Customer. This endpoint also accepts query paramet
 <TabItem value="JSON" label="JSON" default>
 
 ```curl title="Request sample"
-curl -X POST "https://api.example.com/api/v3/fa/customer/payment/refund" \
-  -H "Authorization Bearer <token>" \
+curl -X POST "https://api.iqm.com/api/v3/fa/customer/payment/refund" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "X-IAA-OW-ID: 200001" \
   -H "Content-Type: multipart/form-data" \
   -F "owId=200001" \
   -F "paymentAmount=1250.50" \
-  -F "paymentDate=2025-10-07T12:00:00Z" \
+  -F "paymentDate=2025-10-07" \
   -F "paymentMode=2" \
   -F "transactionId=TXN-987654321" \
-  -F "paymentProof=@/path/to/payment_receipt.pdf"
+  -F "refundReason=Customer requested refund" \
+  -F "paymentProof=@/path/to/payment_receipt.png"
 ```
 
 </TabItem>
@@ -3680,20 +3430,16 @@ curl -X POST "https://api.example.com/api/v3/fa/customer/payment/refund" \
 <div class="endpoint-container">
   <div class="child1">
 
-Approve a refund for a Customer. This endpoint also accepts query parameters as multipart/form-data along with image file upload for proof of payment.
+Approve a refund for a Customer. Send the fields as multipart/form-data. The refund must have status <var>Processing</var>.
 
 | Path parameter |  |
 | ---- | --- |
 | `paymentId` <br /><span class="type-text">integer</span>  | Payment ID. |
 
-| Query parameters |  |
+| Request schema (multipart/form-data) |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `actionNote` <br /><span class="type-text">string</span> | Description of status change. |
-
-| Request schema |  |
-| ---- | --- |
-| `paymentProof` <br /><span class="type-text">multipart/form-data</span> | Proof of payment image (jpeg/png). |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `paymentProof` <br /><span class="type-text">file</span> | Proof of payment image (JPEG or PNG). Required unless the refund's payment mode is **To Funds**. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -3715,75 +3461,18 @@ Approve a refund for a Customer. This endpoint also accepts query parameters as 
 <TabItem value="JSON" label="JSON" default>
 
 ```curl title="Request sample"
-curl -X POST "https://api.example.com/api/v3/fa/customer/payment/approve-refund/{paymentId}" \
--H "Authorization Bearer <token>" \
+curl -X POST "https://api.iqm.com/api/v3/fa/customer/payment/approve-refund/{paymentId}" \
+-H "Authorization: Bearer <ACCESS_TOKEN>" \
 -H "X-IAA-OW-ID: 200001" \
 -H "Content-Type: multipart/form-data" \
 -F "owId=200001" \
--F "paymentProof=@/path/to/payment_receipt.pdf"
+-F "paymentProof=@/path/to/payment_receipt.png"
 ```
 
 ```json title="Response 200"
 {
     "success": true,
     "data": "Refund successful."
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
-### Email payment receipt
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/fa/payment/email-receipt/{owId}/{paymentId}" operationId="emailPaymentReceipt" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Send payment receipt to specified email address.
-
-| Path parameter |  |
-| ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `paymentId` <br /><span class="type-text">integer</span>  | Payment ID. |
-
-| Request schema |  |
-| ---- | --- |
-| `email` <br /><span class="type-text">string</span> | Email to send receipt to. |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
-    <summary style={{fontSize: "16px"}}>Response properties</summary>
-    <table className="objectProperties">
-    <tr>
-    <td>`success` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates email successfully sent: <var>true</var>.</td>
-    </tr>
-    <tr>
-    <td>`data` <br /><span class="type-text">string</span></td>
-    <td>Success message.</td>
-    </tr>
-    </table>
-    </details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Request sample"
-{
-    "email": "example@business.com"
-}
-```
-
-```json title="Response 200"
-{
-    "success": true,
-    "data": "Payment receipt e-mail sent successfully."
 }
 ```
 
@@ -3801,7 +3490,7 @@ Send payment receipt to specified email address.
 <div class="endpoint-container">
   <div class="child1">
 
-Download a PDF of payment receipt.
+Download the payment receipt as a PDF file.
 
 | Path parameter |  |
 | ---- | --- |
@@ -3809,15 +3498,15 @@ Download a PDF of payment receipt.
 
 | Query parameter |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
 | `isCustomerRequest` <br /><span class="type-text">boolean</span> | Customer app request (default): <var>true</var>. <br />Organization app request: <var>false</var>. |
 
 </div><div class="child2">
 
 <Tabs>
-<TabItem value="cURL" label="cURL" default>
+<TabItem value="JSON" label="JSON" default>
 ```curl title="Request sample"
-curl -X GET "https://api.iqm.com/api/v3/fa/payment/download-receipt/{paymentId}?owId=200001&isCustomerRequest=true" \ 
+curl -X GET "https://api.iqm.com/api/v3/fa/payment/download-receipt/{paymentId}?owId=200001&isCustomerRequest=true" \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "X-IAA-OW-ID: 200001"
 ```
@@ -3839,10 +3528,10 @@ Add or update a comment on a payment record.
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID of the Customer that made the payment. |
 | `paymentId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Payment ID. |
-| `comment` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comment text to add or update. |
-| `customerRequest` <br /><span class="type-text">boolean</span> | Indicates whether this is a customer-initiated request. |
+| `comment` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comment text to add or update. An empty value removes the Organization's existing comment. |
+| `customerRequest` <br /><span class="type-text">boolean</span> | Customer app request (default): <var>true</var>. Organization app request: <var>false</var>, where <var>owId</var> must be the logged-in Organization Workspace ID. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>

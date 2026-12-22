@@ -2709,13 +2709,6 @@ const sidebars = {
             },
             {
               type: 'link',
-              label: 'Edit Customer PG fees',
-              href: '/guidelines/finance-api#edit-customer-pg-fees',
-              customProps: { method: 'PATCH' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
               label: 'Get Customer Insights fees details',
               href: '/guidelines/finance-api/#get-customer-insights-fees-details',
               customProps: { method: 'GET' },
@@ -2725,20 +2718,6 @@ const sidebars = {
               type: 'link',
               label: 'Update Customer Insights fees details',
               href: '/guidelines/finance-api/#update-customer-insights-fees-details',
-              customProps: { method: 'PATCH' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
-              label: 'Get Customer DoubleVerify details',
-              href: '/guidelines/finance-api#get-customer-doubleverify-details',
-              customProps: { method: 'GET' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
-              label: 'Update Customer DoubleVerify',
-              href: '/guidelines/finance-api#update-customer-doubleverify',
               customProps: { method: 'PATCH' },
               className: 'sidebarItem'
             },
@@ -2754,13 +2733,6 @@ const sidebars = {
               label: 'Available balance',
               href: '/guidelines/finance-api#available-balance',
               customProps: { method: 'GET' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
-              label: 'Add ad serving cost',
-              href: '/guidelines/finance-api#add-ad-serving-cost',
-              customProps: { method: 'POST' },
               className: 'sidebarItem'
             },
             {
@@ -3010,27 +2982,6 @@ const sidebars = {
             },
             {
               type: 'link',
-              label: 'PayPal payment success callback',
-              href: '/guidelines/finance-api#paypal-payment-success-callback',
-              customProps: { method: 'GET' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
-              label: 'PayPal payment cancel callback',
-              href: '/guidelines/finance-api#paypal-payment-cancel-callback',
-              customProps: { method: 'GET' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
-              label: 'Complete PayPal payment',
-              href: '/guidelines/finance-api#complete-paypal-payment',
-              customProps: { method: 'GET' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
               label: 'Initiate refund',
               href: '/guidelines/finance-api#initiate-refund',
               customProps: { method: 'POST' },
@@ -3040,13 +2991,6 @@ const sidebars = {
               type: 'link',
               label: 'Approve refund',
               href: '/guidelines/finance-api#approve-refund',
-              customProps: { method: 'POST' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
-              label: 'Email payment receipt',
-              href: '/guidelines/finance-api#email-payment-receipt',
               customProps: { method: 'POST' },
               className: 'sidebarItem'
             },
