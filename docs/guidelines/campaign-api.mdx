@@ -748,20 +748,77 @@ A campaign <var>id</var> can be used to [Get campaign details by ID](#get-campai
 <div class="endpoint-container">
   <div class="child1">
 
-Returns a paginated list of campaigns with their basic details.
+Returns a paginated list of campaigns with their basic details. Campaigns in <var>temporary</var> and <var>draft_deleted</var> status are never returned.
 
 | Query parameters |  |
 | ---- | --- |
 | `search_field` <br /><span class="type-text">string</span> | Search results by keyword. |
-| `no_of_entries` <br /><span class="type-text">integer</span> | Maximum number of entries returned, default: <var>50</var>. |
+| `no_of_entries` <br /><span class="type-text">integer</span> | Maximum number of entries returned, default: <var>10</var>. |
 | `pgno` <br /><span class="type-text">integer</span> | Page number for the data, default: <var>1</var>. |
-| `order` <br /><span class="type-text">string</span> | Sorts by ascending (<var>asc</var>) or descending (<var>desc</var>). | 
-| `creative_type_ids` <br /><span class="type-text">integer</span> | Filter by [creative type ID](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
-| `created_time_of_creative` <br /><span class="type-text">string</span> | Filter by creative creation time. |
-| `status` <br /><span class="type-text">string</span> | Filter by multiple statuses. <br />Supported values: <var>running</var>, <var>pending</var>, <var>paused</var>, <var>draft</var>, <var>rejected</var>, <var>expired</var>. |
-| `ow_ids` <br /><span class="type-text">integer</span> | Filter by Customer Organization Workspace IDs, or <var>all</var> for all Customers. If omitted, results are for your own Organization Workspace ID. | 
+| `order` <br /><span class="type-text">string</span> | Sorts by ascending (<var>asc</var>) or descending (<var>desc</var>), default: <var>desc</var>. | 
+| `sort_by` <br /><span class="type-text">string</span> | Supported values: <var>id</var>, <var>name</var>, <var>status</var>, <var>campaign_type</var>, <var>creative_type_id</var>, <var>budget_total</var>, <var>start_date</var>, <var>end_date</var>. Default: <var>id</var>. |
+| `id` <br /><span class="type-text">integer</span> | Returns only the campaign with this ID. |
+| `filter_by_deal_id` <br /><span class="type-text">integer</span> | <var>1</var> returns only campaigns with a deal. Default: <var>0</var>. |
+| `creative_type_ids` <br /><span class="type-text">string</span> | Comma separated [creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
+| `created_time_of_creative` <br /><span class="type-text">integer</span> | Unix epoch timestamp, in seconds. Returns campaigns that have a creative created at or after this time. |
+| `status` <br /><span class="type-text">string</span> | Comma separated campaign statuses. <br />Supported values: <var>running</var>, <var>pending</var>, <var>paused</var>, <var>draft</var>, <var>rejected</var>, <var>expired</var>, <var>deleted</var>. |
+| `ow_ids` <br /><span class="type-text">string</span> | Comma separated Customer Organization Workspace IDs, or <var>all</var> for all Customers. If omitted, results are for your own Organization Workspace ID. | 
 
-<a href="#campaign-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>Response properties</summary>
+
+<table className="objectProperties">
+<tr>
+<td>`id` <br /><span class="type-text">string</span></td>
+<td>Campaign ID.</td>
+</tr>
+<tr>
+<td>`name` <br /><span class="type-text">string</span></td>
+<td>Campaign name.</td>
+</tr>
+<tr>
+<td>`status` <br /><span class="type-text">string</span></td>
+<td>Campaign status.</td>
+</tr>
+<tr>
+<td>`owId` <br /><span class="type-text">integer</span></td>
+<td>Organization Workspace ID that owns the campaign.</td>
+</tr>
+<tr>
+<td>`uowId` <br /><span class="type-text">integer</span></td>
+<td>User Organization Workspace ID that created the campaign.</td>
+</tr>
+<tr>
+<td>`campaign_type` <br /><span class="type-text">string</span></td>
+<td>Campaign type.</td>
+</tr>
+<tr>
+<td>`creative_type` <br /><span class="type-text">string</span></td>
+<td>Creative type name.</td>
+</tr>
+<tr>
+<td>`creative_type_id` <br /><span class="type-text">integer</span></td>
+<td>[Creative type ID](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
+</tr>
+<tr>
+<td>`start_date` <br /><span class="type-text">integer</span></td>
+<td>Campaign start time as Unix epoch, in seconds.</td>
+</tr>
+<tr>
+<td>`end_date` <br /><span class="type-text">integer</span></td>
+<td>Campaign end time as Unix epoch, in seconds.</td>
+</tr>
+<tr>
+<td>`total_budget` <br /><span class="type-text">number</span></td>
+<td>Campaign total budget.</td>
+</tr>
+<tr>
+<td>`userEmail` <br /><span class="type-text">string</span></td>
+<td>Email of the user who created the campaign.</td>
+</tr>
+</table>
+
+</details>
 
 </div><div class="child2">
 
@@ -773,7 +830,7 @@ Returns a paginated list of campaigns with their basic details.
   "statusCode": 200,
   "recordsTotal": 1,
   "pageNumber": 1,
-  "pageSize": 50,
+  "pageSize": 10,
   "draw": 0,
   "recordsFiltered": 1,
   "data": [
@@ -783,15 +840,15 @@ Returns a paginated list of campaigns with their basic details.
       "status": "pending",
       "owId": 1000,
       "uowId": 1,
-      "advertiser_email": null,
       "advertiser_id": 0,
       "campaign_type": "CPM",
       "creative_type": "HTML",
       "dsp_id": 0,
-      "start_date": 1632873600,
-      "end_date": 1632829200,
+      "start_date": 1632829200,
+      "end_date": 1632873600,
       "creative_type_id": 13,
-      "total_budget": 1000
+      "total_budget": 1000.0,
+      "userEmail": "user@example.com"
     }
   ]
 }
@@ -999,11 +1056,11 @@ Returns a paginated list of campaigns with their basic details and Organization 
 <div class="endpoint-container">
   <div class="child1">
 
-Get a list of audience IDs and type for each campaign ID. 
+Returns the audience types and audience IDs targeted by each campaign. Only campaigns of your own Organization Workspace are considered.
 
 | Request schema | |
 | --- | --- |
-| `campaignIds` <br /><span class="type-text">array of integers</span> | [Campaign IDs](#get-list-of-campaigns). |
+| `campaignIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Campaign IDs](#get-list-of-campaigns). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
   <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1099,25 +1156,152 @@ Get a list of audience IDs and type for each campaign ID.
 <div class="endpoint-container">
   <div class="child1">
 
-Filter campaign list by the following parameters:
+Returns a paginated list of campaigns, filtered by Organization Workspace, status, creative type and campaign type.
 
 | Request schema | |
 | --- | --- |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>, maximum: <var>500</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by specified field. |
-| `order`  <br /><span class="type-text">string</span> | Sorting order, ascending (<var>asc</var>) or descending (<var>desc</var>). |
-| `campaignIds` <br /><span class="type-text">array of integers</span> | Filter results by [campaign IDs](#get-list-of-campaigns). |
-| `owIds` <br /><span class="type-text">array of integers</span> | Filter results by Organization Workspace IDs. |
-| `status` <br /><span class="type-text">array of strings</span> | Filter results by statuses. |
-| `created` <br /><span class="type-text">integer</span> | Date created, unix epoch.
-| `isBasicInfo` <br /><span class="type-text">boolean</span> | If <var>true</var> returns fewer details, if <var>false</var> returns all details. 
-| `creativeTypeIds` <br /><span class="type-text">array of integers</span> | Filter results by [creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
+| `sortBy` <br /><span class="type-text">string</span> | Comma separated sort fields: <var>created</var>, <var>id</var>, <var>name</var>, <var>status</var>, <var>modifiedDate</var>. Prefix with <var>-</var> for descending or <var>+</var> for ascending. Results are always also sorted by `id` descending. |
+| `owIds` <br /><span class="type-text">string</span> | Comma separated Customer Organization Workspace IDs, or <var>all</var> for all Customers. |
+| `status` <br /><span class="type-text">string</span> | Filter by a single campaign status: <var>running</var>, <var>pending</var>, <var>paused</var>, <var>deleted</var>, <var>expired</var>, <var>draft</var>, <var>rejected</var>. Omit to return all statuses. |
+| `created` <br /><span class="type-text">integer</span> | Unix epoch timestamp, in seconds. Returns only campaigns created after this time. |
+| `isBasicInfo` <br /><span class="type-text">boolean</span> | <var>true</var> returns only basic details and omits the creative count fields. |
+| `creativeTypeIds` <br /><span class="type-text">string</span> | Comma separated [creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
 | `campaignTypeIds` <br /><span class="type-text">array of integers</span> | Filter results by [campaign type IDs](#get-campaign-count-with-campaign-type). <br /><EnumWidget values={campaignTypes} /> |
-| `ids` <br /><span class="type-text">array of integers</span> | Prioritizes results of provided campaign IDs over other records. |
 
-<a href="#campaign-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>Response properties</summary>
+
+<table className="objectProperties">
+<tr>
+<td>`id` <br /><span class="type-text">integer</span></td>
+<td>Campaign ID.</td>
+</tr>
+<tr>
+<td>`name` <br /><span class="type-text">string</span></td>
+<td>Campaign name.</td>
+</tr>
+<tr>
+<td>`owId` <br /><span class="type-text">integer</span></td>
+<td>Organization Workspace ID that owns the campaign.</td>
+</tr>
+<tr>
+<td>`organizationName` <br /><span class="type-text">string</span></td>
+<td>Organization Workspace name.</td>
+</tr>
+<tr>
+<td>`parentOrganizationName` <br /><span class="type-text">string</span></td>
+<td>Parent Organization Workspace name.</td>
+</tr>
+<tr>
+<td>`uowId` <br /><span class="type-text">integer</span></td>
+<td>User Organization Workspace ID that created the campaign.</td>
+</tr>
+<tr>
+<td>`userName` <br /><span class="type-text">string</span></td>
+<td>Name of the user who created the campaign.</td>
+</tr>
+<tr>
+<td>`userEmail` <br /><span class="type-text">string</span></td>
+<td>Email of the user who created the campaign.</td>
+</tr>
+<tr>
+<td>`status` <br /><span class="type-text">string</span></td>
+<td>Campaign status.</td>
+</tr>
+<tr>
+<td>`creativeType` <br /><span class="type-text">string</span></td>
+<td>Creative type name.</td>
+</tr>
+<tr>
+<td>`creativeTypeId` <br /><span class="type-text">integer</span></td>
+<td>[Creative type ID](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /></td>
+</tr>
+<tr>
+<td>`campaignTypeId` <br /><span class="type-text">integer</span></td>
+<td>[Campaign type ID](#get-campaign-count-with-campaign-type). <br /><EnumWidget values={campaignTypes} /></td>
+</tr>
+<tr>
+<td>`budgetTypeId` <br /><span class="type-text">integer</span></td>
+<td>[Budget type ID](#get-list-of-campaign-budget-types). <br /><EnumWidget values={budgetTypes} /></td>
+</tr>
+<tr>
+<td>`budgetTotal` <br /><span class="type-text">number</span></td>
+<td>Campaign total budget.</td>
+</tr>
+<tr>
+<td>`budgetDay` <br /><span class="type-text">number</span></td>
+<td>Campaign daily budget.</td>
+</tr>
+<tr>
+<td>`maxBid` <br /><span class="type-text">number</span></td>
+<td>Maximum bid.</td>
+</tr>
+<tr>
+<td>`totalSpent` <br /><span class="type-text">number</span></td>
+<td>Total amount spent by the campaign.</td>
+</tr>
+<tr>
+<td>`impression` <br /><span class="type-text">integer</span></td>
+<td>Impressions delivered.</td>
+</tr>
+<tr>
+<td>`totalImpressions` <br /><span class="type-text">integer</span></td>
+<td>Targeted total impressions.</td>
+</tr>
+<tr>
+<td>`startTime` <br /><span class="type-text">integer</span></td>
+<td>Campaign start time as Unix epoch, in seconds.</td>
+</tr>
+<tr>
+<td>`endTime` <br /><span class="type-text">integer</span></td>
+<td>Campaign end time as Unix epoch, in seconds.</td>
+</tr>
+<tr>
+<td>`created` <br /><span class="type-text">integer</span></td>
+<td>Campaign creation time as Unix epoch, in seconds.</td>
+</tr>
+<tr>
+<td>`modifiedDate` <br /><span class="type-text">integer</span></td>
+<td>Campaign last modified time as Unix epoch, in seconds.</td>
+</tr>
+<tr>
+<td>`creativeCount` <br /><span class="type-text">integer</span></td>
+<td>Number of creatives. Returned only when `isBasicInfo` is <var>false</var>.</td>
+</tr>
+<tr>
+<td>`approvedCreativeCount` <br /><span class="type-text">integer</span></td>
+<td>Number of approved creatives. Returned only when `isBasicInfo` is <var>false</var>.</td>
+</tr>
+<tr>
+<td>`pendingCreativeCount` <br /><span class="type-text">integer</span></td>
+<td>Number of pending creatives. Returned only when `isBasicInfo` is <var>false</var>.</td>
+</tr>
+<tr>
+<td>`pgPaymentTypeId` <br /><span class="type-text">integer</span></td>
+<td>PG payment type ID. PG campaigns only.</td>
+</tr>
+<tr>
+<td>`isParentInvoiceTemplateSet` <br /><span class="type-text">boolean</span></td>
+<td>Whether the parent organization set an invoice template.</td>
+</tr>
+<tr>
+<td>`isApprovalAccess` <br /><span class="type-text">boolean</span></td>
+<td>Whether you can approve the campaign.</td>
+</tr>
+<tr>
+<td>`isEditAccess` <br /><span class="type-text">boolean</span></td>
+<td>Whether you can edit the campaign.</td>
+</tr>
+<tr>
+<td>`isMarginSet` <br /><span class="type-text">boolean</span></td>
+<td>Whether the margin is set.</td>
+</tr>
+</table>
+
+</details>
 
 </div><div class="child2">
 
@@ -1136,8 +1320,7 @@ Filter campaign list by the following parameters:
   "creativeTypeIds": "",
   "campaignTypeIds": [
     2
-  ],
-  "created": ""
+  ]
 }
 ```
 
@@ -1163,7 +1346,6 @@ Filter campaign list by the following parameters:
         "created": 1695793014,
         "modifiedDate": 1695793014,
         "userName": "Yashwant",
-        "timeZoneName": null,
         "endTime": 0,
         "totalSpent": 0,
         "organizationName": "Yashwant Ad workspace",
@@ -1194,7 +1376,6 @@ Filter campaign list by the following parameters:
         "created": 1695744164,
         "modifiedDate": 1695744164,
         "userName": "Yashwant adv4",
-        "timeZoneName": null,
         "endTime": 0,
         "totalSpent": 0,
         "organizationName": "Sample adv4",
@@ -1217,7 +1398,7 @@ Filter campaign list by the following parameters:
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>More responses</summary>
 
-```json title="Response 400"
+```json title="Response 422"
 {
   "success": false,
   "errorObjects": [
@@ -1422,15 +1603,15 @@ When a <var>scheduling</var> map is provided, daily amounts are proportionally d
 <div class="endpoint-container">
   <div class="child1">
 
-Filter campaign list by the following parameters:
+Returns a paginated list of campaign groups.
 
 | Request schema | |
 | --- | --- |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>, maximum: <var>500</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by specified field. |
-| `order`  <br /><span class="type-text">string</span> | Sorting order, ascending (<var>asc</var>) or descending (<var>desc</var>). |
+| `sortBy` <br /><span class="type-text">string</span> | Supported values: <var>id</var>, <var>name</var>, <var>created</var>. Default: <var>id</var> descending. |
+| `order`  <br /><span class="type-text">string</span> | Sorting order, ascending (<var>asc</var>) or descending (<var>desc</var>). Applies when `sortBy` is set. |
 | `campaignGroupIds` <br /><span class="type-text">array of integers</span> | Filter results by campaign group IDs. |
 | `owIds` <br /><span class="type-text">array of integers</span> | Filter results by Customer Organization Workspace IDs. If omitted, results are for your own Organization Workspace ID. |
 | `isAllOwIds` <br /><span class="type-text">boolean</span> | If <var>true</var>, includes all of your Customers but not your own Organization Workspace ID. Takes priority over <var>owIds</var>. |
@@ -1509,7 +1690,7 @@ Filter campaign list by the following parameters:
 <div class="endpoint-container">
   <div class="child1">
 
-Get a list of campaigns and their associated deal IDs by campaign Type ID. 
+Returns the deal IDs assigned to each campaign of the given type. Advertiser Organization Workspaces only.
 
 | Path parameter ||
 | --- | --- |
@@ -1580,15 +1761,14 @@ Get a list of campaigns and their associated deal IDs by campaign Type ID.
 <div class="endpoint-container">
   <div class="child1">
 
-This API returns a count of campaigns for each status type.
-
+Returns the number of campaigns for each status. Statuses without campaigns are returned with a count of <var>0</var>.
 
 | Request schema |  |
 | ---- | --- |
-| `owIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs, returns campaign counts (supported: <var>all</var>).
-| `ioIds`<br /><span class="type-text">string</span> | Comma separated [insertion order IDs](#get-insertion-order-details), returns campaign counts (with <var>owIds</var> = <var>all</var>).
-| `campaignTypeIds` <br /><span class="type-text">string</span> | Filter results by [campaign type IDs](#get-campaign-count-with-campaign-type) (<var>ioIds</var> also required). <br /><EnumWidget values={campaignTypes} />
-| `campaignExpiredAfterEpoch` <br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) expiration.
+| `owIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs, or <var>all</var> for all Customers. |
+| `ioIds`<br /><span class="type-text">string</span> | Comma separated [insertion order IDs](#get-insertion-order-details). |
+| `campaignTypeIds` <br /><span class="type-text">array of integers</span> | Filter results by [campaign type IDs](#get-campaign-count-with-campaign-type). <br /><EnumWidget values={campaignTypes} /> |
+| `campaignExpiredAfterEpoch` <br /><span class="type-text">integer</span> | Unix epoch timestamp, in milliseconds. Counts only campaigns with no end time or an end time on or after this value. |
 | `searchField` <br /><span class="type-text">string</span> | Returns campaign counts for field matched campaign ID or Name. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
@@ -1674,7 +1854,7 @@ This API returns a count of campaigns for each status type.
         {
             "order": 8,
             "status_key": "all",
-            "status_label": "ALL",
+            "status_label": "All",
             "status_count": 77
         }
     ]
@@ -1695,13 +1875,14 @@ This API returns a count of campaigns for each status type.
 <div class="endpoint-container">
   <div class="child1">
 
-Returns values of campaign types with count of campaigns. 
+Returns each campaign type with its campaign count. Advertisers count their own campaigns; other Organization Workspaces count their Customers' campaigns.
 
 | Request schema |  |
 | ---- | --- |
 | `budgetTypeIds` <br /><span class="type-text">array of integers</span> | Filters results for selected [budget type ID](#get-list-of-campaign-budget-types): dollar-based campaign or impression-based campaign. <br /><EnumWidget values={budgetTypes} /> |
 | `statusList` <br /><span class="type-text">array of strings</span> | Filters results for types of campaign statuses. |
-| `countRequired` <br /><span class="type-text">boolean</span> | Returns campaigns count with campaign type if <var>true</var>. |
+| `countRequired` <br /><span class="type-text">boolean</span> | Returns the campaign count for each type if <var>true</var>. If <var>false</var> or omitted, `count` is <var>0</var>. |
+| `campaignTypeIds` <br /><span class="type-text">array of integers</span> | Filters results by [campaign type IDs](#get-campaign-count-with-campaign-type). <br /><EnumWidget values={campaignTypes} /> |
 | `campaignIds` <br /><span class="type-text">array of integers</span> | Filters results for selected [campaign IDs](#get-list-of-campaigns). |
 | `ioIds` <br /><span class="type-text">array of integers</span> | Filters results for selected [insertion order IDs](#get-insertion-order-details). |
 | `creativeTypeIds` <br /><span class="type-text">array of integers</span> | Filters results for [creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
@@ -1715,13 +1896,13 @@ Returns values of campaign types with count of campaigns.
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`campaignTypeDetails` <br /><span class="type-text">object</span></td>
+    <td>`campaignTypeDetails` <br /><span class="type-text">array of objects</span></td>
     <td>Campaign type details.</td>
     </tr>
       <tr>
       <td colSpan="2">
         <details className="objectPropertiesDetails">
-        <summary>`campaignTypeDetails` object properties</summary>
+        <summary>`campaignTypeDetails` array item properties</summary>
         <table className="objectProperties">
         <tr>
         <td>`id` <br /><span class="type-text">integer</span></td>
@@ -1732,11 +1913,11 @@ Returns values of campaign types with count of campaigns.
         <td>Display order.</td>
         </tr>
           <tr>
-        <td>`name` <br /><span class="type-text">integer</span></td>
+        <td>`name` <br /><span class="type-text">string</span></td>
         <td>Campaign type name.</td>
         </tr>
               <tr>
-        <td>`label` <br /><span class="type-text">integer</span></td>
+        <td>`label` <br /><span class="type-text">string</span></td>
         <td>Campaign type label.</td>
         </tr>
               <tr>
@@ -1770,7 +1951,7 @@ Returns values of campaign types with count of campaigns.
     23434,
     46453
   ],
-  "countRequired": "true"
+  "countRequired": true
 }
 ```
 
@@ -1814,14 +1995,15 @@ Returns values of campaign types with count of campaigns.
 <div class="endpoint-container">
   <div class="child1">
 
-Get a count of campaigns by creative type ID and given Organization Workspace IDs.
+Returns the number of campaigns for each status. Narrow the count by creative type, Organization Workspace, search text or expiry.
 
 | Query parameters | |
 | --- | --- |
 | `sortType` <br /><span class="type-text">string</span> | Sort by ascending (<var>asc</var>) or descending (<var>desc</var>). |
-| `creativeTypeIds` <br /><span class="type-text">integer</span> | Comma separated [creative type IDs](/guidelines/creative-api/#get-creative-types-list), supported values: <br />Image: <var>11</var>. <br />HTML: <var>13</var>. <br />Video: <var>14</var>. <br />Ticker Banner: <var>16</var>. <br />Audio: <var>17</var>. <br />GOTV: <var>18</var>. |
+| `creativeTypeIds` <br /><span class="type-text">string</span> | Comma separated [creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
-| `owIds` <br /><span class="type-text">integer</span> | Filter results by comma separated Organization Workspace IDs. |
+| `owIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs, or <var>all</var> (default) for all Customers. |
+| `campaignExpiredAfterEpoch` <br /><span class="type-text">integer</span> | Unix epoch timestamp, in milliseconds. Counts only campaigns with no end time or an end time on or after this value. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1867,9 +2049,9 @@ Get a count of campaigns by creative type ID and given Organization Workspace ID
       "status_count": 3
     },
     {
-      "order": 7,
+      "order": 8,
       "status_key": "all",
-      "status_label": "ALL",
+      "status_label": "All",
       "status_count": 17
     }
   ]
@@ -1890,12 +2072,14 @@ Get a count of campaigns by creative type ID and given Organization Workspace ID
 <div class="endpoint-container">
   <div class="child1">
 
+Returns the number of campaigns for each creative type, optionally filtered by insertion order and campaign status.
+
 | Request schema | |
 | --- | --- |
-| `owIds` <br /><span class="type-text">array of integers</span> | Filters results by Organization Workspace IDs. |
+| `owIds` <br /><span class="type-text">array of integers</span> | Filters results by Customer Organization Workspace IDs. |
 | `ioIds` <br /><span class="type-text">array of integers</span> | Filters results by [insertion order IDs](#get-insertion-order-details). |
-| `status` <br /><span class="type-text">string</span> | Filters results based on list of statuses, pass empty string to filter for all statuses. |
-| `statusList` <br /><span class="type-text">array of strings</span> | Filters results for types of campaign statuses.
+| `status` <br /><span class="type-text">string</span> | Comma separated campaign statuses to filter by: <var>running</var>, <var>pending</var>, <var>paused</var>, <var>deleted</var>, <var>expired</var>, <var>draft</var>, <var>rejected</var>. Omit or pass an empty string for all statuses. |
+| `statusList` <br /><span class="type-text">array of strings</span> | Filters results for types of campaign statuses. Send either `status` or `statusList`. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1922,16 +2106,13 @@ Get a count of campaigns by creative type ID and given Organization Workspace ID
 
 ```json title="Request sample"
 {
-  "ioIds": [
-    0
-  ],
   "owIds": [
-    0
+    204995
   ],
-  "status": "string",
-  "statusList": [
-    "string"
-  ]
+  "ioIds": [
+    25004
+  ],
+  "status": "running,paused"
 }
 ```
 
@@ -1958,7 +2139,7 @@ Get a count of campaigns by creative type ID and given Organization Workspace ID
       "count": 1,
       "creativeType": "Audio",
       "creativeTypeId": 17
-    },
+    }
   ]
 }
 ```
@@ -1974,7 +2155,7 @@ Get a count of campaigns by creative type ID and given Organization Workspace ID
   "success": false,
   "errorObjects": [
     {
-      "error": "Invalid ioIds."
+      "error": "Invalid value/s provided for campaign status"
     }
   ]
 }
@@ -1997,8 +2178,8 @@ Get a list of conversion details. See the [Conversions API](/guidelines/conversi
 
 | Query parameters | |
 | --- | --- |
-| `conversionIds` <br /><span class="type-text">string</span> | Comma separated conversion IDs. |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
+| `conversionIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma separated conversion IDs. Send IDs of one conversion type per request. |
+| `owId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID whose conversions to return. Default: your own Organization Workspace. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2013,11 +2194,19 @@ Get a list of conversion details. See the [Conversions API](/guidelines/conversi
     </tr>
     <tr>
     <td>`status` <br /><span class="type-text">string</span></td>
-    <td>Conversion status.</td>
+    <td>Conversion status. Pixel conversions only.</td>
     </tr>
     <tr>
     <td>`created` <br /><span class="type-text">integer</span></td>
-    <td>Unix epoch timestamp of conversion creation time.</td>
+    <td>Unix epoch timestamp of conversion creation time, in seconds.</td>
+    </tr>
+    <tr>
+    <td>`partnerName` <br /><span class="type-text">string</span></td>
+    <td>Postback partner name. Postback conversions only.</td>
+    </tr>
+    <tr>
+    <td>`logoUrl` <br /><span class="type-text">string</span></td>
+    <td>Postback partner logo URL. Postback conversions only.</td>
     </tr>
     </table>
     </details>
@@ -2090,8 +2279,8 @@ Get a basic list of conversion details. See the [Conversions API](/guidelines/co
 | Query parameters | |
 | --- | --- |
 | `excludeConversionIds` <br /><span class="type-text">string</span> | Exclude specified conversion IDs from results. |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `conversionTypeId` <br /><span class="type-text">integer</span> | Filter results by [conversion type ID](/guidelines/conversion-api#get-list-of-conversion-types). <br /><EnumWidget values={conversionTypes} /> |
+| `includeConversionIds` <br /><span class="type-text">string</span> | Comma separated conversion IDs. Returns only these conversions. |
+| `conversionTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Filter results by [conversion type ID](/guidelines/conversion-api#get-list-of-conversion-types). <br /><EnumWidget values={conversionTypes} /> |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-created</var>. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>. |
@@ -2181,14 +2370,14 @@ Get a basic list of conversion details. See the [Conversions API](/guidelines/co
 <div class="endpoint-container">
   <div class="child1">
 
-Get campaign start date. 
+Returns the earliest start time among your Organization Workspace's campaigns, not earlier than three months before now.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
     <td>`start_time` <br /><span class="type-text">integer</span></td>
-    <td>Unix epoch timestamp of campaign start time.</td>
+    <td>Unix epoch timestamp of campaign start time, in seconds.</td>
     </tr>
     </table>
     </details>
@@ -2223,16 +2412,16 @@ Get campaign start date.
 <div class="endpoint-container">
   <div class="child1">
 
-Get a paginated list of campaign's start dates with supported filters.
+Returns a paginated list of unique campaign start dates, or end dates with the end-date endpoint, in <var>MM/dd/yyyy</var> format.
 
 | Request schema | |
 | --- | --- |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>300</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-campaignDate</var>. |
-| `startDate` <br /><span class="type-text">string</span> | Filter results by campaign start date, only returns results that have a start date greater than the specified date. |
-| `endDate` <br /><span class="type-text">string</span> | Filter results by campaign end date, only returns results that have an end date less than the specified date. |
-| `ids` <br /><span class="type-text">array of integers</span> | Prioritizes selected campaigns over other dates in response. |
+| `sortBy` <br /><span class="type-text">string</span> | Only <var>campaignDate</var> is supported. Prefix with <var>-</var> for descending (default) or <var>+</var> for ascending. |
+| `startDate` <br /><span class="type-text">string</span> | Date in <var>MM/dd/yyyy</var> format. Returns dates on or after this date. |
+| `endDate` <br /><span class="type-text">string</span> | Date in <var>MM/dd/yyyy</var> format. Returns dates on or before this date. |
+| `ids` <br /><span class="type-text">array of strings</span> | Dates (<var>MM/dd/yyyy</var>) to return first. |
 | `isAllOwIds` <br /><span class="type-text">boolean</span> | If <var>true</var>, includes all of your Customers but not your own Organization Workspace ID. Takes priority over <var>owIds</var>. |
 | `owIds` <br /><span class="type-text">array of integers</span> | Filters for specified Customer Organization Workspace IDs. |
 
@@ -2257,7 +2446,6 @@ Get a paginated list of campaign's start dates with supported filters.
   "pageNo": 1,
   "owIds": [],
   "ids": [],
-  "searchField": "",
   "sortBy": "-campaignDate"
 }
 ```
@@ -2298,32 +2486,31 @@ Get a paginated list of campaign's start dates with supported filters.
 <div class="endpoint-container">
   <div class="child1">
 
-Get report data by campaign IDs and other filters. 
+Returns delivery statistics (clicks, impressions, conversions, uniques) for the given campaigns.
 
 | Query parameters |  |
 | ---- | --- |
 | `searchField` <br /><span class="type-text">string</span> | Search results by ID or name. |
 | `limit` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>10</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-created</var>. <br />Supported values: <var>created</var>, <var>name</var>, <var>id</var>, <var>status</var>, <var>modifiedDate</var>. |
-| `status` <br /><span class="type-text">string</span> | Filter results by the following status values: <var>running</var>, <var>paused</var>, <var>pending</var>, <var>expired</var>, <var>draft</var>. |
-| `conversionId` <br /><span class="type-text">integer</span> | Filter results by conversion ID. |
-| `campaignIds` <br /><span class="type-text">integer</span> | Filter results by comma separated [campaign IDs](#get-list-of-campaigns). |
+| `status` <br /><span class="type-text">string</span> | Comma separated campaign statuses to filter by: <var>running</var>, <var>paused</var>, <var>pending</var>, <var>expired</var>, <var>draft</var>, <var>deleted</var>, <var>rejected</var>. |
+| `conversionId` <br /><span class="type-text">integer</span> | Returns campaigns targeted to this conversion first. |
+| `campaignIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma separated [campaign IDs](#get-list-of-campaigns). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
     <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>Report ID.</td>
+    <td>Campaign ID.</td>
     </tr>
        <tr>
     <td>`name` <br /><span class="type-text">string</span></td>
-    <td>Report name.</td>
+    <td>Campaign name.</td>
     </tr>
        <tr>
     <td>`status` <br /><span class="type-text">string</span></td>
-    <td>Report status.</td>
+    <td>Campaign status.</td>
     </tr>
        <tr>
     <td>`clicks` <br /><span class="type-text">integer</span></td>
@@ -4481,15 +4668,8 @@ Get bid landscape estimation based on targeting parameters. Request body support
 
 | Request schema | |
 | --- | --- |
-| `stateIds` <br /><span class="type-text">string</span> | Comma separated [state IDs](/guidelines/master-api#get-state-segment). |
-| `whitelistCityIds` <br /><span class="type-text">string</span> | Comma separated [city IDs](/guidelines/master-api/#get-city-segment) to include. |
-| `whitelistZipCodes` <br /><span class="type-text">string</span> | Comma separated [ZIP codes](/guidelines/master-api/#get-zip-codes-and-state-ids) to include. |
-| `ethnicityIds` <br /><span class="type-text">string</span> | Comma separated [ethnicity IDs](/guidelines/master-api/#get-ethnicity-segment). |
-| `ageIds` <br /><span class="type-text">string</span> | Comma separated [age range IDs](/guidelines/master-api/#get-age-segment). |
-| `incomeIds` <br /><span class="type-text">string</span> | Comma separated [income range IDs](/guidelines/master-api/#get-income-range-segment). |
-| `bidPacing` <br /><span class="type-text">boolean</span> | Enable bid pacing. |
-| `budgetDay` <br /><span class="type-text">integer</span> | Daily budget. |
-| `creativesPlacementMapping` <br /><span class="type-text">object</span> | Creative to placement mapping. |
+| `countryIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma separated [country IDs](/guidelines/master-api#get-country-segment). |
+| `maxBid` <br /><span class="type-text">number</span> <span class="required-text">required</span> | Maximum bid. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -4500,7 +4680,25 @@ Get bid landscape estimation based on targeting parameters. Request body support
     </tr>
     <tr>
     <td>`bidGuidance` <br /><span class="type-text">array of objects</span></td>
-    <td>Bid guidance data points with <var>bidfloorPercentile</var>, <var>bidFloor</var>, and <var>numImp</var>.</td>
+    <td>Bid guidance data points.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`bidGuidance` array item properties</summary>
+      <table className="objectProperties">
+        <tr>
+        <td>`bidFloor` <br /><span class="type-text">number</span></td>
+        <td>Bid floor value.</td>
+        </tr>
+        <tr>
+        <td>`numImp` <br /><span class="type-text">integer</span></td>
+        <td>Number of impressions at the bid floor.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
     </tr>
     </table>
     </details>
@@ -4509,14 +4707,8 @@ Get bid landscape estimation based on targeting parameters. Request body support
 
 ```json title="Request sample"
 {
-  "stateIds": "30200032",
-  "whitelistCityIds": "30434428,30434491",
-  "whitelistZipCodes": "08016,08048",
-  "ethnicityIds": "10700001",
-  "ageIds": "10100006,10100007",
-  "incomeIds": "10300001,10300002",
-  "bidPacing": true,
-  "budgetDay": 120
+  "countryIds": "30100001",
+  "maxBid": 5
 }
 ```
 
@@ -4530,19 +4722,20 @@ Get bid landscape estimation based on targeting parameters. Request body support
     },
     "bidGuidance": [
       {
-        "bidfloorPercentile": 0,
-        "bidFloor": 0.14166666666666666,
+        "bidFloor": 0.0,
         "numImp": 0
       },
       {
-        "bidfloorPercentile": 50,
-        "bidFloor": 1.3108599999999997,
-        "numImp": 74142
+        "bidFloor": 0.0616060904,
+        "numImp": 433025374
       },
       {
-        "bidfloorPercentile": 99,
-        "bidFloor": 3.124166666666666,
-        "numImp": 146802
+        "bidFloor": 0.52,
+        "numImp": 866050749
+      },
+      {
+        "bidFloor": 149.507569024,
+        "numImp": 8573902415
       }
     ]
   }
@@ -4576,6 +4769,8 @@ Get bid landscape estimation based on targeting parameters. Request body support
 <div class="endpoint-container">
   <div class="child1">
 
+Resend the email reminder to the parent organization to set the margin for a workspace.
+
 | Request schema | |
 | --- | --- |
 | `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
@@ -4588,8 +4783,8 @@ Get bid landscape estimation based on targeting parameters. Request body support
     <td>Indicates email  was sent succesfully: <var>true</var>.</td>
     </tr>
     <tr>
-    <td>`message` <br /><span class="type-text">string</span></td>
-    <td>Success message.</td>
+    <td>`data` <br /><span class="type-text">string</span></td>
+    <td>Confirmation message.</td>
     </tr>
     </table>
     </details>
@@ -4602,7 +4797,7 @@ Get bid landscape estimation based on targeting parameters. Request body support
 ```json title="Response 200"
 {
   "success": true,
-  "data": "Email reminder resend successfully to set margin."
+  "data": "Email for margin configuration reminder resent successfully."
 }
 ```
 
@@ -4620,6 +4815,8 @@ Get bid landscape estimation based on targeting parameters. Request body support
 <div class="endpoint-container">
   <div class="child1">
 
+Resend the email reminder to the parent organization to set the invoice template for a workspace.
+
 | Request schema | |
 | --- | --- |
 | `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
@@ -4632,8 +4829,8 @@ Get bid landscape estimation based on targeting parameters. Request body support
     <td>Indicates email  was sent succesfully: <var>true</var>.</td>
     </tr>
     <tr>
-    <td>`message` <br /><span class="type-text">string</span></td>
-    <td>Success message.</td>
+    <td>`data` <br /><span class="type-text">string</span></td>
+    <td>Confirmation message.</td>
     </tr>
     </table>
     </details>
@@ -4673,21 +4870,13 @@ Get a list of campaign templates with basic details such as ID, name, creation d
 | `searchField` <br /><span class="type-text">string</span> | Search campaign templates by name or ID. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Maximum number of returned results per page (default: <var>20</var>). |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number for the required data (default: <var>1</var>). |
-| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by specific field. For ascending use <var>+</var>, for descending use <var>-</var>. Allowed values: <var>id</var>, <var>name</var>. (Default: <var>-createdAt</var>). |
+| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by specific field. For ascending use <var>+</var>, for descending use <var>-</var>. Allowed value: <var>createdAt</var> (default: <var>-createdAt</var>). |
 | `cmpType` <br /><span class="type-text">integer</span> | Type of template to filter. <var>1</var>: Advanced, <var>2</var>: PG. If not provided, all types are returned. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
-<tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of records matching the filter.</td>
-</tr>
-<tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total number of templates.</td>
-</tr>
 <tr>
   <td>`templateList` <br /><span class="type-text">array of objects</span></td>
   <td>List of template objects.</td>
@@ -4707,7 +4896,7 @@ Get a list of campaign templates with basic details such as ID, name, creation d
   </tr>
   <tr>
   <td>`createdAt` <br /><span class="type-text">integer</span></td>
-  <td>Unix epoch timestamp of template creation.</td>
+  <td>Template creation time as a Unix epoch timestamp, in milliseconds.</td>
   </tr>
   <tr>
   <td>`type` <br /><span class="type-text">integer</span></td>
@@ -4716,6 +4905,10 @@ Get a list of campaign templates with basic details such as ID, name, creation d
   <tr>
   <td>`creativeType` <br /><span class="type-text">integer</span></td>
   <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list) (not present if creative is not attached). <br /><EnumWidget values={creativeTypes} /></td>
+  </tr>
+  <tr>
+  <td>`campaignIds` <br /><span class="type-text">array of integers</span></td>
+  <td>IDs of the campaigns created from the template. Empty array if none.</td>
   </tr>
   </table></details>
   </td>
@@ -4738,13 +4931,15 @@ Get a list of campaign templates with basic details such as ID, name, creation d
         "name": "Sample Template 1",
         "createdAt": 1627890123456,
         "type": 1,
-        "creativeType": 14
+        "creativeType": 14,
+        "campaignIds": [123, 231]
       },
       {
         "id": 5678,
         "name": "Sample Template 2",
         "createdAt": 1627891123456,
-        "type": 2
+        "type": 2,
+        "campaignIds": []
       }
     ]
   }
@@ -4754,12 +4949,12 @@ Get a list of campaign templates with basic details such as ID, name, creation d
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>More responses</summary>
 
-```json title="Response 400"
+```json title="Response 422"
 {
   "success": false,
   "errorObjects": [
     {
-      "error": "Invalid template type id"
+      "error": "Invalid template type id : 9"
     }
   ]
 }
@@ -4959,8 +5154,8 @@ Create a new campaign template (Advanced or PG). The template stores campaign co
 
 | Request schema | |
 | --- | --- |
-| `templateName` <br /><span class="type-text">string</span> | Template name. |
-| `templateTypeId` <br /><span class="type-text">integer</span> | Template type.<br /><var>1</var>: Advanced. <br /><var>2</var>: PG. |
+| `templateName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Template name. |
+| `templateTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Template type.<br /><var>1</var>: Advanced. <br /><var>2</var>: PG. |
 
 <p />
 :::info
@@ -5045,7 +5240,7 @@ The request body accepts the full set of campaign properties for targeting, crea
 ```json title="Response 200"
 {
   "success": true,
-  "data": "Template created successfully"
+  "data": "Template Sample campaign name saved successfully."
 }
 ```
 
@@ -5643,16 +5838,34 @@ Include or exclude device type targeting for a given campaign.
 
 | Request schema | |
 | --- | --- |
-| `ids` <br /><span class="type-text">string</span> | Comma-separated device type IDs to target or block. <br /><EnumWidget values={campaignDeviceTypes} /> |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated device type IDs to target or block. <br /><EnumWidget values={campaignDeviceTypes} /> |
 | `isExcluded` <br /><span class="type-text">integer</span> | Target entity: <var>0</var>. <br />Block entity: <var>1</var>. |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
+| `campaignId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`message` <br /><span class="type-text">string</span></td>
-    <td>Success message.</td>
+    <td>`statusCode` <br /><span class="type-text">integer</span></td>
+    <td>HTTP status code of the response.</td>
+    </tr>
+    <tr>
+    <td>`responseObject` <br /><span class="type-text">object</span></td>
+    <td>Response details.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`responseObject` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+        <td>`message` <br /><span class="type-text">string</span></td>
+        <td>Success message.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
     </tr>
     </table>
     </details>
@@ -5675,7 +5888,7 @@ Include or exclude device type targeting for a given campaign.
 {
   "statusCode": 200,
   "responseObject": {
-    "message": "The device types have been allowed."
+    "message": "The Device Types have been allowed."
   }
 }
 ```
@@ -5698,16 +5911,34 @@ Include or exclude exchange targeting for a given campaign.
 
 | Request schema | |
 | --- | --- |
-| `ids` <br /><span class="type-text">string</span> | Comma-separated [exchange](/guidelines/master-api#get-exchanges) IDs to target or block. |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [exchange](/guidelines/master-api#get-exchanges) IDs to target or block. |
 | `isExcluded` <br /><span class="type-text">integer</span> | Target entity: <var>0</var>. <br />Block entity: <var>1</var>. |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
+| `campaignId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`message` <br /><span class="type-text">string</span></td>
-    <td>Success message.</td>
+    <td>`statusCode` <br /><span class="type-text">integer</span></td>
+    <td>HTTP status code of the response.</td>
+    </tr>
+    <tr>
+    <td>`responseObject` <br /><span class="type-text">object</span></td>
+    <td>Response details.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`responseObject` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+        <td>`message` <br /><span class="type-text">string</span></td>
+        <td>Success message.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
     </tr>
     </table>
     </details>
@@ -5730,7 +5961,7 @@ Include or exclude exchange targeting for a given campaign.
 {
   "statusCode": 200,
   "responseObject": {
-    "message": "The exchanges have been allowed."
+    "message": "The Exchanges have been allowed."
   }
 }
 ```
@@ -5753,16 +5984,34 @@ Include or exclude traffic source targeting for a given campaign.
 
 | Request schema | |
 | --- | --- |
-| `ids` <br /><span class="type-text">string</span> | Comma-separated [traffic type](/guidelines/master-api#get-traffic-types) IDs to target or block. <br /><EnumWidget values={trafficTypes} /> |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [traffic type](/guidelines/master-api#get-traffic-types) IDs to target or block. <br /><EnumWidget values={trafficTypes} /> |
 | `isExcluded` <br /><span class="type-text">integer</span> | Target entity: <var>0</var>. <br />Block entity: <var>1</var>. |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
+| `campaignId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`message` <br /><span class="type-text">string</span></td>
-    <td>Success message.</td>
+    <td>`statusCode` <br /><span class="type-text">integer</span></td>
+    <td>HTTP status code of the response.</td>
+    </tr>
+    <tr>
+    <td>`responseObject` <br /><span class="type-text">object</span></td>
+    <td>Response details.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`responseObject` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+        <td>`message` <br /><span class="type-text">string</span></td>
+        <td>Success message.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
     </tr>
     </table>
     </details>
@@ -5775,7 +6024,7 @@ Include or exclude traffic source targeting for a given campaign.
 
 ```json title="Request sample"
 {
-  "ids": "1,2",
+  "ids": "11,12",
   "isExcluded": 0,
   "campaignId": 214269
 }
@@ -5785,7 +6034,7 @@ Include or exclude traffic source targeting for a given campaign.
 {
   "statusCode": 200,
   "responseObject": {
-    "message": "The traffic sources have been allowed."
+    "message": "The Traffic Types have been allowed."
   }
 }
 ```
@@ -5808,15 +6057,15 @@ Include or exclude ZIP code targeting for a given campaign. <var>unknown</var> Z
 
 | Request schema | |
 | --- | --- |
-| `ids` <br /><span class="type-text">string</span> | Comma-separated [ZIP codes](/guidelines/master-api#get-zip-codes-and-state-ids) to target or block. |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [ZIP codes](/guidelines/master-api#get-zip-codes-and-state-ids) to target or block. |
 | `isExcluded` <br /><span class="type-text">integer</span> | Target entity: <var>0</var>. <br />Block entity: <var>1</var>. |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
+| `campaignId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`data` <br /><span class="type-text">object</span></td>
+    <td>`message` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
     </tr>
     </table>
@@ -5840,7 +6089,7 @@ Include or exclude ZIP code targeting for a given campaign. <var>unknown</var> Z
 {
   "success": true,
   "data": {
-    "message": "The ZIP codes have been allowed."
+    "message": "The Zip Codes have been allowed."
   }
 }
 ```
@@ -5853,7 +6102,7 @@ Include or exclude ZIP code targeting for a given campaign. <var>unknown</var> Z
   "success": false,
   "errorObjects": [
     {
-      "error": "Invalid campaign ID, ZIP codes, or 'unknown' ZIP code provided."
+      "error": "Please pass valid Campaign Id."
     }
   ]
 }
@@ -5879,15 +6128,15 @@ Include or exclude state targeting for a given campaign.
 
 | Request schema | |
 | --- | --- |
-| `ids` <br /><span class="type-text">string</span> | Comma-separated [state](/guidelines/master-api#get-state-segment) IDs to target or block. |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [state](/guidelines/master-api#get-state-segment) IDs to target or block. |
 | `isExcluded` <br /><span class="type-text">integer</span> | Target entity: <var>0</var>. <br />Block entity: <var>1</var>. |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
+| `campaignId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`data` <br /><span class="type-text">object</span></td>
+    <td>`message` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
     </tr>
     </table>
@@ -5911,7 +6160,7 @@ Include or exclude state targeting for a given campaign.
 {
   "success": true,
   "data": {
-    "message": "The states have been allowed."
+    "message": "The States have been allowed."
   }
 }
 ```
@@ -5924,7 +6173,7 @@ Include or exclude state targeting for a given campaign.
   "success": false,
   "errorObjects": [
     {
-      "error": "Invalid campaign ID or state IDs."
+      "error": "Invalid arguments: State ids must not be empty."
     }
   ]
 }
@@ -5950,15 +6199,15 @@ Include or exclude publisher category targeting for a given campaign.
 
 | Request schema | |
 | --- | --- |
-| `ids` <br /><span class="type-text">string</span> | Comma-separated [publisher ad category](/guidelines/master-api#get-publisher-ad-categories) IDs to target or block. |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [publisher ad category](/guidelines/master-api#get-publisher-ad-categories) IDs to target or block. |
 | `isExcluded` <br /><span class="type-text">integer</span> | Target entity: <var>0</var>. <br />Block entity: <var>1</var>. |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
+| `campaignId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`data` <br /><span class="type-text">object</span></td>
+    <td>`message` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
     </tr>
     </table>
@@ -5972,7 +6221,7 @@ Include or exclude publisher category targeting for a given campaign.
 
 ```json title="Request sample"
 {
-  "ids": "1,2,3",
+  "ids": "398,399,400",
   "isExcluded": 0,
   "campaignId": 12345
 }
@@ -5982,7 +6231,7 @@ Include or exclude publisher category targeting for a given campaign.
 {
   "success": true,
   "data": {
-    "message": "The publisher categories have been allowed."
+    "message": "The Publisher categories have been allowed."
   }
 }
 ```
@@ -5995,7 +6244,7 @@ Include or exclude publisher category targeting for a given campaign.
   "success": false,
   "errorObjects": [
     {
-      "error": "Invalid campaign ID or publisher category IDs."
+      "error": "Invalid arguments: Publisher category ids"
     }
   ]
 }
@@ -6092,15 +6341,15 @@ Include or exclude city targeting for a given campaign.
 
 | Request schema | |
 | --- | --- |
-| `ids` <br /><span class="type-text">string</span> | Comma-separated [city](/guidelines/master-api#get-city-segment) IDs to target or block. |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [city](/guidelines/master-api#get-city-segment) IDs to target or block. |
 | `isExcluded` <br /><span class="type-text">integer</span> | Target entity: <var>0</var>. <br />Block entity: <var>1</var>. |
-| `campaignId` <br /><span class="type-text">integer</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
+| `campaignId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Campaign ID](/guidelines/campaign-api#get-list-of-campaigns). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`data` <br /><span class="type-text">object</span></td>
+    <td>`message` <br /><span class="type-text">string</span></td>
     <td>Success message.</td>
     </tr>
     </table>
@@ -6124,7 +6373,7 @@ Include or exclude city targeting for a given campaign.
 {
   "success": true,
   "data": {
-    "message": "The cities have been allowed."
+    "message": "The Cities have been allowed."
   }
 }
 ```
@@ -6137,7 +6386,7 @@ Include or exclude city targeting for a given campaign.
   "success": false,
   "errorObjects": [
     {
-      "error": "Invalid campaign ID or city IDs."
+      "error": "Invalid arguments: City ids"
     }
   ]
 }
@@ -7018,7 +7267,6 @@ Get an advanced list of insertion order details.
 | `pageSize` <br /><span class="type-text">integer</span> | Number of entries returned per page. |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. <br />Supported values: <var>name</var> and <var>id</var>. |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-ioId</var>. |
-| `offset` <br /><span class="type-text">integer</span> | Offset is alternative of page number. Offset is number of records to be skipped. |
 | `startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp of start date for returned data, in milliseconds. |
 | `endDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp of end date for returned data, in milliseconds. |
 | `budgetTypeIds` <br /><span class="type-text">string</span> | Comma separated [budget type IDs](#get-list-of-campaign-budget-types) to include in data. <br /><EnumWidget values={budgetTypes} /> |
@@ -7192,20 +7440,16 @@ Download advanced IO details as CSV or XLSX file.
 
 | Request schema |  |
 |---|---|
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data. |
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page. |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. <br />Supported values: <var>name</var> and <var>id</var>. |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-ioId</var>. |
-| `ioIdsList` <br /><span class="type-text">array of integers</span> | IO IDs to include in data.
-| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones).
-| `ioStatusIdsList` <br /><span class="type-text">array of integers</span> | [Status IDs](#get-io-status-list) to include in data. <br /><EnumWidget values={ioStatus} /> |
+| `ioIdsList` <br /><span class="type-text">array of integers</span> | IO IDs to include in data. |
 | `budgetTypeIdList` <br /><span class="type-text">array of integers</span> | [Budget type IDs](#get-list-of-campaign-budget-types) to include in data. <br /><EnumWidget values={budgetTypes} /> |
-| `columns` <br /><span class="type-text">string</span> | Column names to display in report as specified by <var>label</var> and <var>value</var> properties.
-| `startDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of start date for returned data, in milliseconds. |
-| `endDate` <br /><span class="type-text">integer</span> | Unix epoch timestamp of end date for returned data, in milliseconds. | 
-| `fileType` <br /><span class="type-text">string</span> | File type to download: <var>csv</var> or <var>xlsx</var>.
-| `fileName` <br /><span class="type-text">string</span> | File name.
-| `owIds` <br /><span class="type-text">string</span> | Download file will only contain data for comma separated Customer Organization Workspace IDs.
+| `columns` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span> | Columns to include in the file. Each object has a <var>label</var> (column heading) and a <var>value</var> (field name). |
+| `startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp of start date for returned data, in milliseconds. |
+| `endDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp of end date for returned data, in milliseconds. |
+| `fileType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | File type to download: <var>csv</var> or <var>xlsx</var>. |
+| `fileName` <br /><span class="type-text">string</span> | File name (default: <var>IO</var>). |
+| `owIds` <br /><span class="type-text">string</span> | Download file will only contain data for comma separated Customer Organization Workspace IDs. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -7226,18 +7470,12 @@ Download advanced IO details as CSV or XLSX file.
 
 ```json title="Request sample"
 {
-  "startDate": "1698638400000",
-  "endDate": "1698724799000",
-  "timezoneId": 29,
+  "startDate": 1764547200000,
+  "endDate": 1767225599000,
   "searchField": "",
   "sortBy": "impressions",
-  "order": "DESC",
   "owIds": "",
   "ioIdsList": [],
-  "ioStatusIdsList": [
-    1,
-    2
-  ],
   "fileType": "xlsx",
   "fileName": "IO",
   "budgetTypeIdList": [
@@ -7291,6 +7529,8 @@ Download advanced IO details as CSV or XLSX file.
 
 </div></div>
 
+---
+
 ### Get IO campaign budget and details
 
 <CopyUrl method="GET" url="https://api.iqm.com/api/v3/cmp/io/campaign/budget-impression/info" operationId="getBudgetAndImpressionInfoByIOId" />
@@ -7302,17 +7542,17 @@ Get an IO's campaigns budget and spending details.
 
 | Query parameters ||
 | --- | --- |
-| `ioId` <br /><span class="type-text">integer</span> | [Insertion order ID](#get-insertion-order-details) to retrieve details for. |
+| `ioId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Insertion order ID](#get-insertion-order-details) to retrieve details for. |
 
  <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
         <tr>
-    <td>`totalAllocatedBudget` <br /><span class="type-text">integer</span></td>
+    <td>`totalAllocatedBudget` <br /><span class="type-text">number</span></td>
     <td>Total budget allocated to IO's campaigns.</td>
     </tr>
     <tr>
-    <td>`totalSpentBudget` <br /><span class="type-text">integer</span></td>
+    <td>`totalSpentBudget` <br /><span class="type-text">number</span></td>
     <td>Total budget spent by IO's campaigns.</td>
     </tr>
     <tr>
@@ -7328,7 +7568,7 @@ Get an IO's campaigns budget and spending details.
     <td>Total impressions count of IO's campaigns.</td>
     </tr>
     <tr>
-    <td>`totalBudget` <br /><span class="type-text">integer</span></td>
+    <td>`totalBudget` <br /><span class="type-text">number</span></td>
     <td>Total budget of IO's campaigns.</td>
     </tr>
     </table>
@@ -7593,16 +7833,16 @@ Get a list of insertion order details along with campaigns details attached to t
 | ----  | --- |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>) Supported values: <var>ioId</var>, <var>ioName</var>, <var>ioStartTime</var>, <var>ioEndTime</var>, <var>ioTotalBudget</var>, <var>campaignId</var>, <var>isRecordTargeted</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>) Supported values: <var>ioId</var>, <var>ioName</var>, <var>campaignId</var>. |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `ioIds` <br /><span class="type-text">array of integers</span> | Filter by [insertion order IDs](#get-insertion-order-details). Records matching provided IDs will be returned first, before others. |
 | `campaignIds` <br /><span class="type-text">array of integers</span> | Filters results by provided [campaign IDs](#get-list-of-campaigns). |
 | `status` <br /><span class="type-text">array of strings</span> | Filters for types of campaign Status. |
 | `creativeTypeIds` <br /><span class="type-text">array of integers</span> | Filters for [creative type IDs](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
 | `owIds` <br /><span class="type-text">array of integers</span> | Filters for Customer Organization Workspace IDs. |
-| `isAllOwIds` <br /><span class="type-text">object</span> | Filters records with all allowed Organization Workspace IDs if <var>true</var>, prioritizes records over <var>owIds</var>. |
-| `startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Returns IOs with start date greater than date provided (should not be older than a year). |
-| `endDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Returns IOs with start date less than date provided (should not be older than a year).|
+| `allOwIds` <br /><span class="type-text">boolean</span> | Filters records with all allowed Organization Workspace IDs if <var>true</var>, prioritizes records over <var>owIds</var>. |
+| `startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp, in milliseconds, of the start of the period. Returns IOs whose campaigns served in the period. Can't be older than one year. |
+| `endDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp, in milliseconds, of the end of the period. |
 
 <a href="#insertion-order-resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties (IO)</button></a>
 
@@ -7631,14 +7871,13 @@ Get a list of insertion order details along with campaigns details attached to t
   "campaignIds": [
     456354
   ],
-  "isAllOwIds": false,
+  "allOwIds": false,
   "searchField": "c",
-  "pageNo": 0,
+  "pageNo": 1,
   "noOfEntries": 20,
-  "offset": 1,
   "sortBy": "ioId",
-  "startDate": 1676472364000,
-  "endDate": 1708008364000
+  "startDate": 1777593600000,
+  "endDate": 1782777599000
 }
 ```
 
@@ -7721,13 +7960,14 @@ Get a list of campaigns with detailed report by insertion order ID (<var>ioId</v
 | ----  | --- |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>) (See supported values in collapsible section below table.). |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), one field only. Default: <var>-campaignId</var>. See supported values in collapsible section below table. |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
-| `ioIdsList` <br /><span class="type-text">array of integers</span> | Filter by [insertion order IDs](#get-insertion-order-details). Records matching provided IDs will be returned first, before others. |
+| `ioIdsList` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Insertion order IDs](#get-insertion-order-details) to return campaigns for. |
+| `startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp of start date for returned data, in milliseconds. |
+| `endDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp of end date for returned data, in milliseconds. |
 | `budgetTypeIdList` <br /><span class="type-text">array of integers</span> | Filters for selected [budget type IDs](#get-list-of-campaign-budget-types) e.g. "impression based" or "budget based". Records matching the provided IDs will be returned. <br /><EnumWidget values={budgetTypes} /> |
-| `campaignIds` <br /><span class="type-text">array of integers</span> | Filters for selected [campaign IDs](#get-list-of-campaigns). Records matching the provided IDs will be returned first, before others. |
-| `timeZoneId` <br /><span class="type-text">integer</span> | Filters campaigns for specified [timezone ID](/guidelines/master-api#get-timezones). |
-| `campaignStatusList` <br /><span class="type-text">array of strings</span> | Filters campaigns by specified campaign Status. |
+| `campaignIds` <br /><span class="type-text">string</span> | Comma separated [campaign IDs](#get-list-of-campaigns) to filter by. |
+| `campaignStatus` <br /><span class="type-text">string</span> | Comma separated campaign statuses to include. <var>all</var> returns all statuses. |
 | `creativeTypeIds` <br /><span class="type-text">string</span> | Filters campaigns by specified [creative type ID](/guidelines/creative-api/#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
 | `owIds` <br /><span class="type-text">string</span> | Filters campaigns by specified Customer Organization Workspace IDs. |
 
@@ -7802,15 +8042,10 @@ Get a list of campaigns with detailed report by insertion order ID (<var>ioId</v
 
 ```json title="Request sample"
 {
-    "campaignStatusList": [
-        "running"
-    ],
-    "timezoneId": 29,
+    "campaignStatus": "running",
     "owIds": "200425,201427",
-    "ids": [
-        1,
-        2
-    ],
+    "startDate": 1764547200000,
+    "endDate": 1767225599000,
     "ioIdsList": [
         1,
         2,
@@ -8055,20 +8290,19 @@ Create a downloadable report of campaign details based on insertion order.
 | Request schema | |
 | --- | --- |
 | `searchField` <br /><span class="type-text">string</span> | Filters results by search field. |
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>. |
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>). |
-| `owIds` <br /><span class="type-text">array of integers</span> | Filter results by Organization Workspace IDs. |
-| `ioIds` <br /><span class="type-text">array of integers</span> | Report will include provided campaign IO IDs. |
+| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>). One field only. Default: <var>-campaignId</var>. |
+| `owIds` <br /><span class="type-text">string</span> | Comma separated Customer Organization Workspace IDs to include. <var>all</var> or empty means all your Customers. |
+| `ioIdsList` <br /><span class="type-text">array of integers</span> | Report will include provided campaign IO IDs. If omitted, all IOs are included. |
 | `campaignIds` <br /><span class="type-text">string</span> | Comma separated [campaign IDs](#get-list-of-campaigns) to include in report. |
-| `timeZoneId` <br /><span class="type-text">integer</span> | Filters data in report for provided [timezone ID](/guidelines/master-api#get-timezones). |
+| `campaignTypeIds` <br /><span class="type-text">array of integers</span> | Filters report for provided campaign type IDs. |
+| `budgetTypeIdList` <br /><span class="type-text">array of integers</span> | Filters report for provided [budget type IDs](#get-list-of-campaign-budget-types). |
 | `campaignStatus` <br /><span class="type-text">string</span> | Comma separated campaign statuses to include in report. |
 | `creativeTypeIds` <br /><span class="type-text">string</span> | Filters report for provided creative type IDs only. |
-| `columns` <br /><span class="type-text">object</span> <span class="required-text">required</span> | Column names to display in report as specified by <var>label</var> and <var>value</var> properties. |
+| `columns` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span> | Columns to include in the file. Each object has a <var>label</var> (column heading) and a <var>value</var> (field name). |
 | `startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch start date for data in report, in milliseconds. |
 | `endDate`  <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch end date for data in report, in milliseconds. |
 | `fileType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Specifies file type for download: <var>csv</var> or <var>xlsx</var>. |
-| `fileName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Specifies file name for download. |
+| `fileName` <br /><span class="type-text">string</span> | Specifies file name for download (default: <var>Campaigns</var>). |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -8087,9 +8321,8 @@ Create a downloadable report of campaign details based on insertion order.
 
 ```json title="Request sample"
 {
-  "startDate": "1698984000000",
-  "endDate": "1699070399000",
-  "timezoneId": 29,
+  "startDate": 1764547200000,
+  "endDate": 1767225599000,
   "campaignStatus": "pending,running",
   "creativeTypeIds": "",
   "searchField": "",
@@ -8097,7 +8330,6 @@ Create a downloadable report of campaign details based on insertion order.
   "owIds": "",
   "ioIdsList": [],
   "campaignIds": "",
-  "conversionIds": "",
   "fileType": "csv",
   "fileName": "Campaigns",
   "columns": [
@@ -8214,23 +8446,28 @@ Create a downloadable report of campaign details based on insertion order.
 <div class="endpoint-container">
   <div class="child1">
 
+Returns a paginated list of unique IO start dates, or IO end dates with the end-date endpoint, in <var>MM/dd/yyyy</var> format.
+
 | Request schema | |
 | --- | --- |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>300</var>.|
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>-ioDate</var>. |
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data. |
+| `sortBy` <br /><span class="type-text">string</span> | Only <var>ioDate</var> is supported. Prefix with <var>-</var> for descending (default) or <var>+</var> for ascending. |
 | `owIdList` <br /><span class="type-text">array of integers</span> | Filter results by Customer Organization Workspace IDs. If omitted, results are for your own Organization Workspace ID. |
 | `isAllOwIds` <br /><span class="type-text">boolean</span> | If <var>true</var>, includes all of your Customers but not your own Organization Workspace ID. Takes priority over <var>owIdList</var>. |
-| `ids` <br /><span class="type-text">array of integers</span> | Prioritizes results of provided IDs over other records. |
-| `startDate` <br /><span class="type-text">string</span> | Filters for IOs with start date greater than the one specified. |
-| `endDate`  <br /><span class="type-text">string</span> | Filters for IOs with a date less than the one specified. |
+| `startDate` <br /><span class="type-text">string</span> | Date in <var>MM/dd/yyyy</var> format. Returns dates on or after this date. |
+| `endDate`  <br /><span class="type-text">string</span> | Date in <var>MM/dd/yyyy</var> format. Returns dates on or before this date. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
         <tr>
     <td>`ioStartDateList` <br /><span class="type-text">array of strings</span></td>
-    <td>List of IO start dates.</td>
+    <td>List of IO start dates in <var>MM/dd/yyyy</var> format. Returned by the start-date endpoint.</td>
+    </tr>
+    <tr>
+    <td>`ioEndDateList` <br /><span class="type-text">array of strings</span></td>
+    <td>List of IO end dates in <var>MM/dd/yyyy</var> format. Returned by the end-date endpoint.</td>
     </tr>
     </table>
     </details>
@@ -8243,9 +8480,8 @@ Create a downloadable report of campaign details based on insertion order.
 ```json title="Request sample"
 {
   "noOfEntries": 30,
-  "pageNo": -1,
-  "searchField": "",
-  "sortBy": "-Date",
+  "pageNo": 1,
+  "sortBy": "-ioDate",
   "startDate": "08/17/2023",
   "endDate": "11/17/2023"
 }
@@ -8446,10 +8682,10 @@ Update the end date for a list of IOs from either an Advertiser profile or a Wor
 
 | Request schema | |
 | --- | --- |
-| `ioIdsList` <br /><span class="type-text">array of integers</span> | IO IDs to update. |
-| `ioEndTime` <br /><span class="type-text">integer</span> | Unix epoch timestamp of end time, in milliseconds. |
-| `ioTimezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones). |
-| `ioOwId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Organization Workspace ID of the Organization that owns the insertion order (if updating as a Workspace). |
+| `ioIdsList` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | IO IDs to update. |
+| `ioEndTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp of end time, in milliseconds. Must be in the future and not before an IO's start time. |
+| `ioTimezoneId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Timezone ID](/guidelines/master-api#get-timezones). |
+| `ioOwId` <br /><span class="type-text">integer</span> | Required for Workspace users: Organization Workspace ID that owns the insertion orders. Ignored for Advertiser users. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -8477,7 +8713,7 @@ Update the end date for a list of IOs from either an Advertiser profile or a Wor
     2,
     3
   ],
-  "ioEndTime": 1690898148000,
+  "ioEndTime": 1806451200000,
   "ioTimezoneId": 29,
   "ioOwId": 201427
 }
@@ -8509,7 +8745,7 @@ Update the end date for a list of IOs from either an Advertiser profile or a Wor
   "success": false,
   "errorObjects": [
     {
-      "error": "IO IDs list can not be empty."
+      "error": "IO Ids list can not be empty."
     }
   ]
 }
@@ -8535,11 +8771,12 @@ Update budget for a given list of IOs for either a dollar-based budget or an imp
 
 | Request schema | |
 | --- | --- |
-| `ioIdsList` <br /><span class="type-text">array of integers</span> | IO IDs to update with either <var>budget</var> or <var>ioTotalImpressions</var>.  |
-| `budget` <br /><span class="type-text">integer</span> | Dollars-based budget amount. |
-| `ioTotalImpressions` <br /><span class="type-text">integer</span> | Impressions-based budget amount. |
-| `budgetUpdateType` <br /><span class="type-text">string</span> | <var>set</var> or <var>add</var> dollars-based budget type. |
-| `ioOwId` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Organization Workspace ID of the Organization that owns the insertion order (if updating as a Workspace). |
+| `ioIdsList` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | IO IDs to update with either <var>budget</var> or <var>ioTotalImpressions</var>. |
+| `ioBudgetTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Budget type ID](#get-list-of-campaign-budget-types) of the IOs being updated. All IOs in `ioIdsList` must have this budget type. <br /><EnumWidget values={budgetTypes} /> |
+| `budgetUpdateType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | How the amount is applied: <var>set</var> overwrites the existing budget, <var>add</var> adds to it. |
+| `budget` <br /><span class="type-text">number</span> | Dollar amount. Use for budget-based IOs. |
+| `ioTotalImpressions` <br /><span class="type-text">integer</span> | Impressions amount. Use for impression-based IOs. Must be greater than <var>0</var>. |
+| `ioOwId` <br /><span class="type-text">integer</span> | Required for Workspace users: Organization Workspace ID that owns the insertion orders. Ignored for Advertiser users. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -8567,6 +8804,7 @@ Update budget for a given list of IOs for either a dollar-based budget or an imp
     2,
     3
   ],
+  "ioBudgetTypeId": 2,
   "ioTotalImpressions": 10023,
   "budgetUpdateType": "set",
   "ioOwId": 201427
@@ -8721,11 +8959,11 @@ Delete one or multiple IOs and all campaigns attached to them.
 <div class="endpoint-container">
   <div class="child1">
 
-Get list of frequency cap types for campaign configuration.
+Returns the list of frequency cap types for campaign configuration.
 
 | Query parameter | |
 | --- | --- |
-| `frequencyCapTypeIds` <br /><span class="type-text">integer</span> | Filter by specific frequency cap type IDs (optional). |
+| `frequencyCapTypeIds` <br /><span class="type-text">string</span> | Comma separated frequency cap type IDs to filter by. If omitted, all active types are returned. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -8735,24 +8973,38 @@ Get list of frequency cap types for campaign configuration.
     <td>List of frequency cap types.</td>
     </tr>
     <tr>
-    <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>Frequency cap type ID.</td>
-    </tr>
-    <tr>
-    <td>`name` <br /><span class="type-text">string</span></td>
-    <td>Frequency cap type name: <var>days</var>, <var>weeks</var>, <var>months</var>, <var>campaign_duration</var>.</td>
-    </tr>
-    <tr>
-    <td>`displayName` <br /><span class="type-text">string</span></td>
-    <td>Display name.</td>
-    </tr>
-    <tr>
-    <td>`minDuration` <br /><span class="type-text">integer</span></td>
-    <td>Minimum duration value.</td>
-    </tr>
-    <tr>
-    <td>`maxDuration` <br /><span class="type-text">integer</span></td>
-    <td>Maximum duration value.</td>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`frequencyCapTypes` array item properties</summary>
+      <table className="objectProperties">
+        <tr>
+        <td>`id` <br /><span class="type-text">integer</span></td>
+        <td>Frequency cap type ID.</td>
+        </tr>
+        <tr>
+        <td>`name` <br /><span class="type-text">string</span></td>
+        <td>Frequency cap type name: <var>days</var>, <var>weeks</var>, <var>months</var>, <var>campaign_duration</var>.</td>
+        </tr>
+        <tr>
+        <td>`displayName` <br /><span class="type-text">string</span></td>
+        <td>Display name.</td>
+        </tr>
+        <tr>
+        <td>`order` <br /><span class="type-text">integer</span></td>
+        <td>Display order.</td>
+        </tr>
+        <tr>
+        <td>`minDuration` <br /><span class="type-text">integer</span></td>
+        <td>Minimum duration value. Not returned for <var>campaign_duration</var>.</td>
+        </tr>
+        <tr>
+        <td>`maxDuration` <br /><span class="type-text">integer</span></td>
+        <td>Maximum duration value. Not returned for <var>campaign_duration</var>.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
     </tr>
     </table>
     </details>
@@ -8778,7 +9030,7 @@ Get list of frequency cap types for campaign configuration.
         "order": 2,
         "displayName": "Week(s)",
         "minDuration": 1,
-        "maxDuration": 3
+        "maxDuration": 4
       },
       {
         "id": 3,
@@ -8792,9 +9044,7 @@ Get list of frequency cap types for campaign configuration.
         "id": 4,
         "name": "campaign_duration",
         "order": 4,
-        "displayName": "Campaign Duration",
-        "minDuration": null,
-        "maxDuration": null
+        "displayName": "Campaign Duration"
       }
     ],
     "totalRecords": 4,
@@ -8851,7 +9101,19 @@ See the [Optimization & delivery overview - AI-Based Optimization (Automated)<Ex
     </tr>
     <tr>
     <td>`kpi` <br /><span class="type-text">string</span></td>
-    <td>KPI metric name.</td>
+    <td>KPI metric name. Not returned for <var>increase_reach</var>.</td>
+    </tr>
+    <tr>
+    <td>`minKpi` <br /><span class="type-text">integer</span></td>
+    <td>Minimum KPI target value for the Campaign Goal.</td>
+    </tr>
+    <tr>
+    <td>`maxKpi` <br /><span class="type-text">integer</span></td>
+    <td>Maximum KPI target value for the Campaign Goal.</td>
+    </tr>
+    <tr>
+    <td>`displayOrder` <br /><span class="type-text">integer</span></td>
+    <td>Display order.</td>
     </tr>
     </table>
     </details>
@@ -8859,6 +9121,7 @@ See the [Optimization & delivery overview - AI-Based Optimization (Automated)<Ex
 </div><div class="child2">
 
 ```json title="Response 200"
+{
 "success": true,
 "data": {
   "objectives": [
@@ -8890,7 +9153,6 @@ See the [Optimization & delivery overview - AI-Based Optimization (Automated)<Ex
       "name": "increase_reach",
       "displayName": "Increase Reach",
       "compatibleCreativeTypes": [11, 13, 14, 15, 17],
-      "kpi": null,
       "minKpi": 1,
       "maxKpi": 100,
       "displayOrder": 1
@@ -8997,6 +9259,7 @@ See the [Optimization & delivery overview - AI-Based Optimization (Automated)<Ex
     }
   ]
 }
+}
 ```
 
 </div></div>
@@ -9046,7 +9309,7 @@ Get list of supported parameters/dimensions for campaign reach and bid landscape
       "deviceTypeIds": true
     },
     "bidLandscapeEstimation": {
-      "countryIds": false,
+      "countryIds": true,
       "creativeRtbTypes": true,
       "creativeTypes": true,
       "maxBid": true,
@@ -9054,7 +9317,7 @@ Get list of supported parameters/dimensions for campaign reach and bid landscape
       "stateCodes": true,
       "excludedExchangeNames": true,
       "dmaCodesIncluded": true,
-      "dealIds": true,
+      "dealIds": false,
       "whitelistInventoryGroupIds": true,
       "blacklistInventoryGroupIds": true,
       "whitelistSiteDomains": true,
