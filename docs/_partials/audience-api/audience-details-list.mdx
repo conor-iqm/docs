@@ -32,7 +32,8 @@ The <var>id</var> can also be used to perform various actions in [Audience manag
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data.
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page.
 | `sortBy` <br /><span class="type-text">string</span> | Sorts results by specified field.
-| `searchFields` <br /><span class="type-text">array</span> | Filter results by search fields.
+| `searchFields` <br /><span class="type-text">array of strings</span> | Filter results by search fields.
+| `dataPartnerIds` <br /><span class="type-text">array of integers</span> | [Data partner IDs](/guidelines/audience-api/#data-partners-list-for-matched-audience) to filter by. <br /><EnumWidget values={dataPartners} />
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -136,6 +137,70 @@ The <var>id</var> can also be used to perform various actions in [Audience manag
 <tr>
   <td>`editAccess` <br /><span class="type-text">boolean</span></td>
   <td>Edit access permission.</td>
+</tr>
+<tr>
+  <td>`audienceSubtypeId` <br /><span class="type-text">integer</span></td>
+  <td>[Audience subtype ID](/guidelines/audience-api/#audience-subtype-list). <br /><EnumWidget values={audienceSubtypes} /></td>
+</tr>
+<tr>
+  <td>`dataPartnerId` <br /><span class="type-text">integer</span></td>
+  <td>[Data partner ID](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /></td>
+</tr>
+<tr>
+  <td>`iqmIdTargeted` <br /><span class="type-text">boolean</span></td>
+  <td>Whether the audience is targeted by IQM ID.</td>
+</tr>
+<tr>
+  <td>`householdReach` <br /><span class="type-text">integer</span></td>
+  <td>Household reach. Matched audiences only, for Political workspaces or users with audience approval permission.</td>
+</tr>
+<tr>
+  <td>`failureReasonId` <br /><span class="type-text">integer</span></td>
+  <td>Failure reason ID, for Failed audiences.</td>
+</tr>
+<tr>
+  <td>`rejectionReason` <br /><span class="type-text">string</span></td>
+  <td>Rejection reason, for Rejected audiences.</td>
+</tr>
+<tr>
+  <td>`includedCampaignList` <br /><span class="type-text">array of integers</span></td>
+  <td>IDs of campaigns that include the audience.</td>
+</tr>
+<tr>
+  <td>`excludedCampaignList` <br /><span class="type-text">array of integers</span></td>
+  <td>IDs of campaigns that exclude the audience.</td>
+</tr>
+<tr>
+  <td>`insightId` <br /><span class="type-text">integer</span></td>
+  <td>Matched audiences only: Insights report ID.</td>
+</tr>
+<tr>
+  <td>`scriptTag` <br /><span class="type-text">string</span></td>
+  <td>Retargeted audiences only: pixel script tag.</td>
+</tr>
+<tr>
+  <td>`tagUniqueCount` <br /><span class="type-text">integer</span></td>
+  <td>Retargeted audiences only: unique tag count.</td>
+</tr>
+<tr>
+  <td>`dataCollectionBy` <br /><span class="type-text">string</span></td>
+  <td>Retargeted audiences only: data collection mode, <var>month</var> or <var>date_range</var>.</td>
+</tr>
+<tr>
+  <td>`dataCollectionPeriod` <br /><span class="type-text">integer</span></td>
+  <td>Retargeted audiences only: data collection period in months.</td>
+</tr>
+<tr>
+  <td>`prebidAudienceProviderId` <br /><span class="type-text">integer</span></td>
+  <td>Pre-bid audiences only: provider ID.</td>
+</tr>
+<tr>
+  <td>`audienceRematchEligible` <br /><span class="type-text">boolean</span></td>
+  <td>Whether the audience is eligible for rematch. Absent for audience types without rematch.</td>
+</tr>
+<tr>
+  <td>`lastRematchStatusId` <br /><span class="type-text">integer</span></td>
+  <td>Status ID of the audience's last rematch. Absent if never rematched.</td>
 </tr>
 </table></details>
 
@@ -257,7 +322,8 @@ Get a basic list of audience details.
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries per page. |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts results by specified field. |
-| `searchFields` <br /><span class="type-text">array</span> | Filter results by search fields. |
+| `searchFields` <br /><span class="type-text">array of strings</span> | Filter results by search fields. |
+| `audienceTypeIdsWithAllSubtypes` <br /><span class="type-text">array of integers</span> | [Audience type IDs](/guidelines/audience-api#audience-type-list) to include all subtypes. Requires `audienceSubtypeIds`. <br /><EnumWidget values={audienceTypes} /> |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -279,7 +345,7 @@ Get a basic list of audience details.
         <td>[Audience subtype ID](/guidelines/audience-api/#audience-subtype-list). <br /><EnumWidget values={audienceSubtypes} /></td>
       </tr>
       <tr>
-        <td>`isIqmIdTargeted` <br /><span class="type-text">boolean</span></td>
+        <td>`iqmIdTargeted` <br /><span class="type-text">boolean</span></td>
         <td>Indicates if IQM ID targeted.</td>
       </tr>
       <tr>
@@ -287,7 +353,7 @@ Get a basic list of audience details.
         <td>[Audience status ID](/guidelines/audience-api#audience-status-list). <br /><EnumWidget values={audienceStatuses} /></td>
       </tr>
       <tr>
-        <td>`createdOn` <br /><span class="type-text">integer</span></td>
+        <td>`createdAt` <br /><span class="type-text">integer</span></td>
         <td>Creation timestamp (epoch seconds).</td>
       </tr>
       <tr>
@@ -297,6 +363,26 @@ Get a basic list of audience details.
       <tr>
         <td>`reach` <br /><span class="type-text">integer</span></td>
         <td>Audience reach.</td>
+      </tr>
+      <tr>
+        <td>`dataPartnerId` <br /><span class="type-text">integer</span></td>
+        <td>[Data partner ID](/guidelines/audience-api/#data-partners-list-for-matched-audience). <br /><EnumWidget values={dataPartners} /></td>
+      </tr>
+      <tr>
+        <td>`parentAudienceId` <br /><span class="type-text">integer</span></td>
+        <td>ICT audiences only: ID of the [ICT audience group](/healthcare-vertical/audience-healthcare#ict-audience-group-list) the audience belongs to.</td>
+      </tr>
+      <tr>
+        <td>`hierarchyType` <br /><span class="type-text">string</span></td>
+        <td>ICT audiences only: whether the audience is an input audience (<var>input</var>) or an extension audience (<var>extension</var>).</td>
+      </tr>
+      <tr>
+        <td>`audienceType` <br /><span class="type-text">string</span></td>
+        <td>Audience type name.</td>
+      </tr>
+      <tr>
+        <td>`audienceStatus` <br /><span class="type-text">string</span></td>
+        <td>Audience status display name.</td>
       </tr>
 </table>
 </details>
@@ -349,7 +435,7 @@ Get a basic list of audience details.
         "audienceName": "Sample audience name 1",
         "audienceTypeId": 1,
         "audienceSubtypeId": 1,
-        "isIqmIdTargeted": true,
+        "iqmIdTargeted": true,
         "audienceStatusId": 1,
         "createdAt": 1653510068,
         "cpm": 1.5,
@@ -375,9 +461,9 @@ Get a count of audiences by status type.
 
 | Request schema | |
 | --- | --- | 
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `owIds` <br /><span class="type-text">string</span> | Organization Workspace IDs. 
-| `audienceTypeIds` <br /><span class="type-text">string</span> | [Audience type IDs](/guidelines/audience-api#audience-type-list). <br /><EnumWidget values={audienceTypes} /> 
+| `searchFields` <br /><span class="type-text">array of strings</span> | Filter results by search fields.
+| `owIds` <br /><span class="type-text">array of integers</span> | Organization Workspace IDs. 
+| `audienceTypeIds` <br /><span class="type-text">array of integers</span> | [Audience type IDs](/guidelines/audience-api#audience-type-list). <br /><EnumWidget values={audienceTypes} /> 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -489,7 +575,7 @@ Get an audience count by data partner ID.
 
 | Request schema | |
 | --- | --- |
-| `audienceTypeId` <br /><span class="type-text">integer</span> | [Audience type ID](/guidelines/audience-api#audience-type-list). <br /><EnumWidget values={audienceTypes} /> |
+| `audienceTypeIds` <br /><span class="type-text">array of integers</span> | [Audience type IDs](/guidelines/audience-api#audience-type-list). <br /><EnumWidget values={audienceTypes} /> |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>

@@ -15,7 +15,7 @@ Get Geofarmed audience details by ID.
 
 | Path parameter | |
 | --- | --- |
-| `audienceId` <br /><span class="type-text">string</span> | [Geofarmed audience ID](/guidelines/audience-api/#audience-details-list). |
+| `audienceId` <br /><span class="type-text">integer</span> | [Geofarmed audience ID](/guidelines/audience-api/#audience-details-list). |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -138,15 +138,15 @@ Get Geofarmed audience details by ID.
                 <summary>`customAreas` object properties</summary>
                 <table className="objectProperties">
                 <tr>
-                  <td>`latitude` <br /><span class="type-text">integer</span></td>
+                  <td>`latitude` <br /><span class="type-text">number</span></td>
                   <td>Latitude.</td>
                 </tr>
                 <tr>
-                  <td>`longitude`<br /><span class="type-text">integer</span></td>
+                  <td>`longitude`<br /><span class="type-text">number</span></td>
                   <td>Longitude.</td>
                 </tr>
                 <tr>
-                  <td>`radius`<br /><span class="type-text">integer</span></td>
+                  <td>`radius`<br /><span class="type-text">number</span></td>
                   <td>Radius (miles).</td>
                 </tr>
                  <tr>
@@ -154,11 +154,19 @@ Get Geofarmed audience details by ID.
                   <td>Addresses to add to custom area.</td>
                 </tr>
                  <tr>
+                  <td>`stateShortName`<br /><span class="type-text">string</span></td>
+                  <td>State short name.</td>
+                </tr>
+                 <tr>
+                  <td>`countryShortName`<br /><span class="type-text">string</span></td>
+                  <td>Country short name.</td>
+                </tr>
+                 <tr>
                   <td>`locationId`<br /><span class="type-text">integer</span></td>
                   <td>Location ID.</td>
                 </tr>
                  <tr>
-                  <td>`polypath`<br /><span class="type-text">object</span></td>
+                  <td>`polypath`<br /><span class="type-text">array of objects</span></td>
                   <td>A set of coordinates defining the boundary of the custom area.</td>
                 </tr>
                 <tr>
@@ -167,16 +175,20 @@ Get Geofarmed audience details by ID.
                     <summary>`polypath` object properties</summary>
                     <table className="objectProperties">
                       <tr>
-                        <td>`lat` <br /><span class="type-text">integer</span></td>
+                        <td>`lat` <br /><span class="type-text">number</span></td>
                         <td>Latitude.</td>
                       </tr>
                       <tr>
-                        <td>`lng`<br /><span class="type-text">integer</span></td>
+                        <td>`lng`<br /><span class="type-text">number</span></td>
                         <td>Longitude.</td>
                       </tr>
                     </table></details>
                   </td>
                   <td></td>
+                </tr>
+                 <tr>
+                  <td>`placemarkName`<br /><span class="type-text">string</span></td>
+                  <td>Placemark name.</td>
                 </tr>
                  <tr>
                   <td>`isIncluded`<br /><span class="type-text">boolean</span></td>
@@ -245,15 +257,15 @@ Get Geofarmed audience details by ID.
                 <summary>`customAreas` object properties</summary>
                 <table className="objectProperties">
                 <tr>
-                  <td>`latitude` <br /><span class="type-text">integer</span></td>
+                  <td>`latitude` <br /><span class="type-text">number</span></td>
                   <td>Latitude.</td>
                 </tr>
                 <tr>
-                  <td>`longitude`<br /><span class="type-text">integer</span></td>
+                  <td>`longitude`<br /><span class="type-text">number</span></td>
                   <td>Longitude.</td>
                 </tr>
                 <tr>
-                  <td>`radius`<br /><span class="type-text">integer</span></td>
+                  <td>`radius`<br /><span class="type-text">number</span></td>
                   <td>Radius (miles).</td>
                 </tr>
                  <tr>
@@ -261,11 +273,19 @@ Get Geofarmed audience details by ID.
                   <td>Address.</td>
                 </tr>
                  <tr>
+                  <td>`stateShortName`<br /><span class="type-text">string</span></td>
+                  <td>State short name.</td>
+                </tr>
+                 <tr>
+                  <td>`countryShortName`<br /><span class="type-text">string</span></td>
+                  <td>Country short name.</td>
+                </tr>
+                 <tr>
                   <td>`locationId`<br /><span class="type-text">integer</span></td>
                   <td>Location ID.</td>
                 </tr>
                 <tr>
-                  <td>`polypath`<br /><span class="type-text">object</span></td>
+                  <td>`polypath`<br /><span class="type-text">array of objects</span></td>
                   <td>A set of coordinates defining the boundary of the custom area.</td>
                 </tr>
                 <tr>
@@ -274,16 +294,20 @@ Get Geofarmed audience details by ID.
                     <summary>`polypath` object properties</summary>
                     <table className="objectProperties">
                       <tr>
-                        <td>`lat` <br /><span class="type-text">integer</span></td>
+                        <td>`lat` <br /><span class="type-text">number</span></td>
                         <td>Latitude.</td>
                       </tr>
                       <tr>
-                        <td>`lng`<br /><span class="type-text">integer</span></td>
+                        <td>`lng`<br /><span class="type-text">number</span></td>
                         <td>Longitude.</td>
                       </tr>
                     </table></details>
                   </td>
                   <td></td>
+                </tr>
+                 <tr>
+                  <td>`placemarkName`<br /><span class="type-text">string</span></td>
+                  <td>Placemark name.</td>
                 </tr>
                 <tr>
                   <td>`isIncluded`<br /><span class="type-text">boolean</span></td>
@@ -335,12 +359,12 @@ Get Geofarmed audience details by ID.
 </tr>
 <tr>
   <td>`bulkLocationDetails` <br /><span class="type-text">object</span></td>
-  <td>Bulk location details object.</td>
+  <td>Bulk location file details, keyed by location file ID.</td>
 </tr>
 <tr>
   <td colSpan="2">
     <details className="objectPropertiesDetails">
-    <summary>`bulkLocationDetails` object properties</summary>
+    <summary>`bulkLocationDetails` value properties</summary>
     <table className="objectProperties">
       <tr>
         <td>`fileName` <br /><span class="type-text">string</span></td>
@@ -376,64 +400,65 @@ Get Geofarmed audience details by ID.
               <td>Address.</td>
             </tr>
             <tr>
+              <td>`stateShortName` <br /><span class="type-text">string</span></td>
+              <td>State short name.</td>
+            </tr>
+            <tr>
+              <td>`countryShortName` <br /><span class="type-text">string</span></td>
+              <td>Country short name.</td>
+            </tr>
+            <tr>
               <td>`locationId` <br /><span class="type-text">integer</span></td>
               <td>Location ID.</td>
             </tr>
             <tr>
-              <td>`cid` <br /><span class="type-text">string</span></td>
-              <td>Country abbreviation, e.g. <var>US</var>.</td>
+              <td>`rejectionReason` <br /><span class="type-text">string</span></td>
+              <td>Rejection reason, if any.</td>
             </tr>
             <tr>
-              <td>`sid` <br /><span class="type-text">string</span></td>
-              <td>State abbreviation, e.g. <var>NY</var>.</td>
+              <td>`polypath` <br /><span class="type-text">array of objects</span></td>
+              <td>A set of coordinates defining the boundary of the custom area.</td>
             </tr>
             <tr>
-              <td>`cdId` <br /><span class="type-text">integer</span></td>
-              <td>[Congressional district ID](/guidelines/master-api#get-congressional-district-segment).</td>
+              <td colSpan="2">
+                <details className="objectPropertiesDetails">
+                <summary>`polypath` object properties</summary>
+                <table className="objectProperties">
+                  <tr>
+                    <td>`lat` <br /><span class="type-text">number</span></td>
+                    <td>Latitude.</td>
+                  </tr>
+                  <tr>
+                    <td>`lng` <br /><span class="type-text">number</span></td>
+                    <td>Longitude.</td>
+                  </tr>
+                </table></details>
+              </td>
+              <td></td>
             </tr>
             <tr>
-              <td>`sdId` <br /><span class="type-text">integer</span></td>
-              <td>[State Senate district ID](/guidelines/master-api#get-senate-district-segment).</td>
-            </tr>
-            <tr>
-              <td>`hdId` <br /><span class="type-text">integer</span></td>
-              <td>[State House district ID](/guidelines/master-api#get-house-district-segment).</td>
+              <td>`placemarkName` <br /><span class="type-text">string</span></td>
+              <td>Placemark name.</td>
             </tr>
             <tr>
               <td>`isIncluded` <br /><span class="type-text">boolean</span></td>
-              <td>Is included flag.</td>
+              <td>Indicates if the location is included (<var>true</var>) or excluded (<var>false</var>).</td>
             </tr>
           </table></details>
         </td>
         <td></td>
       </tr>
       <tr>
-        <td>`invalidLocations` <br /><span class="type-text">null</span></td>
-        <td>Invalid locations.</td>
+        <td>`invalidLocations` <br /><span class="type-text">array of objects</span></td>
+        <td>Invalid locations, with the same properties as `validLocations`.</td>
       </tr>
       <tr>
-        <td>`locationRejectionReasons` <br /><span class="type-text">null</span></td>
-        <td>Location rejection reasons.</td>
-      </tr>
-      <tr>
-        <td>`campaignId` <br /><span class="type-text">null</span></td>
-        <td>Campaign ID.</td>
+        <td>`locationRejectionReasons` <br /><span class="type-text">object</span></td>
+        <td>Rejection reasons, keyed by <var>latitude_longitude</var> or address.</td>
       </tr>
       <tr>
         <td>`id` <br /><span class="type-text">integer</span></td>
-        <td>ID.</td>
-      </tr>
-      <tr>
-        <td>`rowCount` <br /><span class="type-text">null</span></td>
-        <td>Row count.</td>
-      </tr>
-      <tr>
-        <td>`invalidLocationsCount` <br /><span class="type-text">null</span></td>
-        <td>Invalid locations count.</td>
-      </tr>
-      <tr>
-        <td>`duplicateLocationsCount` <br /><span class="type-text">null</span></td>
-        <td>Duplicate locations count.</td>
+        <td>Location file ID.</td>
       </tr>
     </table></details>
   </td>
@@ -609,11 +634,6 @@ Get Geofarmed audience details by ID.
             "radius": 0.5,
             "address": "230 Broadway, New York, NY 10007, USA",
             "locationId": 1252824,
-            "cid": "US",
-            "sid": "NY",
-            "cdId": 0,
-            "sdId": 0,
-            "hdId": 0,
             "isIncluded": true
           },
           {
@@ -622,11 +642,6 @@ Get Geofarmed audience details by ID.
             "radius": 1,
             "address": "2630 Croydon Drive, Sanger, CA 93657, USA",
             "locationId": 1252825,
-            "cid": "US",
-            "sid": "CA",
-            "cdId": 0,
-            "sdId": 0,
-            "hdId": 0,
             "isIncluded": true
           }
         ],

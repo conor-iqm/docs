@@ -194,7 +194,7 @@ Get a static list of audience types.
   <td>Audience type display name.</td>
 </tr>
 <tr>
-  <td>`displayOrder` <br /><span class="type-text">integer</span></td>
+  <td>`order` <br /><span class="type-text">integer</span></td>
   <td>Order.</td>
 </tr>
 </table>
@@ -287,7 +287,7 @@ Get a static list of audience subtypes.
 
 | Query parameter | |
 | --- | --- |
-| `audienceTypeIds` <br /><span class="type-text">integer</span> | [Audience type IDs](#audience-type-list). <br /><EnumWidget values={audienceTypes} /> 
+| `audienceTypeIds` <br /><span class="type-text">string</span> | Comma-separated [audience type IDs](#audience-type-list). <br /><EnumWidget values={audienceTypes} /> 
 | `verticalId` <br /><span class="type-text">integer</span> | [Vertical ID](/guidelines/workspace-api/#verticals). <br /><EnumWidget values={verticals} />
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>

@@ -4,6 +4,7 @@ import TabItem from '@theme/TabItem';
 import Caret from '@site/static/img/caret.svg';
 import CopyUrl from '@site/src/components/CopyUrl';
 import ExternalLink from '@site/static/img/external-link2.svg';
+import { budgetTypes } from '@site/src/data/enums/budgetTypes';
 
 ### PLD Insights eligibility requirements
 
@@ -158,6 +159,10 @@ A <var>templateId</var> can be used to get [Get template details](#get-template-
   <td>Unix epoch timestamp of template end date, in milliseconds.</td>
 </tr>
 <tr>
+  <td>`createdOn` <br /><span class="type-text">integer</span></td>
+  <td>Unix epoch timestamp of when the template was created, in milliseconds.</td>
+</tr>
+<tr>
   <td>`timezoneId` <br /><span class="type-text">integer</span></td>
   <td>[Timezone ID](/guidelines/master-api#get-timezones).</td>
 </tr>
@@ -178,21 +183,83 @@ A <var>templateId</var> can be used to get [Get template details](#get-template-
   <td>Associated [campaign IDs](/guidelines/campaign-api#get-list-of-campaigns).</td>
 </tr>
 <tr>
-  <td>`reportStatusSummary` <br /><span class="type-text">array of objects</span></td>
-  <td>Summary of report counts by status ID.</td>
+  <td>`ioId` <br /><span class="type-text">integer</span></td>
+  <td>[Insertion order ID](/guidelines/campaign-api#get-insertion-order-details).</td>
 </tr>
+<tr>
+  <td>`ioName` <br /><span class="type-text">string</span></td>
+  <td>Insertion order name.</td>
+</tr>
+<tr>
+  <td>`ioTypeId` <br /><span class="type-text">integer</span></td>
+  <td>[Insertion order budget type ID](/guidelines/campaign-api#get-list-of-campaign-budget-types). <br /><EnumWidget values={budgetTypes} /></td>
+</tr>
+<tr>
+  <td>`reportStatusSummary` <br /><span class="type-text">array of objects</span></td>
+  <td>Report counts for this template, by report status.</td>
+</tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`reportStatusSummary` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+        <td>`id` <br /><span class="type-text">integer</span></td>
+        <td>[Report status ID](/guidelines/insights-api#get-list-of-report-statuses).</td>
+      </tr>
+      <tr>
+        <td>`count` <br /><span class="type-text">integer</span></td>
+        <td>Number of reports with this ID.</td>
+      </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
 <tr>
   <td>`statusSummary` <br /><span class="type-text">array of objects</span></td>
-  <td>Summary of template counts by status ID (top-level).</td>
+  <td>Template counts across the whole list, by template status.</td>
 </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`statusSummary` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+        <td>`id` <br /><span class="type-text">integer</span></td>
+        <td>[Template status ID](/guidelines/insights-api#get-list-of-template-status-types).</td>
+      </tr>
+      <tr>
+        <td>`count` <br /><span class="type-text">integer</span></td>
+        <td>Number of templates with this ID.</td>
+      </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
 <tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of records matching the applied filters.</td>
+  <td>`frequencySummary` <br /><span class="type-text">array of objects</span></td>
+  <td>Template counts across the whole list, by scheduling frequency.</td>
 </tr>
-<tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total number of records.</td>
-</tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`frequencySummary` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+        <td>`id` <br /><span class="type-text">integer</span></td>
+        <td>[Scheduling frequency ID](/guidelines/insights-api#get-scheduling-frequencies).</td>
+      </tr>
+      <tr>
+        <td>`count` <br /><span class="type-text">integer</span></td>
+        <td>Number of templates with this ID.</td>
+      </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
 </table>
 </details>
 
@@ -290,6 +357,36 @@ Get the details of a template by its template ID.
   <td>`frequencyDetails` <br /><span class="type-text">object</span></td>
   <td>Scheduling details based on frequency type.</td>
 </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`frequencyDetails` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+        <td>`dayOfWeekId` <br /><span class="type-text">integer</span></td>
+        <td>Day of week (for weekly/custom-weekly).</td>
+      </tr>
+      <tr>
+        <td>`dayOfMonthTypeId` <br /><span class="type-text">integer</span></td>
+        <td>Day of month type: first day (<var>1</var>), specific day (<var>2</var>), last day (<var>3</var>).</td>
+      </tr>
+      <tr>
+        <td>`dayOfMonth` <br /><span class="type-text">integer</span></td>
+        <td>Specific day of month (2–28, when <var>dayOfMonthTypeId</var> = <var>2</var>).</td>
+      </tr>
+      <tr>
+        <td>`intervalModeId` <br /><span class="type-text">integer</span></td>
+        <td>Custom interval mode: days (<var>501</var>), weeks (<var>502</var>), months (<var>503</var>).</td>
+      </tr>
+      <tr>
+        <td>`intervalValue` <br /><span class="type-text">integer</span></td>
+        <td>Custom interval value (e.g., every X days/weeks/months).</td>
+      </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
 <tr>
   <td>`startDate` <br /><span class="type-text">integer</span></td>
   <td>Unix epoch timestamp of template start date, in milliseconds.</td>
@@ -422,26 +519,106 @@ Get the reports for a specific template with optional filtering and pagination.
   <td>`filePaths` <br /><span class="type-text">object</span></td>
   <td>Presigned download URLs for the report files.</td>
 </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`filePaths` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+        <td>`csvUrl` <br /><span class="type-text">string</span></td>
+        <td>Presigned CSV file URL.</td>
+      </tr>
+      <tr>
+        <td>`xlsxUrl` <br /><span class="type-text">string</span></td>
+        <td>Presigned XLSX file URL.</td>
+      </tr>
+      <tr>
+        <td>`pdfUrl` <br /><span class="type-text">string</span></td>
+        <td>Presigned PDF file URL.</td>
+      </tr>
+      <tr>
+        <td>`zipUrl` <br /><span class="type-text">string</span></td>
+        <td>Presigned ZIP file URL.</td>
+      </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
 <tr>
   <td>`fileSizes` <br /><span class="type-text">object</span></td>
   <td>File sizes in bytes for each format.</td>
 </tr>
-<tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total number of records.</td>
-</tr>
-<tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of records matching the applied filters.</td>
-</tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`fileSizes` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+        <td>`csvBytes` <br /><span class="type-text">integer</span></td>
+        <td>CSV file size, in bytes.</td>
+      </tr>
+      <tr>
+        <td>`xlsxBytes` <br /><span class="type-text">integer</span></td>
+        <td>XLSX file size, in bytes.</td>
+      </tr>
+      <tr>
+        <td>`pdfBytes` <br /><span class="type-text">integer</span></td>
+        <td>PDF file size, in bytes.</td>
+      </tr>
+      <tr>
+        <td>`zipBytes` <br /><span class="type-text">integer</span></td>
+        <td>ZIP file size, in bytes.</td>
+      </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
 <tr>
   <td>`statusSummary` <br /><span class="type-text">array of objects</span></td>
-  <td>Summary of report counts by status ID.</td>
+  <td>Report counts across the whole list, by report status.</td>
 </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`statusSummary` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+        <td>`id` <br /><span class="type-text">integer</span></td>
+        <td>[Report status ID](/guidelines/insights-api#get-list-of-report-statuses).</td>
+      </tr>
+      <tr>
+        <td>`count` <br /><span class="type-text">integer</span></td>
+        <td>Number of reports with this ID.</td>
+      </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
 <tr>
   <td>`frequencySummary` <br /><span class="type-text">array of objects</span></td>
-  <td>Summary of report counts by frequency ID.</td>
+  <td>Report counts across the whole list, by scheduling frequency.</td>
 </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`frequencySummary` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+        <td>`id` <br /><span class="type-text">integer</span></td>
+        <td>[Scheduling frequency ID](/guidelines/insights-api#get-scheduling-frequencies).</td>
+      </tr>
+      <tr>
+        <td>`count` <br /><span class="type-text">integer</span></td>
+        <td>Number of reports with this ID.</td>
+      </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
 </table>
 </details>
 
@@ -518,8 +695,8 @@ Checks if the given template name is available (not already in use) within the c
 
 | Request schema |  |
 | ---- | --- |
-| `name` <br /><span class="type-text">string</span> | Template name to validate (3–100 characters). |
-| `category` <br /><span class="type-text">string</span> | Insights type category: <var>pld</var>, <var>ict</var>, or <var>nld</var>. |
+| `name` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Template name to validate (3–100 characters). |
+| `category` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Insights type category: <var>pld</var>, <var>ict</var>, or <var>nld</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -585,19 +762,19 @@ When the template is <var>ACTIVE</var>, the platform will use the configured sch
 <table>
 <th>Request schema</th>
 <tr>
-<td>`name` <br /><span class="type-text">string</span></td>
+<td>`name` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
 <td>Template name (3–100 characters).</td>
 </tr>
 <tr>
-<td>`campaignIds` <br /><span class="type-text">array of integers</span></td>
+<td>`campaignIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
 <td>[Campaign IDs](/guidelines/campaign-api#get-list-of-campaigns) (max 50).</td>
 </tr>
 <tr>
-<td>`frequencyId` <br /><span class="type-text">integer</span></td>
+<td>`frequencyId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
 <td>[Scheduling frequency ID](/guidelines/insights-api#get-scheduling-frequencies).</td>
 </tr>
 <tr>
-<td>`frequencyDetails` <br /><span class="type-text">object</span></td>
+<td>`frequencyDetails` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
 <td>Scheduling details based on frequency type (see examples).</td>
 </tr>
     <tr>
@@ -630,7 +807,7 @@ When the template is <var>ACTIVE</var>, the platform will use the configured sch
       <td></td>
     </tr>
 <tr>
-<td>`startDate` <br /><span class="type-text">integer</span></td>
+<td>`startDate` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
 <td>Unix epoch timestamp of template start date, in milliseconds.</td>
 </tr>
 <tr>
@@ -638,7 +815,7 @@ When the template is <var>ACTIVE</var>, the platform will use the configured sch
 <td>Unix epoch timestamp of template end date, in milliseconds.</td>
 </tr>
 <tr>
-<td>`aggregationEnabled` <br /><span class="type-text">boolean</span></td>
+<td>`aggregationEnabled` <br /><span class="type-text">boolean</span> <span class="required-text">required</span></td>
 <td>Indicates whether to aggregate report data.</td>
 </tr>
 <tr>
@@ -646,11 +823,11 @@ When the template is <var>ACTIVE</var>, the platform will use the configured sch
 <td>Recipient email addresses (max 15).</td>
 </tr>
 <tr>
-<td>`status` <br /><span class="type-text">string</span></td>
+<td>`status` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
 <td>Template status: <var>ACTIVE</var> or <var>INACTIVE</var>.</td>
 </tr>
 <tr>
-<td>`category` <br /><span class="type-text">string</span></td>
+<td>`category` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
 <td>Insights type category: <var>pld</var>, <var>ict</var>, or <var>nld</var>.</td>
 </tr>
 </table>

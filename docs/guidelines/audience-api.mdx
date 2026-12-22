@@ -91,7 +91,7 @@ Update the name of an existing audience.
 
 | Request schema | |
 | --- | --- |
-| `audienceName` <br /><span class="type-text">string</span> | New audience name. |
+| `audienceName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | New audience name. |
 
 </div>
 <div class="child2">
@@ -243,7 +243,40 @@ Other audience types don't have Insights. When no Insights are available, the re
 </tr>
 <tr>
   <td>`data` <br /><span class="type-text">object</span></td>
-  <td>Report content: <var>audience_id</var>, <var>audience_name</var>, <var>audience_date</var>, <var>vertical_id</var>, <var>vertical</var>, and <var>widgets</var>. Widgets use the same <var>title</var>, <var>type</var>, and <var>data</var> structure as Segmented audiences, with row keys such as <var>Sr no.</var>, <var>Audience Value (Absolute)</var>, <var>Audience Value (%)</var>, <var>National Avg (%)</var>, and <var>Delta</var>. The first widget is an audience summary table with <var>Key</var> and <var>Audience Value</var> rows.</td>
+  <td>Report content.</td>
+</tr>
+<tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`data` object properties</summary>
+    <table className="objectProperties">
+      <tr>
+        <td>`audience_id` <br /><span class="type-text">string</span></td>
+        <td>[Audience ID](/guidelines/audience-api#audience-details-list).</td>
+      </tr>
+      <tr>
+        <td>`audience_name` <br /><span class="type-text">string</span></td>
+        <td>Audience name.</td>
+      </tr>
+      <tr>
+        <td>`audience_date` <br /><span class="type-text">string</span></td>
+        <td>Audience snapshot date.</td>
+      </tr>
+      <tr>
+        <td>`vertical_id` <br /><span class="type-text">string</span></td>
+        <td>Vertical ID.</td>
+      </tr>
+      <tr>
+        <td>`vertical` <br /><span class="type-text">string</span></td>
+        <td>Vertical name.</td>
+      </tr>
+      <tr>
+        <td>`widgets` <br /><span class="type-text">array of objects</span></td>
+        <td>Report widgets, with the same <var>title</var>, <var>type</var>, and <var>data</var> structure as Segmented audiences. Row keys include <var>Sr no.</var>, <var>Audience Value (Absolute)</var>, <var>Audience Value (%)</var>, <var>National Avg (%)</var>, and <var>Delta</var>. The first widget is an audience summary table with <var>Key</var> and <var>Audience Value</var> rows.</td>
+      </tr>
+    </table></details>
+  </td>
+  <td></td>
 </tr>
 </table>
 </details>
@@ -453,7 +486,7 @@ An audience must meet the following eligibility criteria to generate Audience In
 
 | Request schema | |
 | --- | --- |
-| `audienceIds` <br /><span class="type-text">array of integers</span> | [Audience IDs](/guidelines/audience-api/#audience-details-list). |
+| `audienceIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Audience IDs](/guidelines/audience-api/#audience-details-list). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -463,7 +496,7 @@ An audience must meet the following eligibility criteria to generate Audience In
     <td>Audience IDs not eligible for Insights.</td>
     </tr>
     <tr>
-    <td>`insightsData` <br /><span class="type-text">object</span></td>
+    <td>`insightsData` <br /><span class="type-text">array of objects</span></td>
     <td>Insights data details.</td>
     </tr>
     <tr>
@@ -841,7 +874,7 @@ Get a presigned S3 URL to download a Matched audience file.
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`matchedAudienceFileUrl` <br /><span class="type-text">string</span></td>
+    <td>`audienceFileUrl` <br /><span class="type-text">string</span></td>
     <td>Presigned S3 URL to download Matched audience file.</td>
     </tr>
     </table>  
@@ -854,7 +887,7 @@ Get a presigned S3 URL to download a Matched audience file.
 {
   "success": true,
   "data": {
-    "matchedAudienceFileUrl": "https://cdn.com/CAM-FILES/Client%3D204389/Audience%3D1143824/1762502664252_3524Download___Impression__NPI_Nurse_iqvia_Filtere6956185605.csv?response-content-disposition=attachment%3Bfilename%3D%2217664252_3524Download___Impression__NPI_Nurse_iqvia_Filtered9185605.csv%22&response-content-type=application%2Foctet-stream&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIABRMU%2F20251205%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251205T121547Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Security-Token=IQoJAWPe%2FrI%3D&X-Amz-Signature=19fb8f0208181cd011414bad4e3e"
+    "audienceFileUrl": "https://cdn.com/CAM-FILES/Client%3D204389/Audience%3D1143824/1762502664252_3524Download___Impression__NPI_Nurse_iqvia_Filtere6956185605.csv?response-content-disposition=attachment%3Bfilename%3D%2217664252_3524Download___Impression__NPI_Nurse_iqvia_Filtered9185605.csv%22&response-content-type=application%2Foctet-stream&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIABRMU%2F20251205%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251205T121547Z&X-Amz-Expires=120&X-Amz-SignedHeaders=host&X-Amz-Security-Token=IQoJAWPe%2FrI%3D&X-Amz-Signature=19fb8f0208181cd011414bad4e3e"
   }
 }
 ```
@@ -882,9 +915,9 @@ Create a Retargeted audience.
 
 | Request schema | |
 | --- | --- |
-| `audienceName` <br /><span class="type-text">string</span> | Audience name.
-| `dateCollectionBy` <br /><span class="type-text">string</span> | Date collection can be either <var>month</var> or <var>date_range</var>.
-| `dateCollectionPeriod` <br /><span class="type-text">integer</span> | Data collection period. 
+| `audienceName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Audience name.
+| `dataCollectionBy` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Date collection can be either <var>month</var> or <var>date_range</var>.
+| `dataCollectionPeriod` <br /><span class="type-text">integer</span> | Data collection period in months (1–12), required if `dataCollectionBy` is <var>month</var>.
 | `startDate` <br /><span class="type-text">integer</span> | Start date in Unix epoch milliseconds, required if <var>dateCollectionBy</var> is set to <var>date_range</var>.
 | `endDate` <br /><span class="type-text">integer</span> | End date in Unix epoch milliseconds, required if <var>dateCollectionBy</var> is set to <var>date_range</var>.
 
@@ -965,13 +998,13 @@ Update a Retargeted audience.
 
 | Path parameter | |
 | --- | --- | 
-| `audienceId` <br /><span class="type-text">string</span> | [Retargeted audience ID](/guidelines/audience-api/#audience-details-list). |
+| `audienceId` <br /><span class="type-text">integer</span> | [Retargeted audience ID](/guidelines/audience-api/#audience-details-list). |
 
 | Request schema | |
 | --- | --- |
 | `audienceName` <br /><span class="type-text">string</span> | Audience name.
-| `dateCollectionBy` <br /><span class="type-text">string</span> | Date collection can be either <var>month</var> or <var>date_range</var>.
-| `dateCollectionPeriod` <br /><span class="type-text">integer</span> | Data collection period. 
+| `dataCollectionBy` <br /><span class="type-text">string</span> | Date collection can be either <var>month</var> or <var>date_range</var>.
+| `dataCollectionPeriod` <br /><span class="type-text">integer</span> | Data collection period in months (1–12), required if `dataCollectionBy` is <var>month</var>.
 | `startDate` <br /><span class="type-text">integer</span> | Start date in Unix epoch milliseconds, required if <var>dateCollectionBy</var> is set to <var>date_range</var>.
 | `endDate` <br /><span class="type-text">integer</span> | End date in Unix epoch milliseconds, required if <var>dateCollectionBy</var> is set to <var>date_range</var>.
 
@@ -1047,11 +1080,11 @@ Send email with Retargeted audience pixel code to specified recipients.
 
 | Path parameter | |
 | --- | --- |
-| `audienceId` <br /><span class="type-text">string</span> | [Retargeted audience ID](/guidelines/audience-api/#audience-details-list). |
+| `audienceId` <br /><span class="type-text">integer</span> | [Retargeted audience ID](/guidelines/audience-api/#audience-details-list). |
 
 | Request schema | |
 | --- | --- |
-| `recipientEmails` <br /><span class="type-text">array of strings</span> | Recipient emails. |
+| `recipientEmails` <br /><span class="type-text">array of strings</span> <span class="required-text">required</span> | Recipient emails. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1140,8 +1173,8 @@ Validate given URLs to be targeted in a Contextual audience.
     <td>Indicates report was successfully created: <var>true</var>.</td>
     </tr>
     <tr>
-    <td>`data` <br /><span class="type-text">array of strings</span></td>
-    <td>Validated URLs.</td>
+    <td>`data` <br /><span class="type-text">object</span></td>
+    <td>Each submitted URL mapped to its result: <var>true</var> (valid), <var>false</var> (invalid), or <var>null</var> (not validated in time).</td>
     </tr>
     </table>
     </details>
@@ -1190,7 +1223,7 @@ Get Lookalike audience details.
 
 | Path parameter | |
 | --- | --- |
-| `audienceId` <br /><span class="type-text">string</span> | [Lookalike audience ID](/guidelines/audience-api/#audience-details-list). |
+| `audienceId` <br /><span class="type-text">integer</span> | [Lookalike audience ID](/guidelines/audience-api/#audience-details-list). |
 
 | Query parameter | |
 | --- | --- |
@@ -1228,12 +1261,8 @@ Get Lookalike audience details.
   <td>Created by User Organization Workspace ID.</td>
 </tr>
 <tr>
-  <td>`createdByUser` <br /><span class="type-text">string</span></td>
+  <td>`createdByUserName` <br /><span class="type-text">string</span></td>
   <td>Created by user name.</td>
-</tr>
-<tr>
-  <td>`createdByUserEmail` <br /><span class="type-text">string</span></td>
-  <td>Created by user email (may be null).</td>
 </tr>
 <tr>
   <td>`reach` <br /><span class="type-text">integer</span></td>
@@ -1317,12 +1346,16 @@ Get Lookalike audience details.
         <td>`campaignStatus` <br /><span class="type-text">string</span></td>
         <td>Campaign status.</td>
       </tr>
+      <tr>
+        <td>`campaignCreativeType` <br /><span class="type-text">string</span></td>
+        <td>Creative type of the campaign, for example <var>Video</var>.</td>
+      </tr>
     </table></details>
   </td>
   <td></td>
 </tr>
 <tr>
-  <td>`approvedRejectedByUserName` <br /><span class="type-text">string</span></td>
+  <td>`approvedOrRejectedByUserName` <br /><span class="type-text">string</span></td>
   <td>Approved/rejected by user name (may be null).</td>
 </tr>
 <tr>
@@ -1330,7 +1363,7 @@ Get Lookalike audience details.
   <td>Rejection reason (may be null).</td>
 </tr>
 <tr>
-  <td>`isApprovalAccess` <br /><span class="type-text">boolean</span></td>
+  <td>`approvalAccess` <br /><span class="type-text">boolean</span></td>
   <td>Indicates if user has approval access.</td>
 </tr>
 </table>
@@ -1350,8 +1383,7 @@ Get Lookalike audience details.
     "organizationName": "Political Advertiser - Audience Bidder",
     "owId": 204472,
     "createdByUowId": 267663,
-    "createdByUser": "Political Advertiser - Audience Bidder",
-    "createdByUserEmail": null,
+    "createdByUserName": "Political Advertiser - Audience Bidder",
     "reach": 2000,
     "cpm": 1.5,
     "sourceAudienceIds": [123456, 123457],
@@ -1379,9 +1411,7 @@ Get Lookalike audience details.
         "campaignStatus": "Paused"
       }
     ],
-    "approvedRejectedByUserName": null,
-    "rejectionReason": null,
-    "isApprovalAccess": true
+    "approvalAccess": true
   }
 }
 ```
@@ -1399,18 +1429,63 @@ Get Lookalike audience details.
 
 Create a Lookalike audience. 
 
-| Request schema | |
-| --- | --- |
-| `audienceName` <br /><span class="type-text">string</span> | Audience name. 
-| `sourceAudienceIds` <br /><span class="type-text">string</span> | Source [audience IDs](/guidelines/audience-api/#audience-details-list). 
-| `countryIds`<br /><span class="type-text">string</span> | [Country IDs](/guidelines/master-api#get-country-segment). 
-| `stateIds`<br /><span class="type-text">string</span> | [State IDs](/guidelines/master-api#get-state-segment). 
-| `cityIds`<br /><span class="type-text">string</span> | [City IDs](/guidelines/master-api#get-city-segment).
-| `countyIds`<br /><span class="type-text">string</span> | [County IDs](/guidelines/master-api#get-county-segment). 
-| `senateDistrictIds`<br /><span class="type-text">string</span> | [State Senate district IDs](/guidelines/master-api#get-senate-district-segment).
-| `houseDistrictIds`<br /><span class="type-text">string</span> | [State House district IDs](/guidelines/master-api#get-house-district-segment). 
-| `congressionalDistrictIds`<br /><span class="type-text">string</span> | [Congressional district IDs](/guidelines/master-api/#get-congressional-district-segment). 
-| `audienceSize`<br /><span class="type-text">integer</span> | Audience size. 
+<table>
+<th>Request schema</th>
+<tr>
+  <td>`audienceName` <br /><span class="type-text">string</span> <span class="required-text">required</span></td>
+  <td>Audience name.</td>
+</tr>
+<tr>
+  <td>`sourceAudienceIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+  <td>Source [audience IDs](/guidelines/audience-api/#audience-details-list).</td>
+</tr>
+<tr>
+  <td>`geoLocationDetails` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+  <td>Locations for the Lookalike audience.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`geoLocationDetails` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`countryIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+    <td>[Country IDs](/guidelines/master-api#get-country-segment).</td>
+  </tr>
+  <tr>
+    <td>`stateIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span></td>
+    <td>[State IDs](/guidelines/master-api#get-state-segment).</td>
+  </tr>
+  <tr>
+    <td>`cityIds` <br /><span class="type-text">array of integers</span></td>
+    <td>[City IDs](/guidelines/master-api#get-city-segment).</td>
+  </tr>
+  <tr>
+    <td>`countyIds` <br /><span class="type-text">array of integers</span></td>
+    <td>[County IDs](/guidelines/master-api#get-county-segment).</td>
+  </tr>
+  <tr>
+    <td>`senateDistrictIds` <br /><span class="type-text">array of integers</span></td>
+    <td>[State Senate district IDs](/guidelines/master-api#get-senate-district-segment).</td>
+  </tr>
+  <tr>
+    <td>`houseDistrictIds` <br /><span class="type-text">array of integers</span></td>
+    <td>[State House district IDs](/guidelines/master-api#get-house-district-segment).</td>
+  </tr>
+  <tr>
+    <td>`congressionalDistrictIds` <br /><span class="type-text">array of integers</span></td>
+    <td>[Congressional district IDs](/guidelines/master-api/#get-congressional-district-segment).</td>
+  </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+  <td>`audienceSize` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
+  <td>Audience size, from <var>1</var> to <var>10</var>.</td>
+</tr>
+</table>
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1439,10 +1514,12 @@ Create a Lookalike audience.
 ```json title="Request sample"
 {
   "audienceName": "Test Lookalike Audience",
-  "sourceAudienceIds": "12345,67890",
+  "sourceAudienceIds": [12345, 67890],
   "audienceSize": 5,
-  "countryIds": "1",
-  "stateIds": "10,20,30"
+  "geoLocationDetails": {
+    "countryIds": [30100001],
+    "stateIds": [30200001, 30200002]
+  }
 }
 
 ```
@@ -1451,15 +1528,17 @@ Create a Lookalike audience.
 ```json title="Request sample"
 {
   "audienceName": "Test Lookalike Audience with Full Geo",
-  "sourceAudienceIds": "12345",
+  "sourceAudienceIds": [12345],
   "audienceSize": 3,
-  "countryIds": "1",
-  "stateIds": "10,20",
-  "cityIds": "100,200,300",
-  "countyIds": "50,60",
-  "senateDistrictIds": "1,2,3",
-  "houseDistrictIds": "10,20",
-  "congressionalDistrictIds": "5,6,7"
+  "geoLocationDetails": {
+    "countryIds": [30100001],
+    "stateIds": [30200001, 30200002],
+    "cityIds": [30400001, 30400002],
+    "countyIds": [30300001, 30300003],
+    "senateDistrictIds": [687, 688],
+    "houseDistrictIds": [5098, 5121],
+    "congressionalDistrictIds": [350, 78]
+  }
 }
 ```
 </CodeOption>

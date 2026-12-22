@@ -291,6 +291,7 @@ Approve or reject a Matched audience that has a <var>Pending</var> status. Only 
 | --- | --- |
 | `audienceStatusId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Audience status ID](/guidelines/audience-api/#audience-status-list): <var>3</var> to approve (Ready) or <var>4</var> to reject (Rejected). |
 | `rejectionReason` <br /><span class="type-text">string</span> | Reason for rejecting the audience. Required when <var>audienceStatusId</var> is <var>4</var>, and must not be provided when approving. |
+| `dataCost` <br /><span class="type-text">number</span> | Data cost to set with the status, returned as <var>cpm</var> in audience details. Omit it to keep the current value. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>

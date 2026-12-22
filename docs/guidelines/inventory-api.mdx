@@ -97,15 +97,27 @@ Use the following endpoints to get details for inventories, filtered by query pa
 </tr>
 <tr>
 <td>`noOfEntries` <br /><span class="type-text">integer</span></td>
-<td>Number of entries returned per page.</td>
+<td>Number of entries returned per page, default: <var>10</var>.</td>
 </tr>
 <tr>
   <td>`pageNo` <br /><span class="type-text">integer</span></td>
-  <td>Page number of retrieved data.</td>
+  <td>Page number of retrieved data, default: <var>1</var>.</td>
 </tr>
 <tr>
   <td>`groupId` <br /><span class="type-text">integer</span></td>
-  <td>Filter by [group ID](#get-list-of-inventory-groups).</td>
+  <td>Restricts the list to an [inventory group](#get-list-of-inventory-groups). Your organization must have access to the group, otherwise the request returns <var>403</var>. Ignored when <var>ctvOnly</var> is <var>true</var>.</td>
+</tr>
+<tr>
+  <td>`searchField` <br /><span class="type-text">string</span></td>
+  <td>Search term matching the inventory ID, domain or bundle, or name. With <var>ctvOnly</var> set to <var>true</var>, matches the publisher name or name. Not used by [Get inventory distribution](#get-inventory-distribution).</td>
+</tr>
+<tr>
+  <td>`ctvOnly` <br /><span class="type-text">boolean</span></td>
+  <td><var>true</var> to return only CTV inventory, default: <var>false</var>. Overrides <var>deviceTypes</var>. Not used by [Get inventory distribution](#get-inventory-distribution).</td>
+</tr>
+<tr>
+  <td>`streamingDevices` <br /><span class="type-text">string</span></td>
+  <td>Comma-separated [streaming device IDs](#get-list-of-streaming-devices). Applies only when <var>ctvOnly</var> is <var>true</var>. Used by [Get list of inventories](#get-list-of-inventories) only. <br /><EnumWidget values={streamingDevices} /></td>
 </tr>
 </table>
 
@@ -122,7 +134,7 @@ Use the following endpoints to get details for inventories, filtered by query pa
 
 Get a list of inventories available to the user.
 
-An inventory <var>id</var> can be used to perform various actions in [Inventory management](#inventory-management) endpoints. 
+An inventory <var>id</var> can be used in the [Blocked inventories](#blocked-inventories) endpoints and to add inventories to an inventory group.
 
 <a href="#get-inventory-details"><button className="responsePropertiesButton"><Caret />Query parameters</button></a>
 
@@ -146,6 +158,10 @@ An inventory <var>id</var> can be used to perform various actions in [Inventory 
   <tr>
   <td>`name` <br /><span class="type-text">string</span></td>
   <td>Inventory name.</td>
+  </tr>
+  <tr>
+  <td>`publisherName` <br /><span class="type-text">string</span></td>
+  <td>Publisher name. Returned only when <var>ctvOnly</var> is <var>true</var>.</td>
   </tr>
   <tr>
   <td>`appId` <br /><span class="type-text">string</span></td>
@@ -226,6 +242,17 @@ An inventory <var>id</var> can be used to perform various actions in [Inventory 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>More responses</summary>
 
+```json title="Response 403"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "User is not allowed to access provided inventory group."
+    }
+  ]
+}
+```
+
 ```json title="Response 422"
 {
   "success": false,
@@ -262,19 +289,19 @@ Get distributions of inventory available for the user across country and other p
 
 <table className="objectProperties">
   <tr>
-  <td>`countries` <br /><span class="type-text">object</span></td>
-  <td>List of countries and distribution values.</td>
+  <td>`countries` <br /><span class="type-text">array of objects</span></td>
+  <td>Impression share by country, top five countries.</td>
   </tr>
     <tr>
-  <td>`trafficTypes` <br /><span class="type-text">object</span></td>
-  <td>List of [traffic type](/guidelines/master-api#get-traffic-types) IDs and distribution values. <br /><EnumWidget values={trafficTypes} /></td>
+  <td>`trafficTypes` <br /><span class="type-text">array of objects</span></td>
+  <td>Impression share by traffic type, such as <var>App</var> or <var>Web</var>.</td>
   </tr>
     <tr>
-  <td>`creativeTypes` <br /><span class="type-text">object</span></td>
+  <td>`creativeTypes` <br /><span class="type-text">array of objects</span></td>
   <td>List of creative types and distribution values.</td>
   </tr>
       <tr>
-  <td>`deviceTypes` <br /><span class="type-text">object</span></td>
+  <td>`deviceTypes` <br /><span class="type-text">array of objects</span></td>
   <td>List of device types and distribution values.</td>
   </tr>
   <tr>
@@ -287,8 +314,8 @@ Get distributions of inventory available for the user across country and other p
   <td>Label.</td>
   </tr>
     <tr>
-  <td>`value` <br /><span class="type-text">integer</span></td>
-  <td>Value.</td>
+  <td>`value` <br /><span class="type-text">number</span></td>
+  <td>Percentage of impressions.</td>
   </tr>
   </table></details>
   </td>
@@ -413,7 +440,7 @@ Get distributions of inventory available for the user across country and other p
 <div class="endpoint-container">
   <div class="child1">
 
-Get count of unique inventories, unique publishers, total number of impressions, and total reach of all inventories. 
+Get the number of unique inventories, total impressions, and total reach of the inventories matching the filters.
 
 <a href="#get-inventory-details"><button className="responsePropertiesButton"><Caret />Query parameters</button></a>
 
@@ -425,16 +452,12 @@ Get count of unique inventories, unique publishers, total number of impressions,
   <td>`reach` <br /><span class="type-text">integer</span></td>
   <td>The number of unique individuals reached by an inventory, does not count repeat views. </td>
   </tr>
-    <tr>
-  <td>`publishers` <br /><span class="type-text">integer</span></td>
-  <td>Publishers count.</td>
-  </tr>
-    <tr>
-  <td>`impressions` <br /><span class="type-text">object</span></td>
+      <tr>
+  <td>`impressions` <br /><span class="type-text">integer</span></td>
   <td>Impressions count.</td>
   </tr>
       <tr>
-  <td>`inventories` <br /><span class="type-text">object</span></td>
+  <td>`inventories` <br /><span class="type-text">integer</span></td>
   <td>Inventories count.</td>
   </tr>
   </table>
@@ -450,7 +473,6 @@ Get count of unique inventories, unique publishers, total number of impressions,
   "success": true,
   "data": {
     "reach": 7983863253,
-    "publishers": 2010,
     "impressions": 119273056646,
     "inventories": 1387184
   }
@@ -459,17 +481,6 @@ Get count of unique inventories, unique publishers, total number of impressions,
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>More responses</summary>
-
-```json title="Response 403"
-{
-  "success": false,
-  "errorObjects": [
-    {
-      "error": "User is not allowed to access provided Inventory group."
-    }
-  ]
-}
-```
 
 ```json title="Response 422"
 {
@@ -505,8 +516,8 @@ Get list of inventory group types.
 
 <table className="objectProperties">
   <tr>
-  <td>`inventoryGroupTypeList` <br /><span class="type-text">integer</span></td>
-  <td>Inventory group type list details.</td>
+  <td>`inventoryGroupTypeList` <br /><span class="type-text">array of objects</span></td>
+  <td>Inventory group types.</td>
   </tr>
     <tr>
       <td colSpan="2">
@@ -515,11 +526,11 @@ Get list of inventory group types.
         <table className="objectProperties">
         <tr>
         <td>`name` <br /><span class="type-text">string</span></td>
-        <td>Inventory group name.</td>
+        <td>Inventory group type name.</td>
         </tr>
           <tr>
         <td>`id` <br /><span class="type-text">integer</span></td>
-        <td>Inventory group ID.</td>
+        <td>Inventory group type ID.</td>
         </tr>
           <tr>
         <td>`order` <br /><span class="type-text">integer</span></td>
@@ -586,7 +597,7 @@ Download detailed inventory files.
 <div class="endpoint-container">
   <div class="child1">
 
-Get a CSV inventory list based on desired filters, or based on the domains and bundles in an uploaded CSV file. To search by file, set <var>isCsvSearch</var> to <var>true</var> and send the file in <var>multipartFile</var> as multipart/form-data.
+Get a download URL for a CSV or XLSX inventory list based on desired filters, or based on the domains and bundles in an uploaded CSV file. To search by file, set <var>isCsvSearch</var> to <var>true</var> and send the file in <var>multipartFile</var> as multipart/form-data.
 
 | Query parameters |  |
 | ---- | --- |
@@ -594,12 +605,15 @@ Get a CSV inventory list based on desired filters, or based on the domains and b
 | `countries` <br /><span class="type-text">string</span>| Filter by [country ID](/guidelines/master-api#get-country-segment). |
 | `categories` <br /><span class="type-text">string</span> | Filter by [IAB category ID](/guidelines/master-api#get-publisher-ad-categories). |
 | `inventoryTypes` <br /><span class="type-text">string</span> | Filter by [inventory group type](#get-inventory-group-types). |
+| `searchField` <br /><span class="type-text">string</span> | Search term matching the inventory ID, domain or bundle, or name. With <var>ctvOnly</var> set to <var>true</var>, matches the publisher name or name. |
 | `creativeSizes` <br /><span class="type-text">string</span> | Filters by [creative size IDs](/guidelines/master-api#get-creative-sizes), as comma-separated numeric IDs such as <var>1,2</var>. |
+| `creativeTypes` <br /><span class="type-text">string</span> | Filters by [creative type ID](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} /> |
 | `creativeDurations` <br /><span class="type-text">string</span> | Filters by [creative duration ID](/guidelines/master-api#get-creative-sizes). | 
 | `trafficTypes` <br /><span class="type-text">string</span> | Filters by [traffic type ID](/guidelines/master-api#get-traffic-types). <br /><EnumWidget values={trafficTypes} /> | 
 | `deviceTypes` <br /><span class="type-text">string</span>| Filters by [device type ID](/guidelines/master-api#get-device-type). <br /><EnumWidget values={deviceType} /> |
 | `exchanges` <br /><span class="type-text">string</span> | Filters by [exchange IDs](/guidelines/master-api#get-exchanges). | 
 | `videoPlayerSizes` <br /><span class="type-text">string</span> | Filters by [video player size ID](/guidelines/master-api#get-video-player-size-parameters). |
+| `ctvOnly` <br /><span class="type-text">boolean</span> | <var>true</var> to download only CTV inventory, default: <var>false</var>. Changes the file's column headers and file name prefix. |
 | `isCsvSearch` <br /><span class="type-text">boolean</span> <span class="required-text">required</span> | <var>true</var> to build the list from the domains and bundles in <var>multipartFile</var>; the filter parameters are ignored and <var>keywords</var> must be empty. <var>false</var> to build the list from the filter parameters. |
 | `fileType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | File type to download: <var>csv</var> or <var>xlsx</var>. |
 
@@ -729,20 +743,24 @@ Content-Type: text/csv
 <div class="endpoint-container">
   <div class="child1">
 
-Get a paginated list of inventory based on provided CSV file. 
+Get the inventories that match the domains and bundles in an uploaded CSV file. Send the file in <var>domainsFile</var> as multipart/form-data. The list is not paginated.
+
+| Request schema |  |
+| ---- | --- |
+| `domainsFile` <br /><span class="type-text">file</span> <span class="required-text">required</span> | CSV file with a <var>.csv</var> extension, a <var>Domains</var> column, a <var>Bundles</var> column, or both (no other columns), and up to 4,000 rows. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`matchedInventories` <br /><span class="type-text">object</span></td>
-  <td>Matched inventories list.</td>
+  <td>`matchedInventories` <br /><span class="type-text">array of objects</span></td>
+  <td>Inventories that match the file.</td>
   </tr>
     <tr>
       <td colSpan="2">
         <details className="objectPropertiesDetails">
-        <summary>`globalBlockedInventoryData` object properties</summary>
+        <summary>`matchedInventories` object properties</summary>
         <table className="objectProperties">
         <tr>
           <td>`id` <br /><span class="type-text">integer</span></td>
@@ -752,10 +770,6 @@ Get a paginated list of inventory based on provided CSV file.
           <td>`name` <br /><span class="type-text">string</span></td>
           <td>Inventory name.</td>
         </tr>
-        <tr>
-          <td>`publisher` <br /><span class="type-text">string</span></td>
-          <td>Publisher.</td>
-          </tr>
         <tr>
           <td>`appId` <br /><span class="type-text">string</span></td>
           <td>The bundle ID (for app request) or domain (for web request).</td>
@@ -773,12 +787,24 @@ Get a paginated list of inventory based on provided CSV file.
           <td>The number of unique individuals reached by an inventory, does not count repeat views. </td>
           </tr>
         <tr>
-          <td>`videoPercentage` <br /><span class="type-text">integer</span></td>
+          <td>`videoPercentage` <br /><span class="type-text">number</span></td>
           <td>Percentage of total ad impressions that are video-based.</td>
+          </tr>
+        <tr>
+          <td>`displayPercentage` <br /><span class="type-text">number</span></td>
+          <td>Percentage of total ad impressions that are display-based.</td>
           </tr>
         </table></details>
         </td>
         <td></td>
+  </tr>
+  <tr>
+  <td>`unmatchedDomains` <br /><span class="type-text">array of strings</span></td>
+  <td>Domains from the file that matched no inventory.</td>
+  </tr>
+  <tr>
+  <td>`unmatchedBundles` <br /><span class="type-text">array of strings</span></td>
+  <td>Bundles from the file that matched no inventory.</td>
   </tr>
   </table>
   </details>
@@ -789,10 +815,19 @@ Get a paginated list of inventory based on provided CSV file.
 <Tabs>
 <TabItem value="JSON" label="JSON" default>
 
-```json title="Request sample"
-{
-  "domainsFile": "string"
-}
+```http title="Request sample"
+POST /api/v3/inv/inventories/csv/list HTTP/1.1
+Host: api.iqm.com
+Authorization: Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24
+X-IAA-OW-ID: 1
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="domainsFile"; filename="domains.csv"
+Content-Type: text/csv
+
+[Binary CSV file data]
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
 ```
 
 ```json title="Response 200"
@@ -803,7 +838,6 @@ Get a paginated list of inventory based on provided CSV file.
       {
         "id": 3510,
         "name": "Test Inv 1234",
-        "publisher": "UNKNOWN",
         "appId": "INVENTORY",
         "inventoryType": "Other App",
         "impressions": 7397885,
@@ -814,7 +848,6 @@ Get a paginated list of inventory based on provided CSV file.
       {
         "id": 4746,
         "name": "Test Old TV 345",
-        "publisher": "UNKNOWN",
         "appId": "INVENTORY",
         "inventoryType": "Other App",
         "impressions": 428882,
@@ -841,26 +874,30 @@ Get a paginated list of inventory based on provided CSV file.
 <div class="endpoint-container">
   <div class="child1">
 
-Get distribution of inventory available to the user across countries, creative types, device types, traffic types, based on provided CSV file. 
+Get the distribution of the inventories that match the domains and bundles in an uploaded CSV file across countries, traffic types, creative types, and device types. Send the file in <var>domainsFile</var> as multipart/form-data.
+
+| Request schema |  |
+| ---- | --- |
+| `domainsFile` <br /><span class="type-text">file</span> <span class="required-text">required</span> | CSV file with a <var>.csv</var> extension, a <var>Domains</var> column, a <var>Bundles</var> column, or both (no other columns), and up to 4,000 rows. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`countries` <br /><span class="type-text">object</span></td>
-  <td>List of countries and distribution values.</td>
+  <td>`countries` <br /><span class="type-text">array of objects</span></td>
+  <td>Impression share by country, top five countries.</td>
   </tr>
     <tr>
-  <td>`trafficTypes` <br /><span class="type-text">object</span></td>
-  <td>List of [traffic type](/guidelines/master-api#get-traffic-types) IDs and distribution values. <br /><EnumWidget values={trafficTypes} /></td>
+  <td>`trafficTypes` <br /><span class="type-text">array of objects</span></td>
+  <td>Impression share by traffic type, such as <var>App</var> or <var>Web</var>.</td>
   </tr>
     <tr>
-  <td>`creativeTypes` <br /><span class="type-text">object</span></td>
+  <td>`creativeTypes` <br /><span class="type-text">array of objects</span></td>
   <td>List of creative types and distribution values.</td>
   </tr>
       <tr>
-  <td>`deviceTypes` <br /><span class="type-text">object</span></td>
+  <td>`deviceTypes` <br /><span class="type-text">array of objects</span></td>
   <td>List of device types and distribution values.</td>
   </tr>
   <tr>
@@ -873,8 +910,8 @@ Get distribution of inventory available to the user across countries, creative t
   <td>Label.</td>
   </tr>
     <tr>
-  <td>`value` <br /><span class="type-text">integer</span></td>
-  <td>Value.</td>
+  <td>`value` <br /><span class="type-text">number</span></td>
+  <td>Percentage of impressions.</td>
   </tr>
   </table></details>
   </td>
@@ -890,10 +927,19 @@ Get distribution of inventory available to the user across countries, creative t
 <Tabs>
 <TabItem value="JSON" label="JSON" default>
 
-```json title="Request sample"
-{
-  "domainsFile": "string"
-}
+```http title="Request sample"
+POST /api/v3/inv/inventories/csv/distributions HTTP/1.1
+Host: api.iqm.com
+Authorization: Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24
+X-IAA-OW-ID: 1
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="domainsFile"; filename="domains.csv"
+Content-Type: text/csv
+
+[Binary CSV file data]
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
 ```
 
 ```json title="Response 200"
@@ -990,7 +1036,11 @@ Get distribution of inventory available to the user across countries, creative t
 <div class="endpoint-container">
   <div class="child1">
 
-Get inventory count based on provided CSV file. 
+Get the inventory count for the domains and bundles in an uploaded CSV file. Send the file in <var>domainsFile</var> as multipart/form-data.
+
+| Request schema |  |
+| ---- | --- |
+| `domainsFile` <br /><span class="type-text">file</span> <span class="required-text">required</span> | CSV file with a <var>.csv</var> extension, a <var>Domains</var> column, a <var>Bundles</var> column, or both (no other columns), and up to 4,000 rows. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1000,16 +1050,12 @@ Get inventory count based on provided CSV file.
   <td>`reach` <br /><span class="type-text">integer</span></td>
   <td>The number of unique individuals reached by an inventory, does not count repeat views. </td>
   </tr>
-    <tr>
-  <td>`publishers` <br /><span class="type-text">integer</span></td>
-  <td>Publishers count.</td>
-  </tr>
-    <tr>
-  <td>`impressions` <br /><span class="type-text">object</span></td>
+      <tr>
+  <td>`impressions` <br /><span class="type-text">integer</span></td>
   <td>Impressions count.</td>
   </tr>
       <tr>
-  <td>`inventories` <br /><span class="type-text">object</span></td>
+  <td>`inventories` <br /><span class="type-text">integer</span></td>
   <td>Inventories count.</td>
   </tr>
   </table>
@@ -1021,10 +1067,19 @@ Get inventory count based on provided CSV file.
 <Tabs>
 <TabItem value="JSON" label="JSON" default>
 
-```json title="Request sample"
-{
-  "domainsFile": "string"
-}
+```http title="Request sample"
+POST /api/v3/inv/inventories/csv/count HTTP/1.1
+Host: api.iqm.com
+Authorization: Bearer 0ed52da8-24ab-44b1-bc88-7ea03a090d24
+X-IAA-OW-ID: 1
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="domainsFile"; filename="domains.csv"
+Content-Type: text/csv
+
+[Binary CSV file data]
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
 ```
 
 ```json title="Response 200"
@@ -1032,7 +1087,6 @@ Get inventory count based on provided CSV file.
   "success": true,
   "data": {
     "reach": 7983863253,
-    "publishers": 2010,
     "impressions": 119273056646,
     "inventories": 1387184
   }
@@ -1057,7 +1111,7 @@ Retrieve a paginated list of Contextual inventories.
 
 | Query parameters |  |
 | ---- | --- |
-| `searchField` <br /><span class="type-text">string</span> | Search filter (default: empty string). |
+| `searchField` <br /><span class="type-text">string</span> | Search term matching a keyword or URL. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries per page (default: 10). |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number (default: 1). |
 
@@ -1195,7 +1249,7 @@ Permanently delete Contextual inventories from the user's global Contextual inve
 ```json title="Response 200"
 {
     "success": true,
-    "data": "Contextual inventories removed successfully."
+    "data": "Contextual Inventories removed successfully."
 }
 ```
 
@@ -1218,8 +1272,8 @@ Associate Contextual inventories with one or more inventory groups. Your organiz
 
 | Request schema |  |
 | ---- | --- |
-| `groupIds` <br /><span class="type-text">array of integers</span> | [Inventory group IDs](#get-list-of-inventory-groups) to add Contextual inventories to. |
-| `contextualIds` <br /><span class="type-text">array of integers</span> | Contextual inventory IDs to associate. |
+| `groupIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Inventory group IDs](#get-list-of-inventory-groups) to add Contextual inventories to. |
+| `contextualIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | Contextual inventory IDs to associate. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1380,12 +1434,11 @@ Get a list of blocked inventories and blocked subdomain (wildcard) groups.
 <div class="endpoint-container">
   <div class="child1">
 
-Inventories can be blocked at the account level by ID or search field.
+Block inventories at the account level by ID.
 
 | Request schema |  |
 | ---- | --- |
 | `inventoryIds` <br /><span class="type-text">array of integers</span> | [Inventory IDs](#get-list-of-inventories) to block. |
-| `searchField` <br /><span class="type-text">string</span> | Block inventories by search field. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1495,7 +1548,7 @@ Add a comment to a blocked inventory item.
 | Request schema |  |
 | ---- | --- |
 | `inventoryId` <br /><span class="type-text">integer</span> | The [inventory ID](#get-list-of-inventories) to add a comment to (minimum: 1). |
-| `comment` <br /><span class="type-text">string</span> | Comment text (required). |
+| `comment` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comment text. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1670,7 +1723,7 @@ Get a paginated list of CTV apps available to the authenticated user, sorted by 
 
 <table className="objectProperties">
   <tr>
-  <td>`inventoryDataList` <br /><span class="type-text">array</span></td>
+  <td>`inventoryDataList` <br /><span class="type-text">array of objects</span></td>
   <td>CTV apps on the requested page.</td>
   </tr>
   <tr>
@@ -1726,14 +1779,6 @@ Get a paginated list of CTV apps available to the authenticated user, sorted by 
       </table></details>
     </td>
     <td></td>
-  </tr>
-  <tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total number of CTV apps in the catalog, ignoring filters.</td>
-  </tr>
-  <tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of CTV apps matching the request. Use it for pagination.</td>
   </tr>
 </table>
 
@@ -2103,20 +2148,20 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
 | `ids` <br /><span class="type-text">string</span> | Comma separated IDs.
 | `provideAccountLevelExcludedGroup` <br /><span class="type-text">boolean</span> | Flag to indicate whether to include account-level excluded group in response or not, default: <var>false</var>. |
 | `includeStatistics` <br /><span class="type-text">boolean</span> | Flag to indicate whether to include statistics in response or not, default: <var>true</var>. |
-| `excludeEmptyGroups` <br /><span class="type-text">boolean</span> | Flag to indicate whether to include empty groups in response or not, default: <var>false</var>. |
+| `excludeEmptyGroups` <br /><span class="type-text">boolean</span> | <var>true</var> to leave out empty groups, default: <var>false</var>. |
 | `searchField` <br /><span class="type-text">string</span>| Filter results by search field. |
-| `pageSize` <br /><span class="type-text">integer</span> | Number of entries returned per page. |
+| `pageSize` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data. |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
-| `sortBy` <br /><span class="type-text">string</span> | Sort entries by ascending (<var>+</var>) or descending (<var>-</var>). |
+| `owId` <br /><span class="type-text">integer</span> | Workspace ID of the Customer whose groups to list, default: your own. Must be one of your Customers, otherwise the request returns <var>403</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sort field, prefixed with <var>-</var> for descending order, for example <var>-created</var>. Allowed fields: <var>id</var>, <var>name</var>, <var>groupTypeId</var>, <var>created</var>, <var>count</var>, <var>impressions</var>, <var>reach</var>; <var>count</var>, <var>impressions</var>, and <var>reach</var> require <var>includeStatistics</var> to be <var>true</var>. Default: <var>-id</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`inventoryGroupList` <br /><span class="type-text">integer</span></td>
-  <td>Inventory group type list details.</td>
+  <td>`inventoryGroupList` <br /><span class="type-text">array of objects</span></td>
+  <td>Inventory groups matching the query.</td>
   </tr>
     <tr>
       <td colSpan="2">
@@ -2136,7 +2181,7 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
         <td>Last modified date and time, as an ISO 8601 string in UTC.</td>
         </tr>
               <tr>
-        <td>`owID` <br /><span class="type-text">integer</span></td>
+        <td>`owId` <br /><span class="type-text">integer</span></td>
         <td>Organization Workspace ID.</td>
         </tr>
               <tr>
@@ -2155,25 +2200,9 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
         <td>`blackListedCampaignIds` <br /><span class="type-text">array of integers</span></td>
         <td>Campaign IDs where this inventory group is blacklisted.</td>
         </tr>
-              <tr>
-        <td>`publishers` <br /><span class="type-text">integer</span></td>
-        <td>Publishers count.</td>
-        </tr>
-              <tr>
-        <td>`uniques` <br /><span class="type-text">integer</span></td>
-        <td>Total number of unique impressions of the inventories in a group.</td>
-        </tr>
         <tr>
         <td>`reach` <br /><span class="type-text">integer</span></td>
         <td>The number of unique individuals reached by an inventory group, does not count repeat views. </td>
-        </tr>
-          <tr>
-        <td>`deals` <br /><span class="type-text">integer</span></td>
-        <td>Deals count.</td>
-        </tr>
-             <tr>
-        <td>`contextualInventories` <br /><span class="type-text">integer</span></td>
-        <td>Contextual inventories count.</td>
         </tr>
              <tr>
         <td>`count` <br /><span class="type-text">integer</span></td>
@@ -2188,12 +2217,20 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
         <td>Inventory group ID.</td>
         </tr>
              <tr>
-        <td>`name` <br /><span class="type-text">integer</span></td>
+        <td>`name` <br /><span class="type-text">string</span></td>
         <td>Inventory group name.</td>
         </tr>
                  <tr>
         <td>`isShared` <br /><span class="type-text">boolean</span></td>
         <td>Indicates the inventory group is shared from the Workspace: <var>true</var>.</td>
+        </tr>
+                 <tr>
+        <td>`sharedCount` <br /><span class="type-text">integer</span></td>
+        <td>Number of Customers the group is shared with.</td>
+        </tr>
+                 <tr>
+        <td>`distribution` <br /><span class="type-text">object</span></td>
+        <td>Impression share breakdowns for the group, as arrays of <var>label</var>/<var>value</var> pairs by <var>countries</var>, <var>creativeTypes</var>, <var>deviceTypes</var>, <var>trafficTypes</var>, and <var>streamingDevices</var> (CTV groups). Empty when <var>includeStatistics</var> is <var>false</var>.</td>
         </tr>
         </table></details>
         </td>
@@ -2229,13 +2266,9 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
                 478890
             ],
             "blackListedCampaignIds": [],
-            "publishers": 0,
             "sharedCount": 0,
-            "uniques": 0,
             "reach": 0,
             "inventories": 0,
-            "deals": 0,
-            "contextualInventories": 0,
             "count": 0,
             "id": 176178,
             "name": "Inventory Group - Open exchange - 3 campaign",
@@ -2260,9 +2293,11 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
 <div class="endpoint-container">
   <div class="child1">
 
+Get the Customers an inventory group is shared with, with their campaign counts.
+
 | Path parameter | |
 | --- | --- |
-| `groupId` | [Group ID](#get-list-of-inventory-groups). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Inventory group ID](#get-list-of-inventory-groups). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2335,6 +2370,8 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
 <div class="endpoint-container">
   <div class="child1">
 
+Get the number of inventory groups for your organization: total, included, excluded, and unused.
+
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
@@ -2390,24 +2427,26 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
 <div class="endpoint-container">
   <div class="child1">
 
+Get a paginated list of active PMP deals in an inventory group, with optional search and sorting.
+
 | Path parameter | |
 | --- | --- |
-| `groupId` | [Group ID](#get-list-of-inventory-groups). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Group ID](#get-list-of-inventory-groups). |
 
 | Query parameter | |
 | --- | --- |
-| `searchField` | Filter inventory by group name. |
-| `noOfEntries` | Number of entries returned per page, default: <var>50</var>. Must be <var>1</var> or greater. |
-| `pageNo` | Page number of retrieved data, default: <var>1</var>. Must be <var>1</var> or greater. |
-| `sortBy` | Sorts by ascending (<var>+</var>) or descending (<var>-</var>).
+| `searchField` <br /><span class="type-text">string</span> | Search term for the deals. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>. Must be <var>1</var> or greater. |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. Must be <var>1</var> or greater. |
+| `sortBy` <br /><span class="type-text">string</span> | Sort field, prefixed with <var>-</var> for descending order, for example <var>-created</var>. Allowed fields: <var>dealId</var>, <var>dealName</var>, <var>cpm</var>, <var>created</var>, <var>modifiedDate</var>, <var>avails</var>, <var>inventoriesCount</var> (also <var>id</var>). Default: no explicit sorting. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`pmpDealData` <br /><span class="type-text">integer</span></td>
-  <td>PMP deals list details.</td>
+  <td>`pmpDealData` <br /><span class="type-text">array of objects</span></td>
+  <td>PMP deals in the group.</td>
   </tr>
     <tr>
       <td colSpan="2">
@@ -2431,20 +2470,20 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
         <td>Deal description.</td>
         </tr>
               <tr>
-        <td>`cpm` <br /><span class="type-text">integer</span></td>
+        <td>`cpm` <br /><span class="type-text">number</span></td>
         <td>CPM.</td>
         </tr>
               <tr>
-        <td>`dealTypeId` <br /><span class="type-text">integer</span></td>
-        <td>[Deal type ID](/guidelines/inventory-api#get-list-of-deal-types). <br /><EnumWidget values={dealTypes} /></td>
+        <td>`dealCurationTypeId` <br /><span class="type-text">integer</span></td>
+        <td>[Curation type ID](/guidelines/master-api#get-deal-curation-types).</td>
         </tr>
               <tr>
-        <td>`creativeTypes` <br /><span class="type-text">array of string</span></td>
-        <td>List of creative types.</td>
+        <td>`creativeTypes` <br /><span class="type-text">array of integers</span></td>
+        <td>IDs of the creative types.</td>
         </tr>
               <tr>
-        <td>`exchanges` <br /><span class="type-text">array of strings</span></td>
-        <td>List of exchanges.</td>
+        <td>`exchanges` <br /><span class="type-text">array of integers</span></td>
+        <td>IDs of the exchanges.</td>
         </tr>
               <tr>
         <td>`active` <br /><span class="type-text">boolean</span></td>
@@ -2459,16 +2498,44 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
         <td>Last modified date and time, as an ISO 8601 string in UTC.</td>
         </tr>
               <tr>
-        <td>`applicableTo` <br /><span class="type-text">array of integers</span></td>
-        <td>Customer Organization Workspace IDs to whom this deal is assigned and have access rights.</td>
-        </tr>
-              <tr>
-        <td>`userName` <br /><span class="type-text">string</span></td>
-        <td>User name.</td>
+        <td>`assignedToCustomers` <br /><span class="type-text">array of integers</span></td>
+        <td>Workspace IDs of the Customers the deal is assigned to. Not returned for Advertiser organizations.</td>
         </tr>
         <tr>
-        <td>`isPublic` <br /><span class="type-text">boolean</span></td>
-        <td>Indicates that this deal is shared, not private: <var>true</var>.</td>
+        <td>`shared` <br /><span class="type-text">boolean</span></td>
+        <td>Indicates the deal was created by another organization: <var>true</var>.</td>
+        </tr>
+        <tr>
+        <td>`assignedToCampaigns` <br /><span class="type-text">array of integers</span></td>
+        <td>IDs of the campaigns the deal is assigned to.</td>
+        </tr>
+        <tr>
+        <td>`dealStatus` <br /><span class="type-text">string</span></td>
+        <td>Deal status.</td>
+        </tr>
+        <tr>
+        <td>`createdByOwId` <br /><span class="type-text">integer</span></td>
+        <td>Organization Workspace ID of the deal's creator.</td>
+        </tr>
+        <tr>
+        <td>`dealCreatorOrganizationName` <br /><span class="type-text">string</span></td>
+        <td>Name of the organization that created the deal.</td>
+        </tr>
+        <tr>
+        <td>`dealCreatorOrganizationType` <br /><span class="type-text">string</span></td>
+        <td>Organization type of the deal's creator. Returned for Super organizations.</td>
+        </tr>
+        <tr>
+        <td>`deleteAllowed` <br /><span class="type-text">boolean</span></td>
+        <td>Indicates whether the deal can be deleted.</td>
+        </tr>
+        <tr>
+        <td>`avails` <br /><span class="type-text">integer</span></td>
+        <td>Available impressions.</td>
+        </tr>
+        <tr>
+        <td>`inventoriesCount` <br /><span class="type-text">integer</span></td>
+        <td>Number of inventories in the deal.</td>
         </tr>
         </table></details>
         </td>
@@ -2494,20 +2561,27 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
         "dealName": "0670621 Test Deal 15",
         "description": "test desc",
         "cpm": 2,
-        "dealTypeId": 2,
+        "dealCurationTypeId": 2,
         "creativeTypes": [
-          "HTML",
-          "Audio"
+          1,
+          2
         ],
         "exchanges": [
-          "Rubicon"
+          1
         ],
         "active": true,
-        "created": 1623076958,
+        "created": 1623076958000,
         "modifiedDate": "2021-06-08T11:27:30.549+0000",
-        "applicableTo": [],
-        "userName": null,
-        "isPublic": true
+        "assignedToCustomers": [],
+        "shared": true,
+        "assignedToCampaigns": [],
+        "dealStatus": "unUsed",
+        "createdByOwId": 201427,
+        "dealCreatorOrganizationName": "Acme Advertising",
+        "dealCreatorOrganizationType": "Super",
+        "deleteAllowed": true,
+        "avails": 1200000,
+        "inventoriesCount": 25
       }
     ],
     "totalRecords": 6,
@@ -2547,15 +2621,17 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
 <div class="endpoint-container">
   <div class="child1">
 
+Download a CSV file of the active PMP deals in an inventory group. The response is the file itself (<var>application/octet-stream</var>, attachment named <var>\{group name\}-\{organization name\}-pmp-deals.csv</var>), not a JSON body or a URL. Columns: <var>Deal ID</var>, <var>Name</var>, <var>Status</var>, <var>Deal Curation</var>, <var>Avails</var>, <var>Inventories</var>, <var>Exchange</var>, <var>CPM</var>, <var>Created</var>, <var>Creative Type</var>, <var>Description</var>.
+
 | Path parameter | |
 | --- | --- |
-| `groupId` | [Group ID](#get-list-of-inventory-groups). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Group ID](#get-list-of-inventory-groups). |
 
 | Query parameter | |
 | --- | --- |
-| `searchField` | Filter inventory by group name. |
-| `sortOrder` | Sorts by ascending (<var>asc</var>) or, default: descending (<var>desc</var>). |
-| `sortBy` | Sort by parameter, default: <var>created</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Search term for the deals. |
+| `sortOrder` <br /><span class="type-text">string</span> | <var>asc</var> or <var>desc</var>, default: <var>desc</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sort field. Allowed values: <var>dealId</var>, <var>dealName</var>, <var>cpm</var>, <var>created</var>, <var>modifiedDate</var>, <var>avails</var>, <var>inventoriesCount</var>. Default: <var>avails</var>. |
 
 </div>
 <div class="child2">
@@ -2572,30 +2648,30 @@ An inventory group <var>id</var> can be used to perform various actions in [Inve
 <div class="endpoint-container">
   <div class="child1">
 
-This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV inventories for an inventory group](#get-ctv-inventories-for-an-inventory-group).
+Get a paginated list of the Open Exchange inventories in an inventory group. This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV inventories for an inventory group](#get-ctv-inventories-for-an-inventory-group).
 
 | Path parameter | |
 | --- | --- |
-| `groupId` | [Group ID](#get-list-of-inventory-groups). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Group ID](#get-list-of-inventory-groups). |
 
 | Query parameter | |
 | --- | --- |
-| `searchField` | Filter inventory by group name. |
-| `noOfEntries` | Number of entries returned per page, default: <var>50</var>. |
-| `pageNo` | Page number of retrieved data. |
+| `searchField` <br /><span class="type-text">string</span> | Search term to filter inventories by name. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page (default: <var>50</var>). |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number, starting at <var>1</var> (default: <var>0</var>, which also returns the first page). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
 <tr>
-  <td>`openExchangeInventoryData` <br /><span class="type-text">object</span></td>
-  <td>Open Exchange inventory data details list.</td>
+  <td>`inventoryDataList` <br /><span class="type-text">array of objects</span></td>
+  <td>Open Exchange inventories in the group.</td>
 </tr>
 <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`openExchangeInventoryData` object properties</summary>
+  <summary>`inventoryDataList` object properties</summary>
   <table className="objectProperties">
   <tr>
   <td>`id` <br /><span class="type-text">integer</span></td>
@@ -2604,10 +2680,6 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
     <tr>
   <td>`name` <br /><span class="type-text">string</span></td>
   <td>Inventory name.</td>
-  </tr>
-    <tr>
-  <td>`publisher` <br /><span class="type-text">string</span></td>
-  <td>Publisher.</td>
   </tr>
       <tr>
   <td>`appId` <br /><span class="type-text">string</span></td>
@@ -2626,8 +2698,20 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
   <td>The number of unique individuals reached by an inventory group, does not count repeat views. </td>
   </tr>
         <tr>
-  <td>`videoPercentage` <br /><span class="type-text">integer</span></td>
+  <td>`videoPercentage` <br /><span class="type-text">number</span></td>
   <td>Percentage of total ad impressions that are video-based.</td>
+  </tr>
+        <tr>
+  <td>`displayPercentage` <br /><span class="type-text">number</span></td>
+  <td>Percentage of total ad impressions that are display-based.</td>
+  </tr>
+        <tr>
+  <td>`inventoryLogoUrl` <br /><span class="type-text">string</span></td>
+  <td>Inventory logo URL.</td>
+  </tr>
+        <tr>
+  <td>`ctv` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates the inventory is a CTV inventory.</td>
   </tr>
   </table></details>
   </td>
@@ -2649,11 +2733,10 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
   "data": {
     "totalRecords": 3,
     "filteredRecords": 3,
-    "openExchangeInventoryData": [
+    "inventoryDataList": [
       {
         "id": 52982,
         "name": "gazeta.pl",
-        "publisher": "UNKNOWN",
         "appId": "INVENTORY",
         "inventoryType": "Site",
         "impressions": 25738,
@@ -2664,7 +2747,6 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
       {
         "id": 52983,
         "name": "protopage.com",
-        "publisher": "UNKNOWN",
         "appId": "INVENTORY",
         "inventoryType": "Site",
         "impressions": 4315,
@@ -2675,7 +2757,6 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
       {
         "id": 52986,
         "name": "gwiazdy.wp.pl",
-        "publisher": "UNKNOWN",
         "appId": "INVENTORY",
         "inventoryType": "Site",
         "impressions": 516,
@@ -2683,8 +2764,7 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
         "videoPercentage": 4.651163,
         "displayPercentage": 87.596899
       }
-    ],
-    "uniqueRecords": 3
+    ]
   }
 }
 ```
@@ -2703,48 +2783,44 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
 <div class="endpoint-container">
   <div class="child1">
 
-This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV inventories distributions for an inventory group](#get-ctv-inventories-distributions-for-an-inventory-group).
+Get the share of an Open Exchange inventory group's impressions by country, traffic type, creative type and device type. This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV inventories distributions for an inventory group](#get-ctv-inventories-distributions-for-an-inventory-group).
 
 | Path parameter | |
 | --- | --- |
-| `groupId` | [Group ID](#get-list-of-inventory-groups). |
-
-| Query parameter | |
-| --- | --- |
-| `searchField` | Filter inventory by group name. |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Group ID](#get-list-of-inventory-groups). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`countries` <br /><span class="type-text">object</span></td>
+  <td>`countries` <br /><span class="type-text">array of objects</span></td>
   <td>List of countries and distribution values.</td>
   </tr>
     <tr>
-  <td>`trafficTypes` <br /><span class="type-text">object</span></td>
+  <td>`trafficTypes` <br /><span class="type-text">array of objects</span></td>
   <td>List of [traffic type](/guidelines/master-api#get-traffic-types) IDs and distribution values. <br /><EnumWidget values={trafficTypes} /></td>
   </tr>
     <tr>
-  <td>`creativeTypes` <br /><span class="type-text">object</span></td>
+  <td>`creativeTypes` <br /><span class="type-text">array of objects</span></td>
   <td>List of creative types and distribution values.</td>
   </tr>
       <tr>
-  <td>`deviceTypes` <br /><span class="type-text">object</span></td>
+  <td>`deviceTypes` <br /><span class="type-text">array of objects</span></td>
   <td>List of device types and distribution values.</td>
   </tr>
   <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>object properties</summary>
+  <summary>Distribution item object properties</summary>
   <table className="objectProperties">
   <tr>
   <td>`label` <br /><span class="type-text">string</span></td>
   <td>Label.</td>
   </tr>
     <tr>
-  <td>`value` <br /><span class="type-text">integer</span></td>
-  <td>Value.</td>
+  <td>`value` <br /><span class="type-text">number</span></td>
+  <td>Percentage of the group's impressions.</td>
   </tr>
   </table></details>
   </td>
@@ -2838,15 +2914,11 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
 <div class="endpoint-container">
   <div class="child1">
 
-This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV inventories statistics for an inventory group](#get-ctv-inventories-statistics-for-an-inventory-group).
+Get the number of inventories, total impressions and total reach for an Open Exchange inventory group. This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV inventories statistics for an inventory group](#get-ctv-inventories-statistics-for-an-inventory-group).
 
 | Path parameter | |
 | --- | --- |
-| `groupId` | [Group ID](#get-list-of-inventory-groups). |
-
-| Query parameter | |
-| --- | --- |
-| `searchField` | Filter inventory by group name. |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Group ID](#get-list-of-inventory-groups). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2856,16 +2928,12 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
   <td>`reach` <br /><span class="type-text">integer</span></td>
   <td>The number of unique individuals reached by an inventory group, does not count repeat views. </td>
   </tr>
-    <tr>
-  <td>`publishers` <br /><span class="type-text">integer</span></td>
-  <td>Publishers count.</td>
-  </tr>
-    <tr>
-  <td>`impressions` <br /><span class="type-text">object</span></td>
+      <tr>
+  <td>`impressions` <br /><span class="type-text">integer</span></td>
   <td>Impressions count.</td>
   </tr>
       <tr>
-  <td>`inventories` <br /><span class="type-text">object</span></td>
+  <td>`inventories` <br /><span class="type-text">integer</span></td>
   <td>Inventories count.</td>
   </tr>
   </table>
@@ -2883,7 +2951,6 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
   "data": {
     "inventories": 3,
     "reach": 2689,
-    "publishers": 1,
     "impressions": 30569
   }
 }
@@ -2903,15 +2970,17 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
 <div class="endpoint-container">
   <div class="child1">
 
-  | Path parameter | |
+Get a paginated list of the Contextual inventories (keywords and URLs) in an inventory group.
+
+| Path parameter | |
 | --- | --- |
-| `groupId` | [Group ID](#get-list-of-inventory-groups). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Group ID](#get-list-of-inventory-groups). |
 
 | Query parameter | |
 | --- | --- |
-| `searchField` | Filter inventory by group name. |
-| `noOfEntries` | Number of entries returned per page, default: <var>50</var>. |
-| `pageNo` | Page number of retrieved data. |
+| `searchField` <br /><span class="type-text">string</span> | Search term to filter by keyword or URL. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page (default: <var>10</var>). |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number, starting at <var>1</var> (default: <var>1</var>). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2969,14 +3038,16 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
 <div class="endpoint-container">
   <div class="child1">
 
-    
+
+Get the number of Contextual keywords and URLs in an inventory group.
+
 | Path parameter | |
 | --- | --- |
-| `groupId` | [Group ID](#get-list-of-inventory-groups). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Group ID](#get-list-of-inventory-groups). |
 
 | Query parameter | |
 | --- | --- |
-| `searchField` | Filter inventory by group name. |
+| `searchField` <br /><span class="type-text">string</span> | Search term to filter by keyword or URL. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3023,13 +3094,15 @@ This endpoint only works on Open Exchange groups. For a CTV group, use [Get CTV 
 <div class="endpoint-container">
   <div class="child1">
 
-  | Path parameter | |
+Download a CSV file of the Contextual inventories (keywords and URLs) in an inventory group. The response is a CSV file, not JSON.
+
+| Path parameter | |
 | --- | --- |
-| `groupId` | [Group ID](#get-list-of-inventory-groups). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Group ID](#get-list-of-inventory-groups). |
 
 | Query parameter | |
 | --- | --- |
-| `searchField` | Filter inventory by group name. |
+| `searchField` <br /><span class="type-text">string</span> | Search term to filter by keyword or URL. |
 
 </div>
 <div class="child2">
@@ -3051,7 +3124,7 @@ Get recommended keywords or autocompleted keywords.
 
 | Query parameters |  |
 | ---- | --- |
-| `keyword` <br /><span class="type-text">string</span> | Suggestion or recommendation will be made based on this keyword. | 
+| `keyword` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Suggestion or recommendation will be made based on this keyword. | 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3094,18 +3167,14 @@ Get recommended keywords or autocompleted keywords.
 <div class="endpoint-container">
   <div class="child1">
 
-Get the total count of inventory groups for the authenticated user.
+Get the total count of inventory groups for the logged-in organization.
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`data` <br /><span class="type-text">object</span></td>
-  <td>Count data.</td>
-  </tr>
-  <tr>
-  <td>`data.inventoryGroupsCount` <br /><span class="type-text">integer</span></td>
+  <td>`inventoryGroupsCount` <br /><span class="type-text">integer</span></td>
   <td>Total number of inventory groups.</td>
   </tr>
   </table></details>
@@ -3142,12 +3211,12 @@ Download Open Exchange inventory details for a specific group as a file. This en
 
 | Path parameters |  |
 | ---- | --- |
-| `groupId` <br /><span class="type-text">integer</span> | Inventory group ID (required). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Inventory group ID. |
 
 | Query parameters |  |
 | ---- | --- |
-| `fileType` <br /><span class="type-text">string</span> | File type for download (required), e.g., `csv`. |
-| `searchField` <br /><span class="type-text">string</span> | Search filter for inventories. |
+| `fileType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Output file format, in lowercase: <var>csv</var> or <var>xlsx</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Search term to filter inventories by name. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3202,7 +3271,7 @@ Get a paginated list of the CTV apps in a CTV inventory group, sorted by impress
 
 <table className="objectProperties">
   <tr>
-  <td>`inventoryDataList` <br /><span class="type-text">array</span></td>
+  <td>`inventoryDataList` <br /><span class="type-text">array of objects</span></td>
   <td>CTV apps in the group on the requested page.</td>
   </tr>
   <tr>
@@ -3258,14 +3327,6 @@ Get a paginated list of the CTV apps in a CTV inventory group, sorted by impress
       </table></details>
     </td>
     <td></td>
-  </tr>
-  <tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total number of CTV apps in the catalog, not only in the group.</td>
-  </tr>
-  <tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of CTV apps in the group matching the request. Use it for pagination.</td>
   </tr>
 </table>
 
@@ -3536,6 +3597,8 @@ Update details or delete group inventories.
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/inv/groups" operationId="addInventoryGroup" />
 
+Create an inventory group of one type, either empty or filled with inventories, deals or keywords and URLs in the same request.
+
 <p /><details className="endpointPropertiesDetails">
 <summary style={{ fontSize: "16px" }}>Create an Open Exchange inventory group with <var>inventoryIds</var></summary>
 <div class="endpoint-container">
@@ -3543,9 +3606,10 @@ Update details or delete group inventories.
 
 | Request schema |  |
 | ---- | --- |
-| `groupName` <br /><span class="type-text">string</span> | Desired name for group. |
-| `groupTypeId` <br /><span class="type-text">integer</span>| Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
+| `groupName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Desired name for group. |
+| `groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
 | `inventoryIds` <br /><span class="type-text">array of integers</span> | [Inventory IDs](#get-list-of-inventories) to include in group. |
+| `isEmptyGroup` <br /><span class="type-text">boolean</span> | Create an empty group: <var>true</var>. The other IDs and filters are then ignored. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3584,10 +3648,6 @@ Update details or delete group inventories.
   <td>The number of unique individuals reached by an inventory group, does not count repeat views.</td>
   </tr>
   <tr>
-  <td>`uniques` <br /><span class="type-text">integer</span></td>
-  <td>Total number of unique impressions of the inventories in a group.</td>
-  </tr>
-  <tr>
   <td>`count` <br /><span class="type-text">integer</span></td>
   <td>Number of inventories in the group: deals for PMP groups, CTV apps for CTV groups.</td>
   </tr>
@@ -3598,18 +3658,6 @@ Update details or delete group inventories.
   <tr>
   <td>`inventories` <br /><span class="type-text">integer</span></td>
   <td>Inventories count.</td>
-  </tr>
-  <tr>
-  <td>`publishers` <br /><span class="type-text">integer</span></td>
-  <td>Publishers count.</td>
-  </tr>
-  <tr>
-  <td>`deals` <br /><span class="type-text">integer</span></td>
-  <td>Deals count.</td>
-  </tr>
-  <tr>
-  <td>`contextualInventories` <br /><span class="type-text">integer</span></td>
-  <td>Contextual inventories count.</td>
   </tr>
   <tr>
   <td>`isAccountLevelExcluded` <br /><span class="type-text">boolean</span></td>
@@ -3722,12 +3770,8 @@ Update details or delete group inventories.
         "owId": 204851,
         "impressions": 4240410,
         "reach": 58495,
-        "uniques": 0,
         "count": 2,
         "inventories": 0,
-        "publishers": 0,
-        "deals": 0,
-        "contextualInventories": 0,
         "isAccountLevelExcluded": false,
         "isShared": false,
         "sharedCount": 0,
@@ -3792,8 +3836,8 @@ Update details or delete group inventories.
 
 | Request schema |  |
 | ---- | --- |
-| `groupName` <br /><span class="type-text">string</span> | Desired name for group. |
-| `groupTypeId` <br /><span class="type-text">integer</span>| Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
+| `groupName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Desired name for group. |
+| `groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
 | `excludedInventoryIds` <br /><span class="type-text">array of integers</span> | [Inventory IDs](#get-list-of-inventories) to exclude from group. |
 | `countries` <br /><span class="type-text">array of integers</span> | [Country IDs](/guidelines/master-api#get-country-segment). |
 | `categories` <br /><span class="type-text">array of strings</span> | [IAB Categories](/guidelines/master-api#get-publisher-ad-categories) to include in group.
@@ -3802,6 +3846,7 @@ Update details or delete group inventories.
 | `trafficTypes` <br /><span class="type-text">array of integers</span> | [Traffic type IDs](/guidelines/master-api#get-traffic-types). <br /><EnumWidget values={trafficTypes} />
 | `deviceTypes` <br /><span class="type-text">array of integers</span> | [Device type IDs](/guidelines/master-api#get-device-type). <br /><EnumWidget values={deviceType} />
 | `exchanges` <br /><span class="type-text">array of integers</span> | [Exchange IDs](/guidelines/master-api#get-exchanges).
+| `isAllInventories` <br /><span class="type-text">boolean</span> | Add all inventories of the group type: <var>true</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3840,10 +3885,6 @@ Update details or delete group inventories.
   <td>The number of unique individuals reached by an inventory group, does not count repeat views.</td>
   </tr>
   <tr>
-  <td>`uniques` <br /><span class="type-text">integer</span></td>
-  <td>Total number of unique impressions of the inventories in a group.</td>
-  </tr>
-  <tr>
   <td>`count` <br /><span class="type-text">integer</span></td>
   <td>Number of inventories in the group: deals for PMP groups, CTV apps for CTV groups.</td>
   </tr>
@@ -3854,18 +3895,6 @@ Update details or delete group inventories.
   <tr>
   <td>`inventories` <br /><span class="type-text">integer</span></td>
   <td>Inventories count.</td>
-  </tr>
-  <tr>
-  <td>`publishers` <br /><span class="type-text">integer</span></td>
-  <td>Publishers count.</td>
-  </tr>
-  <tr>
-  <td>`deals` <br /><span class="type-text">integer</span></td>
-  <td>Deals count.</td>
-  </tr>
-  <tr>
-  <td>`contextualInventories` <br /><span class="type-text">integer</span></td>
-  <td>Contextual inventories count.</td>
   </tr>
   <tr>
   <td>`isAccountLevelExcluded` <br /><span class="type-text">boolean</span></td>
@@ -4016,13 +4045,9 @@ Update details or delete group inventories.
     "campaignBlacklistCount": 0,
     "whiteListedCampaignIds": [],
     "blackListedCampaignIds": [],
-    "publishers": 9,
     "sharedCount": 0,
-    "uniques": 0,
     "reach": 458855,
     "inventories": 0,
-    "deals": 0,
-    "contextualInventories": 0,
     "count": 24,
     "id": 176177,
     "name": "Inventory Group - Open exchange - search",
@@ -4045,8 +4070,8 @@ Update details or delete group inventories.
 
 | Request schema |  |
 | ---- | --- |
-| `groupName` <br /><span class="type-text">string</span> | Desired name for group. |
-| `groupTypeId` <br /><span class="type-text">integer</span>| Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
+| `groupName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Desired name for group. |
+| `groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
 | `dealIds` <br /><span class="type-text">array of integers</span> | [PMP Deal IDs](#get-pmp-deals-list) to include in group. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -4086,10 +4111,6 @@ Update details or delete group inventories.
   <td>The number of unique individuals reached by an inventory group, does not count repeat views.</td>
   </tr>
   <tr>
-  <td>`uniques` <br /><span class="type-text">integer</span></td>
-  <td>Total number of unique impressions of the inventories in a group.</td>
-  </tr>
-  <tr>
   <td>`count` <br /><span class="type-text">integer</span></td>
   <td>Number of inventories in the group: deals for PMP groups, CTV apps for CTV groups.</td>
   </tr>
@@ -4100,18 +4121,6 @@ Update details or delete group inventories.
   <tr>
   <td>`inventories` <br /><span class="type-text">integer</span></td>
   <td>Inventories count.</td>
-  </tr>
-  <tr>
-  <td>`publishers` <br /><span class="type-text">integer</span></td>
-  <td>Publishers count.</td>
-  </tr>
-  <tr>
-  <td>`deals` <br /><span class="type-text">integer</span></td>
-  <td>Deals count.</td>
-  </tr>
-  <tr>
-  <td>`contextualInventories` <br /><span class="type-text">integer</span></td>
-  <td>Contextual inventories count.</td>
   </tr>
   <tr>
   <td>`isAccountLevelExcluded` <br /><span class="type-text">boolean</span></td>
@@ -4225,13 +4234,9 @@ Update details or delete group inventories.
     "campaignBlacklistCount": 0,
     "whiteListedCampaignIds": [],
     "blackListedCampaignIds": [],
-    "publishers": 0,
     "sharedCount": 0,
-    "uniques": 0,
     "reach": 0,
     "inventories": 0,
-    "deals": 0,
-    "contextualInventories": 0,
     "count": 1,
     "id": 174599,
     "name": "Inventory Group - PMP",
@@ -4248,14 +4253,14 @@ Update details or delete group inventories.
 </details>
 
 <details className="endpointPropertiesDetails">
-<summary style={{ fontSize: "16px" }}>Create a PMP inventory group with keywords and/or URLs</summary>
+<summary style={{ fontSize: "16px" }}>Create a Contextual inventory group with keywords and/or URLs</summary>
 <div class="endpoint-container">
   <div class="child1">
 
 | Request schema |  |
 | ---- | --- |
-| `groupName` <br /><span class="type-text">string</span> | Desired name for group. |
-| `groupTypeId` <br /><span class="type-text">integer</span>| Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
+| `groupName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Desired name for group. |
+| `groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
 | `contextualUrls` <br /><span class="type-text">array of strings</span> | Contextual URLs to include in group. 
 | `contextualKeywords` <br /><span class="type-text">array of strings</span> | Contextual keywords to include in group.
 
@@ -4296,10 +4301,6 @@ Update details or delete group inventories.
   <td>The number of unique individuals reached by an inventory group, does not count repeat views.</td>
   </tr>
   <tr>
-  <td>`uniques` <br /><span class="type-text">integer</span></td>
-  <td>Total number of unique impressions of the inventories in a group.</td>
-  </tr>
-  <tr>
   <td>`count` <br /><span class="type-text">integer</span></td>
   <td>Number of inventories in the group: deals for PMP groups, CTV apps for CTV groups.</td>
   </tr>
@@ -4310,18 +4311,6 @@ Update details or delete group inventories.
   <tr>
   <td>`inventories` <br /><span class="type-text">integer</span></td>
   <td>Inventories count.</td>
-  </tr>
-  <tr>
-  <td>`publishers` <br /><span class="type-text">integer</span></td>
-  <td>Publishers count.</td>
-  </tr>
-  <tr>
-  <td>`deals` <br /><span class="type-text">integer</span></td>
-  <td>Deals count.</td>
-  </tr>
-  <tr>
-  <td>`contextualInventories` <br /><span class="type-text">integer</span></td>
-  <td>Contextual inventories count.</td>
   </tr>
   <tr>
   <td>`isAccountLevelExcluded` <br /><span class="type-text">boolean</span></td>
@@ -4413,8 +4402,8 @@ Update details or delete group inventories.
 
 ```json title="Request sample"
 {
-  "groupName": "Inventory Group - PMP",
-  "groupTypeId": 2,
+  "groupName": "Inventory Group - Contextual keywords and URLs",
+  "groupTypeId": 3,
   "contextualKeywords": [
     "mcd",
     "coke",
@@ -4441,13 +4430,9 @@ Update details or delete group inventories.
     "campaignBlacklistCount": 0,
     "whiteListedCampaignIds": [],
     "blackListedCampaignIds": [],
-    "publishers": 0,
     "sharedCount": 0,
-    "uniques": 0,
     "reach": 0,
     "inventories": 0,
-    "deals": 0,
-    "contextualInventories": 0,
     "count": 5,
     "id": 174880,
     "name": "Inventory Group - Contextual keywords and URLs",
@@ -4472,8 +4457,8 @@ Choose apps with <var>bunchIds</var>. Search filters such as <var>keywords</var>
 
 | Request schema |  |
 | ---- | --- |
-| `groupName` <br /><span class="type-text">string</span> | Desired name for group. |
-| `groupTypeId` <br /><span class="type-text">integer</span>| Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
+| `groupName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Desired name for group. |
+| `groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>. |
 | `bunchIds` <br /><span class="type-text">array of integers</span> | CTV app IDs (bunch IDs) from [Get CTV inventory list](#get-ctv-inventory-list). Each app adds all of its per-platform inventories, unless <var>streamingDevice</var> narrows them. |
 | `streamingDevice` <br /><span class="type-text">array of integers</span> | Streaming device IDs from [Get list of streaming devices](#get-list-of-streaming-devices), used with <var>bunchIds</var>. Limits each app to its inventories on these devices. Not accepted on its own. <br /><EnumWidget values={streamingDevices} /> |
 
@@ -4514,10 +4499,6 @@ Choose apps with <var>bunchIds</var>. Search filters such as <var>keywords</var>
   <td>The number of unique individuals reached by an inventory group, does not count repeat views.</td>
   </tr>
   <tr>
-  <td>`uniques` <br /><span class="type-text">integer</span></td>
-  <td>Total number of unique impressions of the inventories in a group.</td>
-  </tr>
-  <tr>
   <td>`count` <br /><span class="type-text">integer</span></td>
   <td>Number of inventories in the group: deals for PMP groups, CTV apps for CTV groups.</td>
   </tr>
@@ -4528,18 +4509,6 @@ Choose apps with <var>bunchIds</var>. Search filters such as <var>keywords</var>
   <tr>
   <td>`inventories` <br /><span class="type-text">integer</span></td>
   <td>Inventories count.</td>
-  </tr>
-  <tr>
-  <td>`publishers` <br /><span class="type-text">integer</span></td>
-  <td>Publishers count.</td>
-  </tr>
-  <tr>
-  <td>`deals` <br /><span class="type-text">integer</span></td>
-  <td>Deals count.</td>
-  </tr>
-  <tr>
-  <td>`contextualInventories` <br /><span class="type-text">integer</span></td>
-  <td>Contextual inventories count.</td>
   </tr>
   <tr>
   <td>`isAccountLevelExcluded` <br /><span class="type-text">boolean</span></td>
@@ -4689,13 +4658,9 @@ Choose apps with <var>bunchIds</var>. Search filters such as <var>keywords</var>
         },
         "campaignWhitelistCount": 0,
         "campaignBlacklistCount": 0,
-        "publishers": 0,
         "sharedCount": 0,
-        "uniques": 0,
         "reach": 2253113,
         "inventories": 0,
-        "deals": 0,
-        "contextualInventories": 0,
         "count": 3,
         "id": 191713,
         "name": "test-ctv-grp-1",
@@ -4733,7 +4698,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     <th>Request schema</th>
     <tr>
     <td>`groupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Group IDs](#get-list-of-inventory-groups) to add mappings to (<var>addMappings</var> only).</td>
+    <td>[Group IDs](#get-list-of-inventory-groups) to add mappings to. Required for <var>addMappings</var>; not used by <var>removeMappings</var>.</td>
     </tr>
     <tr>
     <td>`groupId` <br /><span class="type-text">integer</span></td>
@@ -4741,7 +4706,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     </tr>
     <tr>
     <td>`keywords` <br /><span class="type-text">array of strings</span></td>
-    <td>Filters by keyword. </td>
+    <td>Filters by keyword. Open Exchange groups only.</td>
     </tr>
         <tr>
     <td>`countries` <br /><span class="type-text">array of integers</span></td>
@@ -4777,10 +4742,26 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     </tr>
         <tr>
     <td>`isAllInventories` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates inventory IDs will be retrieved from the database instead of the UI: <var>true</var>.</td>
+    <td>Indicates inventory IDs will be retrieved from the database instead of the UI: <var>true</var>. <var>addMappings</var> only.</td>
+    </tr>
+        <tr>
+    <td>`exchanges` <br /><span class="type-text">array of integers</span></td>
+    <td>Filter by [exchange IDs](/guidelines/master-api#get-exchanges).</td>
+    </tr>
+        <tr>
+    <td>`creativeDurations` <br /><span class="type-text">array of integers</span></td>
+    <td>Filter by creative durations.</td>
+    </tr>
+        <tr>
+    <td>`searchField` <br /><span class="type-text">string</span></td>
+    <td><var>removeMappings</var> only: removes every inventory in the group that matches this text.</td>
+    </tr>
+        <tr>
+    <td>`excludedInventoryIds` <br /><span class="type-text">array of integers</span></td>
+    <td><var>removeMappings</var> only: inventory IDs to keep in the group.</td>
     </tr>
     <tr>
-    <td>`groupTypeId` <br /><span class="type-text">integer</span></td>
+    <td>`groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>.</td>
     </tr>
     </table>
@@ -4795,7 +4776,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     <th>Request schema</th>
     <tr>
     <td>`groupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Group IDs](#get-list-of-inventory-groups) to add mappings to (<var>addMappings</var> only).</td>
+    <td>[Group IDs](#get-list-of-inventory-groups) to add mappings to. Required for <var>addMappings</var>; not used by <var>removeMappings</var>.</td>
     </tr>
     <tr>
     <td>`groupId` <br /><span class="type-text">integer</span></td>
@@ -4806,7 +4787,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     <td>Deal IDs to add/remove to/from group.</td>
     </tr>
     <tr>
-    <td>`groupTypeId` <br /><span class="type-text">integer</span></td>
+    <td>`groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>.</td>
     </tr>
     </table>
@@ -4821,18 +4802,26 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     <th>Request schema</th>
     <tr>
     <td>`groupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Group IDs](#get-list-of-inventory-groups) to add/remove mappings to/from.</td>
+    <td>[Group IDs](#get-list-of-inventory-groups) to add mappings to. Required for <var>addMappings</var>; not used by <var>removeMappings</var>.</td>
+    </tr>
+    <tr>
+    <td>`groupId` <br /><span class="type-text">integer</span></td>
+    <td>[Group ID](#get-list-of-inventory-groups) to remove mappings from, as a positive integer. Required for <var>removeMappings</var>; not used by <var>addMappings</var>.</td>
     </tr>
     <tr>
     <td>`contextualKeywords` <br /><span class="type-text">array of strings</span></td>
-    <td>Names of Contextual inventories.</td>
+    <td>Names of Contextual inventories (<var>addMappings</var> only).</td>
     </tr>
      <tr>
     <td>`contextualUrls` <br /><span class="type-text">array of strings</span></td>
-    <td>URLs of Contextual inventories.</td>
+    <td>URLs of Contextual inventories (<var>addMappings</var> only).</td>
     </tr>
     <tr>
-    <td>`groupTypeId` <br /><span class="type-text">integer</span></td>
+    <td>`inventoryIds` <br /><span class="type-text">array of integers</span></td>
+    <td>Contextual inventory IDs to remove (<var>removeMappings</var> only).</td>
+    </tr>
+    <tr>
+    <td>`groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>.</td>
     </tr>
     </table>
@@ -4847,7 +4836,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     <th>Request schema</th>
     <tr>
     <td>`groupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Group IDs](#get-list-of-inventory-groups) to add mappings to (<var>addMappings</var> only).</td>
+    <td>[Group IDs](#get-list-of-inventory-groups) to add mappings to. Required for <var>addMappings</var>; not used by <var>removeMappings</var>.</td>
     </tr>
     <tr>
     <td>`groupId` <br /><span class="type-text">integer</span></td>
@@ -4858,7 +4847,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     <td>[Inventory IDs](#get-list-of-inventories) to add/remove to/from group.</td>
     </tr>
     <tr>
-    <td>`groupTypeId` <br /><span class="type-text">integer</span></td>
+    <td>`groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>.</td>
     </tr>
     </table>
@@ -4873,7 +4862,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     <th>Request schema</th>
     <tr>
     <td>`groupIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Group IDs](#get-list-of-inventory-groups) to add mappings to (<var>addMappings</var> only).</td>
+    <td>[Group IDs](#get-list-of-inventory-groups) to add mappings to. Required for <var>addMappings</var>; not used by <var>removeMappings</var>.</td>
     </tr>
     <tr>
     <td>`groupId` <br /><span class="type-text">integer</span></td>
@@ -4888,7 +4877,7 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
     <td>Streaming device IDs from [Get list of streaming devices](#get-list-of-streaming-devices), used with <var>bunchIds</var> (<var>addMappings</var> only). Limits each app to its inventories on these devices. <br /><EnumWidget values={streamingDevices} /></td>
     </tr>
     <tr>
-    <td>`groupTypeId` <br /><span class="type-text">integer</span></td>
+    <td>`groupTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>Group type. Supported values: <br />Open Exchange: <var>1</var>. <br />PMP: <var>2</var>. <br />Contextual: <var>3</var>. <br />CTV: <var>4</var>.</td>
     </tr>
     </table>
@@ -4935,10 +4924,6 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
   <td>The number of unique individuals reached by an inventory group, does not count repeat views.</td>
   </tr>
   <tr>
-  <td>`uniques` <br /><span class="type-text">integer</span></td>
-  <td>Total number of unique impressions of the inventories in a group.</td>
-  </tr>
-  <tr>
   <td>`count` <br /><span class="type-text">integer</span></td>
   <td>Number of inventories in the group: deals for PMP groups, CTV apps for CTV groups.</td>
   </tr>
@@ -4949,18 +4934,6 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
   <tr>
   <td>`inventories` <br /><span class="type-text">integer</span></td>
   <td>Inventories count.</td>
-  </tr>
-  <tr>
-  <td>`publishers` <br /><span class="type-text">integer</span></td>
-  <td>Publishers count.</td>
-  </tr>
-  <tr>
-  <td>`deals` <br /><span class="type-text">integer</span></td>
-  <td>Deals count.</td>
-  </tr>
-  <tr>
-  <td>`contextualInventories` <br /><span class="type-text">integer</span></td>
-  <td>Contextual inventories count.</td>
   </tr>
   <tr>
   <td>`isAccountLevelExcluded` <br /><span class="type-text">boolean</span></td>
@@ -5194,12 +5167,8 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
             "owId": 204851,
             "impressions": 4845188,
             "reach": 65917,
-            "uniques": 0,
             "count": 3,
             "inventories": 0,
-            "publishers": 0,
-            "deals": 0,
-            "contextualInventories": 0,
             "isAccountLevelExcluded": false,
             "isShared": false,
             "sharedCount": 0,
@@ -5261,12 +5230,8 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
         "owId": 204851,
         "impressions": 3634283,
         "reach": 50674,
-        "uniques": 0,
         "count": 2,
         "inventories": 0,
-        "publishers": 0,
-        "deals": 0,
-        "contextualInventories": 0,
         "isAccountLevelExcluded": false,
         "isShared": false,
         "sharedCount": 0,
@@ -5345,13 +5310,9 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
             },
             "campaignWhitelistCount": 0,
             "campaignBlacklistCount": 0,
-            "publishers": 0,
             "sharedCount": 0,
-            "uniques": 0,
             "reach": 2253113,
             "inventories": 0,
-            "deals": 0,
-            "contextualInventories": 0,
             "count": 3,
             "id": 191713,
             "name": "test-ctv-grp-1",
@@ -5375,20 +5336,20 @@ Inventories can be added/removed by filtering for results, inputting <var>dealId
 <div class="endpoint-container">
   <div class="child1">
 
-Add or remove Customers from one or more inventory groups with the following endpoint: 
+Add or remove Customers from one or more inventory groups. Send at least one of `addOWIds` or `removeOWIds`.
 
 | Request schema |  |
 | ---- | --- |
 | `groupIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Group IDs](#get-list-of-inventory-groups) to update shared Customer mappings for. |
-| `addOwIds` <br /><span class="type-text">array of integers</span> | Organization Workspace IDs to add to inventory group. |
-| `removeOwIds` <br /><span class="type-text">array of integers</span> | Organization Workspace IDs to remove from inventory group. |
+| `addOWIds` <br /><span class="type-text">array of integers</span> | Organization Workspace IDs to add to inventory group. |
+| `removeOWIds` <br /><span class="type-text">array of integers</span> | Organization Workspace IDs to remove from inventory group. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`data` <br /><span class="type-text">array of strings</span></td>
+  <td>`data` <br /><span class="type-text">string</span></td>
   <td>Success message.</td>
   </tr>
   </table>
@@ -5417,7 +5378,7 @@ Add or remove Customers from one or more inventory groups with the following end
 }
 ```
 
-```json "Response 200"
+```json title="Response 200"
 {
     "success": true,
     "data": "Your changes have been successfully saved."
@@ -5442,84 +5403,24 @@ Edit an inventory group.
 
 | Path parameters  |  |
 | ---- | --- |
-| `groupId` <br /><span class="type-text">integer</span> | [Group ID](#get-list-of-inventory-groups). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Group ID](#get-list-of-inventory-groups). |
 
 | Request schema |  |
 | ----  | --- |
-| `groupName` <br /><span class="type-text">string</span> | Name of group. |
+| `groupName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Name of group. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
-                 <tr>
-        <td>`groupTypeId` <br /><span class="type-text">integer</span></td>
-        <td>[Inventory group type ID](/guidelines/inventory-api#get-inventory-group-types).</td>
-        </tr>
-              <tr>
-        <td>`created` <br /><span class="type-text">integer</span></td>
-        <td>Unix epoch creation date, in seconds.</td>
-        </tr>
-              <tr>
-        <td>`modifiedDate` <br /><span class="type-text">string</span></td>
-        <td>Last modified date and time, as an ISO 8601 string in UTC.</td>
-        </tr>
-              <tr>
-        <td>`owID` <br /><span class="type-text">integer</span></td>
-        <td>Organization Workspace ID.</td>
-        </tr>
-              <tr>
-        <td>`impressions` <br /><span class="type-text">integer</span></td>
-        <td>Impressions count.</td>
-        </tr>
-              <tr>
-        <td>`isAccountLevelExcluded` <br /><span class="type-text">boolean</span></td>
-        <td>Indicates that account-level excluded group is included.</td>
-        </tr>
-                <tr>
-        <td>`whiteListedCampaignIds` <br /><span class="type-text">array of integers</span></td>
-        <td>Campaign IDs where this inventory group is whitelisted.</td>
-        </tr>
-              <tr>
-        <td>`blackListedCampaignIds` <br /><span class="type-text">array of integers</span></td>
-        <td>Campaign IDs where this inventory group is blacklisted.</td>
-        </tr>
-              <tr>
-        <td>`publishers` <br /><span class="type-text">integer</span></td>
-        <td>Publishers count.</td>
-        </tr>
-              <tr>
-        <td>`uniques` <br /><span class="type-text">integer</span></td>
-        <td>Total number of unique impressions of the inventories in a group.</td>
-        </tr>
-        <tr>
-        <td>`reach` <br /><span class="type-text">integer</span></td>
-        <td>The number of unique individuals reached by an inventory group, does not count repeat views. </td>
-        </tr>
-          <tr>
-        <td>`deals` <br /><span class="type-text">integer</span></td>
-        <td>Deals count.</td>
-        </tr>
-             <tr>
-        <td>`contextualInventories` <br /><span class="type-text">integer</span></td>
-        <td>Contextual inventories count.</td>
-        </tr>
-             <tr>
-        <td>`count` <br /><span class="type-text">integer</span></td>
-        <td>Inventories count.</td>
-        </tr>
-             <tr>
-        <td>`id` <br /><span class="type-text">integer</span></td>
-        <td>Inventory group ID.</td>
-        </tr>
-             <tr>
-        <td>`name` <br /><span class="type-text">integer</span></td>
-        <td>Inventory group name.</td>
-        </tr>
-                 <tr>
-        <td>`isShared` <br /><span class="type-text">boolean</span></td>
-        <td>Indicates the inventory group is shared from the Workspace: <var>true</var>.</td>
-        </tr>
+  <tr>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>Inventory group ID.</td>
+  </tr>
+  <tr>
+  <td>`name` <br /><span class="type-text">string</span></td>
+  <td>Inventory group name.</td>
+  </tr>
   </table>
   </details>
 
@@ -5538,27 +5439,8 @@ Edit an inventory group.
 {
     "success": true,
     "data": {
-        "groupTypeId": null,
-        "created": null,
-        "modifiedDate": null,
-        "owId": 0,
-        "impressions": 0,
-        "isAccountLevelExcluded": null,
-        "campaignWhitelistCount": 0,
-        "campaignBlacklistCount": 0,
-        "whiteListedCampaignIds": null,
-        "blackListedCampaignIds": null,
-        "publishers": 0,
-        "sharedCount": 0,
-        "uniques": 0,
-        "reach": 0,
-        "inventories": 0,
-        "deals": 0,
-        "contextualInventories": 0,
-        "count": 0,
         "id": 176168,
-        "name": "Open exchange Group - updated",
-        "isShared": false
+        "name": "Open exchange Group - updated"
     }
 }
 ```
@@ -5571,7 +5453,7 @@ Edit an inventory group.
     "success": false,
     "errorObjects": [
         {
-        "error": "Forbidden!"
+        "error": "Unauthorized user or invalid inventory group."
         }
     ]
 }
@@ -5609,49 +5491,6 @@ Edit an inventory group.
 
 ---
 
-### Delete inventory group
-
-<CopyUrl method="DELETE" url="https://api.iqm.com/api/v3/inv/groups/{groupId}" operationId="deleteInventoryGroup" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Delete an existing inventory group.
-
-| Path parameters |  |
-| ---- | --- |
-| `groupId` <br /><span class="type-text">integer</span> | [Group ID](#get-list-of-inventory-groups). |
-
-<details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
-  <summary style={{ fontSize: "16px" }}>Response properties</summary>
-
-<table className="objectProperties">
-  <tr>
-  <td>`data` <br /><span class="type-text">array of strings</span></td>
-  <td>Success message.</td>
-  </tr>
-  </table>
-  </details>
-
-</div><div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Response 200"
-{
-    "success": true,
-    "data": "Inventory group deleted successfully."
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
 ### Bulk delete inventory groups
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v3/inv/groups/delete" operationId="bulkDeleteInventoryGroups" />
@@ -5659,7 +5498,7 @@ Delete an existing inventory group.
 <div class="endpoint-container">
   <div class="child1">
 
-Delete multiple existing inventory groups at once by group IDs.
+Delete multiple existing inventory groups at once by group IDs. Groups that are attached to a campaign, are the account's global blocklist group, or contain PMP deals used in bid modelling can't be deleted. If one group can't be deleted, none are deleted.
 
 | Request schema |  |
 | ---- | --- |
@@ -5731,8 +5570,8 @@ Remove Contextual inventories from an inventory group. Your organization must ow
 
 | Request schema |  |
 | ---- | --- |
-| `groupId` <br /><span class="type-text">integer</span> | Group ID to remove Contextual inventories from. |
-| `contextualIds` <br /><span class="type-text">array of integers</span> | Contextual inventory IDs to remove (required). |
+| `groupId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Group ID to remove Contextual inventories from. |
+| `contextualIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | Contextual inventory IDs to remove. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -5836,11 +5675,11 @@ You can also get more detailed lists of [PMP deals](/guidelines/inventory-api#ge
 | `deal` <br /><span class="type-text">object</span> | Contains key-value pairs of <var>PG</var>/<var>PMP</var> and an array of their IDs to filter results by. |
 | `owIds` <br /><span class="type-text">array of integers</span> | Organization Workspace IDs. |
 | `dealStatus` <br /><span class="type-text">array of strings</span> | Deal statuses, allowed values: <var>Active</var>, <var>Inactive</var>. |
-| `searchField` <br /><span class="type-text">string</span> | Filter deals by entity specified with <var>searchBy</var>. |
-| `searchBy` <br /><span class="type-text">array of strings</span> | Search by <var>dealId</var>, <var>dealName</var>, or <var>exchangeName</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Text to search for in the columns named in `searchBy`. |
+| `searchBy` <br /><span class="type-text">array of strings</span> | Search by <var>dealId</var>, <var>dealName</var>, or <var>exchangeName</var>. Default: <var>dealId</var>, <var>dealName</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
 | `noOfEntries` <br /><span class="type-text">integer</span>| Number of deals to retrieve per page, default: <var>50</var>. |
-| `sortBy` <br /><span class="type-text">string</span>| Sort entries. |
+| `sortBy` <br /><span class="type-text">string</span>| Sort deals by <var>id</var>, <var>dealId</var>, <var>dealName</var>, <var>dealType</var>, <var>dealStatus</var> or <var>exchangeName</var>. Prefix a field with <var>-</var> for descending order. Default: <var>-id</var>. |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -5873,6 +5712,10 @@ You can also get more detailed lists of [PMP deals](/guidelines/inventory-api#ge
               <tr>
         <td>`campaignCount` <br /><span class="type-text">integer</span></td>
         <td>Number of campaigns associated with the deal.</td>
+        </tr>
+              <tr>
+        <td>`createdByOwId` <br /><span class="type-text">integer</span></td>
+        <td>Organization Workspace ID of the deal's creator.</td>
         </tr>
   </table>
   </details>
@@ -5948,13 +5791,15 @@ You can also get more detailed lists of [PMP deals](/guidelines/inventory-api#ge
 <div class="endpoint-container">
   <div class="child1">
 
+Get the list of deal types.
+
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
 <tr>
-  <td>`dealTypeList` <br /><span class="type-text">object</span></td>
-  <td>Deal type details list.</td>
+  <td>`dealTypeList` <br /><span class="type-text">array of objects</span></td>
+  <td>Deal types.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -5962,7 +5807,7 @@ You can also get more detailed lists of [PMP deals](/guidelines/inventory-api#ge
   <summary>`dealTypeList` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`displayName` <br /><span class="type-text">integer</span></td>
+  <td>`displayName` <br /><span class="type-text">string</span></td>
   <td>Display name.</td>
   </tr>
     <tr>
@@ -5970,11 +5815,11 @@ You can also get more detailed lists of [PMP deals](/guidelines/inventory-api#ge
   <td>Name.</td>
   </tr>
     <tr>
-  <td>`id` <br /><span class="type-text">string</span></td>
+  <td>`id` <br /><span class="type-text">integer</span></td>
   <td>ID.</td>
   </tr>
       <tr>
-  <td>`order` <br /><span class="type-text">string</span></td>
+  <td>`order` <br /><span class="type-text">integer</span></td>
   <td>Order.</td>
   </tr>
   </table></details>
@@ -5999,14 +5844,14 @@ You can also get more detailed lists of [PMP deals](/guidelines/inventory-api#ge
     "filteredRecords": 2,
     "dealTypeList": [
       {
-        "displayName": "PMP Deal",
-        "name": "PMP deal",
+        "displayName": "PMP",
+        "name": "PMP",
         "id": 1,
         "order": 1
       },
       {
-        "displayName": "PG Deal",
-        "name": "PG deal",
+        "displayName": "PG",
+        "name": "PG",
         "id": 2,
         "order": 2
       }
@@ -6029,13 +5874,15 @@ You can also get more detailed lists of [PMP deals](/guidelines/inventory-api#ge
 <div class="endpoint-container">
   <div class="child1">
 
+Get the list of deal statuses.
+
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
 <tr>
-  <td>`dealStatuses` <br /><span class="type-text">object</span></td>
-  <td>Deal type details list.</td>
+  <td>`dealStatuses` <br /><span class="type-text">array of objects</span></td>
+  <td>Deal statuses.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -6043,7 +5890,7 @@ You can also get more detailed lists of [PMP deals](/guidelines/inventory-api#ge
   <summary>`dealStatuses` object properties</summary>
   <table className="objectProperties">
   <tr>
-  <td>`displayName` <br /><span class="type-text">integer</span></td>
+  <td>`label` <br /><span class="type-text">string</span></td>
   <td>Display name.</td>
   </tr>
     <tr>
@@ -6051,11 +5898,11 @@ You can also get more detailed lists of [PMP deals](/guidelines/inventory-api#ge
   <td>Name.</td>
   </tr>
     <tr>
-  <td>`id` <br /><span class="type-text">string</span></td>
+  <td>`id` <br /><span class="type-text">integer</span></td>
   <td>ID.</td>
   </tr>
       <tr>
-  <td>`order` <br /><span class="type-text">string</span></td>
+  <td>`order` <br /><span class="type-text">integer</span></td>
   <td>Order.</td>
   </tr>
   </table></details>
@@ -6126,15 +5973,15 @@ A PMP deal <var>id</var> can be used in the [Create a new inventory group](#crea
 | `owIds` <br /><span class="type-text">array of integers</span> | Customer Organization Workspace IDs whose deals to include. Not available to Advertisers. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
 | `noOfEntries` <br /><span class="type-text">integer</span>| Number of deals to retrieve per page, default: <var>50</var>. |
-| `sortBy` <br /><span class="type-text">string</span>| Sort entries by ascending (<var>+dealId</var>) or descending (<var>-dealId</var>). |
+| `sortBy` <br /><span class="type-text">string</span>| Sort deals by <var>id</var>, <var>dealId</var>, <var>dealName</var>, <var>cpm</var>, <var>created</var>, <var>modifiedDate</var>, <var>avails</var> or <var>inventoriesCount</var>. Prefix a field with <var>+</var> for ascending or <var>-</var> for descending order, for example <var>-dealId</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`pmpDealData` <br /><span class="type-text">integer</span></td>
-  <td>PMP deals list details.</td>
+  <td>`pmpDealData` <br /><span class="type-text">array of objects</span></td>
+  <td>PMP deals.</td>
   </tr>
     <tr>
       <td colSpan="2">
@@ -6158,7 +6005,7 @@ A PMP deal <var>id</var> can be used in the [Create a new inventory group](#crea
         <td>Deal description.</td>
         </tr>
               <tr>
-        <td>`cpm` <br /><span class="type-text">integer</span></td>
+        <td>`cpm` <br /><span class="type-text">number</span></td>
         <td>CPM.</td>
         </tr>
         <tr>
@@ -6166,20 +6013,20 @@ A PMP deal <var>id</var> can be used in the [Create a new inventory group](#crea
         <td>[Curation type ID](/guidelines/master-api#get-deal-curation-types).</td>
         </tr>
               <tr>
-        <td>`creativeTypes` <br /><span class="type-text">array of string</span></td>
-        <td>List of creative types.</td>
+        <td>`creativeTypes` <br /><span class="type-text">array of integers</span></td>
+        <td>Creative type IDs: <var>11</var> (image), <var>13</var> (HTML), <var>14</var> (video), <var>15</var> (native), <var>17</var> (audio).</td>
         </tr>
               <tr>
-        <td>`exchanges` <br /><span class="type-text">array of strings</span></td>
-        <td>List of exchanges.</td>
+        <td>`exchanges` <br /><span class="type-text">array of integers</span></td>
+        <td>Exchange IDs.</td>
         </tr>
               <tr>
         <td>`active` <br /><span class="type-text">boolean</span></td>
-        <td>Indicates that deal is active: <var>true</var>.</td>
+        <td>Indicates whether the deal is active.</td>
         </tr>
      <tr>
         <td>`shared` <br /><span class="type-text">boolean</span></td>
-        <td>Indicates that this deal is shared, not private: <var>true</var>.</td>
+        <td>Indicates that this deal is shared, not private: <var>true</var>. Returned to advertiser and workspace users only.</td>
         </tr>
               <tr>
         <td>`created` <br /><span class="type-text">integer</span></td>
@@ -6192,6 +6039,34 @@ A PMP deal <var>id</var> can be used in the [Create a new inventory group](#crea
       <tr>
         <td>`assignedToCampaigns` <br /><span class="type-text">array of integers</span></td>
         <td>List of campaigns deal is assigned to.</td>
+        </tr>
+      <tr>
+        <td>`modifiedDate` <br /><span class="type-text">string</span></td>
+        <td>Last modified date, ISO 8601.</td>
+        </tr>
+      <tr>
+        <td>`dealStatus` <br /><span class="type-text">string</span></td>
+        <td>Deal status: <var>inUse</var>, <var>unUsed</var> or <var>inActive</var>. Returned only when the request sets `dealStatuses`.</td>
+        </tr>
+      <tr>
+        <td>`createdByOwId` <br /><span class="type-text">integer</span></td>
+        <td>Organization Workspace ID of the deal's creator.</td>
+        </tr>
+      <tr>
+        <td>`dealCreatorOrganizationType` <br /><span class="type-text">string</span></td>
+        <td>Organization type of the deal's creator. Returned to super users only.</td>
+        </tr>
+      <tr>
+        <td>`deleteAllowed` <br /><span class="type-text">boolean</span></td>
+        <td>Indicates whether the deal can be deleted.</td>
+        </tr>
+      <tr>
+        <td>`avails` <br /><span class="type-text">integer</span></td>
+        <td>Available impressions for the deal.</td>
+        </tr>
+      <tr>
+        <td>`inventoriesCount` <br /><span class="type-text">integer</span></td>
+        <td>Number of inventories in the deal.</td>
         </tr>
         </table></details>
         </td>
@@ -6245,8 +6120,9 @@ A PMP deal <var>id</var> can be used in the [Create a new inventory group](#crea
 {
     "success": true,
     "data": {
+        "totalRecords": 351,
         "filteredRecords": 1,
-        "filteredList": [
+        "pmpDealData": [
             {
                 "id": 115,
                 "dealId": "1476907757380667148",
@@ -6255,10 +6131,11 @@ A PMP deal <var>id</var> can be used in the [Create a new inventory group](#crea
                 "cpm": 20,
                 "dealCurationTypeId": 1,
                 "creativeTypes": [
-                    "video"
+                    11,
+                    14
                 ],
                 "exchanges": [
-                    "Oath"
+                    88
                 ],
                 "active": true,
                 "shared": false,
@@ -6319,78 +6196,87 @@ A PMP deal <var>id</var> can be used in the [Create a new inventory group](#crea
 <div class="endpoint-container">
   <div class="child1">
 
+Get the details of a PMP deal, including the campaigns it is assigned to.
+
 | Path parameters |  |
 | ---- | --- |
-| `id` <br /><span class="type-text">integer</span>| [PMP Deal ID](#get-pmp-deals-list). |
+| `id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [PMP Deal ID](#get-pmp-deals-list). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`pmpDealData` <br /><span class="type-text">integer</span></td>
-  <td>PMP deals list details.</td>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>PMP deal ID.</td>
   </tr>
-    <tr>
-      <td colSpan="2">
-        <details className="objectPropertiesDetails">
-        <summary>`pmpDealData` object properties</summary>
-        <table className="objectProperties">
-                 <tr>
-        <td>`id` <br /><span class="type-text">integer</span></td>
-        <td>PMP deal ID.</td>
-        </tr>
-              <tr>
-        <td>`dealId` <br /><span class="type-text">string</span></td>
-        <td>Deal ID.</td>
-        </tr>
-              <tr>
-        <td>`dealName` <br /><span class="type-text">string</span></td>
-        <td>PMP deal name.</td>
-        </tr>
-              <tr>
-        <td>`description` <br /><span class="type-text">string</span></td>
-        <td>Deal description.</td>
-        </tr>
-              <tr>
-        <td>`cpm` <br /><span class="type-text">integer</span></td>
-        <td>CPM.</td>
-        </tr>
-        <tr>
-        <td>`dealCurationTypeId` <br /><span class="type-text">integer</span></td>
-        <td>[Curation type ID](/guidelines/master-api#get-deal-curation-types).</td>
-        </tr>
-              <tr>
-        <td>`creativeTypes` <br /><span class="type-text">array of string</span></td>
-        <td>List of creative types.</td>
-        </tr>
-              <tr>
-        <td>`exchanges` <br /><span class="type-text">array of strings</span></td>
-        <td>List of exchanges.</td>
-        </tr>
-              <tr>
-        <td>`active` <br /><span class="type-text">boolean</span></td>
-        <td>Indicates that deal is active: <var>true</var>.</td>
-        </tr>
-     <tr>
-        <td>`shared` <br /><span class="type-text">boolean</span></td>
-        <td>Indicates that this deal is shared, not private: <var>true</var>.</td>
-        </tr>
-              <tr>
-        <td>`created` <br /><span class="type-text">integer</span></td>
-        <td>Unix epoch creation date, in milliseconds.</td>
-        </tr>
-    <tr>
-        <td>`assignedToCustomers` <br /><span class="type-text">array of integers</span></td>
-        <td>List of Customer deal is assigned to.</td>
-        </tr>
-      <tr>
-        <td>`assignedToCampaigns` <br /><span class="type-text">array of integers</span></td>
-        <td>List of campaigns deal is assigned to.</td>
-        </tr>
-        </table></details>
-        </td>
-        <td></td>
+  <tr>
+  <td>`dealId` <br /><span class="type-text">string</span></td>
+  <td>Deal ID.</td>
+  </tr>
+  <tr>
+  <td>`dealName` <br /><span class="type-text">string</span></td>
+  <td>PMP deal name.</td>
+  </tr>
+  <tr>
+  <td>`description` <br /><span class="type-text">string</span></td>
+  <td>Deal description.</td>
+  </tr>
+  <tr>
+  <td>`cpm` <br /><span class="type-text">number</span></td>
+  <td>CPM.</td>
+  </tr>
+  <tr>
+  <td>`dealCurationTypeId` <br /><span class="type-text">integer</span></td>
+  <td>[Curation type ID](/guidelines/master-api#get-deal-curation-types).</td>
+  </tr>
+  <tr>
+  <td>`creativeTypes` <br /><span class="type-text">array of integers</span></td>
+  <td>Creative type IDs: <var>11</var> (image), <var>13</var> (HTML), <var>14</var> (video), <var>15</var> (native), <var>17</var> (audio).</td>
+  </tr>
+  <tr>
+  <td>`exchanges` <br /><span class="type-text">array of integers</span></td>
+  <td>Exchange IDs.</td>
+  </tr>
+  <tr>
+  <td>`active` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates whether the deal is active.</td>
+  </tr>
+  <tr>
+  <td>`shared` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates that this deal is shared, not private: <var>true</var>. Returned to advertiser and workspace users only.</td>
+  </tr>
+  <tr>
+  <td>`created` <br /><span class="type-text">integer</span></td>
+  <td>Unix epoch creation date, in milliseconds.</td>
+  </tr>
+  <tr>
+  <td>`assignedToCustomers` <br /><span class="type-text">array of integers</span></td>
+  <td>List of Customer deal is assigned to.</td>
+  </tr>
+  <tr>
+  <td>`assignedToCampaigns` <br /><span class="type-text">array of integers</span></td>
+  <td>List of campaigns deal is assigned to.</td>
+  </tr>
+  <tr>
+  <td>`modifiedDate` <br /><span class="type-text">string</span></td>
+  <td>Last modified date, ISO 8601.</td>
+  </tr>
+  <tr>
+  <td>`createdByOwId` <br /><span class="type-text">integer</span></td>
+  <td>Organization Workspace ID of the deal's creator.</td>
+  </tr>
+  <tr>
+  <td>`dealCreatorOrganizationName` <br /><span class="type-text">string</span></td>
+  <td>Name of the organization that created the deal. Returned to super users only.</td>
+  </tr>
+  <tr>
+  <td>`dealCreatorOrganizationType` <br /><span class="type-text">string</span></td>
+  <td>Organization type of the deal's creator. Returned to super users only.</td>
+  </tr>
+  <tr>
+  <td>`deleteAllowed` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates whether the deal can be deleted.</td>
   </tr>
   </table>
   </details>
@@ -6412,12 +6298,12 @@ A PMP deal <var>id</var> can be used in the [Create a new inventory group](#crea
     "cpm": 10,
     "dealCurationTypeId": 2,
     "creativeTypes": [
-      "html",
-      "video",
-      "native"
+      13,
+      14,
+      15
     ],
     "exchanges": [
-      "Equativ"
+      39
     ],
     "active": true,
     "created": 1716877559,
@@ -6617,13 +6503,15 @@ Get a URL to download a CSV file of all the inventories mapped to a PMP deal.
 <div class="endpoint-container">
   <div class="child1">
 
+Get the customers whose campaigns use a PMP deal. Not available to Advertisers.
+
 | Path parameters |  |
 | ---- | --- |
-| `dealId` <br /><span class="type-text">integer</span>| [PMP Deal ID](#get-pmp-deals-list). |
+| `dealId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [PMP Deal ID](#get-pmp-deals-list). |
 
 | Query parameters |  |
 | ---- | --- |
-| `owIds` <br /><span class="type-text">integer</span>| Customer Organization Workspace IDs to filter by. |
+| `owIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to restrict the result to. When omitted, all associated customers you can access are returned. Every ID must be one of your accessible customers, otherwise the request is forbidden. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -6658,63 +6546,6 @@ Get a URL to download a CSV file of all the inventories mapped to a PMP deal.
 
 ---
 
-### Get count of PMP deals for all statuses
-
-<CopyUrl method="GET" url="https://api.iqm.com/api/v3/inv/pmp/deals/count-by-status" operationId="getPMPDealsCountByStatus" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-  <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
-  <summary style={{ fontSize: "16px" }}>Response properties</summary>
-
-<table className="objectProperties">
-  <tr>
-  <td>`All` <br /><span class="type-text">integer</span></td>
-  <td>Total count.</td>
-  </tr>
-    <tr>
-  <td>`inActive` <br /><span class="type-text">integer</span></td>
-  <td>Inactive count.</td>
-  </tr>
-    <tr>
-  <td>`inUse` <br /><span class="type-text">integer</span></td>
-  <td>In use count.</td>
-  </tr>
-    <tr>
-  <td>`unUsed` <br /><span class="type-text">integer</span></td>
-  <td>Unused count.</td>
-  </tr>
-  </table>
-  </details>
-
-</div>
-<div class="child2">
-
-<Tabs>
-<TabItem value="JSON" label="JSON" default>
-
-```json title="Response 200"
-{
-  "success": true,
-  "data": {
-    "All": 351,
-    "inActive": 48,
-    "inUse": 266,
-    "unUsed": 37
-  }
-}
-```
-
-</TabItem>
-</Tabs>
-
-</div></div>
-
----
-
-
-
 ## PMP management
 
 Create, update, or delete PMP deals using the methods and endpoints outlined in this section.
@@ -6730,9 +6561,9 @@ Create or update PMP deals using the following properties in the request body sc
 | `dealId` <br /><span class="type-text">string</span> | PMP deal ID. |
 | `dealName` <br /><span class="type-text">string</span> | PMP deal name. |
 | `description` <br /><span class="type-text">string</span> | PMP deal description. |
-| `cpm` <br /><span class="type-text">integer</span> | PMP deal CPM value. |
+| `cpm` <br /><span class="type-text">number</span> | PMP deal CPM value. |
 | `dealCurationTypeId` <br /><span class="type-text">integer</span> | [Curation type ID](/guidelines/master-api#get-deal-curation-types). |
-| `creativeTypes` <br /><span class="type-text">array of integers</span> | Creative type IDs. |
+| `creativeTypes` <br /><span class="type-text">array of integers</span> | Creative type IDs: <var>11</var> (image), <var>13</var> (HTML), <var>14</var> (video), <var>15</var> (native), <var>17</var> (audio). |
 | `exchangeId` <br /><span class="type-text">integer</span> | Exchange associated with PMP deal. |
 | `assignToCustomers` <br /><span class="type-text">array of integers</span> | Customer Organization Workspace IDs. |
 | `active` <br /><span class="type-text">boolean</span> | Deal status, active (<var>true</var>) or inactive (<var>false</var>). |
@@ -6768,25 +6599,12 @@ Required fields:
 <td>Indicates the deal was created: <var>true</var>.</td>
 </tr>
 <tr>
-<td>`data` <br /><span class="type-text">object</span></td>
-<td>Created deal details.</td>
+<td>`id` <br /><span class="type-text">integer</span></td>
+<td>PMP deal ID assigned by IQM. Use this ID, not <var>dealId</var>, when you assign the deal to a campaign.</td>
 </tr>
 <tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`data` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-  <td>`id` <br /><span class="type-text">integer</span></td>
-  <td>PMP deal ID assigned by IQM. Use this ID, not <var>dealId</var>, when you assign the deal to a campaign.</td>
-  </tr>
-  <tr>
-  <td>`message` <br /><span class="type-text">string</span></td>
-  <td>Success message.</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
+<td>`message` <br /><span class="type-text">string</span></td>
+<td>Success message.</td>
 </tr>
 </table>
   </details>
@@ -6878,7 +6696,7 @@ Update an existing PMP deal.
 
 | Path parameters |  |
 | ----| --- |
-| `id` <br /><span class="type-text">integer</span> | [PMP deal ID](#get-pmp-deals-list).
+| `id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [PMP deal ID](#get-pmp-deals-list). |
 
 <a href="#resource-properties"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
 
@@ -6915,7 +6733,7 @@ Update an existing PMP deal.
     "success": true,
     "data": {
         "id": 461,
-        "message": "New Deal Name updated successfully"
+        "message": "PMP Deal saved successfully"
     }
 }
 ```
@@ -6939,7 +6757,7 @@ Delete an existing PMP deal.
 
 | Query parameters |  |
 | ---- | --- |
-| `ids` <br /><span class="type-text">list of integers</span> | [PMP Deal IDs](#get-pmp-deals-list) to delete. |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [PMP deal IDs](#get-pmp-deals-list) to delete. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -6969,7 +6787,7 @@ Delete an existing PMP deal.
             470,
             471
         ],
-        "message": "Deal/s deleted successfully"
+        "message": "2 PMP Deals deleted successfully"
     }
 }
 ```
@@ -6998,19 +6816,19 @@ A PG deal <var>id</var> can be used in the [Get PG deals details by ID](#get-pg-
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
 | `noOfEntries` <br /><span class="type-text">integer</span> | Number of deals to retrieve per page, default: <var>20</var>. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sort results by ascending (<var>+</var>) or descending (<var>-</var>), supported values: <var>id</var>, <var>dealName</var>, <var>cmp</var>. <br />Default: <var>-id</var>. |
-| `ids` <br /><span class="type-text">array of integers</span> | IDs of the primary key of PG deals. |
-| `paymentTypeIds` <br /><span class="type-text">array of integers</span> | [Payment type ID](/guidelines/finance-api/#pg-payment-type). <br /><EnumWidget values={pgPaymentTypes} /> |
-| `statusIds` <br /><span class="type-text">array of integers</span> | Status IDs. |
-| `exchangeIds` <br /><span class="type-text">array of integers</span> | [Exchange IDs](/guidelines/master-api#get-exchanges). |
+| `sortBy` <br /><span class="type-text">string</span> | Sort deals by <var>id</var>, <var>dealId</var>, <var>dealName</var>, <var>cpm</var> or <var>created</var>. Prefix a field with <var>+</var> for ascending or <var>-</var> for descending order. Default: <var>-id</var>. |
+| `ids` <br /><span class="type-text">string</span> | Comma-separated IDs of the primary key of PG deals. |
+| `paymentTypeIds` <br /><span class="type-text">string</span> | Comma-separated [payment type IDs](/guidelines/finance-api/#pg-payment-type). <br /><EnumWidget values={pgPaymentTypes} /> |
+| `statusIds` <br /><span class="type-text">string</span> | Comma-separated status IDs: <var>1</var> (active), <var>2</var> (inactive). |
+| `exchangeIds` <br /><span class="type-text">string</span> | Comma-separated [exchange IDs](/guidelines/master-api#get-exchanges). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`pgDealData` <br /><span class="type-text">integer</span></td>
-  <td>PG deals list details.</td>
+  <td>`pgDealData` <br /><span class="type-text">array of objects</span></td>
+  <td>PG deals.</td>
   </tr>
     <tr>
       <td colSpan="2">
@@ -7185,64 +7003,51 @@ Get PG deal details by specified ID including its associated campaign IDs.
 
 | Path parameters  |  |
 | ----  | --- |
-| `id` <br /><span class="type-text">integer</span> | [PG deal ID](#get-pg-deals-list).
+| `id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [PG deal ID](#get-pg-deals-list). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 
 <table className="objectProperties">
   <tr>
-  <td>`pgDealData` <br /><span class="type-text">integer</span></td>
-  <td>PG deals list details.</td>
+  <td>`id` <br /><span class="type-text">integer</span></td>
+  <td>PG deal ID.</td>
   </tr>
-    <tr>
-      <td colSpan="2">
-        <details className="objectPropertiesDetails">
-        <summary>`pgDealData` object properties</summary>
-        <table className="objectProperties">
-                 <tr>
-        <td>`id` <br /><span class="type-text">integer</span></td>
-        <td>PG deal ID.</td>
-        </tr>
-              <tr>
-        <td>`dealId` <br /><span class="type-text">string</span></td>
-        <td>Deal ID.</td>
-        </tr>
-                 <tr>
-        <td>`statusId` <br /><span class="type-text">integer</span></td>
-        <td>Status ID.</td>
-        </tr>
-              <tr>
-        <td>`dealName` <br /><span class="type-text">string</span></td>
-        <td>PG deal name.</td>
-        </tr>
-              <tr>
-        <td>`description` <br /><span class="type-text">string</span></td>
-        <td>Deal description.</td>
-        </tr>
-        <tr>
-        <td>`paymentTypeId` <br /><span class="type-text">integer</span></td>
-        <td>[Payment type ID](/guidelines/finance-api/#pg-payment-type). <br /><EnumWidget values={pgPaymentTypes} /></td>
-        </tr>
-              <tr>
-        <td>`exchangeId` <br /><span class="type-text">integer</span></td>
-        <td>Exchange ID.</td>
-        </tr>
-              <tr>
-        <td>`created` <br /><span class="type-text">integer</span></td>
-        <td>Unix epoch creation date, in milliseconds.</td>
-        </tr>
-    <tr>
-        <td>`activeCampaignIds` <br /><span class="type-text">array of integers</span></td>
-        <td>List of active campaigns deal is assigned to.</td>
-        </tr>
-      <tr>
-        <td>`otherCampaignIds` <br /><span class="type-text">array of integers</span></td>
-        <td>List of all other status campaigns deal is assigned to.</td>
-        </tr>
-        </table></details>
-        </td>
-        <td></td>
+  <tr>
+  <td>`dealId` <br /><span class="type-text">string</span></td>
+  <td>Deal ID.</td>
+  </tr>
+  <tr>
+  <td>`statusId` <br /><span class="type-text">integer</span></td>
+  <td>Status ID.</td>
+  </tr>
+  <tr>
+  <td>`dealName` <br /><span class="type-text">string</span></td>
+  <td>PG deal name.</td>
+  </tr>
+  <tr>
+  <td>`description` <br /><span class="type-text">string</span></td>
+  <td>Deal description.</td>
+  </tr>
+  <tr>
+  <td>`paymentTypeId` <br /><span class="type-text">integer</span></td>
+  <td>[Payment type ID](/guidelines/finance-api/#pg-payment-type). <br /><EnumWidget values={pgPaymentTypes} /></td>
+  </tr>
+  <tr>
+  <td>`exchangeId` <br /><span class="type-text">integer</span></td>
+  <td>Exchange ID.</td>
+  </tr>
+  <tr>
+  <td>`created` <br /><span class="type-text">integer</span></td>
+  <td>Unix epoch creation date, in milliseconds.</td>
+  </tr>
+  <tr>
+  <td>`activeCampaignIds` <br /><span class="type-text">array of integers</span></td>
+  <td>List of active campaigns deal is assigned to.</td>
+  </tr>
+  <tr>
+  <td>`otherCampaignIds` <br /><span class="type-text">array of integers</span></td>
+  <td>List of all other status campaigns deal is assigned to.</td>
   </tr>
   </table>
   </details>
@@ -7303,6 +7108,7 @@ Create or update PG deals using the following properties in the request body sch
 | `statusId` <br /><span class="type-text">integer</span> | Status ID of PG deal. Active: <var>1</var>, Inactive: <var>2</var>. Only active deals can be assigned to a campaign. |
 | `description` <br /><span class="type-text">string</span> | Description or notes about the deal. |
 | `paymentTypeId` <br /><span class="type-text">integer</span> | [Payment type ID](/guidelines/finance-api/#pg-payment-type). Only Platform (<var>2</var>) is supported, and it is the default. |
+| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID of the advertiser the deal belongs to. Required when a workspace or super user creates the deal; ignored for advertisers. |
 
 </div></div>
 
@@ -7324,6 +7130,8 @@ Required fields:
 * `exchangeId`
 * `statusId`
 
+Workspace and super users must also set `owId`.
+
 <a href="#resource-properties-1"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
 
 <p /><details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -7335,25 +7143,12 @@ Required fields:
 <td>Indicates the deal was created: <var>true</var>.</td>
 </tr>
 <tr>
-<td>`data` <br /><span class="type-text">object</span></td>
-<td>Created deal details.</td>
+<td>`id` <br /><span class="type-text">integer</span></td>
+<td>PG deal ID assigned by IQM. Use this ID, not <var>dealId</var>, when you assign the deal to a campaign.</td>
 </tr>
 <tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`data` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-  <td>`id` <br /><span class="type-text">integer</span></td>
-  <td>PG deal ID assigned by IQM. Use this ID, not <var>dealId</var>, when you assign the deal to a campaign.</td>
-  </tr>
-  <tr>
-  <td>`message` <br /><span class="type-text">string</span></td>
-  <td>Success message.</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
+<td>`message` <br /><span class="type-text">string</span></td>
+<td>Success message.</td>
 </tr>
 </table>
   </details>
@@ -7414,11 +7209,11 @@ Required fields:
 <div class="endpoint-container">
   <div class="child1">
 
-Update a PG deal.
+Update a PG deal. Only Advertisers can update PG deals.
 
 | Path parameters |  |
 | ---- | --- |
-| `id` <br /><span class="type-text">integer</span> | [PG deal ID](#get-pg-deals-list). |
+| `id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [PG deal ID](#get-pg-deals-list). |
 
 <a href="#resource-properties-1"><button className="responsePropertiesButton"><Caret />Resource properties</button></a>
 
@@ -7445,7 +7240,6 @@ Update a PG deal.
     "dealName": "Premium Advertising Package",
     "statusId": 2,
     "description": "Comprehensive advertising package including display, video, and social media placements for maximum exposure.",
-    "cpm": 40,
     "paymentTypeId": 2,
     "exchangeId": 11
 }
@@ -7454,7 +7248,7 @@ Update a PG deal.
 ```json title="Response 200"
 {
     "success": true,
-    "data": "PG deal updated successfully"
+    "data": "PG Deal saved successfully"
 }
 ```
 
@@ -7472,11 +7266,11 @@ Update a PG deal.
 <div class="endpoint-container">
   <div class="child1">
 
-Delete an existing PG deal.
+Delete an existing PG deal. Only Advertisers can delete PG deals.
 
 | Query parameters |  |
 | ---- | --- |
-| `ids` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Comma-separated [PG deal IDs](#get-pg-deals-list) to delete. |
+| `ids` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [PG deal IDs](#get-pg-deals-list) to delete. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>

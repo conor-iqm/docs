@@ -1607,8 +1607,8 @@ To edit a plan, get it with [HCP plan details by ID](#hcp-plan-details-by-id), c
   <td>Minimum plan impressions, from the generate campaigns response. Required for Ready plans; Draft plans accept <var>null</var>.</td>
 </tr>
 <tr>
-  <td>`planLevelTargeting` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
-  <td>Creative type, device, channel, and inventory targeting for the whole plan.</td>
+  <td>`planLevelTargeting` <br /><span class="type-text">object</span></td>
+  <td>Creative type, device, channel, and inventory targeting for the whole plan. Leave it out and the plan's targeting is removed.</td>
 </tr>
 <tr>
 <td colSpan="2">
@@ -1616,7 +1616,7 @@ To edit a plan, get it with [HCP plan details by ID](#hcp-plan-details-by-id), c
   <summary>`planLevelTargeting` object properties</summary>
   <table className="objectProperties">
     <tr>
-      <td>`inventory` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+      <td>`inventory` <br /><span class="type-text">object</span></td>
       <td>Inventory to target.</td>
     </tr>
     <tr>
@@ -1639,8 +1639,8 @@ To edit a plan, get it with [HCP plan details by ID](#hcp-plan-details-by-id), c
 <td></td>
 </tr>
 <tr>
-  <td>`campaigns` <br /><span class="type-text">array of objects</span> <span class="required-text">required</span></td>
-  <td>Proposed campaigns. Each campaign needs <var>startTime</var>, <var>endTime</var>, <var>reach</var>, <var>impressions</var>, and <var>targeting</var>, in Draft plans too. Each edit re-creates the campaigns with new <var>id</var> values. Each campaign's <var>frequencyCap</var> and <var>frequencyCapTypeId</var> are ignored; the plan's values apply.</td>
+  <td>`campaigns` <br /><span class="type-text">array of objects</span></td>
+  <td>Proposed campaigns. Required for Ready plans. Each campaign needs <var>startTime</var>, <var>endTime</var>, <var>reach</var>, <var>impressions</var>, and <var>targeting</var>, in Draft plans too. Each edit re-creates the campaigns with new <var>id</var> values. Each campaign's <var>frequencyCap</var> and <var>frequencyCapTypeId</var> are ignored; the plan's values apply.</td>
 </tr>
 </table>
 
@@ -2048,7 +2048,27 @@ Requests with the same NPI list, <var>npiTypeIds</var>, and selected input data 
   </tr>
   <tr>
   <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
-  <td>Data partners for the input audience, each with <var>id</var>, <var>priority</var>, and <var>selected</var>. <br /><EnumWidget values={hcpDataPartners.filter((v) => v.id !== 13)} /></td>
+  <td>Data partners for the input audience.</td>
+  </tr>
+  <tr><td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`dataPartners` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`id` <br /><span class="type-text">integer</span></td>
+    <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners.filter((v) => v.id !== 13)} /></td>
+    </tr>
+    <tr>
+    <td>`priority` <br /><span class="type-text">integer</span></td>
+    <td>Order of preference, starting at <var>1</var>.</td>
+    </tr>
+    <tr>
+    <td>`selected` <br /><span class="type-text">boolean</span></td>
+    <td>Set to <var>true</var> to use this data partner.</td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
   </tr>
   <tr>
   <td>`extensionAudiences` <br /><span class="type-text">array of objects</span></td>
@@ -2064,7 +2084,27 @@ Requests with the same NPI list, <var>npiTypeIds</var>, and selected input data 
     </tr>
     <tr>
     <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
-    <td>Data partners for this extension audience, each with <var>id</var>, <var>priority</var>, and <var>selected</var>. Each selected data partner must support the NPI type: Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only. <br /><EnumWidget values={hcpDataPartners} /></td>
+    <td>Data partners for this extension audience. Each selected data partner must support the NPI type: Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only.</td>
+    </tr>
+    <tr><td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`dataPartners` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`id` <br /><span class="type-text">integer</span></td>
+      <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners} /></td>
+      </tr>
+      <tr>
+      <td>`priority` <br /><span class="type-text">integer</span></td>
+      <td>Order of preference, starting at <var>1</var>.</td>
+      </tr>
+      <tr>
+      <td>`selected` <br /><span class="type-text">boolean</span></td>
+      <td>Set to <var>true</var> to use this data partner.</td>
+      </tr>
+      </table></details>
+    </td>
+    <td></td>
     </tr>
     </table></details>
   </td>
@@ -2106,7 +2146,23 @@ Requests with the same NPI list, <var>npiTypeIds</var>, and selected input data 
   </tr>
   <tr>
   <td>`npiTypeReach` <br /><span class="type-text">array of objects</span></td>
-  <td>Reach by NPI type: <var>id</var> ([NPI type ID](#npi-type-list)) and <var>reach</var>.</td>
+  <td>Reach by NPI type.</td>
+  </tr>
+  <tr><td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`npiTypeReach` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`id` <br /><span class="type-text">integer</span></td>
+    <td>[NPI type ID](#npi-type-list).</td>
+    </tr>
+    <tr>
+    <td>`reach` <br /><span class="type-text">integer</span></td>
+    <td>Reach for the NPI type.</td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
   </tr>
   </table></details>
 </td>
@@ -2130,7 +2186,47 @@ Requests with the same NPI list, <var>npiTypeIds</var>, and selected input data 
   </tr>
   <tr>
   <td>`overview` <br /><span class="type-text">array of objects</span></td>
-  <td>One entry per data partner combination: <var>partnerIds</var>, <var>reach</var>, coverage <var>percentage</var>, and, for the input audience, <var>npiTypeReach</var>.</td>
+  <td>One entry per data partner combination.</td>
+  </tr>
+  <tr><td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`overview` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+    <td>`partnerIds` <br /><span class="type-text">array of integers</span></td>
+    <td>[Data partner IDs](/guidelines/audience-api#data-partners-list-for-matched-audience) in the combination.</td>
+    </tr>
+    <tr>
+    <td>`reach` <br /><span class="type-text">integer</span></td>
+    <td>Reach of the combination.</td>
+    </tr>
+    <tr>
+    <td>`percentage` <br /><span class="type-text">integer</span></td>
+    <td>Coverage percentage of the combination.</td>
+    </tr>
+    <tr>
+    <td>`npiTypeReach` <br /><span class="type-text">array of objects</span></td>
+    <td>Reach by NPI type. Input audience rows only.</td>
+    </tr>
+    <tr><td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`npiTypeReach` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`id` <br /><span class="type-text">integer</span></td>
+      <td>[NPI type ID](#npi-type-list).</td>
+      </tr>
+      <tr>
+      <td>`reach` <br /><span class="type-text">integer</span></td>
+      <td>Reach for the NPI type.</td>
+      </tr>
+      </table></details>
+    </td>
+    <td></td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
   </tr>
   </table></details>
 </td>
@@ -2459,7 +2555,7 @@ Use this endpoint to visualize how different targeting dimensions are distribute
     <summary>`locations` object properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`countryId` <br /><span class="type-text">integer</span></td>
+    <td>`countryId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>[Country ID](/guidelines/master-api#get-country-segment); must be <var>30100001</var> (United States).</td>
     </tr>
     <tr>
@@ -2564,7 +2660,35 @@ Use this endpoint to visualize how different targeting dimensions are distribute
     </tr>
     <tr>
     <td>`dataPartners` <br /><span class="type-text">array of objects</span></td>
-    <td>Data partners for this extension audience, each with <var>id</var>, <var>priority</var>, and <var>selected</var>. Each selected data partner must support the NPI type: Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only. <br /><EnumWidget values={hcpDataPartners} /></td>
+    <td>Data partners for this extension audience. Each selected data partner must support the NPI type: Audience Synergy (<var>13</var>) supports RN (<var>5</var>) only.</td>
+    </tr>
+    <tr><td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`dataPartners` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`id` <br /><span class="type-text">integer</span></td>
+      <td>[Data partner ID](/guidelines/audience-api#data-partners-list-for-matched-audience). <br /><EnumWidget values={hcpDataPartners} /></td>
+      </tr>
+      <tr>
+      <td>`priority` <br /><span class="type-text">integer</span></td>
+      <td>Order of preference, starting at <var>1</var>.</td>
+      </tr>
+      <tr>
+      <td>`selected` <br /><span class="type-text">boolean</span></td>
+      <td>Set to <var>true</var> to use this data partner.</td>
+      </tr>
+      <tr>
+      <td>`reach` <br /><span class="type-text">integer</span></td>
+      <td>Data partner reach for the extension audience. Treated as <var>0</var> when omitted.</td>
+      </tr>
+      <tr>
+      <td>`incrementalReach` <br /><span class="type-text">integer</span></td>
+      <td>Reach this data partner adds; <var>0</var> to <var>reach</var>. Treated as <var>0</var> when omitted.</td>
+      </tr>
+      </table></details>
+    </td>
+    <td></td>
     </tr>
     </table></details>
   </td>
@@ -3100,7 +3224,7 @@ Use this endpoint to get an audience composition analysis for a single targeting
     <summary>`locations` object properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`countryId` <br /><span class="type-text">integer</span></td>
+    <td>`countryId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>[Country ID](/guidelines/master-api#get-country-segment); must be <var>30100001</var> (United States).</td>
     </tr>
     <tr>
@@ -3351,7 +3475,23 @@ Use this endpoint to get an audience composition analysis for a single targeting
     </tr>
     <tr>
     <td>`npiTypeReach` <br /><span class="type-text">array of objects</span></td>
-    <td>Reach by NPI type: <var>id</var> ([NPI type ID](#npi-type-list)) and <var>reach</var>.</td>
+    <td>Reach by NPI type.</td>
+    </tr>
+    <tr><td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`npiTypeReach` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`id` <br /><span class="type-text">integer</span></td>
+      <td>[NPI type ID](#npi-type-list).</td>
+      </tr>
+      <tr>
+      <td>`reach` <br /><span class="type-text">integer</span></td>
+      <td>Reach for the NPI type.</td>
+      </tr>
+      </table></details>
+    </td>
+    <td></td>
     </tr>
     </table></details>
   </td></tr>
@@ -3385,7 +3525,23 @@ Use this endpoint to get an audience composition analysis for a single targeting
     </tr>
     <tr>
     <td>`npiTypeReach` <br /><span class="type-text">array of objects</span></td>
-    <td>Reach by NPI type: <var>id</var> ([NPI type ID](#npi-type-list)) and <var>reach</var>.</td>
+    <td>Reach by NPI type.</td>
+    </tr>
+    <tr><td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`npiTypeReach` object properties</summary>
+      <table className="objectProperties">
+      <tr>
+      <td>`id` <br /><span class="type-text">integer</span></td>
+      <td>[NPI type ID](#npi-type-list).</td>
+      </tr>
+      <tr>
+      <td>`reach` <br /><span class="type-text">integer</span></td>
+      <td>Reach for the NPI type.</td>
+      </tr>
+      </table></details>
+    </td>
+    <td></td>
     </tr>
     </table></details>
   </td></tr>
@@ -3676,7 +3832,7 @@ Use this endpoint to preview the size and composition of each audience block bef
     <summary>`locations` object properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`countryId` <br /><span class="type-text">integer</span></td>
+    <td>`countryId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>[Country ID](/guidelines/master-api#get-country-segment); must be <var>30100001</var> (United States).</td>
     </tr>
     <tr>
@@ -4178,7 +4334,7 @@ Get the audiences that an HCP plan's audience blocks would generate, with each a
     <summary>`locations` object properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`countryId` <br /><span class="type-text">integer</span></td>
+    <td>`countryId` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>[Country ID](/guidelines/master-api#get-country-segment); must be <var>30100001</var> (United States).</td>
     </tr>
     <tr>
@@ -4707,7 +4863,7 @@ Publishing an ICT plan also creates its audiences: one per input NPI type and da
 </tr>
 <tr>
   <td>`statusId` <br /><span class="type-text">integer</span></td>
-  <td>The plan's current [status ID](/guidelines/planner-api#proposal-status-list). Send it back unchanged. <br /><EnumWidget values={proposalStatus.filter((v) => v.id !== 1)} /></td>
+  <td>The plan's current [status ID](/guidelines/planner-api#proposal-status-list). Send it back unchanged. Required when you send <var>id</var>. <br /><EnumWidget values={proposalStatus.filter((v) => v.id !== 1)} /></td>
 </tr>
 <tr>
   <td>`minBudget` <br /><span class="type-text">number</span></td>
@@ -4727,7 +4883,7 @@ Publishing an ICT plan also creates its audiences: one per input NPI type and da
   <summary>`planLevelTargeting` object properties</summary>
   <table className="objectProperties">
     <tr>
-      <td>`inventory` <br /><span class="type-text">object</span> <span class="required-text">required</span></td>
+      <td>`inventory` <br /><span class="type-text">object</span></td>
       <td>Inventory to target.</td>
     </tr>
     <tr>

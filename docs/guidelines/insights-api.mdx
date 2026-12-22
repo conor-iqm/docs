@@ -133,6 +133,10 @@ An Insights <var>id</var> can be used to perform various actions in [Insights re
   <td>[Insights report status ID](/guidelines/insights-api#get-list-of-insights-status-types).</td>
 </tr>
 <tr>
+  <td>`sourceName`<br /><span class="type-text">string</span></td>
+  <td>Name of the report's source, such as the audience name.</td>
+</tr>
+<tr>
   <td>`name`<br /><span class="type-text">string</span></td>
   <td>Insights report name.</td>
 </tr>
@@ -565,7 +569,7 @@ Get a count of Insights reports by type ID. See [list of Insights report type ID
     <table className="objectProperties">
     <tr>
     <td>`data` <br /><span class="type-text">object</span></td>
-    <td>Name-Value pairs of <var>insightsTypeId</var> and count.</td>
+    <td>Insights report type IDs mapped to report counts.</td>
     </tr>
     </table>
     </details>
@@ -607,7 +611,7 @@ Delete records from the database for valid Insights reports IDs passed.
 
 | Query parameters |  |
 | ---- | --- |
-| `insightsIds` <br /><span class="type-text">string</span> | Comma separated [Insights report IDs](#get-a-list-of-insights-reports) to delete. | 
+| `insightIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [Insights report IDs](#get-a-list-of-insights-reports) to delete. | 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -618,7 +622,7 @@ Delete records from the database for valid Insights reports IDs passed.
   <td>Deleted Insights report records.</td>
 </tr>
 <tr>
-  <td>`invalidIDs` <br /><span class="type-text">array of integers</span></td>
+  <td>`invalidIds` <br /><span class="type-text">array of integers</span></td>
   <td>Invalid IDs.</td>
 </tr>
 </table>
@@ -661,9 +665,9 @@ Delete records from the database for valid Insights reports IDs passed.
 
 Regenerates an Insights report.
 
-| Path parameters |  |
+| Path parameter |  |
 | ---- | --- |
-| `insightsIds` <br /><span class="type-text">string</span> | Comma separated [Insights report IDs](#get-a-list-of-insights-reports) to regenerate. |
+| `insightsId` <br /><span class="type-text">integer</span> | [Insights report ID](#get-a-list-of-insights-reports) of the report to regenerate. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -720,15 +724,13 @@ Regenerates an Insights report.
 
 Send an attached Insights report file via email to specified recipients.
 
-| Query parameters |  |
+| Request schema (multipart/form-data) |  |
 | ---- | --- |
-| `id` <br /><span class="type-text">integer</span> | [Insights report ID](#get-a-list-of-insights-reports). |
-| `attachmentType` <br /><span class="type-text">string</span> | File type of report: <var>pdf</var> or <var>xlsx</var>. |
-| `recipientEmails` <br /><span class="type-text">string</span> | Comma separated string of emails to send Insights report to, up to 15. |
-
-| Request schema |  |
-| ---- | --- |
-| `file` <br /><span class="type-text">string</span> | Multipart/form-data format.
+| `id` <br /><span class="type-text">integer</span> | [Insights report ID](#get-a-list-of-insights-reports). Send <var>id</var> or <var>audienceId</var>. |
+| `audienceId` <br /><span class="type-text">integer</span> | [Audience ID](/guidelines/audience-api#audience-details-list) of the report's source audience. Send <var>id</var> or <var>audienceId</var>. |
+| `attachmentType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | File type of report: <var>pdf</var> or <var>xlsx</var>. |
+| `recipientEmails` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated emails to send the Insights report to, up to 15. |
+| `file` <br /><span class="type-text">file</span> | Optional logo image to show on the PDF report. |
 
   <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -796,45 +798,24 @@ Audiences must have a minimum of 10,000 uniques to be eligible for Insights repo
 
 <table className="objectProperties">
 <tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total number of eligible audiences.</td>
+<td>`id` <br /><span class="type-text">integer</span></td>
+<td>Audience ID.</td>
 </tr>
-<tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of eligible audiences matching <var>searchField</var>.</td>
-</tr>
-<tr>
-  <td>`insightsData` <br /><span class="type-text">array of objects</span></td>
-  <td>Eligible audiences.</td>
-</tr>
-<tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`insightsData` object properties</summary>
-  <table className="objectProperties" style={{ minWidth: "400px"}}>
   <tr>
-  <td>`id` <br /><span class="type-text">integer</span></td>
-  <td>Audience ID.</td>
-  </tr>
-    <tr>
-  <td>`audienceName` <br /><span class="type-text">string</span></td>
-  <td>Audience name.</td>
-  </tr>
-    <tr>
-  <td>`matchRate` <br /><span class="type-text">number</span></td>
-  <td>The percentage of matched records compared to a reference set.</td>
-  </tr>
-      <tr>
-  <td>`uniques` <br /><span class="type-text">integer</span></td>
-  <td>Count of unique audiences reached.</td>
-  </tr>
+<td>`audienceName` <br /><span class="type-text">string</span></td>
+<td>Audience name.</td>
+</tr>
   <tr>
-  <td>`insightsStatus` <br /><span class="type-text">integer</span></td>
-  <td>[Insights status ID](#get-list-of-insights-status-types) of the audience: <var>1</var> (Processing), <var>2</var> (Ready), or <var>3</var> (Failed).</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
+<td>`matchRate` <br /><span class="type-text">number</span></td>
+<td>The percentage of matched records compared to a reference set.</td>
+</tr>
+    <tr>
+<td>`uniques` <br /><span class="type-text">integer</span></td>
+<td>Count of unique audiences reached.</td>
+</tr>
+<tr>
+<td>`insightsStatus` <br /><span class="type-text">integer</span></td>
+<td>[Insights status ID](#get-list-of-insights-status-types) of the audience: <var>1</var> (Processing), <var>2</var> (Ready), or <var>3</var> (Failed).</td>
 </tr>
 </table>
 
@@ -908,8 +889,8 @@ An audience must meet the following eligibility criteria to generate Insights re
 
 | Request schema |  |
 | ----  | --- |
-| `insightsTypeId` <br /><span class="type-text">integer</span> | [Insights type ID](#get-list-of-insights-types). |
-| `sourceIds` <br /><span class="type-text">array of integers</span> | Source IDs. <br />(E.g. [audience ID](/guidelines/audience-api#audience-details-list)s). |
+| `insightsTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Insights type ID](#get-list-of-insights-types). Only <var>1</var> (Audience) is supported. |
+| `sourceIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | Source [audience IDs](/guidelines/audience-api#audience-details-list). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -1018,7 +999,8 @@ Download Insights report for audience (pdf or xlsx) by passing multipart/form-da
 
 | Request schema (multipart/form-data) |  |
 | ---- | --- |
-| `insightsId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Insights report ID](#get-a-list-of-insights-reports). |
+| `insightsId` <br /><span class="type-text">integer</span> | [Insights report ID](#get-a-list-of-insights-reports). Send <var>insightsId</var> or <var>audienceId</var>. |
+| `audienceId` <br /><span class="type-text">integer</span> | [Audience ID](/guidelines/audience-api#audience-details-list) of the report's source audience. Send <var>insightsId</var> or <var>audienceId</var>. |
 | `fileType` <br /><span class="type-text">string</span> <span class="required-text">required</span> | File type of report: <var>pdf</var> or <var>xlsx</var>. |
 | `customLogoFile` <br /><span class="type-text">file</span> | Optional logo image to show on the report. |
 

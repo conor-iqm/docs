@@ -16,7 +16,7 @@ Get Pre-bid audience details by ID.
 
 | Path parameter | |
 | --- | --- |
-| `audienceId` <br /><span class="type-text">string</span> | [Pre-bid audience ID](/guidelines/audience-api/#audience-details-list). |
+| `audienceId` <br /><span class="type-text">integer</span> | [Pre-bid audience ID](/guidelines/audience-api/#audience-details-list). |
 
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
@@ -39,12 +39,24 @@ Get Pre-bid audience details by ID.
   <td>Created by User Organization Workspace ID.</td>
 </tr>
 <tr>
-  <td>`cpm` <br /><span class="type-text">integer</span></td>
+  <td>`cpm` <br /><span class="type-text">number</span></td>
   <td>CPM.</td>
 </tr>
 <tr>
   <td>`createdAt` <br /><span class="type-text">integer</span></td>
   <td>Unix epoch creation date, in milliseconds.</td>
+</tr>
+<tr>
+  <td>`providerId` <br /><span class="type-text">integer</span></td>
+  <td>[Provider ID](/guidelines/audience-api/#segment-partner-provider-list).</td>
+</tr>
+<tr>
+  <td>`providerName` <br /><span class="type-text">string</span></td>
+  <td>Provider name.</td>
+</tr>
+<tr>
+  <td>`providerLogoUrl` <br /><span class="type-text">string</span></td>
+  <td>Provider logo URL.</td>
 </tr>
 <tr>
   <td>`prebidSegmentDetails` <br /><span class="type-text">array of objects</span></td>
@@ -76,7 +88,7 @@ Get Pre-bid audience details by ID.
     <td>Key representing parent path or category that an audience segment belongs to.</td>
   </tr>
     <tr>
-    <td>`cpm` <br /><span class="type-text">integer</span></td>
+    <td>`cpm` <br /><span class="type-text">number</span></td>
     <td>CPM.</td>
   </tr>
     <tr>
@@ -84,16 +96,24 @@ Get Pre-bid audience details by ID.
     <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list) list. <br /><EnumWidget values={creativeTypes} /></td>
   </tr>
   <tr>
-  <td>`leaf` <br /><span class="type-text">boolean</span></td>
-  <td>Indicates that an audience segment is a leaf node in a hierarchical audience structure: <var>true</var>.</td>
+  <td>`segId` <br /><span class="type-text">integer</span></td>
+  <td>External segment ID from the provider, for ABS segments.</td>
   </tr>
-    <tr>
-    <td>`providerId` <br /><span class="type-text">integer</span></td>
-    <td>[Provider ID](/guidelines/audience-api/#segment-partner-provider-list).</td>
+  <tr>
+  <td>`prebidRootDescription` <br /><span class="type-text">string</span></td>
+  <td>Root segment description.</td>
   </tr>
-    <tr>
-    <td>`providerLogoUrl` <br /><span class="type-text">string</span></td>
-    <td>Provider logo URL.</td>
+  <tr>
+  <td>`showDescription` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates whether to show the segment description.</td>
+  </tr>
+  <tr>
+  <td>`prebidSegmentType` <br /><span class="type-text">string</span></td>
+  <td>Root segment family: <var>ABS</var>, <var>B_SAFETY</var>, <var>B_SUITABILITY</var>, <var>FIVT</var>, <var>SR</var>, <var>VW</var>.</td>
+  </tr>
+  <tr>
+  <td>`inActiveSeatMapping` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates the segment's mapping to the Advertiser's seat is inactive. Returned only for ABS segments.</td>
   </tr>
   </table></details>
   </td>
@@ -118,6 +138,9 @@ Get Pre-bid audience details by ID.
     "owId": 201427,
     "createdByUowId": 9480,
     "createdAt": 1750866960,
+    "providerId": 2,
+    "providerName": "DoubleVerify",
+    "providerLogoUrl": "https://d2v0lj9tfbnmhu.cloudfront.net/assets/dist/audience/prebid-providers/DV-logo.svg",
     "prebidSegmentDetails": [
       {
         "prebidSegmentId": 247,
@@ -129,10 +152,7 @@ Get Pre-bid audience details by ID.
         "creativeTypeIds": [
           14,
           15
-        ],
-        "leaf": false,
-        "providerId": 2,
-        "providerLogoUrl": "https://d2v0lj9tfbnmhu.cloudfront.net/assets/dist/audience/prebid-providers/DV-logo.svg"
+        ]
       },
       {
         "prebidSegmentId": 248,
@@ -144,10 +164,7 @@ Get Pre-bid audience details by ID.
         "creativeTypeIds": [
           14,
           15
-        ],
-        "leaf": false,
-        "providerId": 2,
-        "providerLogoUrl": "https://d2v0lj9tfbnmhu.cloudfront.net/assets/dist/audience/prebid-providers/DV-logo.svg"
+        ]
       }
     ]
   }
@@ -184,53 +201,60 @@ Search Pre-bid audiences by specified parameters. Provide at least one of <var>s
  <summary style={{ fontSize: "16px" }}>Response properties</summary>
  <table className="objectProperties">
 <tr>
-  <td>`prebidSegmentData` <br /><span class="type-text">array of objects</span></td>
-  <td>Pre-bid segment data.</td>
+  <td>`prebidSegmentId` <br /><span class="type-text">integer</span></td>
+  <td>Pre-bid audience segment ID.</td>
 </tr>
 <tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`prebidSegmentData` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-    <td>`prebidSegmentId` <br /><span class="type-text">integer</span></td>
-    <td>Pre-bid audience segment ID.</td>
-  </tr>
-    <tr>
-    <td>`prebidSegmentName` <br /><span class="type-text">string</span></td>
-    <td>Pre-bid audience segment name.</td>
-  </tr>
-    <tr>
-    <td>`description` <br /><span class="type-text">string</span></td>
-    <td>Description.</td>
-  </tr>
-    <tr>
-    <td>`parentPathKey` <br /><span class="type-text">string</span></td>
-    <td>Parent path key.</td>
-  </tr>
-    <tr>
-    <td>`cpm` <br /><span class="type-text">integer</span></td>
-    <td>CPM.</td>
-  </tr>
-      <tr>
-    <td>`isLeaf` <br /><span class="type-text">boolean</span></td>
-    <td>Indicates that an audience segment is a leaf node in a hierarchical audience structure: <var>true</var>.</td>
-  </tr>
-    <tr>
-    <td>`creativeTypeIds` <br /><span class="type-text">array of integers</span></td>
-    <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list) list. <br /><EnumWidget values={creativeTypes} /></td>
-  </tr>
-      <tr>
-      <td>`prebidRootId` <br /><span class="type-text">integer</span></td>
-      <td>Pre-bid audience root ID.</td>
-    </tr>
-    <tr>
-    <td>`providerId` <br /><span class="type-text">integer</span></td>
-    <td>[Provider ID](/guidelines/audience-api/#segment-partner-provider-list).</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
+  <td>`prebidSegmentName` <br /><span class="type-text">string</span></td>
+  <td>Pre-bid audience segment name.</td>
+</tr>
+<tr>
+  <td>`description` <br /><span class="type-text">string</span></td>
+  <td>Description.</td>
+</tr>
+<tr>
+  <td>`parentPathKey` <br /><span class="type-text">string</span></td>
+  <td>Parent path key.</td>
+</tr>
+<tr>
+  <td>`cpm` <br /><span class="type-text">number</span></td>
+  <td>CPM.</td>
+</tr>
+<tr>
+  <td>`leaf` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates that an audience segment is a leaf node in a hierarchical audience structure: <var>true</var>.</td>
+</tr>
+<tr>
+  <td>`creativeTypeIds` <br /><span class="type-text">array of integers</span></td>
+  <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list) list. <br /><EnumWidget values={creativeTypes} /></td>
+</tr>
+<tr>
+  <td>`prebidRootId` <br /><span class="type-text">integer</span></td>
+  <td>Pre-bid audience root ID.</td>
+</tr>
+<tr>
+  <td>`providerId` <br /><span class="type-text">integer</span></td>
+  <td>[Provider ID](/guidelines/audience-api/#segment-partner-provider-list).</td>
+</tr>
+<tr>
+  <td>`segId` <br /><span class="type-text">integer</span></td>
+  <td>External segment ID from the provider, for ABS segments.</td>
+</tr>
+<tr>
+  <td>`prebidRootDescription` <br /><span class="type-text">string</span></td>
+  <td>Root segment description.</td>
+</tr>
+<tr>
+  <td>`showDescription` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates whether to show the segment description.</td>
+</tr>
+<tr>
+  <td>`prebidSegmentType` <br /><span class="type-text">string</span></td>
+  <td>Root segment family: <var>ABS</var>, <var>B_SAFETY</var>, <var>B_SUITABILITY</var>, <var>FIVT</var>, <var>SR</var>, <var>VW</var>.</td>
+</tr>
+<tr>
+  <td>`inActiveSeatMapping` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates the segment's mapping to the Advertiser's seat is inactive. Applies to seat-mapped segment families such as ABS.</td>
 </tr>
 </table>
 </details>
@@ -279,7 +303,7 @@ Search Pre-bid audiences by specified parameters. Provide at least one of <var>s
       "description": "Avoid High and Moderate risk Alcohol content pages",
       "parentPathKey": "Brand Safety > Display",
       "cpm": 0.05,
-      "isLeaf": true,
+      "leaf": true,
       "creativeTypeIds": [
         11,
         14
@@ -293,7 +317,7 @@ Search Pre-bid audiences by specified parameters. Provide at least one of <var>s
       "description": "Avoid High and Moderate risk Adult content pages",
       "parentPathKey": "Brand Safety > Display",
       "cpm": 0.05,
-      "isLeaf": true,
+      "leaf": true,
       "creativeTypeIds": [
         11,
         14
@@ -403,15 +427,15 @@ The IQM platform supports one creative type per campaign. Pre-bid segments inclu
 
 | Request schema | |
 | --- | --- |
-| `audienceName` <br /><span class="type-text">string</span> | Pre-bid audience name. |
-| `prebidSegmentIds` <br /><span class="type-text">array of integers</span> | Pre-bid audience segment ID list. 
-| `prebidProviderId` <br /><span class="type-text">integer</span> | Pre-bid audience [provider ID](/guidelines/audience-api/#segment-partner-provider-list). |
+| `audienceName` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Pre-bid audience name. |
+| `prebidSegmentIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | Pre-bid audience segment ID list. |
+| `prebidProviderId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Pre-bid audience [provider ID](/guidelines/audience-api/#segment-partner-provider-list). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem"}}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`id` <br /><span class="type-text">integer</span></td>
+    <td>`audienceId` <br /><span class="type-text">integer</span></td>
     <td>[Audience ID](/guidelines/audience-api#audience-details-list).</td>
     </tr>
     <tr>
@@ -465,7 +489,7 @@ Update a Pre-bid audience. Only audiences of your Organization Workspace can be 
 
 | Path parameter | |
 | --- | --- |
-| `audienceId` <br /><span class="type-text">string</span> | [Pre-bid audience ID](/guidelines/audience-api/#audience-details-list). |
+| `audienceId` <br /><span class="type-text">integer</span> | [Pre-bid audience ID](/guidelines/audience-api/#audience-details-list). |
 
 | Request schema | |
 | --- | --- |
@@ -626,20 +650,24 @@ Get the pre-bid provider child segment details.
         <td>Pre-bid segment description.</td>
       </tr>
       <tr>
-        <td>`parentPathKey` <br /><span class="type-text">string</span></td>
-        <td>Parent path key.</td>
-      </tr>
-      <tr>
         <td>`cpm` <br /><span class="type-text">number</span></td>
         <td>CPM.</td>
       </tr>
       <tr>
-        <td>`creativeTypeIdList` <br /><span class="type-text">array of integers</span></td>
-        <td>[Creative type ID](/guidelines/creative-api#get-creative-types-list) list. <br /><EnumWidget values={creativeTypes} /></td>
-      </tr>
-      <tr>
         <td>`leaf` <br /><span class="type-text">boolean</span></td>
         <td>Indicates that an audience segment is a leaf node in a hierarchical audience structure: <var>true</var>.</td>
+      </tr>
+      <tr>
+        <td>`showDescription` <br /><span class="type-text">boolean</span></td>
+        <td>Indicates whether to show the segment description.</td>
+      </tr>
+      <tr>
+        <td>`trafficTypeIds` <br /><span class="type-text">array of integers</span></td>
+        <td>Traffic type IDs.</td>
+      </tr>
+      <tr>
+        <td>`prebidSegmentType` <br /><span class="type-text">string</span></td>
+        <td>Root segment family: <var>ABS</var>, <var>B_SAFETY</var>, <var>B_SUITABILITY</var>, <var>FIVT</var>, <var>SR</var>, <var>VW</var>.</td>
       </tr>
       </table></details>
       </td>
@@ -665,24 +693,14 @@ Get the pre-bid provider child segment details.
           "prebidSegmentId": 2,
           "prebidSegmentName": "Fraud & IVT",
           "description": "prebidSegmentDescription",
-          "parentPathKey": "prebid > IAS",
           "cpm": 0,
-          "creativeTypeIdList": [
-            11,
-            14
-          ],
           "leaf": false
         },
         {
           "prebidSegmentId": 1,
           "prebidSegmentName": "Brand Safety",
           "description": "prebidSegmentDescription",
-          "parentPathKey": "prebid > IAS",
           "cpm": 0,
-          "creativeTypeIdList": [
-            11,
-            14
-          ],
           "leaf": false
         }
       ]
@@ -706,7 +724,8 @@ Get the pre-bid child segment details based on the parent pre-bid segment ID.
 
 | Query parameter | |
 | --- | --- |
-| `prebidParentSegmentId` <br /><span class="type-text">integer</span> | Parent pre-bid segment ID. |
+| `prebidParentSegmentId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Parent pre-bid segment ID. |
+| `creativeTypeId` <br /><span class="type-text">integer</span> | [Creative type ID](/guidelines/creative-api#get-creative-types-list) used to resolve the CPM of ABS segments. Used only when `prebidParentSegmentId` is the ABS root. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
     <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -738,6 +757,26 @@ Get the pre-bid child segment details based on the parent pre-bid segment ID.
     <tr>
     <td>`leaf` <br /><span class="type-text">boolean</span></td>
     <td>Indicates that an audience segment is a leaf node in a hierarchical audience structure: <var>true</var>.</td>
+    </tr>
+    <tr>
+    <td>`providerId` <br /><span class="type-text">integer</span></td>
+    <td>[Provider ID](/guidelines/audience-api/#segment-partner-provider-list).</td>
+    </tr>
+    <tr>
+    <td>`segId` <br /><span class="type-text">integer</span></td>
+    <td>External segment ID from the provider, for ABS segments.</td>
+    </tr>
+    <tr>
+    <td>`prebidRootDescription` <br /><span class="type-text">string</span></td>
+    <td>Root segment description.</td>
+    </tr>
+    <tr>
+    <td>`showDescription` <br /><span class="type-text">boolean</span></td>
+    <td>Indicates whether to show the segment description.</td>
+    </tr>
+    <tr>
+    <td>`prebidSegmentType` <br /><span class="type-text">string</span></td>
+    <td>Root segment family: <var>ABS</var>, <var>B_SAFETY</var>, <var>B_SUITABILITY</var>, <var>FIVT</var>, <var>SR</var>, <var>VW</var>.</td>
     </tr>
     </table>
     </details>

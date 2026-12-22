@@ -147,6 +147,42 @@ Get a list of ICT audience groups, with the audiences of each group nested under
     <td>`excludedCampaignList` <br /><span class="type-text">array of integers</span></td>
     <td>IDs of campaigns that exclude the audience.</td>
     </tr>
+    <tr>
+    <td>`runningCampaignCount` <br /><span class="type-text">integer</span></td>
+    <td>Number of running campaigns that target the audience.</td>
+    </tr>
+    <tr>
+    <td>`pendingCampaignCount` <br /><span class="type-text">integer</span></td>
+    <td>Number of pending campaigns that target the audience.</td>
+    </tr>
+    <tr>
+    <td>`pausedCampaignCount` <br /><span class="type-text">integer</span></td>
+    <td>Number of paused campaigns that target the audience.</td>
+    </tr>
+    <tr>
+    <td>`expiredCampaignCount` <br /><span class="type-text">integer</span></td>
+    <td>Number of expired campaigns that target the audience.</td>
+    </tr>
+    <tr>
+    <td>`audienceTypeId` <br /><span class="type-text">integer</span></td>
+    <td>[Audience type ID](/guidelines/audience-api/#audience-type-list), <var>11</var> (ICT audience).</td>
+    </tr>
+    <tr>
+    <td>`createdAt` <br /><span class="type-text">integer</span></td>
+    <td>Unix epoch timestamp of audience creation, in milliseconds.</td>
+    </tr>
+    <tr>
+    <td>`failureReasonId` <br /><span class="type-text">integer</span></td>
+    <td>Failure reason ID, for Failed audiences.</td>
+    </tr>
+    <tr>
+    <td>`audienceRematchEligible` <br /><span class="type-text">boolean</span></td>
+    <td>Whether the audience is eligible for rematch.</td>
+    </tr>
+    <tr>
+    <td>`lastRematchStatusId` <br /><span class="type-text">integer</span></td>
+    <td>Status ID of the audience's last rematch. Absent if never rematched.</td>
+    </tr>
     </table></details>
   </td>
   <td></td>

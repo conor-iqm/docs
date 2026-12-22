@@ -120,7 +120,7 @@ Get proposal details by ID.
 <td>Insertion order ID. Returned for <var>converted</var> proposals.</td>
 </tr>
 <tr>
-<td>`proposedCampaigns` <br /><span class="type-text">object</span></td>
+<td>`proposedCampaigns` <br /><span class="type-text">array of objects</span></td>
 <td>Proposed campaigns list.</td>
 </tr>
 <tr>
@@ -695,21 +695,13 @@ A proposal <var>id</var> can be used in the [Get proposal details by ID](#get-pr
   </td>
 </tr>
 <tr>
-<td>`totalRecords` <br /><span class="type-text">integer</span></td>
-<td>Total number of proposals.</td>
-</tr>
-<tr>
-<td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-<td>Number of proposals matching the filters.</td>
-</tr>
-<tr>
-<td>`recordsTotal` <br /><span class="type-text">object</span></td>
+<td>`recordsAggregation` <br /><span class="type-text">object</span></td>
 <td>Totals for the proposals matching the filters.</td>
 </tr>
 <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`recordsTotal` object properties</summary>
+  <summary>`recordsAggregation` object properties</summary>
   <table className="objectProperties">
 <tr>
 <td>`totalBudget` <br /><span class="type-text">number</span></td>
@@ -766,7 +758,7 @@ A proposal <var>id</var> can be used in the [Get proposal details by ID](#get-pr
     ],
     "totalRecords": 7,
     "filteredRecords": 7,
-    "recordsTotal": {
+    "recordsAggregation": {
       "totalBudget": 23,
       "totalImpressions": 3865464
     }
@@ -2189,11 +2181,11 @@ Get a download URL for a proposal. The proposal must be in <var>ready</var>, <va
 
 | Path parameters | |
 | --- | --- |
-| `proposalId` <br /><span class="type-text">integer</span> | [Proposal ID](#get-list-of-proposals).
+| `proposalId` <br /><span class="type-text">integer</span> | [Proposal ID](#get-list-of-proposals). |
 
 | Query parameters | |
 | --- | --- |
-| `fileType` <br /><span class="type-text">integer</span> | Type of file to download. <br /><EnumWidget values={plannerFileTypes.filter((v) => [1, 2].includes(v.id))} />
+| `fileType` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Type of file to download. <br /><EnumWidget values={plannerFileTypes.filter((v) => [1, 2].includes(v.id))} /> |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -2273,7 +2265,7 @@ Get a download URL for a proposal. The proposal must be in <var>ready</var>, <va
   <summary>`location` object properties</summary>
   <table className="objectProperties">
    <tr>
-    <td>`country` <br /><span class="type-text">integer</span></td>
+    <td>`country` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>[Country ID](/guidelines/master-api#get-country-segment). Must be <var>30100001</var> (USA).</td>
   </tr>
     <tr>
@@ -2600,7 +2592,7 @@ Get a download URL for a proposal. The proposal must be in <var>ready</var>, <va
   <summary>`location` object properties</summary>
   <table className="objectProperties">
     <tr>
-    <td>`country` <br /><span class="type-text">integer</span></td>
+    <td>`country` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>[Country ID](/guidelines/master-api#get-country-segment). Must be <var>30100001</var> (USA).</td>
   </tr>
     <tr>
@@ -2928,10 +2920,6 @@ Update proposal details. The target proposal must be in <var>ready</var> or <var
 <td>Proposal reach.</td>
 </tr>
 <tr>
-<td>`proposalMaxReach` <br /><span class="type-text">integer</span></td>
-<td>Proposal max reach.</td>
-</tr>
-<tr>
 <td>`proposalImpressions` <br /><span class="type-text">integer</span></td>
 <td>Proposal impressions.</td>
 </tr>
@@ -2948,7 +2936,7 @@ Update proposal details. The target proposal must be in <var>ready</var> or <var
 <td>Proposal max budget.</td>
 </tr>
 <tr>
-<td>`campaigns` <br /><span class="type-text">object</span></td>
+<td>`campaigns` <br /><span class="type-text">array of objects</span></td>
 <td>Campaign data.</td>
 </tr>
 <tr>
@@ -2989,6 +2977,10 @@ Update proposal details. The target proposal must be in <var>ready</var> or <var
     <td>CPM.</td>
   </tr>
   <tr>
+    <td>`minCpm`<br /><span class="type-text">number</span></td>
+    <td>Minimum CPM.</td>
+  </tr>
+  <tr>
     <td>`budget`<br /><span class="type-text">number</span></td>
     <td>Campaign budget.</td>
   </tr>
@@ -3025,7 +3017,6 @@ Update proposal details. The target proposal must be in <var>ready</var> or <var
   "politicalAdvertiserId": 644,
   "proposalStatusId": 6,
   "proposalReach": 150000,
-  "proposalMaxReach": 150000,
   "proposalImpressions": 112500000,
   "proposalMaxImpressions": 112500000,
   "proposalBudget": 1125000,
@@ -3142,7 +3133,7 @@ Update draft proposal details.
   <summary>`location` object properties</summary>
   <table className="objectProperties">
   <tr>
-    <td>`country` <br /><span class="type-text">integer</span></td>
+    <td>`country` <br /><span class="type-text">integer</span> <span class="required-text">required</span></td>
     <td>[Country ID](/guidelines/master-api#get-country-segment). Must be <var>30100001</var> (USA).</td>
   </tr>
     <tr>
@@ -3536,9 +3527,9 @@ Restore <var>expired</var> proposals to <var>ready</var> status by recalculating
 
 | Request schema | |
 | --- | --- |
-| `proposalIds` <br /><span class="type-text">array of integers</span> | [Proposal IDs](#get-list-of-proposals).
-| `startTime` <br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) of start time. Must be in the future.
-| `endTime` <br /><span class="type-text">integer</span> | Unix epoch timestamp (in milliseconds) of end time. Must be at least 30 minutes after <var>startTime</var>.
+| `proposalIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [Proposal IDs](#get-list-of-proposals). |
+| `startTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp (in milliseconds) of start time. Must be in the future. |
+| `endTime` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Unix epoch timestamp (in milliseconds) of end time. Must be at least 30 minutes after <var>startTime</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3708,7 +3699,7 @@ Delete existing proposals. Proposals must be in <var>draft</var>, <var>ready</va
 
 | Query parameters | |
 | --- | --- |
-| `proposalIds` <br /><span class="type-text">string</span> | Comma-separated [proposal IDs](#get-list-of-proposals).
+| `proposalIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [proposal IDs](#get-list-of-proposals). |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "800px", padding: "1rem" }}>
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
@@ -3767,7 +3758,7 @@ Get a list of proposal status IDs.
   <summary style={{ fontSize: "16px" }}>Response properties</summary>
 <table className="objectProperties">
 <tr>
-<td>`proposalStatusList` <br /><span class="type-text">object</span></td>
+<td>`proposalStatusList` <br /><span class="type-text">array of objects</span></td>
 <td>Proposal status list details.</td>
 </tr>
 <tr>

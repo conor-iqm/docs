@@ -848,7 +848,7 @@ Delete a dashboard.
 
 | Query parameter | |
 | --- | --- |
-| `id` <br /><span class="type-text">integer</span> | [Dashboard ID](#dashboard-list). |
+| `id` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Dashboard ID](#dashboard-list). |
 
 </div>
 <div class="child2">
@@ -939,8 +939,8 @@ Get the latest CampaignPulse run details and diagnosis checks for a given campai
 
 <table className="objectProperties">
 <tr>
-<td>`lastRun` <br /><span class="type-text">integer</span></td>
-<td>Unix epoch of the last CampaignPulse run, in milliseconds.</td>
+<td>`lastRun` <br /><span class="type-text">object</span></td>
+<td>Name-value pairs of agent name and the Unix epoch of that agent's last run, in milliseconds.</td>
 </tr>
 <tr>
 <td>`campaignName` <br /><span class="type-text">string</span></td>
@@ -964,8 +964,8 @@ Get the latest CampaignPulse run details and diagnosis checks for a given campai
     <summary>`diagnosisResults` object properties</summary>
     <table className="objectProperties">
     <tr>
-      <td>`checkId` <br /><span class="type-text">integer</span></td>
-      <td>Diagnosis check ID.</td>
+      <td>`checkId` <br /><span class="type-text">string</span></td>
+      <td>Diagnosis check ID (UUID).</td>
     </tr>
     <tr>
       <td>`checkLabel` <br /><span class="type-text">string</span></td>
@@ -995,6 +995,114 @@ Get the latest CampaignPulse run details and diagnosis checks for a given campai
       <td>`order` <br /><span class="type-text">integer</span></td>
       <td>Display order for the check.</td>
     </tr>
+    <tr>
+      <td>`detailsAvailable` <br /><span class="type-text">boolean</span></td>
+      <td>Whether detailed information is available for the check.</td>
+    </tr>
+    </table></details>
+  </td>
+  <td></td>
+</tr>
+<tr>
+<td>`signalIQResult` <br /><span class="type-text">object</span></td>
+<td>SignalIQ baseline metrics for the campaign. Omitted when no SignalIQ data exists.</td>
+</tr>
+<tr>
+  <td colSpan="2">
+    <details className="objectPropertiesDetails">
+    <summary>`signalIQResult` object properties</summary>
+    <table className="objectProperties">
+    <tr>
+      <td>`baselineImpressions` <br /><span class="type-text">integer</span></td>
+      <td>Baseline impressions.</td>
+    </tr>
+    <tr>
+      <td>`baselineClicks` <br /><span class="type-text">integer</span></td>
+      <td>Baseline clicks.</td>
+    </tr>
+    <tr>
+      <td>`bids` <br /><span class="type-text">integer</span></td>
+      <td>Bid count.</td>
+    </tr>
+    <tr>
+      <td>`videoStarts` <br /><span class="type-text">integer</span></td>
+      <td>Video starts.</td>
+    </tr>
+    <tr>
+      <td>`videoCompletes` <br /><span class="type-text">integer</span></td>
+      <td>Video completions.</td>
+    </tr>
+    <tr>
+      <td>`ctr` <br /><span class="type-text">object</span></td>
+      <td>CTR baseline and deviation.</td>
+    </tr>
+    <tr>
+      <td colSpan="2">
+        <details className="objectPropertiesDetails">
+        <summary>`ctr` object properties</summary>
+        <table className="objectProperties">
+        <tr>
+          <td>`average` <br /><span class="type-text">number</span></td>
+          <td>Baseline average.</td>
+        </tr>
+        <tr>
+          <td>`deviation` <br /><span class="type-text">number</span></td>
+          <td>Deviation, as a percentage.</td>
+        </tr>
+        </table></details>
+      </td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>`vcr` <br /><span class="type-text">object</span></td>
+      <td>VCR baseline and deviation.</td>
+    </tr>
+    <tr>
+      <td colSpan="2">
+        <details className="objectPropertiesDetails">
+        <summary>`vcr` object properties</summary>
+        <table className="objectProperties">
+        <tr>
+          <td>`average` <br /><span class="type-text">number</span></td>
+          <td>Baseline average.</td>
+        </tr>
+        <tr>
+          <td>`deviation` <br /><span class="type-text">number</span></td>
+          <td>Deviation, as a percentage.</td>
+        </tr>
+        </table></details>
+      </td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>`winRate` <br /><span class="type-text">object</span></td>
+      <td>Win rate baseline and deviation.</td>
+    </tr>
+    <tr>
+      <td colSpan="2">
+        <details className="objectPropertiesDetails">
+        <summary>`winRate` object properties</summary>
+        <table className="objectProperties">
+        <tr>
+          <td>`average` <br /><span class="type-text">number</span></td>
+          <td>Baseline average.</td>
+        </tr>
+        <tr>
+          <td>`deviation` <br /><span class="type-text">number</span></td>
+          <td>Deviation, as a percentage.</td>
+        </tr>
+        </table></details>
+      </td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>`windowStartDate` <br /><span class="type-text">string</span></td>
+      <td>Start date of the baseline window, <var>YYYY-MM-DD</var>.</td>
+    </tr>
+    <tr>
+      <td>`windowEndDate` <br /><span class="type-text">string</span></td>
+      <td>End date of the baseline window, <var>YYYY-MM-DD</var>.</td>
+    </tr>
     </table></details>
   </td>
   <td></td>
@@ -1009,20 +1117,23 @@ Get the latest CampaignPulse run details and diagnosis checks for a given campai
 {
   "success": true,
   "data": {
-    "lastRun": 1774245600000,
+    "lastRun": {
+      "campaign-pulse-agent": 1774245600000
+    },
     "campaignName": "Summer Awareness Campaign",
     "campaignId": 582510,
     "timezoneId": 29,
     "diagnosisResults": [
       {
-        "checkId": 1,
+        "checkId": "3f1c2a9e-8b7d-4e2a-9c1f-5a6b7c8d9e0f",
         "checkLabel": "Low CTR",
         "checkDescription": "CTR is below the expected threshold for this campaign type.",
         "recommendedActions": "Refresh creatives and validate audience targeting.",
         "severity": "Critical",
         "category": "PERFORMANCE",
         "agentName": "campaign-pulse-agent",
-        "order": 1
+        "order": 1,
+        "detailsAvailable": true
       }
     ]
   }
@@ -1101,8 +1212,8 @@ Trigger CampaignPulse execution for a single campaign and return the latest Camp
 
 <table className="objectProperties">
 <tr>
-<td>`lastRun` <br /><span class="type-text">integer</span></td>
-<td>Unix epoch of the last CampaignPulse run, in milliseconds.</td>
+<td>`lastRun` <br /><span class="type-text">object</span></td>
+<td>Name-value pairs of agent name and the Unix epoch of that agent's last run, in milliseconds.</td>
 </tr>
 <tr>
 <td>`campaignName` <br /><span class="type-text">string</span></td>
@@ -1126,8 +1237,8 @@ Trigger CampaignPulse execution for a single campaign and return the latest Camp
     <summary>`diagnosisResults` object properties</summary>
     <table className="objectProperties">
     <tr>
-      <td>`checkId` <br /><span class="type-text">integer</span></td>
-      <td>Diagnosis check ID.</td>
+      <td>`checkId` <br /><span class="type-text">string</span></td>
+      <td>Diagnosis check ID (UUID).</td>
     </tr>
     <tr>
       <td>`checkLabel` <br /><span class="type-text">string</span></td>
@@ -1157,6 +1268,10 @@ Trigger CampaignPulse execution for a single campaign and return the latest Camp
       <td>`order` <br /><span class="type-text">integer</span></td>
       <td>Display order for the check.</td>
     </tr>
+    <tr>
+      <td>`detailsAvailable` <br /><span class="type-text">boolean</span></td>
+      <td>Whether detailed information is available for the check.</td>
+    </tr>
     </table></details>
   </td>
   <td></td>
@@ -1171,20 +1286,23 @@ Trigger CampaignPulse execution for a single campaign and return the latest Camp
 {
   "success": true,
   "data": {
-    "lastRun": 1774245600000,
+    "lastRun": {
+      "campaign-pulse-agent": 1774245600000
+    },
     "campaignName": "Summer Awareness Campaign",
     "campaignId": 582510,
     "timezoneId": 29,
     "diagnosisResults": [
       {
-        "checkId": 1,
+        "checkId": "3f1c2a9e-8b7d-4e2a-9c1f-5a6b7c8d9e0f",
         "checkLabel": "Low CTR",
         "checkDescription": "CTR is below the expected threshold for this campaign type.",
         "recommendedActions": "Refresh creatives and validate audience targeting.",
         "severity": "Critical",
         "category": "PERFORMANCE",
         "agentName": "campaign-pulse-agent",
-        "order": 1
+        "order": 1,
+        "detailsAvailable": true
       }
     ]
   }
@@ -1785,9 +1903,6 @@ The <var>startTimeEpochMillis</var> and <var>endTimeEpochMillis</var> fields in 
 
 ### Workspace report
 
-<CodeDropdown label="API version" defaultValue="v4" variant="minimal">
-<CodeOption label="v4">
-
 <CopyUrl method="POST" url="https://api.iqm.com/api/v4/das/report/by-workspace" operationId="v4-dashboard-get-report-by-workspace" />
 
 <div class="endpoint-container">
@@ -2150,97 +2265,9 @@ Get aggregated campaign performance metrics grouped by Workspace. Supports <var>
 
 </div></div>
 
-</CodeOption>
-<CodeOption label="v3">
-
-:::warning
-This version of the API is deprecated. Refer to the v4 endpoint for the latest API functionality.
-:::
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/das/report/by-workspace" operationId="dashboard-report-by-workspace" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Get a report on a campaign's performance by Workspace and supported filters. 
-
-| Request schema | |
-| --- | --- |
-| `startDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `endDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones).
-| `campaignStatus` <br /><span class="type-text">string</span> | campaign status.
-| `creativeTypeIds` <br /><span class="type-text">string</span> | Comma separated [creative type IDs](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `sortBy` <br /><span class="type-text">string</span> | Sort results by field, default: <var>impressions</var>.
-| `order` <br /><span class="type-text">string</span> | Sorts by ascending (<var>ASC</var>) or descending (<var>DESC</var>).
-| `owIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs. 
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `resultType` <br /><span class="type-text">string</span> | Only total data in response (<var>total</var>) or only list of reports in response (<var>data</var>), both if not provided.
-
-<a href="#dashboard-reports-resource-properties"><button className="responsePropertiesButton"><Caret />Resource Properties</button></a>
-
-</div>
-<div class="child2">
-
-```json title="Request sample"
-{
-  "startDate": "1660834800000",
-  "endDate": "1660834800001",
-  "timezoneId": 1,
-  "campaignStatus": "all",
-  "creativeTypeIds": "",
-  "searchField": "",
-  "sortBy": "impressions",
-  "order": "DESC",
-  "owIds": "1,2,3,4",
-  "pageNo": 1,
-  "noOfEntries": 50,
-  "resultType": "total"
-}
-```
-
-<p />
-```json title="Response 200"
-{
-  "success": true,
-  "data": {
-    "totalRecords": 57,
-    "filteredRecords": 57,
-    "recordsTotal": {
-      "clicks": 0,
-      "totalCount": 57,
-      "winRate": 0,
-      "budgetDay": 0,
-      "budgetTotal": 0,
-      "impressions": 0,
-      "mediaSpent": 0,
-      "spent": 0,
-      "workspaceSpent": 0,
-      "platformSpent": 0,
-      "platformMediaEarning": 0,
-      "workspaceMediaEarning": 0,
-      "organizationBidShadingSaving": 0,
-      "CTR": 0,
-      "VCR": 0,
-      "CVR": 0
-    }
-  }
-}
-```
-
-</div></div>
-
-</CodeOption>
-</CodeDropdown>
-
 ---
 
 ### IO report
-
-<CodeDropdown label="API version" defaultValue="v4" variant="minimal">
-<CodeOption label="v4">
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v4/das/report/by-io" operationId="v4-dashboard-report-by-io" />
 
@@ -2327,6 +2354,10 @@ Get IO (insertion order) level aggregated performance report data including core
   <tr>
     <td>`campaignStatusList`<br /><span class="type-text">array of strings</span></td>
     <td>Campaign statuses (e.g., <var>running</var>, <var>paused</var>, <var>pending</var>).</td>
+  </tr>
+  <tr>
+    <td>`ioStatusIds`<br /><span class="type-text">array of integers</span></td>
+    <td>[Insertion order status IDs](/guidelines/campaign-api#get-io-status-list). <br /><EnumWidget values={ioStatus} /></td>
   </tr>
   </table></details>
 </td>
@@ -2551,97 +2582,9 @@ Get IO (insertion order) level aggregated performance report data including core
 
 </div></div>
 
-</CodeOption>
-<CodeOption label="v3">
-
-:::warning
-This version of the API is deprecated. Refer to the v4 endpoint for the latest API functionality.
-:::
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/das/report/by-io" operationId="dashboard-report-by-io" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Get a report on a campaign's performance by insertion order and supported filters. 
-
-| Request schema | |
-| --- | --- |
-| `startDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `endDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones).
-| `campaignStatus` <br /><span class="type-text">string</span> | campaign status.
-| `creativeTypeIds` <br /><span class="type-text">string</span> | Comma separated [creative type IDs](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `sortBy` <br /><span class="type-text">string</span> | Sort results by field, default: <var>impressions</var>.
-| `order` <br /><span class="type-text">string</span> | Sorts by ascending (<var>ASC</var>) or descending (<var>DESC</var>).
-| `owIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs. 
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `resultType` <br /><span class="type-text">string</span> | Only total data in response (<var>total</var>) or only list of reports in response (<var>data</var>), both if not provided.
-| `ioIdsList` <br /><span class="type-text">array of integers</span> | [Insertion order IDs](/guidelines/campaign-api#get-insertion-order-details) list. 
-| `budgetTypeIdList` <br /><span class="type-text">array of integers</span> | [Insertion order budget type ID](/guidelines/campaign-api#get-list-of-campaign-budget-types) list. <br /><EnumWidget values={budgetTypes} />
-| `ioStatusIdsList` <br /><span class="type-text">array of integers</span> | [Insertion order status ID](/guidelines/campaign-api#get-io-status-list) list. <br /><EnumWidget values={ioStatus} />
-
-<a href="#dashboard-reports-resource-properties"><button className="responsePropertiesButton"><Caret />Resource Properties</button></a>
-
-</div>
-<div class="child2">
-
-```json title="Request sample"
-{
-  "startDate": "1660834800000",
-  "endDate": "1660834800001",
-  "timezoneId": 1,
-  "campaignStatus": "all",
-  "creativeTypeIds": "11,12",
-  "searchField": "sample",
-  "sortBy": "impressions",
-  "order": "DESC",
-  "owIds": "1,2,3,4",
-  "pageNo": 1,
-  "noOfEntries": 50,
-  "resultType": "total",
-  "ioIdsList": [1, 2, 3],
-  "budgetTypeIdList": [1, 2],
-  "ioStatusIdsList": [1, 2]
-}
-```
-
-<p />
-```json title="Response 200"
-{    
-  "success": true,    
-  "data": {        
-    "recordsTotal": {            
-      "clicks": 0,            
-      "totalCount": 26,            
-      "winRate": 0,            
-      "ioTotalBudget": 98461.95,            
-      "impressions": 0,            
-      "mediaSpent": 0,            
-      "spent": 0,            
-      "workspaceSpent": 0,            
-      "platformSpent": 0,            
-      "CTR": 0,            
-      "VCR": 0,            
-      "CVR": 0        
-    }    
-  }
-}
-```
-
-</div></div>
-
-</CodeOption>
-</CodeDropdown>
-
 ---
 
 ### Exchange report
-
-<CodeDropdown label="API version" defaultValue="v4" variant="minimal">
-<CodeOption label="v4">
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v4/das/report/by-exchange" operationId="v4-dashboard-get-report-by-exchange" />
 
@@ -2935,92 +2878,9 @@ Get exchange-level aggregated performance report data including impressions, cli
 
 </div></div>
 
-</CodeOption>
-<CodeOption label="v3">
-
-:::warning
-This version of the API is deprecated. Refer to the v4 endpoint for the latest API functionality.
-:::
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/das/report/by-exchange" operationId="dashboard-report-by-exchanges" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Get a report on a campaign's performance by Exchange and supported filters. 
-
-| Request schema | |
-| --- | --- |
-| `startDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `endDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones).
-| `campaignStatus` <br /><span class="type-text">string</span> | campaign status.
-| `creativeTypeIds` <br /><span class="type-text">string</span> | Comma separated [creative type IDs](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `sortBy` <br /><span class="type-text">string</span> | Sort results by field, default: <var>impressions</var>.
-| `order` <br /><span class="type-text">string</span> | Sorts by ascending (<var>ASC</var>) or descending (<var>DESC</var>).
-| `owIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs. 
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `resultType` <br /><span class="type-text">string</span> | Only total data in response (<var>total</var>) or only list of reports in response (<var>data</var>), both if not provided.
-
-<a href="#dashboard-reports-resource-properties"><button className="responsePropertiesButton"><Caret />Resource Properties</button></a>
-
-</div>
-<div class="child2">
-
-```json title="Request sample"
-{
-  "startDate": "1660834800000",
-  "endDate": "1660834800001",
-  "timezoneId": 1,
-  "campaignStatus": "all",
-  "creativeTypeIds": "",
-  "searchField": "",
-  "sortBy": "impressions",
-  "order": "DESC",
-  "owIds": "1,2,3,4",
-  "pageNo": 1,
-  "noOfEntries": 50,
-  "resultType": "total"
-}
-```
-
-<p />
-```json title="Response 200"
-{
-  "success": true,
-  "data": {
-    "totalRecords": 322,
-    "filteredRecords": 322,
-    "recordsTotal": {
-      "clicks": 0,
-      "totalCount": 0,
-      "winRate": 0,
-      "impressions": 0,
-      "mediaSpent": 0,
-      "spent": 0,
-      "workspaceSpent": 0,
-      "platformSpent": 0,
-      "CTR": 0,
-      "VCR": 0,
-      "CVR": 0
-    }
-  }
-}
-```
-
-</div></div>
-
-</CodeOption>
-</CodeDropdown>
-
 ---
 
 ### Customer report
-
-<CodeDropdown label="API version" defaultValue="v4" variant="minimal">
-<CodeOption label="v4">
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v4/das/report/by-customer" operationId="v4-dashboard-get-report-by-customer" />
 
@@ -3116,8 +2976,8 @@ Get Customer (Advertiser) level aggregated performance report data including cor
 </td>
 </tr>
 <tr>
-  <td>`requestType`<br /><span class="type-text">string</span> <span class="required-text">required</span></td>
-  <td><var>AGGREGATED</var>, <var>AGGREGATED_LIST</var>, or <var>AGGREGATED_TOTAL</var>.</td>
+  <td>`requestType`<br /><span class="type-text">string</span></td>
+  <td><var>AGGREGATED</var>, <var>AGGREGATED_LIST</var>, or <var>AGGREGATED_TOTAL</var>, default: <var>AGGREGATED</var>.</td>
 </tr>
 </table>
 
@@ -3377,96 +3237,9 @@ Get Customer (Advertiser) level aggregated performance report data including cor
 
 </div></div>
 
-</CodeOption>
-<CodeOption label="v3">
-
-:::warning
-This version of the API is deprecated. Refer to the v4 endpoint for the latest API functionality.
-:::
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/das/report/by-customer" operationId="dashboard-report-by-customers" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Get a report on a campaign's performance by Customer (Advertiser) and supported filters. 
-
-| Request schema | |
-| --- | --- |
-| `startDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `endDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones).
-| `campaignStatus` <br /><span class="type-text">string</span> | campaign status.
-| `creativeTypeIds` <br /><span class="type-text">string</span> | Comma separated [creative type IDs](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `sortBy` <br /><span class="type-text">string</span> | Sort results by field, default: <var>impressions</var>.
-| `order` <br /><span class="type-text">string</span> | Sorts by ascending (<var>ASC</var>) or descending (<var>DESC</var>).
-| `owIds` <br /><span class="type-text">string</span> | Comma-separated Customer Organization Workspace IDs to report on. If omitted, reports on all of your Customers. 
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `resultType` <br /><span class="type-text">string</span> | Only total data in response (<var>total</var>) or only list of reports in response (<var>data</var>), both if not provided.
-| `campaignTypeIds` <br /><span class="type-text">array of integers</span> | [Campaign type IDs](/guidelines/campaign-api#get-campaign-count-with-campaign-type) list. <br /><EnumWidget values={campaignTypes} />
-| `budgetTypeIdList` <br /><span class="type-text">array of integers</span> | [Budget type ID](/guidelines/campaign-api#get-list-of-campaign-budget-types) list. <br /><EnumWidget values={budgetTypes} />
-
-<a href="#dashboard-reports-resource-properties"><button className="responsePropertiesButton"><Caret />Resource Properties</button></a>
-
-</div>
-<div class="child2">
-
-```json title="Request sample"
-{
-  "startDate": "1660834800000",
-  "endDate": "1660834800001",
-  "timezoneId": 1,
-  "campaignStatus": "all",
-  "creativeTypeIds": "",
-  "campaignTypeIds": [1],
-  "budgetTypeIdList": [1],
-  "searchField": "",
-  "sortBy": "impressions",
-  "order": "DESC",
-  "owIds": "1,2,3,4",
-  "pageNo": 1,
-  "noOfEntries": 50,
-  "resultType": "total"
-}
-```
-
-<p />
-```json title="Response 200"
-{
-  "success": true,
-  "data": {
-    "totalRecords": 322,
-    "filteredRecords": 322,
-    "recordsTotal": {
-      "clicks": 0,
-      "totalCount": 322,
-      "winRate": 0,
-      "impressions": 0,
-      "mediaSpent": 0,
-      "spent": 0,
-      "workspaceSpent": 0,
-      "platformSpent": 0,
-      "CTR": 0,
-      "VCR": 0,
-      "CVR": 0
-    }
-  }
-}
-```
-
-</div></div>
-
-</CodeOption>
-</CodeDropdown>
-
 ---
 
 ### Campaign report
-
-<CodeDropdown label="API version" defaultValue="v4" variant="minimal">
-<CodeOption label="v4">
 
 <CopyUrl method="POST" url="https://api.iqm.com/api/v4/das/report/by-campaign" operationId="dashboard-report-by-campaign-v2" />
 
@@ -3576,6 +3349,10 @@ Get campaign-level aggregated performance report data including core metrics, pa
 <tr>
   <td>`requestType`<br /><span class="type-text">string</span></td>
   <td><var>AGGREGATED</var>, <var>AGGREGATED_LIST</var>, or <var>AGGREGATED_TOTAL</var>, default: <var>AGGREGATED</var>.</td>
+</tr>
+<tr>
+  <td>`campaignRequest`<br /><span class="type-text">boolean</span></td>
+  <td>Whether to return `campaignPriority` and `bidModelDataId` for each campaign, default: <var>false</var>.</td>
 </tr>
 </table>
 
@@ -3902,92 +3679,6 @@ Get campaign-level aggregated performance report data including core metrics, pa
 
 </div></div>
 
-</CodeOption>
-<CodeOption label="v3">
-
-:::warning
-This version of the API is deprecated. Refer to the v4 endpoint for the latest API functionality.
-:::
-
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/das/report/by-campaign" operationId="dashboard-report-by-campaign" />
-
-<div class="endpoint-container">
-  <div class="child1">
-
-Get a report on a campaign's performance by supported filters. 
-
-| Request schema | |
-| --- | --- |
-| `startDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `endDate` <br /><span class="type-text">string</span> | Unix epoch timestamp, in milliseconds.
-| `timezoneId` <br /><span class="type-text">integer</span> | [Timezone ID](/guidelines/master-api#get-timezones).
-| `campaignStatus` <br /><span class="type-text">string</span> | campaign status.
-| `creativeTypeIds` <br /><span class="type-text">string</span> | Comma separated [creative type IDs](/guidelines/creative-api#get-creative-types-list). <br /><EnumWidget values={creativeTypes} />
-| `searchField` <br /><span class="type-text">string</span> | Filter results by search field.
-| `sortBy` <br /><span class="type-text">string</span> | Sort results by field, default: <var>impressions</var>.
-| `order` <br /><span class="type-text">string</span> | Sorts by ascending (<var>ASC</var>) or descending (<var>DESC</var>).
-| `owIds` <br /><span class="type-text">string</span> | Comma separated Organization Workspace IDs. 
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>.
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>50</var>.
-| `resultType` <br /><span class="type-text">string</span> | Only total data in response (<var>total</var>) or only list of reports in response (<var>data</var>), both if not provided.
-| `ioIdsList` <br /><span class="type-text">array of integers</span> | [Insertion order IDs](/guidelines/campaign-api#get-insertion-order-details) list. 
-| `campaignTypeIds` <br /><span class="type-text">array of integers</span> | [Campaign type IDs](/guidelines/campaign-api#get-campaign-count-with-campaign-type) list. <br /><EnumWidget values={campaignTypes} />
-| `CampaignIds` <br /><span class="type-text">array of integers</span> | [Campaign IDs](/guidelines/campaign-api#get-list-of-campaigns) list.
-
-<a href="#dashboard-reports-resource-properties"><button className="responsePropertiesButton"><Caret />Resource Properties</button></a>
-
-</div>
-<div class="child2">
-
-```json title="Request sample"
-{
-  "startDate": "1660834800000",
-  "endDate": "1660834800001",
-  "timezoneId": 1,
-  "campaignStatus": "all",
-  "creativeTypeIds": "",
-  "searchField": "",
-  "sortBy": "impressions",
-  "order": "DESC",
-  "owIds": "1,2,3,4",
-  "pageNo": 1,
-  "noOfEntries": 50,
-  "resultType": "total",
-  "ioIdsList": [1, 2, 3],
-  "campaignTypeIds": [1],
-  "campaignIds": "1,2,3"
-}
-```
-
-<p />
-```json title="Response 200"
-{
-  "success": true,
-  "data": {
-    "totalRecords": 1,
-    "filteredRecords": 1,
-    "recordsTotal": {
-      "clicks": 0,
-      "totalCount": 1,
-      "winRate": 0,
-      "impressions": 0,
-      "mediaSpent": 0,
-      "spent": 0,
-      "workspaceSpent": 0,
-      "platformSpent": 0,
-      "CTR": 0,
-      "VCR": 0,
-      "CVR": 0
-    }
-  }
-}
-```
-
-</div></div>
-
-</CodeOption>
-</CodeDropdown>
-
 ---
 
 ### Download dashboard report
@@ -4080,6 +3771,10 @@ The file includes every record that matches the filters, so pagination doesn't a
     <td>`campaignStatusList`<br /><span class="type-text">array of strings</span></td>
     <td>Campaign statuses: <var>running</var>, <var>paused</var>, <var>pending</var>, <var>expired</var>, <var>deleted</var>, <var>draft</var>, or <var>rejected</var>.</td>
   </tr>
+  <tr>
+    <td>`ioStatusIds`<br /><span class="type-text">array of integers</span></td>
+    <td>IO report download only. [Insertion order status IDs](/guidelines/campaign-api#get-io-status-list). <br /><EnumWidget values={ioStatus} /></td>
+  </tr>
   </table></details>
 </td>
 </tr>
@@ -4109,7 +3804,7 @@ The file includes every record that matches the filters, so pagination doesn't a
 </tr>
 <tr>
   <td>`campaignRequest`<br /><span class="type-text">boolean</span></td>
-  <td>Campaign report download only. Whether the request is scoped to a specific campaign.</td>
+  <td>Campaign report download only. Whether to return `campaignPriority` and `bidModelDataId` for each campaign, default: <var>false</var>.</td>
 </tr>
 </table>
 
@@ -4527,6 +4222,58 @@ Get time-bucketed performance data points for graphing metrics over a date range
       <td>`totalAttributedConversion`<br /><span class="type-text">integer</span></td>
       <td>Total attributed conversions.</td>
     </tr>
+    <tr>
+      <td>`startCount`<br /><span class="type-text">integer</span></td>
+      <td>Number of video starts.</td>
+    </tr>
+    <tr>
+      <td>`firstCount`<br /><span class="type-text">integer</span></td>
+      <td>Number of times video reached 25% completion.</td>
+    </tr>
+    <tr>
+      <td>`midCount`<br /><span class="type-text">integer</span></td>
+      <td>Number of times video reached 50% completion.</td>
+    </tr>
+    <tr>
+      <td>`thirdCount`<br /><span class="type-text">integer</span></td>
+      <td>Number of times video reached 75% completion.</td>
+    </tr>
+    <tr>
+      <td>`completeCount`<br /><span class="type-text">integer</span></td>
+      <td>Number of video completions.</td>
+    </tr>
+    <tr>
+      <td>`workspaceSpent`<br /><span class="type-text">number</span></td>
+      <td>Workspace spend.</td>
+    </tr>
+    <tr>
+      <td>`platformSpent`<br /><span class="type-text">number</span></td>
+      <td>Platform spend.</td>
+    </tr>
+    <tr>
+      <td>`workspaceMediaEarning`<br /><span class="type-text">number</span></td>
+      <td>Workspace media earning.</td>
+    </tr>
+    <tr>
+      <td>`platformMediaEarning`<br /><span class="type-text">number</span></td>
+      <td>Platform media earning.</td>
+    </tr>
+    <tr>
+      <td>`dataCost`<br /><span class="type-text">number</span></td>
+      <td>Data cost.</td>
+    </tr>
+    <tr>
+      <td>`organizationBidShadingSaving`<br /><span class="type-text">number</span></td>
+      <td>Organization bid shading savings.</td>
+    </tr>
+    <tr>
+      <td>`ivtImpressions`<br /><span class="type-text">integer</span></td>
+      <td>Impressions flagged as invalid traffic (IVT).</td>
+    </tr>
+    <tr>
+      <td>`ivtClicks`<br /><span class="type-text">integer</span></td>
+      <td>Clicks flagged as invalid traffic (IVT).</td>
+    </tr>
     </table></details>
   </td>
   <td></td>
@@ -4884,7 +4631,6 @@ Compare aggregated performance metrics between the current and previous time per
 </CodeDropdown>
 
 </div></div>
-
 
 ---
 

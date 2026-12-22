@@ -48,7 +48,9 @@ The endpoint will return an OAuth compliant response, as seen in the example <va
 
 | Request parameters | |
 | --- | --- |
-| `grant_type` <br /><span class="type-text">string</span> | [OAuth Grant Types<ExternalLink />](https://oauth.net/2/grant-types/): <br /><var>authorization_code</var>: log in with redirect URL and client ID and secret. <br /><var>password</var>: log in with username and password. <br /><var>refresh_token</var>: obtain a new access token.|
+| `grant_type` <br /><span class="type-text">string</span> | [OAuth Grant Types<ExternalLink />](https://oauth.net/2/grant-types/): <br /><var>authorization_code</var>: log in with redirect URL and client ID and secret. <br /><var>password</var>: log in with username and password. <br /><var>refresh_token</var>: obtain a new access token. <br /><var>client_credentials</var>: log in with client ID and secret.|
+| `code` <br /><span class="type-text">string</span> | Authorization code. Required with the <var>authorization_code</var> grant. |
+| `redirect_uri` <br /><span class="type-text">string</span> | Redirect URI. Required with the <var>authorization_code</var> grant. |
 | `refresh_token` <br /><span class="type-text">string</span> | Refresh token to obtain new access token. |
 | `username` <br /><span class="type-text">string</span> | User's email. Required with the <var>password</var> grant. |
 | `password` <br /><span class="type-text">string</span> | User's password. |
@@ -84,6 +86,7 @@ curl -i --location 'https://api.iqm.com/api/v3/ua/oauth/token' \
 --header 'Authorization: Basic <Client ID/Client Secret>' \
 --header 'Content-Type: application/x-www-form-urlencoded' \
 --data-urlencode 'grant_type=authorization_code' \
+--data-urlencode 'code=<authorization code>' \
 --data-urlencode 'client_id=<client_id>' \
 --data-urlencode 'client_secret=<client_secret>' \
 --data-urlencode 'redirect_uri=http://iqm-authenticator.stage.iqm/showAuthCode'
@@ -188,8 +191,8 @@ Update a user's password.
 
 | Request schema|  |
 | ---- | --- |
-| `email` <br /><span class="type-text">string</span> | User's email. |
-| `password` <br /><span class="type-text">string</span> | User's password. |
+| `inviteHash` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Invite hash from the password reset or invitation link. |
+| `password` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's new password. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -213,8 +216,8 @@ Update a user's password.
 
 ```json title="Request sample"
 {
-  "email": "kartik.g@iqm.com",
-  "password": "123456"
+  "inviteHash": "abc123def456ghi789",
+  "password": "NewPassword456!"
 }
 ```
 
@@ -231,11 +234,13 @@ Update a user's password.
 
 ```json title="Response 403"
 {
-  "success": true,
-  "data": {
-    "invalidReason": "Reset password link either not valid or it is already processed.",
-    "isValid": false
-  }
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "User is not allowed to create a password.",
+      "reason": "Reset password link either not valid or it is already processed."
+    }
+  ]
 }
 ```
 
@@ -259,8 +264,8 @@ Reset your password directly with this endpoint.
 
 | Request schema |  |
 | ---- | --- |
-| `oldPassword` <br /><span class="type-text">string</span> | User's old password. | 
-| `newPassword` <br /><span class="type-text">string</span> | User's new password. | 
+| `oldPassword` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's old password. |
+| `newPassword` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's new password. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary> 
@@ -308,7 +313,7 @@ Send a link to reset a user's password to a specified email.
 
 | Request schema |  |
 | ---- | --- |
-| `email` <br /><span class="type-text">string</span> | User's email. |
+| `email` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's email. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -381,7 +386,9 @@ A user's MFA setttings can be configured with the [Enable MFA](#enable-mfa) and 
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Organization Workspace ID. |
+
+A successful request returns 200 with no response body.
 
 </div><div class="child2">
 
@@ -391,13 +398,6 @@ A user's MFA setttings can be configured with the [Enable MFA](#enable-mfa) and 
 ```json title="Request sample"
 {
   "owId": 12345
-}
-```
-
-```json title="Response 200"
-{
-  "success": true,
-  "data": "MFA code sent successfully."
 }
 ```
 
@@ -448,7 +448,7 @@ A user's MFA setttings can be configured with the [Enable MFA](#enable-mfa) and 
 
 | Request schema |  |
 | ---- | --- |
-| `otp` <br /><span class="type-text">string</span> | MFA one-time passcode. |
+| `otp` <br /><span class="type-text">string</span> <span class="required-text">required</span> | MFA one-time passcode. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -545,7 +545,7 @@ Get a list of users and details for a given Workspace ID.
 <table className="objectProperties">
 <tr>
 <td>`status` <br /><span class="type-text">string</span></td>
-<td>Status of user.</td>
+<td>Comma-separated user status IDs, for example <var>1,2,3</var>.</td>
 </tr>
 <tr>
   <td>`searchField` <br /><span class="type-text">string</span></td>
@@ -602,6 +602,10 @@ Get a list of users and details for a given Workspace ID.
 <tr>
   <td>`userAvatar` <br /><span class="type-text">string</span></td>
   <td>Image file uploaded for profile.</td>
+</tr>
+<tr>
+  <td>`contactNumber` <br /><span class="type-text">string</span></td>
+  <td>User's contact number.</td>
 </tr>
 <tr>
   <td>`createdAt` <br /><span class="type-text">integer</span></td>
@@ -734,12 +738,44 @@ Returns a paginated list of users with basic details. Supports filtering by sear
 
 <table className="objectProperties">
 <tr>
-<td>`totalRecords` <br /><span class="type-text">integer</span></td>
-<td>Total number of records.</td>
+<td>`userId` <br /><span class="type-text">integer</span></td>
+<td>User ID.</td>
 </tr>
 <tr>
-<td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-<td>Number of records matching the filter.</td>
+<td>`firstName` <br /><span class="type-text">string</span></td>
+<td>First name.</td>
+</tr>
+<tr>
+<td>`lastName` <br /><span class="type-text">string</span></td>
+<td>Last name.</td>
+</tr>
+<tr>
+<td>`email` <br /><span class="type-text">string</span></td>
+<td>Email address.</td>
+</tr>
+<tr>
+<td>`displayName` <br /><span class="type-text">string</span></td>
+<td>Display name.</td>
+</tr>
+<tr>
+<td>`statusId` <br /><span class="type-text">integer</span></td>
+<td>User status ID.</td>
+</tr>
+<tr>
+<td>`userProfileUrl` <br /><span class="type-text">string</span></td>
+<td>Profile picture URL.</td>
+</tr>
+<tr>
+<td>`createdAt` <br /><span class="type-text">string</span></td>
+<td>Timestamp when the user was created.</td>
+</tr>
+<tr>
+<td>`mfaEnabled` <br /><span class="type-text">boolean</span></td>
+<td>Indicates MFA is enabled for the user: <var>true</var>.</td>
+</tr>
+<tr>
+<td>`canToggleMfa` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the user can toggle their MFA setting: <var>true</var>.</td>
 </tr>
 <tr>
 <td>`mfaEnabledCount` <br /><span class="type-text">integer</span></td>
@@ -748,60 +784,6 @@ Returns a paginated list of users with basic details. Supports filtering by sear
 <tr>
 <td>`mfaDisabledCount` <br /><span class="type-text">integer</span></td>
 <td>Count of users with MFA disabled.</td>
-</tr>
-<tr>
-<td>`usersBasicList` <br /><span class="type-text">array of objects</span></td>
-<td>List of users.</td>
-</tr>
-<tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`usersBasicList` object properties</summary>
-  <table className="objectProperties">
-    <tr>
-      <td>`userId` <br /><span class="type-text">integer</span></td>
-      <td>User ID.</td>
-    </tr>
-    <tr>
-      <td>`firstName` <br /><span class="type-text">string</span></td>
-      <td>First name.</td>
-    </tr>
-    <tr>
-      <td>`lastName` <br /><span class="type-text">string</span></td>
-      <td>Last name.</td>
-    </tr>
-    <tr>
-      <td>`email` <br /><span class="type-text">string</span></td>
-      <td>Email address.</td>
-    </tr>
-    <tr>
-      <td>`displayName` <br /><span class="type-text">string</span></td>
-      <td>Display name.</td>
-    </tr>
-    <tr>
-      <td>`statusId` <br /><span class="type-text">integer</span></td>
-      <td>User status ID.</td>
-    </tr>
-    <tr>
-      <td>`userProfileUrl` <br /><span class="type-text">string</span></td>
-      <td>Profile picture URL.</td>
-    </tr>
-    <tr>
-      <td>`createdAt` <br /><span class="type-text">string</span></td>
-      <td>Timestamp when the user was created.</td>
-    </tr>
-    <tr>
-      <td>`mfaEnabled` <br /><span class="type-text">boolean</span></td>
-      <td>Indicates MFA is enabled for the user: <var>true</var>.</td>
-    </tr>
-    <tr>
-      <td>`canToggleMfa` <br /><span class="type-text">boolean</span></td>
-      <td>Indicates the user can toggle their MFA setting: <var>true</var>.</td>
-    </tr>
-  </table>
-  </details>
-</td>
-<td></td>
 </tr>
 </table>
 </details>
@@ -855,7 +837,7 @@ Retrieve a list of users who can share or have access to a specific Customer, fo
 
 | Query parameters |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Customer Organization Workspace ID. |
+| `owId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Customer Organization Workspace ID. |
 | `searchField` <br /><span class="type-text">string</span> | Search term to filter users. |
 | `pageNo` <br /><span class="type-text">integer</span> | Page number (default: <var>1</var>). |
 | `limit` <br /><span class="type-text">integer</span> | Number of records per page (default: <var>100</var>). |
@@ -865,54 +847,32 @@ Retrieve a list of users who can share or have access to a specific Customer, fo
 
 <table className="objectProperties">
 <tr>
-<td>`totalRecords` <br /><span class="type-text">integer</span></td>
-<td>Total number of records.</td>
+<td>`userId` <br /><span class="type-text">integer</span></td>
+<td>User ID.</td>
 </tr>
 <tr>
-<td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-<td>Number of records matching the filter.</td>
+<td>`owId` <br /><span class="type-text">integer</span></td>
+<td>Organization Workspace ID.</td>
 </tr>
 <tr>
-<td>`data` <br /><span class="type-text">array of objects</span></td>
-<td>List of users.</td>
+<td>`uowId` <br /><span class="type-text">integer</span></td>
+<td>User Organization Workspace ID.</td>
 </tr>
 <tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`data` object properties</summary>
-  <table className="objectProperties">
-    <tr>
-      <td>`userId` <br /><span class="type-text">integer</span></td>
-      <td>User ID.</td>
-    </tr>
-    <tr>
-      <td>`owId` <br /><span class="type-text">integer</span></td>
-      <td>Organization Workspace ID.</td>
-    </tr>
-    <tr>
-      <td>`uowId` <br /><span class="type-text">integer</span></td>
-      <td>User Organization Workspace ID.</td>
-    </tr>
-    <tr>
-      <td>`displayName` <br /><span class="type-text">string</span></td>
-      <td>Display name.</td>
-    </tr>
-    <tr>
-      <td>`email` <br /><span class="type-text">string</span></td>
-      <td>Email address.</td>
-    </tr>
-    <tr>
-      <td>`status` <br /><span class="type-text">integer</span></td>
-      <td>User status.</td>
-    </tr>
-    <tr>
-      <td>`customerAssigned` <br /><span class="type-text">boolean</span></td>
-      <td>Indicates the user is already assigned to this Customer: <var>true</var>.</td>
-    </tr>
-  </table>
-  </details>
-</td>
-<td></td>
+<td>`displayName` <br /><span class="type-text">string</span></td>
+<td>Display name.</td>
+</tr>
+<tr>
+<td>`email` <br /><span class="type-text">string</span></td>
+<td>Email address.</td>
+</tr>
+<tr>
+<td>`status` <br /><span class="type-text">integer</span></td>
+<td>User status.</td>
+</tr>
+<tr>
+<td>`customerAssigned` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the user is already assigned to this Customer: <var>true</var>.</td>
 </tr>
 </table>
 </details>
@@ -964,12 +924,16 @@ Get user profile details and parent Organization hierarchy.
 
 <table className="objectProperties">
 <tr>
-  <td>`uowId` <br /><span class="type-text">integer</span></td>
-  <td>User Organization Workspace ID.</td>
+  <td>`owId` <br /><span class="type-text">integer</span></td>
+  <td>Organization Workspace ID.</td>
 </tr>
 <tr>
-  <td>`status` <br /><span class="type-text">string</span></td>
-  <td>User's status.</td>
+  <td>`userId` <br /><span class="type-text">integer</span></td>
+  <td>User ID.</td>
+</tr>
+<tr>
+  <td>`status` <br /><span class="type-text">integer</span></td>
+  <td>Organization status ID.</td>
 </tr>
 <tr>
   <td>`invoiceId` <br /><span class="type-text">integer</span></td>
@@ -1068,6 +1032,18 @@ Get user profile details and parent Organization hierarchy.
   <td>`organizationTimezone` <br /><span class="type-text">integer</span></td>
   <td>Organization timezone.</td>
 </tr>
+<tr>
+  <td>`mfaEnabled` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates MFA is enabled for the user: <var>true</var>.</td>
+</tr>
+<tr>
+  <td>`isOnlyImpressionBasedCustomer` <br /><span class="type-text">boolean</span></td>
+  <td>Indicates the Organization is an impression-based-only Customer: <var>true</var>.</td>
+</tr>
+<tr>
+  <td>`globalBlocklistMaxFileSize` <br /><span class="type-text">integer</span></td>
+  <td>Maximum file size for global blocklist uploads. Returned only when set.</td>
+</tr>
 </table>
 </details>
 
@@ -1161,10 +1137,12 @@ Get user configuration details for the current user.
 
 Any Customer or Organization can send invitations to one or more users by providing their names and emails.
 
+The request body is an array of objects, one per user to invite.
+
 | Request schema | |
 | ---- | --- |
-| `email` <br /><span class="type-text">string</span> | User's email. |
-| `name` <br /><span class="type-text">string</span> | User's name.
+| `email` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's email. |
+| `name` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's name. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1175,8 +1153,16 @@ Any Customer or Organization can send invitations to one or more users by provid
 <td>Indicates invite was successfully sent: <var>true</var>.</td>
 </tr>
 <tr>
-<td>`data` <br /><span class="type-text">string</span></td>
-<td>Success message.</td>
+<td>`message` <br /><span class="type-text">string</span></td>
+<td>Success message with the number of invitations sent.</td>
+</tr>
+<tr>
+<td>`successfulEmails` <br /><span class="type-text">array of strings</span></td>
+<td>Emails that were invited.</td>
+</tr>
+<tr>
+<td>`failedEmails` <br /><span class="type-text">array of strings</span></td>
+<td>Emails that weren't invited.</td>
 </tr>
 </table>
 </details>
@@ -1187,16 +1173,22 @@ Any Customer or Organization can send invitations to one or more users by provid
   <TabItem value="JSON" label="JSON" default>
 
 ```json title="Request sample"
-{
-  "email": "shraddha.p@iqm.com",
-  "name": "Shradda Patel"
-}
+[
+  {
+    "email": "shraddha.p@iqm.com",
+    "name": "Shradda Patel"
+  }
+]
 ```
 
 ```json title="Response 200"
 {
   "success": true,
-  "data": "1 invitations sent successfully."
+  "data": {
+    "successfulEmails": ["shraddha.p@iqm.com"],
+    "failedEmails": [],
+    "message": "1 invitations sent successfully."
+  }
 }
 ```
 
@@ -1218,9 +1210,7 @@ Resend an invitation to a user within an Organization Workspace.
 
 | Request schema |  |
 | ---- | --- |
-| `userId` <br /><span class="type-text">integer</span> | User ID. |
-| `email` <br /><span class="type-text">string</span> | User's email address. |
-| `uowId` <br /><span class="type-text">integer</span> | User Organization Workspace ID. |
+| `uowId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | User Organization Workspace ID of the invited user. |
 
 </div><div class="child2">
 
@@ -1229,8 +1219,6 @@ Resend an invitation to a user within an Organization Workspace.
 
 ```json title="Request sample"
 {
-  "userId": 1001,
-  "email": "john.doe@example.com",
   "uowId": 2001
 }
 ```
@@ -1238,7 +1226,7 @@ Resend an invitation to a user within an Organization Workspace.
 ```json title="Response 200"
 {
   "success": true,
-  "data": "Invitation resent successfully."
+  "data": "Invitation has been sent successfully."
 }
 ```
 
@@ -1273,49 +1261,36 @@ An invited user or Customer completes their invitation by setting a password. Th
 <td>Indicates user was successfully signed up: <var>true</var>.</td>
 </tr>
 <tr>
-<td>`data` <br /><span class="type-text">object</span></td>
-<td>Login details for the new user.</td>
+<td>`access_token` <br /><span class="type-text">string</span></td>
+<td>Access token (JWT). Send it as <var>Authorization: Bearer</var> in later requests.</td>
 </tr>
 <tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`data` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-  <td>`access_token` <br /><span class="type-text">string</span></td>
-  <td>Access token (JWT). Send it as <var>Authorization: Bearer</var> in later requests.</td>
-  </tr>
-  <tr>
-  <td>`refresh_token` <br /><span class="type-text">string</span></td>
-  <td>Refresh token, used to get a new access token.</td>
-  </tr>
-  <tr>
-  <td>`scope` <br /><span class="type-text">string</span></td>
-  <td>User access rights.</td>
-  </tr>
-  <tr>
-  <td>`token_type` <br /><span class="type-text">string</span></td>
-  <td>Token type: <var>bearer</var>.</td>
-  </tr>
-  <tr>
-  <td>`expires_in` <br /><span class="type-text">integer</span></td>
-  <td>Seconds until the access token expires.</td>
-  </tr>
-  <tr>
-  <td>`owId` <br /><span class="type-text">integer</span></td>
-  <td>Organization Workspace ID of the user's active Organization.</td>
-  </tr>
-  <tr>
-  <td>`mfa_required` <br /><span class="type-text">boolean</span></td>
-  <td>Indicates whether multi-factor authentication is enabled for the user.</td>
-  </tr>
-  <tr>
-  <td>`redirectionUrl` <br /><span class="type-text">string</span></td>
-  <td>Workspace redirect URL with the tokens filled in. Returned only when the workspace has a redirect URL configured.</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
+<td>`refresh_token` <br /><span class="type-text">string</span></td>
+<td>Refresh token, used to get a new access token.</td>
+</tr>
+<tr>
+<td>`scope` <br /><span class="type-text">string</span></td>
+<td>User access rights.</td>
+</tr>
+<tr>
+<td>`token_type` <br /><span class="type-text">string</span></td>
+<td>Token type: <var>bearer</var>.</td>
+</tr>
+<tr>
+<td>`expires_in` <br /><span class="type-text">integer</span></td>
+<td>Seconds until the access token expires.</td>
+</tr>
+<tr>
+<td>`owId` <br /><span class="type-text">integer</span></td>
+<td>Organization Workspace ID of the user's active Organization.</td>
+</tr>
+<tr>
+<td>`mfa_required` <br /><span class="type-text">boolean</span></td>
+<td>Indicates whether multi-factor authentication is enabled for the user.</td>
+</tr>
+<tr>
+<td>`redirectionUrl` <br /><span class="type-text">string</span></td>
+<td>Workspace redirect URL with the tokens filled in. Returned only when the workspace has a redirect URL configured.</td>
 </tr>
 </table>
 </details>
@@ -1418,13 +1393,13 @@ An invited user or Customer completes their invitation by setting a password. Th
 <div class="endpoint-container">
   <div class="child1">
 
-Update a user's profile display name and avatar.
+Update a user's profile display name and avatar. Send the request as <var>multipart/form-data</var>.
 
 | Request schema  |  |
 | ----  | --- |
-| `displayName` <br /><span class="type-text">string</span> | User name. |
-| `userAvatar` <br /><span class="type-text">string</span> | If <var>removeUserProfile</var> set to <var>true</var>, can remain null, otherwise: Image file uploaded for profile. |
-| `removeUserProfile` <br /><span class="type-text">boolean</span> | default: <var>false</var>. <br />To remove profile image <var>true</var>.|
+| `displayName` <br /><span class="type-text">string</span> | User name, sent as a form field. |
+| `userAvatar` <br /><span class="type-text">file</span> | Image file for the profile (jpg, png or bmp). Leave it out when <var>removeUserAvatar</var> is <var>true</var>. |
+| `removeUserAvatar` <br /><span class="type-text">boolean</span> | Removes the existing profile image when <var>true</var>. Default: <var>false</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1494,8 +1469,8 @@ Update a user's status.
 
 | Request schema |  | 
 | ----- | ---- | 
-| `uowId` <br /><span class="type-text">integer</span> | User Organization Workspace ID. |
-| `status` <br /><span class="type-text">integer</span> | Updated [status ID](/guidelines/workspace-api/#user-status). <br /><EnumWidget values={userStatus} /> |
+| `uowId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | User Organization Workspace ID. |
+| `status` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Updated [status ID](/guidelines/workspace-api/#user-status). <br /><EnumWidget values={userStatus} /> |
 | `statusReason` <br /><span class="type-text">string</span> | Reason for status change. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -1544,7 +1519,7 @@ Enable Multi-Factor Authentication for one or more users by user ID.
 
 | Request schema |  |
 | ---- | --- |
-| `userIds` <br /><span class="type-text">array of integers</span> | [User IDs](#get-list-of-users) to enable MFA for. |
+| `userIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [User IDs](#get-list-of-users) to enable MFA for. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1600,7 +1575,7 @@ Disable Multi-Factor Authentication for one or more users by user ID.
 
 | Request schema |  |
 | ---- | --- |
-| `userIds` <br /><span class="type-text">array of integers</span> | [User IDs](#get-list-of-users) to disable MFA for. |
+| `userIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | [User IDs](#get-list-of-users) to disable MFA for. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -1768,10 +1743,10 @@ See what applications a user has access to. Use query parameters to filter resul
 
 | Query parameters|  |
 | ---- | --- | 
-| `uowId` <br /><span class="type-text">integer</span> | User Organization Workspace ID. |
+| `uowId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | User Organization Workspace ID. |
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
-| `limit` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, default: <var>10</var>. |
-| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data, default: <var>1</var>. |
+| `limit` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page. |
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data. |
 | `sortBy` <br /><span class="type-text">string</span> | Sorts by ascending (<var>+</var>) or descending (<var>-</var>), default: <var>+appName</var>. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -1864,8 +1839,8 @@ Grant a user access to specified apps.
 
 | Request schema |  |
 | ---- | --- |
-| `userID` <br /><span class="type-text">integer</span> | User's ID. |
-| `appIds` <br /><span class="type-text">string</span> | [Application ID](/guidelines/workspace-api#application-ids). |
+| `userId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | User's ID. |
+| `appIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [application IDs](/guidelines/workspace-api#application-ids). |
 | `accessLevel` <br /><span class="type-text">string</span> | Level of access granted to user. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
@@ -1936,14 +1911,14 @@ Revoke a user's access to specified apps.
 
 | Request schema |  |
 | ---- | --- |
-| `owId` <br /><span class="type-text">integer</span> | Organization Workspace ID of the user's Organization. |
-| `appIds` <br /><span class="type-text">string</span> | [Application ID](/guidelines/workspace-api#application-ids).
+| `userId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | User ID. |
+| `appIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated [application IDs](/guidelines/workspace-api#application-ids). |
 
 </div><div class="child2">
 
 ```json title="Request sample"
 {
-  "owId": 431,
+  "userId": 431,
   "appIds": "1"
 }
 ```
@@ -1970,7 +1945,7 @@ Retrieve the list of applications that can still be assigned to a user.
 
 | Query parameters |  |
 | ---- | --- |
-| `uowId` <br /><span class="type-text">integer</span> | User Organization Workspace ID. |
+| `uowId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | User Organization Workspace ID. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2036,7 +2011,7 @@ This endpoint is rate limited to 50 requests per minute, per IP. Exceeding it re
 
 | Request schema|  |
 | ----  | --- |
-| `inviteHash` <br /><span class="type-text">string</span> | Unique invite hash sent to invited user.
+| `inviteHash` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Unique invite hash sent to invited user. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2045,6 +2020,46 @@ This endpoint is rate limited to 50 requests per minute, per IP. Exceeding it re
 <tr>
 <td>`isExpired` <br /><span class="type-text">boolean</span></td>
 <td>Indicates invite hash is expired: <var>true</var>.</td>
+</tr>
+<tr>
+<td>`inviteEmail` <br /><span class="type-text">string</span></td>
+<td>Email the invitation was sent to.</td>
+</tr>
+<tr>
+<td>`invitedToWorkspace` <br /><span class="type-text">string</span></td>
+<td>Workspace the user was invited to.</td>
+</tr>
+<tr>
+<td>`organizationName` <br /><span class="type-text">string</span></td>
+<td>Organization the user is invited to, or the new Organization for a Customer invitation.</td>
+</tr>
+<tr>
+<td>`workspaceDomain` <br /><span class="type-text">string</span></td>
+<td>Domain of the Workspace the user is invited to. <var>null</var> when a superuser invites a Customer.</td>
+</tr>
+<tr>
+<td>`isNewUser` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the invited email belongs to a new user: <var>true</var>.</td>
+</tr>
+<tr>
+<td>`isIHPCustomer` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the invitee is an IHP Customer: <var>true</var>.</td>
+</tr>
+<tr>
+<td>`isInviteProcessed` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the invitation has been processed: <var>true</var>.</td>
+</tr>
+<tr>
+<td>`isInviteProcessing` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the invitation is being processed: <var>true</var>.</td>
+</tr>
+<tr>
+<td>`isInviteCancelled` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the invitation has been cancelled: <var>true</var>.</td>
+</tr>
+<tr>
+<td>`isInviteDeleted` <br /><span class="type-text">boolean</span></td>
+<td>Indicates the invitation has been deleted: <var>true</var>.</td>
 </tr>
 </table>
 </details>
@@ -2077,8 +2092,7 @@ This endpoint is rate limited to 50 requests per minute, per IP. Exceeding it re
   "success": false,
   "errorObjects": [
     {
-      "error": "Provided invitation has is incorrect.",
-      "field": "inviteHash"
+      "error": "Please pass correct invite hash"
     }
   ]
 }
@@ -2104,7 +2118,7 @@ Validate the password reset hash sent to a user's email.
 
 | Request schema |  |
 | ---- | --- |
-| `resetHash` <br /><span class="type-text">string</span> | Unique reset hash sent to user. |
+| `inviteHash` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Unique reset hash sent to user. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary> 
@@ -2128,7 +2142,7 @@ Validate the password reset hash sent to a user's email.
 
 ```json title="Request sample"
 {
-  "resetHash": "8HQfsQcychjhvCmuuiFvVCIgqq9cJG/gh6HgmPZXxGE4od7a7tsMmh/O9+ia2Lw0FOelX3h8jTKJXR+0hUAkGXYA0cIITS13BxyrWoeBmRTnWTKxHtS+Ff41POwt/yDMY2iHXUsG86ehmWeeIi3HNMikhH5yY6BvNFnEfxq3zIdiouD3Fp/loPO9qazxU1qxZvNOOv8FZEZTzORVnJ8+ADjyZ/Zjs1dNhSFE"
+  "inviteHash": "8HQfsQcychjhvCmuuiFvVCIgqq9cJG/gh6HgmPZXxGE4od7a7tsMmh/O9+ia2Lw0FOelX3h8jTKJXR+0hUAkGXYA0cIITS13BxyrWoeBmRTnWTKxHtS+Ff41POwt/yDMY2iHXUsG86ehmWeeIi3HNMikhH5yY6BvNFnEfxq3zIdiouD3Fp/loPO9qazxU1qxZvNOOv8FZEZTzORVnJ8+ADjyZ/Zjs1dNhSFE"
 }
 ```
 
@@ -2160,8 +2174,8 @@ This endpoint is rate limited to 500 requests per minute, per IP. Exceeding it r
 
 | Request schema |  |
 | ---- | --- |
-| `email` <br /><span class="type-text">string</span> | User's email. |
-| `workspaceDomain` <br /><span class="type-text">string</span> | Workspace domain associated with user. |
+| `email` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's email. |
+| `workspaceDomain` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Workspace domain associated with user. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2216,8 +2230,8 @@ Validate the Workspace domain associated with a user.
 
 | Request schema |  |
 | ---- | --- |
-| `email` <br /><span class="type-text">string</span> | User's email. |
-| `workspaceDomain` <br /><span class="type-text">string</span> | Workspace domain to validate. |
+| `email` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's email. |
+| `workspaceDomain` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Workspace domain to validate. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2259,7 +2273,7 @@ Check if a user's email is already registered for signup.
 
 | Request schema |  |
 | ---- | --- |
-| `email` <br /><span class="type-text">string</span> | User's email. |
+| `email` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's email. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>
@@ -2314,7 +2328,7 @@ Validate the user's password.
 
 | Request schema |  |
 | ---- | --- |
-| `password` <br /><span class="type-text">string</span> | User's password. |
+| `password` <br /><span class="type-text">string</span> <span class="required-text">required</span> | User's password. |
 
 <details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
 <summary style={{fontSize: "16px"}}>Response properties</summary>

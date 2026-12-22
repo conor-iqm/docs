@@ -52,6 +52,9 @@ This endpoint validates the report status, file type, and user permissions befor
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 422 (report not ready)"
 {
   "success": false,
@@ -62,6 +65,8 @@ This endpoint validates the report status, file type, and user permissions befor
   ]
 }
 ```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -120,6 +125,9 @@ Reports that are already deleted or do not have a <var>failed</var> status canno
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 422 (invalid state)"
 {
   "success": false,
@@ -130,6 +138,8 @@ Reports that are already deleted or do not have a <var>failed</var> status canno
   ]
 }
 ```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -192,6 +202,9 @@ Only reports with a <var>ready</var> status are eligible to be emailed. Reports 
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 422 (report not ready)"
 {
   "success": false,
@@ -200,6 +213,8 @@ Only reports with a <var>ready</var> status are eligible to be emailed. Reports 
   }
 }
 ```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -264,6 +279,9 @@ The report must be associated with a scheduling template. Reports that are alrea
 }
 ```
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 400 (invalid state)"
 {
   "success": false,
@@ -281,6 +299,8 @@ The report must be associated with a scheduling template. Reports that are alrea
   }
 }
 ```
+
+</details>
 
 </TabItem>
 </Tabs>

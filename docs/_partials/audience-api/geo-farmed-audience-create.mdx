@@ -93,15 +93,15 @@ Create a Geofarmed audience.
                 <summary>`customAreas` object properties</summary>
                 <table className="objectProperties">
                 <tr>
-                  <td>`latitude` <br /><span class="type-text">integer</span></td>
+                  <td>`latitude` <br /><span class="type-text">number</span></td>
                   <td>Latitude.</td>
                 </tr>
                 <tr>
-                  <td>`longitude`<br /><span class="type-text">integer</span></td>
+                  <td>`longitude`<br /><span class="type-text">number</span></td>
                   <td>Longitude.</td>
                 </tr>
                 <tr>
-                  <td>`radius`<br /><span class="type-text">integer</span></td>
+                  <td>`radius`<br /><span class="type-text">number</span></td>
                   <td>Radius.</td>
                 </tr>
                  <tr>
@@ -125,7 +125,7 @@ Create a Geofarmed audience.
                   <td>Rejection reason (if applicable).</td>
                 </tr>
                  <tr>
-                  <td>`polypath`<br /><span class="type-text">object</span></td>
+                  <td>`polypath`<br /><span class="type-text">array of objects</span></td>
                   <td>A set of coordinates defining the boundary of the custom area.</td>
                 </tr>
                 <tr>
@@ -134,11 +134,11 @@ Create a Geofarmed audience.
                     <summary>`polypath` object properties</summary>
                     <table className="objectProperties">
                       <tr>
-                        <td>`lat` <br /><span class="type-text">integer</span></td>
+                        <td>`lat` <br /><span class="type-text">number</span></td>
                         <td>Latitude.</td>
                       </tr>
                       <tr>
-                        <td>`lng`<br /><span class="type-text">integer</span></td>
+                        <td>`lng`<br /><span class="type-text">number</span></td>
                         <td>Longitude.</td>
                       </tr>
                     </table></details>
@@ -216,15 +216,15 @@ Create a Geofarmed audience.
                 <summary>`customAreas` object properties</summary>
                 <table className="objectProperties">
                 <tr>
-                  <td>`latitude` <br /><span class="type-text">integer</span></td>
+                  <td>`latitude` <br /><span class="type-text">number</span></td>
                   <td>Latitude.</td>
                 </tr>
                 <tr>
-                  <td>`longitude`<br /><span class="type-text">integer</span></td>
+                  <td>`longitude`<br /><span class="type-text">number</span></td>
                   <td>Longitude.</td>
                 </tr>
                 <tr>
-                  <td>`radius`<br /><span class="type-text">integer</span></td>
+                  <td>`radius`<br /><span class="type-text">number</span></td>
                   <td>Radius.</td>
                 </tr>
                  <tr>
@@ -248,7 +248,7 @@ Create a Geofarmed audience.
                   <td>Rejection reason (if applicable).</td>
                 </tr>
                 <tr>
-                  <td>`polypath`<br /><span class="type-text">object</span></td>
+                  <td>`polypath`<br /><span class="type-text">array of objects</span></td>
                   <td>A set of coordinates defining the boundary of the custom area.</td>
                 </tr>
                 <tr>
@@ -257,11 +257,11 @@ Create a Geofarmed audience.
                     <summary>`polypath` object properties</summary>
                     <table className="objectProperties">
                       <tr>
-                        <td>`lat` <br /><span class="type-text">integer</span></td>
+                        <td>`lat` <br /><span class="type-text">number</span></td>
                         <td>Latitude.</td>
                       </tr>
                       <tr>
-                        <td>`lng`<br /><span class="type-text">integer</span></td>
+                        <td>`lng`<br /><span class="type-text">number</span></td>
                         <td>Longitude.</td>
                       </tr>
                     </table></details>
@@ -368,8 +368,8 @@ Create a Geofarmed audience.
     <summary style={{fontSize: "16px"}}>Response properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>[Audience ID](/guidelines/audience-api#audience-details-list).</td>
+    <td>`audienceIds` <br /><span class="type-text">array of integers</span></td>
+    <td>IDs of the created audiences, one per audience subtype.</td>
     </tr>
     <tr>
     <td>`message` <br /><span class="type-text">string</span></td>

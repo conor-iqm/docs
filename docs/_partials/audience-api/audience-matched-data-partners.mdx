@@ -21,7 +21,7 @@ Returns a list of data partners relevant for audiences based on vertical and opt
 | Query parameters | |
 | --- | --- |
 | `audienceTypeId` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | [Audience type ID](/guidelines/audience-api/#audience-type-list). <br /><EnumWidget values={audienceTypes} /> |
-| `audienceSubtypeIds` <br /><span class="type-text">integer</span> | [Audience subtype IDs](/guidelines/audience-api/#audience-subtype-list). <br /><EnumWidget values={audienceSubtypes} /> |
+| `audienceSubtypeIds` <br /><span class="type-text">string</span> | Comma-separated [audience subtype IDs](/guidelines/audience-api/#audience-subtype-list). <br /><EnumWidget values={audienceSubtypes} /> |
 | `verticalId` <br /><span class="type-text">integer</span> | [Vertical ID](/guidelines/workspace-api/#verticals). <br /><EnumWidget values={verticals} /> |
 | `active` <br /><span class="type-text">boolean</span> | Filter for active data partners. |
 

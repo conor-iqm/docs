@@ -78,20 +78,50 @@ An asset <var>id</var> can be used to [Get asset details](#get-asset-details) or
   <td>Date asset modified.</td>
 </tr>
 <tr>
-  <td>`isDisposable` <br /><span class="type-text">boolean</span></td>
+  <td>`owId` <br /><span class="type-text">integer</span></td>
+  <td>Organization Workspace ID.</td>
+</tr>
+<tr>
+  <td>`createdByUowId` <br /><span class="type-text">integer</span></td>
+  <td>User Organization Workspace ID of the user who created the asset.</td>
+</tr>
+<tr>
+  <td>`modifiedByUowId` <br /><span class="type-text">integer</span></td>
+  <td>User Organization Workspace ID of the user who last modified the asset.</td>
+</tr>
+<tr>
+  <td>`disposable` <br /><span class="type-text">boolean</span></td>
   <td>Indicates whether asset is temporary and can be purged.</td>
 </tr>
 <tr>
-  <td>`isZipFile` <br /><span class="type-text">boolean</span></td>
+  <td>`zipFile` <br /><span class="type-text">boolean</span></td>
   <td>Indicates whether the asset is a ZIP file.</td>
 </tr>
 <tr>
-  <td>`isHtml5Creative` <br /><span class="type-text">boolean</span></td>
+  <td>`html5Creative` <br /><span class="type-text">boolean</span></td>
   <td>Indicates whether the asset is an HTML5 creative.</td>
 </tr>
 <tr>
   <td>`assetDimensions` <br /><span class="type-text">object</span></td>
-  <td>Dimensions of the creative (HTML5 assets only). Contains <var>width</var> and <var>height</var>.</td>
+  <td>Dimensions of the creative (HTML5 assets only).</td>
+</tr>
+<tr>
+  <td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`assetDimensions` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`width` <br /><span class="type-text">integer</span></td>
+    <td>Creative width, in pixels.</td>
+  </tr>
+  <tr>
+    <td>`height` <br /><span class="type-text">integer</span></td>
+    <td>Creative height, in pixels.</td>
+  </tr>
+  </table>
+  </details>
+  </td>
+  <td></td>
 </tr>
 <tr>
   <td>`iframeHtml` <br /><span class="type-text">string</span></td>
@@ -118,9 +148,12 @@ An asset <var>id</var> can be used to [Get asset details](#get-asset-details) or
       "cdnUrl": "https://d3jme5si7t6llb.cloudfront.net/assets/201427/tfteBYO_1704204958735.jpg",
       "created": 1704204961147,
       "modifiedDate": "2024-01-02T14:16:08.726+0000",
-      "isDisposable": false,
-      "isZipFile": false,
-      "isHtml5Creative": false,
+      "owId": 201427,
+      "createdByUowId": 2002,
+      "modifiedByUowId": 2003,
+      "disposable": false,
+      "zipFile": false,
+      "html5Creative": false,
       "assetDimensions": null,
       "iframeHtml": null
     },
@@ -130,9 +163,12 @@ An asset <var>id</var> can be used to [Get asset details](#get-asset-details) or
       "cdnUrl": "https://d3jme5si7t6llb.cloudfront.net/assets/201427/randomPath/index.html",
       "created": 1704204971010,
       "modifiedDate": "2024-01-02T14:16:11.375+0000",
-      "isDisposable": true,
-      "isZipFile": true,
-      "isHtml5Creative": true,
+      "owId": 201427,
+      "createdByUowId": 2002,
+      "modifiedByUowId": 2003,
+      "disposable": true,
+      "zipFile": true,
+      "html5Creative": true,
       "assetDimensions": {
         "width": 300,
         "height": 250
@@ -145,9 +181,12 @@ An asset <var>id</var> can be used to [Get asset details](#get-asset-details) or
       "cdnUrl": "https://d3jme5si7t6llb.cloudfront.net/assets/201427/2mBGamD_1704205759807.jpg",
       "created": 1704205761106,
       "modifiedDate": "2024-01-02T08:59:21.508+0000",
-      "isDisposable": false,
-      "isZipFile": false,
-      "isHtml5Creative": false,
+      "owId": 201427,
+      "createdByUowId": 2002,
+      "modifiedByUowId": 2003,
+      "disposable": false,
+      "zipFile": false,
+      "html5Creative": false,
       "assetDimensions": null,
       "iframeHtml": null
     }
@@ -171,7 +210,7 @@ An asset <var>id</var> can be used to [Get asset details](#get-asset-details) or
 
 Get properties of a single asset by ID. For HTML5 creative assets, the response includes additional fields for dimensions and iframe HTML code.
 
-| Path parameters | |
+| Path parameter | |
 | --- | --- |
 | `assetId` <br /><span class="type-text">integer</span> | [Asset ID](#get-a-list-of-all-assets). |
 
@@ -200,20 +239,50 @@ Get properties of a single asset by ID. For HTML5 creative assets, the response 
   <td>Date asset modified.</td>
 </tr>
 <tr>
-  <td>`isDisposable` <br /><span class="type-text">boolean</span></td>
+  <td>`owId` <br /><span class="type-text">integer</span></td>
+  <td>Organization Workspace ID.</td>
+</tr>
+<tr>
+  <td>`createdByUowId` <br /><span class="type-text">integer</span></td>
+  <td>User Organization Workspace ID of the user who created the asset.</td>
+</tr>
+<tr>
+  <td>`modifiedByUowId` <br /><span class="type-text">integer</span></td>
+  <td>User Organization Workspace ID of the user who last modified the asset.</td>
+</tr>
+<tr>
+  <td>`disposable` <br /><span class="type-text">boolean</span></td>
   <td>Indicates whether asset is temporary and can be purged.</td>
 </tr>
 <tr>
-  <td>`isZipFile` <br /><span class="type-text">boolean</span></td>
+  <td>`zipFile` <br /><span class="type-text">boolean</span></td>
   <td>Indicates whether the asset is a ZIP file.</td>
 </tr>
 <tr>
-  <td>`isHtml5Creative` <br /><span class="type-text">boolean</span></td>
+  <td>`html5Creative` <br /><span class="type-text">boolean</span></td>
   <td>Indicates whether the asset is an HTML5 creative.</td>
 </tr>
 <tr>
   <td>`assetDimensions` <br /><span class="type-text">object</span></td>
-  <td>Dimensions of the creative (HTML5 assets only). Contains <var>width</var> and <var>height</var>.</td>
+  <td>Dimensions of the creative (HTML5 assets only).</td>
+</tr>
+<tr>
+  <td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`assetDimensions` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`width` <br /><span class="type-text">integer</span></td>
+    <td>Creative width, in pixels.</td>
+  </tr>
+  <tr>
+    <td>`height` <br /><span class="type-text">integer</span></td>
+    <td>Creative height, in pixels.</td>
+  </tr>
+  </table>
+  </details>
+  </td>
+  <td></td>
 </tr>
 <tr>
   <td>`iframeHtml` <br /><span class="type-text">string</span></td>
@@ -242,9 +311,12 @@ Get properties of a single asset by ID. For HTML5 creative assets, the response 
     "cdnUrl": "https://cdn.example.com/assets/201427/tfteBYO_1704204958735.jpg",
     "created": 1704204961147,
     "modifiedDate": "2024-01-18T06:03:23.823+0000",
-    "isDisposable": true,
-    "isZipFile": false,
-    "isHtml5Creative": false,
+    "owId": 201427,
+    "createdByUowId": 2002,
+    "modifiedByUowId": 2003,
+    "disposable": true,
+    "zipFile": false,
+    "html5Creative": false,
     "assetDimensions": null,
     "iframeHtml": null
   }
@@ -262,9 +334,12 @@ Get properties of a single asset by ID. For HTML5 creative assets, the response 
     "cdnUrl": "https://cdn.example.com/assets/201427/randomPath/index.html",
     "created": 1704204971010,
     "modifiedDate": "2024-01-18T06:03:23.823+0000",
-    "isDisposable": false,
-    "isZipFile": true,
-    "isHtml5Creative": true,
+    "owId": 201427,
+    "createdByUowId": 2002,
+    "modifiedByUowId": 2003,
+    "disposable": false,
+    "zipFile": true,
+    "html5Creative": true,
     "assetDimensions": {
       "width": 300,
       "height": 250
@@ -277,6 +352,9 @@ Get properties of a single asset by ID. For HTML5 creative assets, the response 
 </CodeOption>
 </CodeDropdown>
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 422"
 {
   "success": false,
@@ -287,6 +365,8 @@ Get properties of a single asset by ID. For HTML5 creative assets, the response 
   ]
 }
 ```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -360,11 +440,33 @@ Add multiple assets to the system. Request accepts an array of multipart file ob
 </tr>
 <tr>
   <td>`dimensions` <br /><span class="type-text">object</span></td>
-  <td>Dimensions of the creative (HTML5 assets only). Contains <var>width</var> and <var>height</var>.</td>
+  <td>Dimensions of the creative (HTML5 assets only).</td>
+</tr>
+<tr>
+  <td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`dimensions` object properties</summary>
+  <table className="objectProperties">
+  <tr>
+    <td>`width` <br /><span class="type-text">integer</span></td>
+    <td>Creative width, in pixels.</td>
+  </tr>
+  <tr>
+    <td>`height` <br /><span class="type-text">integer</span></td>
+    <td>Creative height, in pixels.</td>
+  </tr>
+  </table>
+  </details>
+  </td>
+  <td></td>
 </tr>
 <tr>
   <td>`iframeHtml` <br /><span class="type-text">string</span></td>
   <td>Ready-to-use iframe HTML code (HTML5 assets only).</td>
+</tr>
+<tr>
+  <td>`error` <br /><span class="type-text">string</span></td>
+  <td>Error message for a file that could not be uploaded. When present, the file's entry has no other fields.</td>
 </tr>
 </table>
 
@@ -440,6 +542,9 @@ Content-Disposition: form-data; name="filesMetadata"
 </CodeOption>
 </CodeDropdown>
 
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
 ```json title="Response 422"
 {
   "success": false,
@@ -450,6 +555,8 @@ Content-Disposition: form-data; name="filesMetadata"
   ]
 }
 ```
+
+</details>
 
 </TabItem>
 </Tabs>
@@ -467,15 +574,15 @@ Content-Disposition: form-data; name="filesMetadata"
 
 Update the details of an existing asset by ID.
 
-| Path parameters | |
+| Path parameter | |
 | --- | --- |
 | `assetId` <br /><span class="type-text">integer</span> | [Asset ID](#get-a-list-of-all-assets). |
 
 | Request schema | |
 | --- | --- |
-| `storagePath` <br /><span class="type-text">string</span> | File path of asset.  |
-| `cdnUrl` <br /><span class="type-text">string</span> | Asset CDN URL. |
-| `disposable` <br /><span class="type-text">boolean</span> | Indicates whether asset  is temporary and can be purged (<var>true</var>), default: <var>true</var>. |
+| `storagePath` <br /><span class="type-text">string</span> <span class="required-text">required</span> | File path of asset. |
+| `cdnUrl` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Asset CDN URL. |
+| `disposable` <br /><span class="type-text">boolean</span> | Indicates whether asset is temporary and can be purged (<var>true</var>). Leave it out to keep the current value. |
 
 </div>
 <div class="child2">

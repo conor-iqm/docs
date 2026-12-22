@@ -159,16 +159,16 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
   <td>Customer IDs.</td>
 </tr>
 <tr>
-  <td>`customerDetails` <br /><span class="type-text">object</span></td>
-  <td>Customer details.</td>
+  <td>`customerDetails` <br /><span class="type-text">array of objects</span></td>
+  <td>Customer details. Returned only when the report has one customer.</td>
 </tr>
 <tr>
   <td colSpan="2">
     <details className="objectPropertiesDetails">
-    <summary>`customerDetails` object properties</summary>
+    <summary>`customerDetails` array properties</summary>
     <table className="objectProperties">
     <tr>
-    <td>`owID` <br /><span class="type-text">integer</span></td>
+    <td>`owId` <br /><span class="type-text">integer</span></td>
     <td>Organization Workspace ID.</td>
     </tr>
       <tr>
@@ -204,22 +204,22 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
     <td></td>
 </tr>
        <tr>
-    <td>`timezone` <br /><span class="type-text">integer</span></td>
+    <td>`timezoneId` <br /><span class="type-text">integer</span></td>
     <td>[Timezone ID](/guidelines/master-api/#get-timezones).</td>
     </tr>
 <tr>
-  <td>`reportSchedulingEventDetails` <br /><span class="type-text">string</span></td>
-  <td>Contains parameters for updating scheduling details.</td>
+  <td>`reportAggregated` <br /><span class="type-text">string</span></td>
+  <td>Identifies whether the report is aggregated or disaggregated. <br /><EnumWidget values={reportAggregated} /></td>
+</tr>
+<tr>
+  <td>`reportSchedulingEventDetails` <br /><span class="type-text">object</span></td>
+  <td>Email schedule details. Omitted when the report has no schedule.</td>
 </tr>
 <tr>
     <td colSpan="2">
       <details className='objectPropertiesDetails'>
       <summary>`reportSchedulingEventDetails` object properties</summary>
       <table className="objectProperties">
-      <tr>
-      <td>`eventId` <br /><span class="type-text">integer</span></td>
-      <td>ID for schedule event.</td>
-      </tr>
         <tr>
       <td>`deliveryFrequency` <br /><span class="type-text">integer</span></td>
       <td>[Delivery frequency type ID](#get-report-delivery-frequency-types). <br /><EnumWidget values={reportDeliveryFrequency} /></td>
@@ -239,6 +239,10 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
       <tr>
         <td>`deliveryDay` <br /><span class="type-text">string</span></td>
         <td>Delivery day to specify the day-time when the report should be sent (not case-sensitive). <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>1</var>, <var>2</var>, ... <var>28</var>].</td>
+      </tr>
+      <tr>
+        <td>`runningTotalEnabled` <br /><span class="type-text">boolean</span></td>
+        <td>Whether the running total is enabled.</td>
       </tr>
       </table></details>
       </td>
@@ -274,11 +278,8 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
         "startDate": 1650177200000,
         "endDate": 1666938296000,
         "dimensions": "[{\"filter\":\"campaign\",\"value\":[123,234,345,456]},{\"filter\":\"gender\",\"value\":[10200002]},{\"filter\":\"device_type\",\"value\":[20300001,20300003]}]",
-        "customerIds": null,
-        "customerDetails": null,
         "timezoneId": 11,
         "reportSchedulingEventDetails": {
-          "eventId": 29,
           "deliveryFrequency": 3,
           "fileType": 2,
           "subscriberEmails": [
@@ -295,8 +296,6 @@ A report <var>id</var> can be used in the [Get report by ID](#get-report-by-id) 
         "startDate": 1660521600000,
         "endDate": 1668470399000,
         "dimensions": "[{\"filter\": \"campaign\"}, {\"value\": [123, 234, 345, 456], \"filter\": \"zip5\"}]",
-        "customerIds": null,
-        "customerDetails": null,
         "timezoneId": 12,
         "reportSchedulingEventDetails": {}
       },
@@ -388,18 +387,26 @@ Get report data by report ID.
   <td>[Report request type ID](#get-report-request-types). <br /><EnumWidget values={reportRequestTypes} /></td>
 </tr>
 <tr>
-  <td>`reportSchedulingEventDetails` <br /><span class="type-text">string</span></td>
-  <td>Contains parameters for updating scheduling details.</td>
+  <td>`reportAggregated` <br /><span class="type-text">string</span></td>
+  <td>Identifies whether the report is aggregated or disaggregated. <br /><EnumWidget values={reportAggregated} /></td>
+</tr>
+<tr>
+  <td>`customerIds` <br /><span class="type-text">array of integers</span></td>
+  <td>[Customer IDs](/guidelines/workspace-api#get-multi-level-customers-list).</td>
+</tr>
+<tr>
+  <td>`owId` <br /><span class="type-text">integer</span></td>
+  <td>Organization workspace ID that owns the report.</td>
+</tr>
+<tr>
+  <td>`reportSchedulingEventDetails` <br /><span class="type-text">object</span></td>
+  <td>Email schedule details. Omitted when the report has no schedule.</td>
 </tr>
 <tr>
     <td colSpan="2">
       <details className='objectPropertiesDetails'>
       <summary>`reportSchedulingEventDetails` object properties</summary>
       <table className="objectProperties">
-      <tr>
-      <td>`eventId` <br /><span class="type-text">integer</span></td>
-      <td>ID for schedule event.</td>
-      </tr>
         <tr>
       <td>`deliveryFrequency` <br /><span class="type-text">integer</span></td>
       <td>[Delivery frequency type ID](#get-report-delivery-frequency-types). <br /><EnumWidget values={reportDeliveryFrequency} /></td>
@@ -419,6 +426,18 @@ Get report data by report ID.
       <tr>
         <td>`deliveryDay` <br /><span class="type-text">string</span></td>
         <td>Delivery day to specify the day-time when the report should be sent (not case-sensitive). <br />Weekly delivery day: [<var>sunday</var>, <var>monday</var>, ...]. <br />Monthly delivery day: [<var>first</var>, <var>last</var>, <var>1</var>, <var>2</var>, ... <var>28</var>].</td>
+      </tr>
+      <tr>
+        <td>`runningTotalEnabled` <br /><span class="type-text">boolean</span></td>
+        <td>Whether the running total is enabled.</td>
+      </tr>
+      <tr>
+        <td>`earliestCampaignStartDate` <br /><span class="type-text">integer</span></td>
+        <td>Earliest campaign start date as a Unix epoch timestamp, in milliseconds.</td>
+      </tr>
+      <tr>
+        <td>`reportId` <br /><span class="type-text">integer</span></td>
+        <td>[Report ID](#get-a-list-of-reports).</td>
       </tr>
       </table></details>
       </td>
@@ -452,7 +471,6 @@ Get report data by report ID.
     "timezoneId": 29,
     "requestType": 1,
     "reportSchedulingEventDetails": {
-      "eventId": 18,
       "deliveryFrequency": 3,
       "fileType": 2,
       "subscriberEmails": [
@@ -461,7 +479,7 @@ Get report data by report ID.
       ],
       "eventEndDate": 1671148799999,
       "deliveryDay": "Friday",
-      "runningTotalEnabled": 0,
+      "runningTotalEnabled": false,
       "earliestCampaignStartDate": 0
     }
   }
@@ -687,15 +705,6 @@ The date range for a report cannot exceed one year.
 <td>`success` <br /><span class="type-text">boolean</span></td>
 <td>Indicates the request succeeded: <var>true</var>.</td>
 </tr>
-<tr>
-<td>`data` <br /><span class="type-text">object</span></td>
-<td>Report results.</td>
-</tr>
-<tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`data` object properties</summary>
-  <table className="objectProperties">
   <tr>
   <td>`total` <br /><span class="type-text">object</span></td>
   <td>Totals row across all matching rows. Has the same fields as a report row; dimension and per-campaign fields are <var>null</var>. Also includes <var>reach</var> and <var>frequency</var>.</td>
@@ -703,14 +712,6 @@ The date range for a report cannot exceed one year.
   <tr>
   <td>`data` <br /><span class="type-text">array of objects</span></td>
   <td>Report rows for the requested page, one per dimension combination, sorted by <var>sortBy</var>. Only rows with impressions are included. Omitted when no rows match.</td>
-  </tr>
-  <tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of rows across all pages.</td>
-  </tr>
-  <tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of rows across all pages; currently always equal to <var>totalRecords</var>.</td>
   </tr>
   <tr>
   <td colSpan="2">
@@ -870,10 +871,6 @@ The date range for a report cannot exceed one year.
   </td>
   <td></td>
   </tr>
-  </table></details>
-</td>
-<td></td>
-</tr>
 </table>
 </details>
 
@@ -1220,7 +1217,7 @@ Delete a report and its scheduling data by ID.
 <table className="objectProperties">
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates report was successfully created: <var>true</var>.</td>
+<td>Indicates report was successfully deleted: <var>true</var>.</td>
 </tr>
 <tr>
 <td>`data` <br /><span class="type-text">string</span></td>
@@ -1311,7 +1308,7 @@ The report must belong to your organization, and it isn't run. Only the fields y
 <table className="objectProperties">
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates report was successfully created: <var>true</var>.</td>
+<td>Indicates report was successfully updated: <var>true</var>.</td>
 </tr>
 <tr>
 <td>`data` <br /><span class="type-text">string</span></td>
@@ -1393,7 +1390,7 @@ Create a copy of a saved report. Everything except the name is copied; email sch
 <table className="objectProperties">
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates report was successfully created: <var>true</var>.</td>
+<td>Indicates report was successfully duplicated: <var>true</var>.</td>
 </tr>
 <tr>
 <td>`data` <br /><span class="type-text">string</span></td>
@@ -1598,7 +1595,7 @@ Remove a report schedule.
 <table className="objectProperties">
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates report was successfully created: <var>true</var>.</td>
+<td>Indicates the report schedule was successfully deleted: <var>true</var>.</td>
 </tr>
 <tr>
 <td>`message` <br /><span class="type-text">string</span></td>
@@ -1672,7 +1669,7 @@ This section covers more endpoints for getting various details about reports.
 
 ### Get URL for report download
 
-<CopyUrl method="POST" url="https://api.iqm.com/api/v3/ra/report/download" operationId="report_downloadReport" />
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/ra/report/download" operationId="downloadReport" />
 
 <div class="endpoint-container">
   <div class="child1">
@@ -1703,7 +1700,7 @@ Downloads include up to 20,000 rows; <var>pageNo</var> and <var>noOfEntries</var
 <table className="objectProperties">
 <tr>
 <td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates report was successfully created: <var>true</var>.</td>
+<td>Indicates the request succeeded: <var>true</var>.</td>
 </tr>
 <tr>
 <td>`url` <br /><span class="type-text">string</span></td>
@@ -1828,17 +1825,17 @@ Get a list of conversion's custom fields by filter parameters.
 
 <table className="objectProperties">
 <tr>
-<td>`customFieldData` <br /><span class="type-text">object</span></td>
-<td>Custom field data details.</td>
+<td>`customFields` <br /><span class="type-text">array of objects</span></td>
+<td>Custom fields.</td>
 </tr>
 <tr>
 <td colSpan="2">
   <details className="objectPropertiesDetails">
-  <summary>`customFieldData` object properties</summary>
+  <summary>`customFields` array properties</summary>
   <table className="objectProperties">
   <tr>
   <td>`id` <br /><span class="type-text">integer</span></td>
-  <td>Pixel conversion ID.</td>
+  <td>Conversion ID.</td>
   </tr>
     <tr>
   <td>`pixelName` <br /><span class="type-text">string</span></td>
@@ -1862,7 +1859,7 @@ Get a list of conversion's custom fields by filter parameters.
 
 ```json title="Request sample"
 {
-  "customerIds": [
+  "owIds": [
     123,
     234,
     345
@@ -1879,8 +1876,8 @@ Get a list of conversion's custom fields by filter parameters.
   "success": true,
   "data": {
     "totalRecords": 10,
-    "filterRecords": 3,
-    "customFieldData": [
+    "filteredRecords": 3,
+    "customFields": [
       {
         "id": 3114,
         "pixelName": "Pixel Conversion 1",
