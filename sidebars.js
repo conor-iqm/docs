@@ -3974,13 +3974,6 @@ const sidebars = {
             },
             {
               type: 'link',
-              label: 'Delete inventory group',
-              href: '/guidelines/inventory-api#delete-inventory-group',
-              customProps: { method: 'DEL' },
-              className: 'sidebarItem'
-            },
-            {
-              type: 'link',
               label: 'Bulk delete inventory groups',
               href: '/guidelines/inventory-api#bulk-delete-inventory-groups',
               customProps: { method: 'POST' },
@@ -4075,13 +4068,6 @@ const sidebars = {
               type: 'link',
               label: 'Get list of Customers associated with campaigns for a PMP deal',
               href: '/guidelines/inventory-api#get-list-of-customers-associated-with-campaigns-for-a-pmp-deal',
-              customProps: { method: 'GET' },
-              className: 'sidebarItem',
-            },
-            {
-              type: 'link',
-              label: 'Get count of PMP deals for all statuses',
-              href: '/guidelines/inventory-api#get-count-of-pmp-deals-for-all-statuses',
               customProps: { method: 'GET' },
               className: 'sidebarItem',
             }
