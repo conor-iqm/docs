@@ -4346,6 +4346,13 @@ const sidebars = {
             },
             {
               type: 'link',
+              label: 'Get device OS segments for targeting',
+              href: '/guidelines/master-api#get-device-os-segments-for-targeting',
+              customProps: { method: 'GET' },
+              className: 'sidebarItem'
+            },
+            {
+              type: 'link',
               label: 'Get manufacturers for targeting',
               href: '/guidelines/master-api#get-manufacturers-for-targeting',
               customProps: { method: 'GET' },

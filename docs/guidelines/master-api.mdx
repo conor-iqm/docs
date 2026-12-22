@@ -26,7 +26,9 @@ Use the following header parameters for all requests:
 
 ### Filtering and pagination
 
-The following filtering and pagination fields can be passed as request parameters for POST endpoints or queried in GET endpoints. The filtering fields <var>ids</var>, <var>segmentIds</var>, and <var>parentSegmentIds</var> will be defined at each endpoint where applicable.
+The following filtering and pagination fields apply to the POST endpoints, to [Get exchanges](#get-exchanges) and to the v2 GET segment endpoints (age, language, interest, income, ethnicity, ethnicity group, device OS and manufacturers). The filtering fields <var>ids</var>, <var>segmentIds</var>, and <var>parentSegmentIds</var> will be defined at each endpoint where applicable. The static GET lists (location types, timezones, RTB creative types, creative sizes, video parameters, channels, traffic types, inventory types and deal curation types) take no pagination or filter parameters.
+
+Send <var>pageNo</var> and <var>noOfEntries</var> together or leave both out. On POST endpoints and on [Get exchanges](#get-exchanges), sending only one returns an error. The v2 GET segment endpoints accept either one alone. The v2 GET segment endpoints also differ in sorting: <var>sortBy</var> takes a bare field name, without a plus(+) or minus(-) sign, and <var>order</var> sets the direction. See each endpoint.
 
 For more information see [API Filtering and Pagination](/getting-started/api-pagination-guide).
 
@@ -34,14 +36,14 @@ For more information see [API Filtering and Pagination](/getting-started/api-pag
 
 | Filtering and pagination fields |  |
 |---|---|
-| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data, default: <var>1</var>. |
-| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, default: <var>300</var>. |
-| `sortBy`<br /><span class="type-text">string</span> <span class="required-text">optional</span> | Sort the result set by a specific field. For ascending use a plus (<var>+</var>) sign and for descending use a minus (<var>-</var>) sign, default: <var>-id</var>. |
-| `searchField`<br /><span class="type-text">string</span>  <span class="required-text">optional</span> | Filter results by provided keyword in the <var>searchField</var>, filter country records by <var>name</var>. |
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Page number of retrieved data, default: <var>1</var>. Use <var>-1</var> to return all records without paging. |
+| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Number of entries returned per page, default: <var>300</var>. |
+| `sortBy`<br /><span class="type-text">string</span> <span class="required-text">optional</span> | Sort the result set by a specific field. For ascending use a plus (<var>+</var>) sign and for descending use a minus (<var>-</var>) sign, default: <var>-id</var>. A field without a sign sorts in descending order. The <var>order</var> field has no effect on POST endpoints. |
+| `searchField`<br /><span class="type-text">string</span>  <span class="required-text">optional</span> | Filter results by provided keyword in the <var>searchField</var>, filter records by <var>name</var>. |
 | `campaignId` <br /><span class="type-text">integer</span>  <span class="required-text">optional</span> | Country records associated with the provided campaign will be returned first, prioritized over other country records. |
-| `ids`<br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | Selected entity ID list, entities with provided IDs will be returned first compared to other records. |
-| `segmentIds`<br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | Entity segment IDs. |
-| `parentSegmentIds` <br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | Parent segment IDs. 
+| `ids`<br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | IDs of records to list first. The other records still follow. |
+| `segmentIds`<br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | IDs of records to return. Other records are left out. |
+| `parentSegmentIds` <br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | Parent segment IDs. |
 
 </div>
 
@@ -58,8 +60,8 @@ Get a list of ZIP codes with state IDs.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Zip code IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Zip code IDs. 
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of ZIP codes to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of ZIP codes to return. 
 | `parentSegmentIds` <br /><span class="type-text">array of integers</span> | [State IDs](#get-state-segment).
 | `zipCodes` <br /><span class="type-text">array of strings</span> | Zip codes.
  
@@ -174,10 +176,12 @@ Get a list of ZIP codes with state IDs.
 <div class="endpoint-container">
   <div class="child1">
 
+Get a list of states.
+
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | State IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | State IDs. 
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of states to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of states to return. 
 | `parentSegmentIds` <br /><span class="type-text">array of integers</span> | [Country IDs](#get-country-segment).
 
 | Response properties ||
@@ -302,10 +306,12 @@ Get a list of ZIP codes with state IDs.
 <div class="endpoint-container">
 <div class="child1">
 
+Get a list of State Senate districts.
+
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | State Senate district IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | State Senate district IDs. 
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of State Senate districts to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of State Senate districts to return. 
 | `parentSegmentIds` <br /><span class="type-text">array of integers</span> | [State IDs](#get-state-segment).
 
 | Response properties ||
@@ -430,10 +436,12 @@ Get a list of ZIP codes with state IDs.
 <div class="endpoint-container">
 <div class="child1">
 
+Get a list of State House districts.
+
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | State House district IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | State House district IDs. 
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of State House districts to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of State House districts to return. 
 | `parentSegmentIds` <br /><span class="type-text">array of integers</span> | [State IDs](#get-state-segment).
 
 | Response properties ||
@@ -558,10 +566,12 @@ Get a list of ZIP codes with state IDs.
 <div class="endpoint-container">
 <div class="child1">
 
+Get a list of genders.
+
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Gender IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Gender IDs. 
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of genders to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of genders to return. 
 
 | Response properties ||
 | --- | --- |
@@ -628,8 +638,8 @@ Get a list of age range IDs.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Age range IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Age range IDs. 
+| `ids` <br /><span class="type-text">string</span> | Comma-separated IDs of age ranges to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">string</span> | Comma-separated IDs of age ranges to return. 
 
 | Response properties ||
 | --- | --- |
@@ -709,8 +719,8 @@ Get a list of languages.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Language IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Language IDs. 
+| `ids` <br /><span class="type-text">string</span> | Comma-separated IDs of languages to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">string</span> | Comma-separated IDs of languages to return. 
 
 | Response properties ||
 | --- | --- |
@@ -802,8 +812,8 @@ Get a list of interests.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Interest IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Interest IDs. 
+| `ids` <br /><span class="type-text">string</span> | Comma-separated IDs of interests to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">string</span> | Comma-separated IDs of interests to return. 
 
 | Response properties ||
 | --- | --- |
@@ -887,8 +897,8 @@ Get a list of income ranges.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Income range IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Income range IDs. 
+| `ids` <br /><span class="type-text">string</span> | Comma-separated IDs of income ranges to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">string</span> | Comma-separated IDs of income ranges to return. 
 
 | Response properties ||
 | --- | --- |
@@ -923,11 +933,31 @@ Get a list of income ranges.
         "name": "$75001 - $100000"
       },
       {
-        "id": 10300005,
-        "name": "$100001 - $250000"
+        "id": 10300006,
+        "name": "$100001 - $125000"
       },
       {
-        "id": 10300006,
+        "id": 10300007,
+        "name": "$125001 - $150000"
+      },
+      {
+        "id": 10300008,
+        "name": "$150001 - $175000"
+      },
+      {
+        "id": 10300009,
+        "name": "$175001 - $200000"
+      },
+      {
+        "id": 10300010,
+        "name": "$200001 - $225000"
+      },
+      {
+        "id": 10300011,
+        "name": "$225001 - $250000"
+      },
+      {
+        "id": 10300012,
         "name": "$250000+"
       },
       {
@@ -935,8 +965,8 @@ Get a list of income ranges.
         "name": "Unknown"
       }
     ],
-    "totalRecords": 7,
-    "filteredRecords": 7
+    "totalRecords": 12,
+    "filteredRecords": 12
   }
 }
 ```
@@ -960,14 +990,14 @@ Get a list of ethnicity IDs.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Ethnicity IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Ethnicity IDs. 
+| `ids` <br /><span class="type-text">string</span> | Comma-separated IDs of ethnicities to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">string</span> | Comma-separated IDs of ethnicities to return. 
 
 | Response properties ||
 | --- | --- |
 | `id` <br /><span class="type-text">integer</span> | Ethnicity ID. |
 | `name` <br /><span class="type-text">string</span> | Ethnicity name. |
-| `parentId` <br /><span class="type-text">integer</span> | [Country ID](#get-country-segment). |
+| `parentId` <br /><span class="type-text">integer</span> | [Ethnicity group ID](#get-ethnicity-group-segment). |
 
 </div>
 <div class="child2">
@@ -1051,8 +1081,8 @@ Get a list of ethnicity group IDs.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Ethnicity group IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Ethnicity group IDs. 
+| `ids` <br /><span class="type-text">string</span> | Comma-separated IDs of ethnicity groups to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">string</span> | Comma-separated IDs of ethnicity groups to return. 
 
 | Response properties ||
 | --- | --- |
@@ -1120,8 +1150,8 @@ Get a list of Designated Market Area Codes.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | DMA IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | DMA IDs. 
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of DMAs to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of DMAs to return. 
 | `parentSegmentIds` <br /><span class="type-text">array of integers</span> | [State IDs](#get-state-segment).
 
 | Response properties | |
@@ -1250,8 +1280,8 @@ Get a list of county segment.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | County IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | County IDs. 
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of counties to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of counties to return. 
 | `parentSegmentIds` <br /><span class="type-text">array of integers</span> | [State IDs](#get-state-segment).
 
 | Response properties | |
@@ -1369,14 +1399,14 @@ Get a list of country segment.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Country IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Country IDs.
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of countries to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of countries to return.
 
 | Response properties | |
 | --- | --- |
 | `id` <br /><span class="type-text">integer</span> | Country ID. |
 | `name` <br /><span class="type-text">string</span> | Country name. |
-| `abbreviation` <br /><span class="type-text">integer</span> | Country abbreviation. |
+| `abbreviation` <br /><span class="type-text">string</span> | Country abbreviation. |
 
 </div>
 <div class="child2">
@@ -1477,15 +1507,15 @@ Get a list of Congressional district segments.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Congressional district IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Congressional district IDs. 
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of Congressional districts to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of Congressional districts to return. 
 | `parentSegmentIds` <br /><span class="type-text">array of integers</span> | [State IDs](#get-state-segment).
 
 | Response properties | |
 | --- | --- |
-| `id` <br /><span class="type-text">integer</span> | County ID. |
-| `name` <br /><span class="type-text">string</span> | County name. |
-| `abbreviation` <br /><span class="type-text">integer</span> | Country abbreviation. |
+| `id` <br /><span class="type-text">integer</span> | Congressional district ID. |
+| `name` <br /><span class="type-text">string</span> | Congressional district name. |
+| `abbreviation` <br /><span class="type-text">string</span> | Congressional district abbreviation, for example <var>AL-1</var>. |
 | `parentId` <br /><span class="type-text">integer</span> | [State ID](#get-state-segment). |
 | `geojsonUrl`  <br /><span class="type-text">string</span> | JSON geographical data URL. |
 
@@ -1607,8 +1637,8 @@ Get a list of city segment.
 
 | Sorting and filtering fields | |
 | --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | City IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | City IDs. 
+| `ids` <br /><span class="type-text">array of integers</span> | IDs of cities to list first. The other records still follow. 
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of cities to return. 
 | `parentSegmentIds` <br /><span class="type-text">array of integers</span> | [State IDs](#get-state-segment).
 
 | Response properties | |
@@ -1724,6 +1754,10 @@ Get a list of city segment.
 
 Get a list of location types.
 
+| Query parameter |  |
+|---|---|
+| `isZipRequired` <br /><span class="type-text">boolean</span> | Set to <var>true</var> to include the Zip location type (ID <var>305</var>), default: <var>false</var>. |
+
 | Response properties ||
 | --- | --- |
 | `id` <br /><span class="type-text">integer</span> | Location type ID. |
@@ -1797,14 +1831,15 @@ Get location details by location type and search filters.
 | Query parameters  |  |
 |---|---|
 | `searchField` <br /><span class="type-text">string</span> | Filter results by search field. |
-| `locationTypeIds` <br /><span class="type-text">string</span> | Filters result by [location type IDs](#get-location-types), comma separated. |
-| `countryIds` <br /><span class="type-text">string</span> | Filter results by [country ID](#get-country-segment).
+| `locationTypeIds` <br /><span class="type-text">array of integers</span> | Filters result by [location type IDs](#get-location-types), comma separated or repeated. |
+| `countryIds` <br /><span class="type-text">array of integers</span> | Filter results by [country ID](#get-country-segment), comma separated or repeated.
 
 | Response properties ||
 | --- | --- |
 | <var>locationTypeId</var> <br /><span class="type-text">array of objects</span> | Results will be returned in name-value pairs of [location type IDs](#get-location-types) and an array of objects with the rest of the response properties in this table |
 | `id` <br /><span class="type-text">integer</span> | ID of location as specified by <var>locationTypeId</var>, e.g. for the object array with location type "302", the state location type, this ID will be a state ID. |
 | `name` <br /><span class="type-text">string</span> | Location name. |
+| `abbreviation` <br /><span class="type-text">string</span> | Location abbreviation. Returned for state, DMA, congressional district, State Senate and State House locations. |
 | `parentId` <br /><span class="type-text">integer</span> | Location parent ID. |
 | `geojsonUrl` <br /><span class="type-text">string</span> | JSON geographical data URL. |
 
@@ -1830,22 +1865,21 @@ Get location details by location type and search filters.
       }
     ],
     "303": [
-        {
-          "id": 30320708,
-          "name": "Baker, OR",
-          "parentId": 30200038,
-          "geojsonUrl": "https://d3jme5si7t6llb.cloudfront.net/countydata/US/OR/geojson/30320708.geojson"
-        }
-        {
-          "id": 30320709,
-          "name": "Benton, OR",
-          "parentId": 30200038,
-          "geojsonUrl": "https://d3jme5si7t6llb.cloudfront.net/countydata/US/OR/geojson/30320709.geojson"
-        }
-        ...
+      {
+        "id": 30320708,
+        "name": "Baker, OR",
+        "parentId": 30200038,
+        "geojsonUrl": "https://d3jme5si7t6llb.cloudfront.net/countydata/US/OR/geojson/30320708.geojson"
+      },
+      {
+        "id": 30320709,
+        "name": "Benton, OR",
+        "parentId": 30200038,
+        "geojsonUrl": "https://d3jme5si7t6llb.cloudfront.net/countydata/US/OR/geojson/30320709.geojson"
+      }
     ]
   }
-}        
+}
 ```
 
 </TabItem>
@@ -1883,10 +1917,8 @@ Get a static list of timezone IDs.
 | Response properties ||
 | --- | --- |
 | `id` <br /><span class="type-text">integer</span> | Timezone ID. |
-| `name` <br /><span class="type-text">string</span> | Timezone name. |
-| `label` <br /><span class="type-text">string</span> | Timezone name. |
-| `totalRecords` <br /><span class="type-text">integer</span> | Total number of timezones. |
-| `filteredRecords` <br /><span class="type-text">integer</span> | Number of timezones returned. |
+| `name` <br /><span class="type-text">string</span> | Timezone name (IANA ID). |
+| `label` <br /><span class="type-text">string</span> | Timezone display label. |
 
 
 </div><div class="child2">
@@ -1930,23 +1962,28 @@ Get a static list of timezone IDs.
 
 ### Get carriers and states by country ID
  
-<CopyUrl method="GET" url="https://api.iqm.com/api/countries/{country_id}/carriers" operationId="CarriersByCountry" />
-<br /><CopyUrl method="GET" url="https://api.iqm.com/api/countries/{country_id}/states" operationId="StatesByCountry" />
+<CopyUrl method="GET" url="https://api.iqm.com/api/countries/{countryId}/carriers" operationId="CarriersByCountry" />
+<br /><CopyUrl method="GET" url="https://api.iqm.com/api/countries/{countryId}/states" operationId="StatesByCountry" />
 
 <div class="endpoint-container">
   <div class="child1">
 
 Get a list of carriers or states by country ID.
 
-| Path parameters | |
+| Path parameter | |
 |---|---|
-| `country_id` <br /><span class="type-text">string</span> | Country ID.
+| `countryId` <br /><span class="type-text">integer</span> | Country ID. This endpoint uses its own country IDs (for example <var>246</var> for the United States), not the country segment IDs from [Get country segment](#get-country-segment). |
 
 | Response properties ||
 | --- | --- |
-| `id` <br /><span class="type-text">integer</span> | Carrier or state ID. |
+| `id` <br /><span class="type-text">integer</span> | Carrier or state ID. State IDs from this endpoint (for example <var>4660</var> for Alabama) are not the state segment IDs from [Get state segment](#get-state-segment). |
 | `name` <br /><span class="type-text">string</span> | Carrier or state name. |
 | `country_id` <br /><span class="type-text">integer</span> | Country ID. |
+| `abbreviation` <br /><span class="type-text">string</span> | State abbreviation. States only. |
+| `state_code` <br /><span class="type-text">string</span> | State code, or <var>null</var>. States only. |
+| `is_active` <br /><span class="type-text">integer</span> | <var>1</var> if the state is active, <var>0</var> if not. States only. |
+| `is_territory` <br /><span class="type-text">integer</span> | <var>1</var> if the state is a territory, <var>0</var> if not. States only. |
+| `tblm_iqm_segment_id` <br /><span class="type-text">string</span> | IQM segment ID of the state. States only. |
 
 </div><div class="child2">
 
@@ -2018,22 +2055,13 @@ Get a list of carriers or states by country ID.
 
 ## Get creative data
 
-The following filtering and pagination fields can be passed as query parameters. The filtering fields <var>ids</var>, <var>segmentIds</var>, and <var>parentSegmentIds</var> will be defined at each endpoint where applicable.
-
-For more information see [API Filtering and Pagination](/getting-started/api-pagination-guide).
-
-The following endpoints can be used to get details and specs on various creative properties and lists. Most support paginated query parameters:
+The following endpoints can be used to get details and specs on various creative properties and lists. They return the full list and take no pagination or filter parameters. The video parameter endpoints accept only <var>sortBy</var>:
 
   <div class="child3">
 
-| Query parameters |  |
+| Query parameter |  |
 |---|---|
-| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data, default: <var>1</var>. |
-| `limit` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, default: <var>300</var>. |
-| `sortBy` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | Sort the result set by specific field. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>+id</var>. |
-| `searchField` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | Filter results by provided keyword in the <var>searchField</var>, filter country records by <var>name</var>. |
-| `ids` <br /><span class="type-text">array of integers</span> <span class="required-text">optional</span> | Selected entity ID list, entities with provided IDs will be returned first compared to other records. |
-| `segmentIds` <br /><span class="type-text">array of integers</span> <span class="required-text">optional</span> | Filters for entity segment IDs. |
+| `sortBy` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | Sort by <var>id</var> or <var>name</var>. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>+id</var>. |
 
 </div>
 
@@ -2104,13 +2132,82 @@ Get a list of RTB creative types.
 
 Get a list of creative sizes. 
 
-| Response properties ||
-| --- | --- |
-| `standardDimensions` <br /><span class="type-text">string</span> | Dimensions in pixels. |
-| `creativeDurations` <br /><span class="type-text">string</span> | Video/audio duration in seconds. |
-| `videoPlayerSizes` <br /><span class="type-text">string</span> | Video sizes. |
-| `name` <br /><span class="type-text">string</span> | Creative size name. |
-| `id` <br /><span class="type-text">integer</span> | Creative size ID. |
+| Query parameter |  |
+|---|---|
+| `ctvOnly` <br /><span class="type-text">boolean</span> | Return only the creative sizes CTV supports, default: <var>false</var>. The response then has <var>creativeDurations</var> and <var>videoPlayerSizes</var> and no <var>standardDimensions</var>. |
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>Response properties</summary>
+
+<table className="objectProperties">
+<tr>
+<td>`standardDimensions` <br /><span class="type-text">array of objects</span></td>
+<td>Dimensions in pixels.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`standardDimensions` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`name` <br /><span class="type-text">string</span></td>
+      <td>Creative size name.</td>
+    </tr>
+    <tr>
+      <td>`id` <br /><span class="type-text">integer</span></td>
+      <td>Creative size ID.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+<td>`creativeDurations` <br /><span class="type-text">array of objects</span></td>
+<td>Video/audio duration in seconds.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`creativeDurations` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`name` <br /><span class="type-text">string</span></td>
+      <td>Creative duration name.</td>
+    </tr>
+    <tr>
+      <td>`id` <br /><span class="type-text">integer</span></td>
+      <td>Creative duration ID.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+<tr>
+<td>`videoPlayerSizes` <br /><span class="type-text">array of objects</span></td>
+<td>Video sizes.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`videoPlayerSizes` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`name` <br /><span class="type-text">string</span></td>
+      <td>Video player size name.</td>
+    </tr>
+    <tr>
+      <td>`id` <br /><span class="type-text">integer</span></td>
+      <td>Video player size ID.</td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+</table>
+</details>
 
 </div>
 <div class="child2">
@@ -2143,11 +2240,11 @@ Get a list of creative sizes.
         "id": 1
       },
       {
-        "name": "Up to 15s",
+        "name": "Upto 15s",
         "id": 2
       },
       {
-        "name": "Up to 30s",
+        "name": "Upto 30s",
         "id": 3
       },
       ...
@@ -2186,11 +2283,6 @@ Get a list of creative sizes.
 <div class="child1">
 
 Get a list of video skippability parameters. 
-
-| Sorting and filtering fields | |
-| --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Skippability IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Skippability IDs. 
 
 | Response properties ||
 | --- | --- |
@@ -2243,11 +2335,6 @@ Get a list of video skippability parameters.
 <div class="child1">
 
 Get a list of video roll position parameters. 
-
-| Sorting and filtering fields | |
-| --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Roll position IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Roll position IDs.
 
 | Response properties ||
 | --- | --- |
@@ -2305,11 +2392,6 @@ Get a list of video roll position parameters.
 
 Get a list of video player size parameters. 
 
-| Sorting and filtering fields | |
-| --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Player size IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Player size IDs. 
-
 | Response properties ||
 | --- | --- |
 | `name` <br /><span class="type-text">string</span> | Video player size name. |
@@ -2362,11 +2444,6 @@ Get a list of video player size parameters.
 
 Get a list of video playback method parameters. 
 
-| Sorting and filtering fields | |
-| --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Playback method IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Playback method IDs.
-
 | Response properties ||
 | --- | --- |
 | `name` <br /><span class="type-text">string</span> | Video playback method name. |
@@ -2418,11 +2495,6 @@ Get a list of video playback method parameters.
 <div class="child1">
 
 Get a list of video placement type parameters.
-
-| Sorting and filtering fields | |
-| --- | --- |
-| `ids` <br /><span class="type-text">array of integers</span> | Placement type IDs. 
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Placement type IDs. 
 
 | Response properties ||
 | --- | --- |
@@ -2511,31 +2583,16 @@ Get a list of network types for targeting.
 ### Get device OS for targeting
 
 <CopyUrl method="GET" url="https://api.iqm.com/api/device_os" operationId="Device-OS" />
-<br /><CopyUrl method="GET" url="https://api.iqm.com/api/v2/master/segment/device-os" operationId="getMasterSegmentOS" />
+
 <div class="endpoint-container">
 <div class="child1">
 
 Get a list of device OS for targeting. 
 
-The following query parameters are supported by the <var>/device-os</var> endpoint. 
-
-| Query parameters |  |
-|---|---|
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by specific field. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>+id</var>. |
-| `order` <br /><span class="type-text">string</span> | Sort by ascending (<var>asc</var>) or descending (<var>desc</var>). |
-| `searchField` <br /><span class="type-text">string</span>  | Filter results by provided keyword in the <var>searchField</var>, filter country records by <var>name</var>. |
-| `ids` <br /><span class="type-text">array of integers</span>  | Selected segment ID list, segments with provided IDs will be returned first compared to other records. |
-| `segmentIds` <br /><span class="type-text">array of integers</span>  | Filters for property segment IDs. |
-| `campaignId` <br /><span class="type-text">integer</span> | Segment list by campaign ID. |
-
-
 | Response properties ||
 | --- | --- |
 | `name` <br /><span class="type-text">string</span> | Device OS name. |
 | `id` <br /><span class="type-text">integer</span> | Device OS ID. |
-
 
 </div>
 <div class="child2">
@@ -2576,7 +2633,46 @@ The following query parameters are supported by the <var>/device-os</var> endpoi
 ]
 ```
 
-```json title="Response 200 (device-os)"
+</TabItem>
+</Tabs>
+
+</div>
+</div>
+
+---
+
+### Get device OS segments for targeting
+
+<CopyUrl method="GET" url="https://api.iqm.com/api/v2/master/segment/device-os" operationId="getMasterSegmentOS" />
+
+<div class="endpoint-container">
+<div class="child1">
+
+Get a list of device OS segments for targeting.
+
+| Query parameters |  |
+|---|---|
+| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>300</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by <var>id</var>, <var>name</var> or <var>abbreviation</var>, default: <var>id</var>. |
+| `order` <br /><span class="type-text">string</span> | Sort by ascending (<var>asc</var>) or descending (<var>desc</var>). |
+| `searchField` <br /><span class="type-text">string</span>  | Filter results by provided keyword in the <var>searchField</var>, filter country records by <var>name</var>. |
+| `ids` <br /><span class="type-text">string</span>  | Comma-separated IDs of device OS to list first. The other records still follow. |
+| `segmentIds` <br /><span class="type-text">string</span>  | Comma-separated IDs of device OS to return. |
+| `campaignId` <br /><span class="type-text">integer</span> | Segment list by campaign ID. |
+
+| Response properties ||
+| --- | --- |
+| `name` <br /><span class="type-text">string</span> | Device OS name. |
+| `id` <br /><span class="type-text">integer</span> | Device OS ID. |
+
+</div>
+<div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```json title="Response 200"
 {
   "statusCode": 200,
   "responseObject": {
@@ -2620,7 +2716,7 @@ The following query parameters are supported by the <var>/device-os</var> endpoi
       {
         "id": 20200010,
         "name": "PlayStation 3 OS"
-      },
+      }
     ],
     "totalRecords": 28,
     "filteredRecords": 10
@@ -2647,13 +2743,13 @@ Get a list of manufacturers for targeting.
 
 | Query parameters |  |
 |---|---|
-| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data, default: <var>1</var>. |
-| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, default: <var>20</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by specific field. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>+id</var>. |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>300</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by <var>id</var>, <var>name</var> or <var>abbreviation</var>, default: <var>id</var>. |
 | `order` <br /><span class="type-text">string</span> | Sort by ascending (<var>asc</var>) or descending (<var>desc</var>). |
 | `searchField` <br /><span class="type-text">string</span>  | Filter results by provided keyword in the <var>searchField</var>, filter country records by <var>name</var>. |
-| `ids` <br /><span class="type-text">array of integers</span>  | Selected segment ID list, segments with provided IDs will be returned first compared to other records. |
-| `segmentIds` <br /><span class="type-text">array of integers</span>  | Filters for property segment IDs. |
+| `ids` <br /><span class="type-text">string</span>  | Comma-separated IDs of manufacturers to list first. The other records still follow. |
+| `segmentIds` <br /><span class="type-text">string</span>  | Comma-separated IDs of manufacturers to return. |
 | `campaignId` <br /><span class="type-text">integer</span> | Segment list by campaign ID. |
 
 | Response properties ||
@@ -2738,13 +2834,7 @@ Get a list of channels for inventory app.
 
 | Query parameters |  |
 |---|---|
-| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data, default: <var>1</var>. |
-| `limit` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, default: <var>20</var>. |
-| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by specific field. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>+id</var>. |
-| `order` <br /><span class="type-text">string</span> | Sort by ascending (<var>asc</var>) or descending (<var>desc</var>). |
-| `searchField` <br /><span class="type-text">string</span>  | Filter results by provided keyword in the <var>searchField</var>, filter country records by <var>name</var>. |
-| `ids` <br /><span class="type-text">array of integers</span>  | Selected segment ID list, segments with provided IDs will be returned first compared to other records. |
-| `segmentIds` <br /><span class="type-text">array of integers</span>  | Filters for property segment IDs. |
+| `sortBy` <br /><span class="type-text">string</span> | Sort by <var>id</var> or <var>name</var>. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>+id</var>. |
 
 | Response properties ||
 | --- | --- |
@@ -2803,7 +2893,7 @@ Get a list of traffic types.
 | --- | --- |
 | `name` <br /><span class="type-text">string</span> | Traffic name. |
 | `id` <br /><span class="type-text">integer</span> | Traffic ID. |
-| `isTvAd` <br /><span class="type-text">boolean</span> | Specifies if campaign is TV ad: <var>true</var>. |
+| `isTvAd` <br /><span class="type-text">boolean</span> | Whether the traffic type is a TV type (CTV, OTT): <var>true</var> or <var>false</var>. |
 
 </div>
 <div class="child2">
@@ -2918,10 +3008,10 @@ Get a list of exchanges.
 
 | Query parameters |  |
 |---|---|
-| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. |
-| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>20</var>. |
+| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. Send together with <var>noOfEntries</var>. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page. Send together with <var>pageNo</var>. |
 | `sortBy` <br /><span class="type-text">string</span> | Sort the result set by specific field. For ascending use plus(+) sign and for descending use minus(-) sign, default: <var>-id</var>. |
-| `order` <br /><span class="type-text">string</span> | Accepted but currently has no effect. Set the direction with the sign in <var>sortBy</var>. |
+| `order` <br /><span class="type-text">string</span> | Sort direction, <var>asc</var> or <var>desc</var>, used when <var>sortBy</var> has no plus(+) or minus(-) prefix. |
 | `searchField` <br /><span class="type-text">string</span> | Search exchanges by name. |
 | `ids` <br /><span class="type-text">string</span> | Comma-separated exchange IDs to return first, ahead of the other exchanges. |
 | `exchangeIds` <br /><span class="type-text">string</span> | Comma-separated exchange IDs to return. Other exchanges are left out. |
@@ -2931,54 +3021,16 @@ Get a list of exchanges.
 
 <table className="objectProperties">
 <tr>
-<td>`success` <br /><span class="type-text">boolean</span></td>
-<td>Indicates the request was successful: <var>true</var>.</td>
+<td>`id` <br /><span class="type-text">integer</span></td>
+<td>Exchange ID. Pass it as <var>exchangeId</var> when you create a deal.</td>
 </tr>
 <tr>
-<td>`data` <br /><span class="type-text">object</span></td>
-<td>Exchange list and record counts.</td>
+<td>`name` <br /><span class="type-text">string</span></td>
+<td>Exchange name.</td>
 </tr>
 <tr>
-<td colSpan="2">
-  <details className="objectPropertiesDetails">
-  <summary>`data` object properties</summary>
-  <table className="objectProperties">
-  <tr>
-  <td>`data` <br /><span class="type-text">array of objects</span></td>
-  <td>Exchanges, sorted by ID in descending order by default.</td>
-  </tr>
-  <tr>
-  <td colSpan="2">
-    <details className="objectPropertiesDetails">
-    <summary>`data` array object properties</summary>
-    <table className="objectProperties">
-    <tr>
-    <td>`id` <br /><span class="type-text">integer</span></td>
-    <td>Exchange ID. Pass it as <var>exchangeId</var> when you create a deal.</td>
-    </tr>
-    <tr>
-    <td>`name` <br /><span class="type-text">string</span></td>
-    <td>Exchange name.</td>
-    </tr>
-    <tr>
-    <td>`urlName` <br /><span class="type-text">string</span></td>
-    <td>Exchange URL name.</td>
-    </tr>
-    </table></details>
-    </td>
-    <td></td>
-  </tr>
-  <tr>
-  <td>`totalRecords` <br /><span class="type-text">integer</span></td>
-  <td>Total number of exchanges.</td>
-  </tr>
-  <tr>
-  <td>`filteredRecords` <br /><span class="type-text">integer</span></td>
-  <td>Number of exchanges that match the request filters.</td>
-  </tr>
-  </table></details>
-  </td>
-  <td></td>
+<td>`urlName` <br /><span class="type-text">string</span></td>
+<td>Exchange URL name.</td>
 </tr>
 </table>
 </details>
@@ -3087,11 +3139,11 @@ Get a list of publisher ad categories.
 
 | Request schema |  |
 | --- | --- |
-| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data, default: <var>1</var>. |
-| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, default: <var>50</var>. |
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Page number of retrieved data. Without <var>pageNo</var>, all records are returned. |
+| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Number of entries returned per page, default: <var>300</var>. |
 | `sortBy` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | Sort the results by specific field. For ascending use plus(+) and for descending use minus(-) sign. Default value: <var>-id</var>. |
 | `searchField` <br /><span class="type-text">string</span>  <span class="required-text">optional</span> | Filter results by search field. |
-| `ids` <br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | Filter for specified IDs, matches will be returned first compared to other records. |
+| `ids` <br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | IDs of ad categories to list first. The other records still follow. |
 | `adCategoryIds` <br /><span class="type-text">array of integers</span> | Filter for ad category IDs. |
 
 | Response properties ||
@@ -3209,12 +3261,12 @@ Get a list of device types.
 
 | Request schema |  |
 | --- | --- |
-| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data, default: <var>1</var>. |
-| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, default: <var>50</var>. |
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Page number of retrieved data, default: <var>1</var>. |
+| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Number of entries returned per page, default: <var>300</var>. |
 | `sortBy` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | Sort the results by specific field. For ascending use plus(+) and for descending use minus(-) sign. Default value: <var>-id</var>. |
 | `searchField` <br /><span class="type-text">string</span>  <span class="required-text">optional</span> | Filter results by search field. |
-| `ids` <br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | Filter for specified IDs, matches will be returned first compared to other records. |
-| `segmentIds` <br /><span class="type-text">array of integers</span> | Filters by device type IDs. |
+| `ids` <br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | IDs of device types to list first. The other records still follow. |
+| `segmentIds` <br /><span class="type-text">array of integers</span> | IDs of device types to return. |
 
 | Response properties ||
 | --- | --- |
@@ -3278,11 +3330,11 @@ Get master inventory list.
 
 | Request schema |  |
 | --- | --- |
-| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Page number of retrieved data, default: <var>1</var>. |
-| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">required</span> | Number of entries returned per page, default: <var>50</var>. |
+| `pageNo` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Page number of retrieved data, default: <var>1</var>. |
+| `noOfEntries` <br /><span class="type-text">integer</span> <span class="required-text">optional</span> | Number of entries returned per page, default: <var>300</var>. |
 | `sortBy` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | Sort the results by specific field. For ascending use plus(+) and for descending use minus(-) sign. Default value: <var>-id</var>. |
 | `searchField` <br /><span class="type-text">string</span>  <span class="required-text">optional</span> | Filter results by search field. |
-| `ids` <br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | Filter for specified IDs, matches will be returned first compared to other records. |
+| `ids` <br /><span class="type-text">array of integers</span>  <span class="required-text">optional</span> | IDs of inventory to list first. The other records still follow. |
 | `publisherIds` <br /><span class="type-text">array of integers</span> | Filters for publisher IDs. |
 | `inventoryIds`<br /><span class="type-text">array of integers</span> | Filters for inventory IDs. |
 
