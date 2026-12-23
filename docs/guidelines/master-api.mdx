@@ -1745,6 +1745,75 @@ Get a list of city segment.
 
 ---
 
+### Get GeoJSON data
+
+<CopyUrl method="POST" url="https://api.iqm.com/api/v3/master/segment/geo-jsons" operationId="getGeoJsons" />
+
+<div class="endpoint-container">
+  <div class="child1">
+
+Get the GeoJSON boundary data of up to 1000 geographic segments, such as [states](#get-state-segment) or [ZIP codes](#get-zip-codes-and-state-ids), in one request. The response maps each segment ID to the GeoJSON content, so you don't need to download each segment's <var>geojsonUrl</var> separately.
+
+| Request schema |  |
+| --- | --- |
+| `segmentIds` <br /><span class="type-text">array of integers</span> <span class="required-text">required</span> | IDs of the segments to return GeoJSON for, from 1 to 1000 IDs. Use segment IDs from the geographic sections, such as [Get state segment](#get-state-segment) or [Get ZIP codes and state IDs](#get-zip-codes-and-state-ids). |
+| `compressionMode` <br /><span class="type-text">string</span> <span class="required-text">optional</span> | Level of boundary detail for ZIP code segments, default: <var>low</var>. <var>low</var> returns the most detailed boundaries and the largest data, <var>high</var> returns the most simplified boundaries and the smallest data. The value is not case-sensitive. Other segment types ignore this field. An unsupported value returns no data for ZIP code segments. |
+
+
+| Response properties ||
+| --- | --- |
+| `{segmentId}` <br /><span class="type-text">string</span> | GeoJSON <var>FeatureCollection</var> of the segment, as a JSON string, keyed by segment ID. Parse the string to use it. A segment ID that doesn't exist, or whose GeoJSON can't be retrieved, is left out; when no segment returns data, <var>data</var> is an empty object. |
+
+  </div>
+  <div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```json title="Request sample"
+{
+  "segmentIds": [
+    30200001,
+    30501001
+  ],
+  "compressionMode": "high"
+}
+```
+
+```json title="Response 200"
+{
+  "success": true,
+  "data": {
+    "30501001": "{\"type\": \"FeatureCollection\", \"features\": [{\"type\": \"Feature\", \"geometry\": {\"type\": \"Polygon\", \"coordinates\": [[[-72.66788, 42.044158], [-72.664525, 42.038295], [-72.663222, 42.037822], [-72.662263, 42.036443]]]}, \"properties\": {\"ALAND20\": 29247431, \"AWATER20\": 2127552, \"CLASSFP20\": \"B5\", \"FUNCSTAT20\": \"S\", \"GEOID20\": \"01001\", \"ID\": 30501001, \"INTPTLAT20\": \"+42.0623678\", \"INTPTLON20\": \"-072.6257536\", \"MTFCC20\": \"G6350\", \"ZCTA5CE20\": \"01001\"}, \"id\": \"20853\"}]}",
+    "30200001": "{\"type\": \"FeatureCollection\", \"features\": [{\"type\": \"Feature\", \"geometry\": {\"type\": \"MultiPolygon\", \"coordinates\": [[[[-131.602021, 55.117982], [-131.38842, 55.01392], [-131.355558, 55.183705], [-131.569159, 55.28229]]]]}, \"properties\": {\"fips\": \"02\", \"name\": \"Alaska\"}, \"id\": \"USA-AK\"}]}"
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 422"
+{
+  "success": false,
+  "errorObjects": [
+    {
+      "error": "Maximum of 1000 segment IDs are allowed."
+    }
+  ]
+}
+```
+
+</details>
+
+</TabItem>
+</Tabs>
+
+  </div>
+</div>
+
+---
+
 ### Get location types
 
 <CopyUrl method="GET" url="https://api.iqm.com/api/v3/master/segment/locationtype" operationId="getMasterSegmentLocationTypes" />
@@ -2050,6 +2119,169 @@ Get a list of carriers or states by country ID.
 </Tabs>
 
 </div></div>
+
+---
+
+### Get districts by states
+
+<CopyUrl method="GET" url="https://api.iqm.com/api/v2/master/district/list" operationId="getDistrictsByStates" />
+
+<div class="endpoint-container">
+<div class="child1">
+
+Get the congressional, senate or house districts of one or more states.
+
+| Query parameters |  |
+|---|---|
+| `stateIds` <br /><span class="type-text">string</span> <span class="required-text">required</span> | Comma-separated state IDs. Use the state IDs from [Get carriers and states by country ID](#get-carriers-and-states-by-country-id) (for example <var>4660</var> for Alabama), not the state segment IDs from [Get state segment](#get-state-segment). An ID that isn't a known state returns an error. |
+| `type` <br /><span class="type-text">string</span> <span class="required-text">required</span> | District type: <var>congressional</var>, <var>senate</var> or <var>house</var>. The value is case-sensitive. |
+| `searchStr` <br /><span class="type-text">string</span> | Filter districts by a partial match on the district name, which is the state name and district code, for example <var>Alabama-1</var>. |
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>Response properties</summary>
+
+<table className="objectProperties">
+<tr>
+<td>`{stateId}` <br /><span class="type-text">object</span></td>
+<td>One entry per state, keyed by the state ID. A state with no matching district is left out.</td>
+</tr>
+<tr>
+<td colSpan="2">
+  <details className="objectPropertiesDetails">
+  <summary>`{stateId}` object properties</summary>
+  <table className="objectProperties">
+    <tr>
+      <td>`id` <br /><span class="type-text">integer</span></td>
+      <td>State ID.</td>
+    </tr>
+    <tr>
+      <td>`stateCode` <br /><span class="type-text">string</span></td>
+      <td>State code.</td>
+    </tr>
+    <tr>
+      <td>`stateName` <br /><span class="type-text">string</span></td>
+      <td>State name.</td>
+    </tr>
+    <tr>
+      <td>`districtList` <br /><span class="type-text">array of objects</span></td>
+      <td>Districts of the state, in ascending order of <var>geoCode</var>.</td>
+    </tr>
+    <tr>
+    <td colSpan="2">
+      <details className="objectPropertiesDetails">
+      <summary>`districtList` object properties</summary>
+      <table className="objectProperties">
+        <tr>
+          <td>`id` <br /><span class="type-text">integer</span></td>
+          <td>District ID.</td>
+        </tr>
+        <tr>
+          <td>`geoCode` <br /><span class="type-text">string</span></td>
+          <td>District geographic code.</td>
+        </tr>
+        <tr>
+          <td>`districtName` <br /><span class="type-text">string</span></td>
+          <td>District name, made of the state name and the district code.</td>
+        </tr>
+        <tr>
+          <td>`districtId` <br /><span class="type-text">string</span></td>
+          <td>District identifier, made of the state abbreviation and the district code.</td>
+        </tr>
+      </table>
+      </details>
+    </td>
+    <td></td>
+    </tr>
+  </table>
+  </details>
+</td>
+<td></td>
+</tr>
+</table>
+</details>
+
+</div>
+<div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```json title="Response 200"
+{
+  "statusCode": 200,
+  "responseObject": {
+    "4660": {
+      "id": 4660,
+      "stateCode": "01",
+      "stateName": "Alabama",
+      "districtList": [
+        {
+          "id": 350,
+          "geoCode": "101",
+          "districtName": "Alabama-1",
+          "districtId": "AL-1"
+        },
+        {
+          "id": 78,
+          "geoCode": "102",
+          "districtName": "Alabama-2",
+          "districtId": "AL-2"
+        }
+      ]
+    },
+    "4664": {
+      "id": 4664,
+      "stateCode": "05",
+      "stateName": "Arkansas",
+      "districtList": [
+        {
+          "id": 88,
+          "geoCode": "501",
+          "districtName": "Arkansas-1",
+          "districtId": "AR-1"
+        },
+        {
+          "id": 425,
+          "geoCode": "502",
+          "districtName": "Arkansas-2",
+          "districtId": "AR-2"
+        }
+      ]
+    }
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 400"
+{
+  "statusCode": 400,
+  "responseObject": {
+    "errorMsg": "Invalid stateIds",
+    "errorCode": 400
+  }
+}
+```
+
+```json title="Response 400"
+{
+  "statusCode": 400,
+  "responseObject": {
+    "errorMsg": "Unexpected value of district type: ward",
+    "errorCode": 400
+  }
+}
+```
+
+</details>
+
+</TabItem>
+</Tabs>
+
+</div>
+</div>
 
 ---
 
@@ -3310,6 +3542,164 @@ Get a list of device types.
   }
 }
 ```
+
+</TabItem>
+</Tabs>
+
+</div>
+</div>
+
+---
+
+### Get device carrier segments
+
+<CopyUrl method="GET" url="https://api.iqm.com/api/v2/master/segment/device-carrier" operationId="getMasterSegmentDeviceCarrier" />
+
+<div class="endpoint-container">
+<div class="child1">
+
+Get a list of device carrier segments (internet service providers and mobile carriers) for targeting.
+
+| Query parameters |  |
+|---|---|
+| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. Use <var>-1</var> to return all records without paging. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>300</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by <var>id</var>, <var>name</var> or <var>abbreviation</var>, default: <var>id</var>. Any other value returns an error. |
+| `order` <br /><span class="type-text">string</span> | Sort by ascending (<var>asc</var>) or descending (<var>desc</var>), default: <var>asc</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Filter results by provided keyword in the <var>searchField</var>, filter records by <var>name</var>. |
+| `ids` <br /><span class="type-text">string</span> | Comma-separated IDs of device carriers to list first. The other records still follow. |
+| `segmentIds` <br /><span class="type-text">string</span> | Comma-separated IDs of device carriers to return. |
+
+| Response properties ||
+| --- | --- |
+| `name` <br /><span class="type-text">string</span> | Device carrier name. |
+| `id` <br /><span class="type-text">integer</span> | Device carrier ID. |
+| `parentId` <br /><span class="type-text">integer</span> | [Country ID](#get-country-segment). |
+
+</div>
+<div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```json title="Response 200"
+{
+  "statusCode": 200,
+  "responseObject": {
+    "data": [
+      {
+        "id": 20400002,
+        "name": "AT&T Internet Services",
+        "parentId": 30100001
+      },
+      {
+        "id": 20400003,
+        "name": "Comcast Cable",
+        "parentId": 30100001
+      },
+      {
+        "id": 20400004,
+        "name": "Google Fiber",
+        "parentId": 30100001
+      }
+    ],
+    "totalRecords": 136,
+    "filteredRecords": 136
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 400"
+{
+  "statusCode": 400,
+  "responseObject": {
+    "errorMsg": "Invalid sortBy value.",
+    "errorCode": 400
+  }
+}
+```
+
+</details>
+
+</TabItem>
+</Tabs>
+
+</div>
+</div>
+
+---
+
+### Get connection type segments
+
+<CopyUrl method="GET" url="https://api.iqm.com/api/v2/master/segment/connection-type" operationId="getMasterSegmentConnectionType" />
+
+<div class="endpoint-container">
+<div class="child1">
+
+Get a list of connection type segments (broadband, cellular or unknown) for targeting.
+
+| Query parameters |  |
+|---|---|
+| `pageNo` <br /><span class="type-text">integer</span> | Page number of retrieved data, default: <var>1</var>. Use <var>-1</var> to return all records without paging. |
+| `noOfEntries` <br /><span class="type-text">integer</span> | Number of entries returned per page, default: <var>300</var>. |
+| `sortBy` <br /><span class="type-text">string</span> | Sort the result set by <var>id</var>, <var>name</var> or <var>abbreviation</var>, default: <var>id</var>. Any other value returns an error. |
+| `order` <br /><span class="type-text">string</span> | Sort by ascending (<var>asc</var>) or descending (<var>desc</var>), default: <var>asc</var>. |
+| `searchField` <br /><span class="type-text">string</span> | Filter results by provided keyword in the <var>searchField</var>, filter records by <var>name</var>. |
+| `ids` <br /><span class="type-text">string</span> | Comma-separated IDs of connection types to list first. The other records still follow. |
+| `segmentIds` <br /><span class="type-text">string</span> | Comma-separated IDs of connection types to return. |
+
+| Response properties ||
+| --- | --- |
+| `name` <br /><span class="type-text">string</span> | Connection type name. |
+| `id` <br /><span class="type-text">integer</span> | Connection type ID. |
+
+</div>
+<div class="child2">
+
+<Tabs>
+<TabItem value="JSON" label="JSON" default>
+
+```json title="Response 200"
+{
+  "statusCode": 200,
+  "responseObject": {
+    "data": [
+      {
+        "id": 20500002,
+        "name": "Broadband"
+      },
+      {
+        "id": 20500003,
+        "name": "Cellular"
+      },
+      {
+        "id": 20599999,
+        "name": "Unknown"
+      }
+    ],
+    "totalRecords": 3,
+    "filteredRecords": 3
+  }
+}
+```
+
+<details className="objectPropertiesDetails" style={{ maxWidth: "100%", padding: "1rem" }}>
+<summary style={{fontSize: "16px"}}>More responses</summary>
+
+```json title="Response 400"
+{
+  "statusCode": 400,
+  "responseObject": {
+    "errorMsg": "Invalid sortBy value.",
+    "errorCode": 400
+  }
+}
+```
+
+</details>
 
 </TabItem>
 </Tabs>

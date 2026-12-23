@@ -4235,6 +4235,13 @@ const sidebars = {
             },
             {
               type: 'link',
+              label: 'Get GeoJSON data',
+              href: '/guidelines/master-api#get-geojson-data',
+              customProps: { method: 'POST' },
+              className: 'sidebarItem'
+            },
+            {
+              type: 'link',
               label: 'Get location types',
               href: '/guidelines/master-api#get-location-types',
               customProps: { method: 'GET' },
@@ -4258,6 +4265,13 @@ const sidebars = {
               type: 'link',
               label: 'Get carriers and states by country ID',
               href: '/guidelines/master-api#get-carriers-and-states-by-country-id',
+              customProps: { method: 'GET' },
+              className: 'sidebarItem'
+            },
+            {
+              type: 'link',
+              label: 'Get districts by states',
+              href: '/guidelines/master-api#get-districts-by-states',
               customProps: { method: 'GET' },
               className: 'sidebarItem'
             },
@@ -4405,6 +4419,20 @@ const sidebars = {
               label: 'Get device type',
               href: '/guidelines/master-api#get-device-type',
               customProps: { method: 'POST' },
+              className: 'sidebarItem'
+            },
+            {
+              type: 'link',
+              label: 'Get device carrier segments',
+              href: '/guidelines/master-api#get-device-carrier-segments',
+              customProps: { method: 'GET' },
+              className: 'sidebarItem'
+            },
+            {
+              type: 'link',
+              label: 'Get connection type segments',
+              href: '/guidelines/master-api#get-connection-type-segments',
+              customProps: { method: 'GET' },
               className: 'sidebarItem'
             },
             {
@@ -7032,6 +7060,13 @@ const sidebars = {
             },
             {
               type: 'link',
+              label: 'Get GeoJSON data',
+              href: '/guidelines/master-api#get-geojson-data',
+              customProps: { method: 'POST' },
+              className: 'sidebarItem'
+            },
+            {
+              type: 'link',
               label: 'Get location types',
               href: '/guidelines/master-api#get-location-types',
               customProps: { method: 'GET' },
@@ -7055,6 +7090,13 @@ const sidebars = {
               type: 'link',
               label: 'Get carriers and states by country ID',
               href: '/guidelines/master-api#get-carriers-and-states-by-country-id',
+              customProps: { method: 'GET' },
+              className: 'sidebarItem'
+            },
+            {
+              type: 'link',
+              label: 'Get districts by states',
+              href: '/guidelines/master-api#get-districts-by-states',
               customProps: { method: 'GET' },
               className: 'sidebarItem'
             },
